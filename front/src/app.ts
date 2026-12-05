@@ -4,7 +4,7 @@ import { profileEnvironment, setEnvironment, EnvironmentData } from "./utils/app
 import { trackError, showApplicationError } from "./utils/app/errors.js";
 import { setupPerformanceMonitoring } from "./utils/app/performance.js";
 import { setupServiceWorker } from "./utils/app/sw-register.js";
-import { navigate, prepareExternalNavigation } from "./routes/navigate.js";
+import { navigate, prepareExternalNavigation, finishNavigation, getNavigationGeneration } from "./routes/navigate.js";
 
 /* =========================================================
    UTILITIES
@@ -95,25 +95,34 @@ export function setupGlobalNavigation(): void {
    HISTORY / BACK / FORWARD
 ========================================================= */
 export function setupHistoryNavigation(): void {
+  let lastPopLocation = getCurrentAppLocation();
   window.addEventListener("popstate", async () => {
+    const location = getCurrentAppLocation();
+    if (location === lastPopLocation) return;
+    lastPopLocation = location;
+    const navigationId = prepareExternalNavigation();
     try {
-      const navigationId = prepareExternalNavigation();
       await loadContent(getCurrentAppLocation(), navigationId);
-      focusMainContent();
+      if (navigationId === getNavigationGeneration()) focusMainContent();
     } catch (error: unknown) {
       trackError(toError(error), { type: "popstate_navigation_failure" });
+    } finally {
+      finishNavigation(navigationId);
     }
   });
 
   window.addEventListener("pageshow", async (event: PageTransitionEvent) => {
     if (!event.persisted) return;
+    let navigationId: number | null = null;
     try {
       hydrateAuthState(true);
-      const navigationId = prepareExternalNavigation();
+      navigationId = prepareExternalNavigation();
       await loadContent(getCurrentAppLocation(), navigationId);
-      focusMainContent();
+      if (navigationId === getNavigationGeneration()) focusMainContent();
     } catch (error: unknown) {
       trackError(toError(error), { type: "pageshow_navigation_failure" });
+    } finally {
+      if (navigationId !== null) finishNavigation(navigationId);
     }
   });
 }
@@ -242,7 +251,11 @@ async function initializeApplication(): Promise<void> {
 
     const initialLocation = getCurrentAppLocation();
     const navigationId = prepareExternalNavigation();
-    await loadContent(initialLocation || "/", navigationId);
+    try {
+      await loadContent(initialLocation || "/", navigationId);
+    } finally {
+      finishNavigation(navigationId);
+    }
 
     if (!navigator.onLine) {
       toggleOfflineBanner(true);

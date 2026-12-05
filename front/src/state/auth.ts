@@ -68,12 +68,21 @@ export function normalizeAuth(
     explicitAuthState !== undefined
       ? explicitAuthState
       : Boolean(accessToken || hasUserIdentity);
+  const loading = Object.prototype.hasOwnProperty.call(source, "loading")
+    ? Boolean(source.loading)
+    : Boolean(previous.loading);
+  const status = Object.prototype.hasOwnProperty.call(source, "status")
+    ? source.status as AuthState["status"]
+    : loading
+      ? "refreshing"
+      : isAuthenticated
+        ? "authenticated"
+        : "unauthenticated";
 
   return {
     isAuthenticated,
-    loading: Object.prototype.hasOwnProperty.call(source, "loading")
-      ? Boolean(source.loading)
-      : Boolean(previous.loading),
+    loading,
+    status,
     accessToken,
     user,
     roles,

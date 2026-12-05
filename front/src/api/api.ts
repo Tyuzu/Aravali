@@ -13,8 +13,8 @@ import Notify from "../components/ui/Notify.js";
 import {
   isTokenNearExpiry,
   refreshToken,
-  navigationAbortController,
-  getNavigationRequestScope
+  getNavigationRequestScope,
+  getGeneralApiAbortSignal
 } from "./apiAuth.js";
 
 /* =========================================================
@@ -133,7 +133,7 @@ async function apixFetch<T = unknown>(
     const signal = combineAbortSignals([
       options.signal,
       routeSignal,
-      navigationAbortController.signal
+      getGeneralApiAbortSignal()
     ]);
 
     const fetchOptions: RequestInit & { headers: Record<string, string> } = {

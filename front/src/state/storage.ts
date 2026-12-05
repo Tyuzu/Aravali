@@ -221,3 +221,30 @@ export function addStorageChangeListener(listener: (event: StorageEvent) => void
 }
 
 export { PERSISTED_KEYS, SESSION_KEYS };
+
+export const STORAGE_SCHEMA_VERSION = 1;
+
+export type StorageKind = "local" | "session";
+
+export function readJSON<T>(kind: StorageKind, key: string, fallback: T): T {
+    try {
+        const storage = kind === "session" ? sessionStorage : localStorage;
+        if (typeof storage?.getItem !== "function") return fallback;
+        const raw = storage.getItem(key);
+        if (raw === null) return fallback;
+        return JSON.parse(raw) as T;
+    } catch {
+        return fallback;
+    }
+}
+
+export function writeJSON<T>(kind: StorageKind, key: string, value: T): boolean {
+    try {
+        const storage = kind === "session" ? sessionStorage : localStorage;
+        if (typeof storage?.setItem !== "function") return false;
+        storage.setItem(key, JSON.stringify({ version: STORAGE_SCHEMA_VERSION, value }));
+        return true;
+    } catch {
+        return false;
+    }
+}

@@ -143,6 +143,7 @@ async function runMiddleware(route: Route, context: RouteContext): Promise<Middl
     }
     if (result === false) return { type: "abort" };
     if (typeof result === "string") return { type: "redirect", target: result };
+    if (context.signal.aborted) return { type: "abort" };
   }
   return { type: "allow" };
 }
@@ -179,11 +180,13 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
   };
 
   const middlewareResult = await runMiddleware(matched.route, context);
+  if (context.signal.aborted) return { status: "aborted", path: location.path };
   if (middlewareResult.type === "abort") return { status: "aborted", path: location.path };
   if (middlewareResult.type === "redirect") return { status: "redirect", redirect: middlewareResult.target };
 
   if (typeof matched.route.beforeEnter === "function") {
     const hookResult = await matched.route.beforeEnter(context);
+    if (context.signal.aborted) return { status: "aborted", path: location.path };
     if (hookResult === false) return { status: "aborted", path: location.path };
     if (typeof hookResult === "string") return { status: "redirect", redirect: hookResult };
   }

@@ -4,6 +4,13 @@ type TranslationDictionary = {
   [key: string]: string | TranslationDictionary;
 };
 
+export type LanguageLoadResult = {
+  language: string;
+  success: boolean;
+  fallbackUsed: boolean;
+  usedFallback: boolean;
+};
+
 type InterpolationVars = {
   count?: number;
   [key: string]: any;
@@ -56,13 +63,67 @@ function normalizeLanguageCode(lang: string): string {
   return FALLBACK_LANG;
 }
 
+function safeGetStoredLanguage(): string | null {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage.getItem("lang") : null;
+  } catch (_error) {
+    return null;
+  }
+}
+
+function safeSetStoredLanguage(lang: string): void {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("lang", lang);
+    }
+  } catch (_error) {
+    // Restricted storage modes should not prevent translation activation.
+  }
+}
+
+function applyDocumentLanguage(lang: string): void {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.lang = lang;
+  root.dir = lang === "ar" ? "rtl" : "ltr";
+}
+
+function isValidTranslationDictionary(value: unknown): value is TranslationDictionary {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+
+  let hasLeaf = false;
+  const stack: unknown[] = [value];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (!current || typeof current !== "object" || Array.isArray(current)) {
+      return false;
+    }
+
+    for (const child of Object.values(current as Record<string, unknown>)) {
+      if (typeof child === "string") {
+        hasLeaf = true;
+      } else if (child && typeof child === "object" && !Array.isArray(child)) {
+        stack.push(child);
+      } else {
+        return false;
+      }
+    }
+  }
+
+  return hasLeaf;
+}
+
 function fetchTranslations(lang: string): Promise<TranslationDictionary> {
-  return fetch(`/i18n/${lang}.json`, {
-    cache: "no-cache"
-  })
-    .then((res) => {
+  return fetch(`/i18n/${lang}.json`, { cache: "force-cache" })
+    .then(async (res) => {
       if (!res.ok) throw new Error(`Failed to load ${lang}: ${res.status}`);
-      return res.json() as Promise<TranslationDictionary>;
+      const data = await res.json() as unknown;
+      if (!isValidTranslationDictionary(data)) {
+        throw new Error(`Invalid translation schema for ${lang}`);
+      }
+      return data;
     })
     .catch((err) => {
       cache.delete(lang);
@@ -70,51 +131,106 @@ function fetchTranslations(lang: string): Promise<TranslationDictionary> {
     });
 }
 
-async function loadTranslations(lang: string): Promise<void> {
+function getCachedTranslations(lang: string): Promise<TranslationDictionary> {
+  if (!cache.has(lang)) {
+    cache.set(lang, fetchTranslations(lang));
+  }
+  return cache.get(lang) as Promise<TranslationDictionary>;
+}
+
+export async function preloadFallbackLanguage(): Promise<TranslationDictionary> {
+  return getCachedTranslations(FALLBACK_LANG);
+}
+
+async function loadTranslations(lang: string): Promise<LanguageLoadResult> {
   const requestId = ++activeRequest;
+  const targetLang = normalizeLanguageCode(lang);
+
+  // Warm the fallback independently so it is ready if the requested locale fails.
+  if (targetLang !== FALLBACK_LANG) {
+    void preloadFallbackLanguage().catch(() => {
+      // The fallback is retried in the normal fallback path below.
+    });
+  }
+
   try {
-    if (!cache.has(lang)) {
-      cache.set(lang, fetchTranslations(lang));
+    const data = await getCachedTranslations(targetLang);
+    if (requestId !== activeRequest) {
+      return { language: currentLang, success: true, fallbackUsed: false, usedFallback: false };
     }
-    const data = await cache.get(lang);
-    if (requestId !== activeRequest) return;
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-      throw new Error(`Invalid translation data for ${lang}`);
+
+    if (!isValidTranslationDictionary(data)) {
+      throw new Error(`Invalid translation schema for ${targetLang}`);
     }
+
     translations = data;
-    currentLang = lang;
+    currentLang = targetLang;
     cachedPluralRules = null;
-    localStorage.setItem("lang", lang);
-    setState("lang", lang);
+    safeSetStoredLanguage(targetLang);
+    applyDocumentLanguage(targetLang);
+    setState("lang", targetLang);
+    return {
+      language: targetLang,
+      success: true,
+      fallbackUsed: targetLang === FALLBACK_LANG && targetLang !== normalizeLanguageCode(lang),
+      usedFallback: targetLang === FALLBACK_LANG && targetLang !== normalizeLanguageCode(lang)
+    };
   } catch (err) {
-    cache.delete(lang);
-    if (requestId !== activeRequest) return;
-    console.error(`Failed to load translations for "${lang}"`, err);
-    if (lang !== FALLBACK_LANG) {
-      return loadTranslations(FALLBACK_LANG);
+    cache.delete(targetLang);
+    if (requestId !== activeRequest) {
+      return { language: currentLang, success: false, fallbackUsed: false, usedFallback: false };
     }
-    translations = {};
-    currentLang = FALLBACK_LANG;
-    cachedPluralRules = null;
+
+    console.error(`Failed to load translations for "${targetLang}"`, err);
+    if (targetLang !== FALLBACK_LANG) {
+      try {
+        const fallbackData = await getCachedTranslations(FALLBACK_LANG);
+        if (requestId !== activeRequest) {
+          return { language: currentLang, success: false, fallbackUsed: false, usedFallback: false };
+        }
+        if (!isValidTranslationDictionary(fallbackData)) {
+          throw new Error(`Invalid translation schema for ${FALLBACK_LANG}`);
+        }
+
+        translations = fallbackData;
+        currentLang = FALLBACK_LANG;
+        cachedPluralRules = null;
+        safeSetStoredLanguage(FALLBACK_LANG);
+        applyDocumentLanguage(FALLBACK_LANG);
+        setState("lang", FALLBACK_LANG);
+        return { language: FALLBACK_LANG, success: true, fallbackUsed: true, usedFallback: true };
+      } catch (fallbackErr) {
+        if (requestId !== activeRequest) {
+          return { language: currentLang, success: false, fallbackUsed: false, usedFallback: false };
+        }
+        cache.delete(FALLBACK_LANG);
+        console.error(`Failed to load fallback translations for "${FALLBACK_LANG}"`, fallbackErr);
+      }
+    }
+
+    // Keep the current dictionary and language intact if no valid request can be applied.
+    return { language: currentLang, success: false, fallbackUsed: currentLang === FALLBACK_LANG && targetLang !== FALLBACK_LANG, usedFallback: currentLang === FALLBACK_LANG && targetLang !== FALLBACK_LANG };
   }
 }
 
-export async function setLanguage(lang: string): Promise<void> {
-  const targetLang = normalizeLanguageCode(lang);
-  await loadTranslations(targetLang);
+export async function setLanguage(lang: string): Promise<LanguageLoadResult> {
+  return loadTranslations(lang);
 }
 
 export function detectLanguage(): string {
-  const saved = localStorage.getItem("lang");
+  const saved = safeGetStoredLanguage();
   if (saved) {
     return normalizeLanguageCode(saved);
   }
 
-  const langs = navigator.languages || [navigator.language];
-  for (const lang of langs) {
-    const normalized = normalizeLanguageCode(lang);
-    if (SUPPORTED_LANGS.includes(normalized)) {
-      return normalized;
+  if (typeof navigator !== "undefined") {
+    const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+    for (const language of langs) {
+      if (!language) continue;
+      const normalized = normalizeLanguageCode(language);
+      if (SUPPORTED_LANGS.includes(normalized)) {
+        return normalized;
+      }
     }
   }
   return FALLBACK_LANG;
@@ -207,7 +323,6 @@ export function t(key: string, vars: InterpolationVars = {}, fallback: string = 
     template = fallback || key;
   }
 
-  // Explicit type assertion ensures TypeScript recognizes template as a string
   return (template as string).replace(/\{(\w+)\}/g, (_, variable: string) => {
     return Object.prototype.hasOwnProperty.call(vars, variable)
       ? String(vars[variable])
@@ -215,6 +330,7 @@ export function t(key: string, vars: InterpolationVars = {}, fallback: string = 
   });
 }
 
-export async function initI18n(): Promise<void> {
-  await setLanguage(detectLanguage());
+export async function initI18n(): Promise<LanguageLoadResult> {
+  await preloadFallbackLanguage().catch(() => undefined);
+  return setLanguage(detectLanguage());
 }

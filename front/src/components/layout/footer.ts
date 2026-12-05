@@ -146,7 +146,12 @@ const handleNavigation = (event: MouseEvent, href: string): void => {
 };
 
 const Footer = (): HTMLElement => {
-  const savedLang = (localStorage.getItem("lang") || "en").toLowerCase();
+  let savedLang = "en";
+  try {
+    savedLang = (localStorage.getItem("lang") || "en").toLowerCase();
+  } catch (_error) {
+    savedLang = "en";
+  }
   const locale = getFooterLocale(savedLang);
   const supportedLangs = ["en", "es", "fr", "hi", "ar", "jp"];
   const normalizedSavedLang = savedLang === "ja" ? "jp" : savedLang;
@@ -192,7 +197,6 @@ const Footer = (): HTMLElement => {
           const target = e.target as HTMLSelectElement | null;
           const lang = target?.value;
           if (lang) {
-            localStorage.setItem("lang", lang);
             await setLanguage(lang);
           }
         }) as EventListener

@@ -1,4 +1,4 @@
-import { abortInflightApiRequests, beginNavigationRequestScope } from "../api/apiAuth.js";
+import { beginNavigationRequestScope, endNavigationRequestScope } from "../api/apiAuth.js";
 import { saveScroll } from "../state/state.js";
 import { track } from "../services/activity/metrics.js";
 import {
@@ -73,7 +73,6 @@ export async function navigate(path: string, options: NavigateOptions = {}): Pro
     const navigationId = ++navigationGeneration;
 
     if (activeRequestScope) activeRequestScope.abort();
-    abortInflightApiRequests();
     activeRequestScope = beginNavigationRequestScope();
 
     const main = document.getElementById("content");
@@ -108,15 +107,25 @@ export async function navigate(path: string, options: NavigateOptions = {}): Pro
             console.error("Navigation rendering failed:", error);
         }
         throw error;
+    } finally {
+        if (navigationId === navigationGeneration) {
+            endNavigationRequestScope();
+        }
     }
 }
 
 export function prepareExternalNavigation(): number {
     const navigationId = ++navigationGeneration;
     if (activeRequestScope) activeRequestScope.abort();
-    abortInflightApiRequests();
     activeRequestScope = beginNavigationRequestScope();
     return navigationId;
+}
+
+export function finishNavigation(navigationId: number): void {
+    if (navigationId === navigationGeneration) {
+        if (activeRequestScope) endNavigationRequestScope(activeRequestScope);
+        activeRequestScope = null;
+    }
 }
 
 export { normalizeRoutePath };

@@ -36,15 +36,6 @@ interface RouteRedirectResult {
 }
 
 /* =========================================================
-   ROUTE STATE HELPER
-========================================================= */
-function getRouteStateHelper(location: string): unknown {
-    const state = getState() || {};
-    const routeStates = state.routeState || state.scrollPositions || {};
-    return routeStates[location] || null;
-}
-
-/* =========================================================
    LAYOUT STATE & ELEMENTS CACHE
 ========================================================= */
 const layoutState = {
@@ -249,12 +240,10 @@ export async function loadContent(
         highlightActiveNav(parsed.path);
 
         /* --- SCROLL RESTORATION --- */
-        const routeState = getRouteStateHelper(getCurrentAppLocation());
-        if (routeState) {
-            requestAnimationFrame(() => {
-                restoreScroll(main, routeState);
-            });
-        }
+        requestAnimationFrame(() => {
+            restoreScroll(main, getCurrentAppLocation());
+            main.classList.remove("is-transitioning");
+        });
 
         requestAnimationFrame(() => {
             main.classList.remove("is-transitioning");

@@ -26,3 +26,13 @@ test("normalizePermissions trims and deduplicates values", () => {
   assert.deepEqual(normalizePermissions("publish"), ["publish"]);
   assert.deepEqual(normalizePermissions(undefined), []);
 });
+
+test("normalizeAuth exposes refresh lifecycle states", () => {
+  const refreshing = normalizeAuth({ loading: true, status: "refreshing", accessToken: "token" });
+  assert.equal(refreshing.status, "refreshing");
+  assert.equal(refreshing.loading, true);
+
+  const unauthenticated = normalizeAuth({ loading: false, status: "unauthenticated", accessToken: null, isAuthenticated: false });
+  assert.equal(unauthenticated.status, "unauthenticated");
+  assert.equal(unauthenticated.isAuthenticated, false);
+});

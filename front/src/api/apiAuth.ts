@@ -56,34 +56,33 @@ const AUTH_CHANNEL = typeof BroadcastChannel !== "undefined" ? new BroadcastChan
 ========================================================= */
 export let navigationAbortController = new AbortController();
 let navigationRequestScope: AbortController | null = null;
+let generalApiAbortController = new AbortController();
 
 export function beginNavigationRequestScope(): AbortController {
-  if (navigationRequestScope) {
-    navigationRequestScope.abort();
-  }
+  if (navigationRequestScope) navigationRequestScope.abort();
   navigationRequestScope = new AbortController();
+  navigationAbortController = navigationRequestScope;
   return navigationRequestScope;
 }
 
 export function getNavigationRequestScope(): AbortController {
-  if (!navigationRequestScope) {
-    navigationRequestScope = beginNavigationRequestScope();
-  }
+  if (!navigationRequestScope) navigationRequestScope = beginNavigationRequestScope();
   return navigationRequestScope;
 }
 
 export function endNavigationRequestScope(controller?: AbortController): void {
   if (!controller || controller === navigationRequestScope) {
-    navigationRequestScope = null;
+    if (navigationRequestScope) navigationRequestScope = null;
   }
 }
 
 export function abortInflightApiRequests(): void {
-  navigationAbortController.abort();
-  navigationAbortController = new AbortController();
-  if (navigationRequestScope) {
-    navigationRequestScope.abort();
-  }
+  generalApiAbortController.abort();
+  generalApiAbortController = new AbortController();
+}
+
+export function getGeneralApiAbortSignal(): AbortSignal {
+  return generalApiAbortController.signal;
 }
 
 /* =========================================================
@@ -125,10 +124,14 @@ async function withRefreshLock<T>(taskCallback: () => Promise<T>): Promise<T | L
   try {
     const raw = localStorage.getItem(REFRESH_LOCK_KEY);
     if (raw) {
-      const lock: RefreshLockData = JSON.parse(raw);
-      const age = now - (lock.ts || 0);
-      if (age < REFRESH_LOCK_TTL && lock.owner !== TAB_ID) {
+      let lock: RefreshLockData | null = null;
+      try { lock = JSON.parse(raw) as RefreshLockData; } catch { lock = null; }
+      const age = lock?.ts ? now - lock.ts : REFRESH_LOCK_TTL + 1;
+      if (lock?.owner && age >= 0 && age < REFRESH_LOCK_TTL && lock.owner !== TAB_ID) {
         return { lockedByOtherTab: true };
+      }
+      if (!lock || age >= REFRESH_LOCK_TTL || !Number.isFinite(age)) {
+        localStorage.removeItem(REFRESH_LOCK_KEY);
       }
     }
     localStorage.setItem(REFRESH_LOCK_KEY, JSON.stringify({ owner: TAB_ID, ts: now }));
@@ -241,11 +244,10 @@ export async function refreshToken(): Promise<boolean> {
     clearTimeout(refreshTimer);
     refreshTimer = null;
   }
-  if (refreshPromise) {
-    return refreshPromise;
-  }
+  if (refreshPromise) return refreshPromise;
 
   const previousToken = getState("token");
+  setState({ auth: { loading: true, status: "refreshing" } });
 
   refreshPromise = (async (): Promise<boolean> => {
     let success = false;
@@ -333,7 +335,10 @@ export async function refreshToken(): Promise<boolean> {
     }
 
     if (success) {
+      setState({ auth: { loading: false, status: "authenticated", isAuthenticated: true } });
       scheduleBackgroundRefresh();
+    } else {
+      setState({ auth: { loading: false, status: "unauthenticated", isAuthenticated: false } });
     }
 
     return success;
@@ -387,18 +392,17 @@ export function scheduleBackgroundRefresh(): void {
    AUTH CHANNEL
 ========================================================= */
 AUTH_CHANNEL?.addEventListener("message", (event: MessageEvent) => {
-  if (event.data?.type === "TOKEN_REFRESHED") {
-    if (event.data.payload) {
-      setState(event.data.payload, { persist: true });
-    }
+  if (!event.data || typeof event.data !== "object") return;
+  if (event.data.type === "TOKEN_REFRESHED") {
+    const payload = event.data.payload;
+    if (!payload || typeof payload !== "object" || typeof payload.token !== "string") return;
+    if (!parseJwt(payload.token)) return;
+    setState(payload, { persist: true });
     scheduleBackgroundRefresh();
   }
-  if (event.data?.type === "LOGOUT") {
-    if (refreshTimer) {
-      clearTimeout(refreshTimer);
-      refreshTimer = null;
-    }
-    window.dispatchEvent(new CustomEvent("auth:remote-logout"));
+  if (event.data.type === "LOGOUT") {
+    cancelScheduledRefresh();
+    setState({ auth: { isAuthenticated: false, accessToken: null, user: null, loading: false, status: "unauthenticated" } }, { persist: true });
   }
 });
 

@@ -6,9 +6,12 @@ export interface User {
     [key: string]: unknown;
 }
 
+export type AuthStatus = "idle" | "refreshing" | "authenticated" | "unauthenticated";
+
 export interface AuthState {
     isAuthenticated: boolean;
     loading: boolean;
+    status: AuthStatus;
     accessToken: string | null;
     user: User | null;
     roles: string[];
