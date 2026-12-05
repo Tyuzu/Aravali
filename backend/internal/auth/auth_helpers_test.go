@@ -5,9 +5,9 @@ import (
 	"time"
 )
 
-func TestAccessTokenTTLIsLongerThanShortSession(t *testing.T) {
-	if AccessTokenTTL <= 30*time.Minute {
-		t.Fatalf("AccessTokenTTL = %s; expected a longer session window to avoid forced re-login", AccessTokenTTL)
+func TestAccessTokenTTLIsShortLived(t *testing.T) {
+	if AccessTokenTTL > 30*time.Minute {
+		t.Fatalf("AccessTokenTTL = %s; expected a 30-minute or shorter access session", AccessTokenTTL)
 	}
 }
 

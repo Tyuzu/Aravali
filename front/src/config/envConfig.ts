@@ -72,19 +72,11 @@ export function normalizeSocketBase(baseUrl: string): string {
 
 export function buildWebSocketUrl(
   baseUrl: string,
-  path: string = "",
-  token?: string | null
+  path: string = ""
 ): string {
   const normalizedBase = normalizeSocketBase(baseUrl || "");
   const safePath = path ? (path.startsWith("/") ? path : `/${path}`) : "";
-  const url = `${normalizedBase}${safePath}`;
-
-  if (!token) {
-    return url;
-  }
-
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}token=${encodeURIComponent(token)}`;
+  return `${normalizedBase}${safePath}`;
 }
 
 const WS_URL: string = getWebSocketURL();

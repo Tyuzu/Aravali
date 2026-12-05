@@ -44,6 +44,7 @@ func RefreshToken(app *infra.Deps) http.HandlerFunc {
 		if result.NewRefresh != "" {
 			setRefreshCookie(w, r, result.NewRefresh)
 		}
+		setAccessCookie(w, r, result.AccessToken)
 
 		_ = mq.PublishWithMeta(ctx, app.MQ, mqevent.TokenRefreshed, mqevent.TokenRefreshedPayload{
 			UserID:     result.UserID,

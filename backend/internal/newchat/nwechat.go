@@ -146,8 +146,8 @@ func WebSocketHandler(hub *Hub, app *infra.Deps) http.HandlerFunc {
 		var token string
 		if auth := r.Header.Get("Authorization"); auth != "" {
 			token = auth
-		} else if q := r.URL.Query().Get("token"); q != "" {
-			token = "Bearer " + q
+		} else if cookie, err := r.Cookie("token"); err == nil && cookie.Value != "" {
+			token = "Bearer " + cookie.Value
 		} else {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return

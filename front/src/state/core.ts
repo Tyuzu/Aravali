@@ -68,7 +68,7 @@ const PERSISTED_KEYS = new Set<string>([
     "unreadMessages", "unreadNotifications"
 ]);
 
-const SESSION_KEYS = new Set<string>(["token"]);
+const SESSION_KEYS = new Set<string>();
 
 const ROUTE_CACHE_KEY = "routeCache";
 const ROUTE_STATE_KEY = "routeState";
@@ -97,9 +97,11 @@ function getValueByPath(path: string, source: any = state): any {
     return path.split(".").reduce((current, part) => current?.[part], source);
 }
 
+// Access/JWT tokens are intentionally memory-only. Legacy sessionStorage/localStorage
+// copies are migrated/removed to reduce browser-script theft exposure.
 migrateLegacyToken();
 
-const initialToken = readSessionStorage("token");
+const initialToken = null;
 const initialUser = readPersistentJSON<User>("user", null);
 const initialProfile = readPersistentJSON<Record<string, any>>("userProfile", {});
 const initialRoles = normalizeRoles(readPersistentJSON("roles", []));
@@ -154,6 +156,14 @@ const rawState: AppState = {
 const state: AppState = rawState;
 
 function triggerAuthNotifications(): void {
+    // One microtask flushes all queued auth-related keys together.
+    scheduleNotify("token");
+    scheduleNotify("user");
+    scheduleNotify("username");
+    scheduleNotify("userid");
+    scheduleNotify("roles");
+    scheduleNotify("permissions");
+    scheduleNotify("isLoggedIn");
     scheduleNotify("auth");
 }
 

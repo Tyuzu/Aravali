@@ -39,6 +39,7 @@ func LogoutUser(app *infra.Deps) http.HandlerFunc {
 		}
 
 		clearRefreshCookie(w, r)
+		clearAccessCookie(w, r)
 
 		utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 			"message": "Logged out",
@@ -93,6 +94,7 @@ func LogoutAllSessions(app *infra.Deps) http.HandlerFunc {
 		}
 
 		clearRefreshCookie(w, r)
+		clearAccessCookie(w, r)
 
 		utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 			"message": "All sessions revoked",

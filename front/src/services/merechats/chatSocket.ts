@@ -305,8 +305,7 @@ export function reconcilePending(
 /* ───────────────────────────────────────── */
 
 function wsUrl(): string {
-  const token = getState("token") as string | undefined;
-  return buildWebSocketUrl(MERE_WS, "/ws/merechat", token);
+  return buildWebSocketUrl(MERE_WS, "/ws/merechat");
 }
 
 function joinChatRoom(socket: WebSocket | null, chatid: string | number | null): void {

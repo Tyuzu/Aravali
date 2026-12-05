@@ -1,4 +1,4 @@
-const SESSION_KEYS = new Set<string>(["token"]);
+const SESSION_KEYS = new Set<string>();
 const PERSISTED_KEYS = new Set<string>([
     "userProfile",
     "user",
@@ -144,14 +144,10 @@ export function readPersistentNumber(key: string, fallback = 0): number {
 }
 
 export function migrateLegacyToken(): void {
-    const sessionToken = readSessionStorage("token");
-    const localToken = readLocalStorage("token");
-    if (!sessionToken && localToken) {
-        try {
-            sessionStorage.setItem("token", localToken);
-        } catch (error) {
-            console.warn("[AUTH] Unable to migrate legacy token:", error);
-        }
+    try {
+        sessionStorage.removeItem("token");
+    } catch {
+        // Ignore.
     }
     try {
         localStorage.removeItem("token");

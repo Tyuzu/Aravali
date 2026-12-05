@@ -99,7 +99,13 @@ var upgrader = websocket.Upgrader{
 
 func HandleWebSocket(app *infra.Deps, hub *Hub) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		raw := r.URL.Query().Get("token")
+		raw := ""
+		if cookie, err := r.Cookie("token"); err == nil {
+			raw = cookie.Value
+		}
+		if raw == "" {
+			raw = middleware.ExtractBearerToken(r.Header.Get("Authorization"))
+		}
 		if raw == "" {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return

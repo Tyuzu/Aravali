@@ -21,7 +21,7 @@ func writeJSONError(w http.ResponseWriter, message string, statusCode int) {
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": message})
 }
 
-// ExtractToken tries Bearer Header -> Cookie -> Query Param
+// ExtractToken tries Bearer Header, then HttpOnly access cookie.
 func ExtractToken(r *http.Request) string {
 	// 1. Authorization Header
 	if token := ExtractBearerToken(r.Header.Get("Authorization")); token != "" {
@@ -31,11 +31,6 @@ func ExtractToken(r *http.Request) string {
 	// 2. Cookie Fallback
 	if cookie, err := r.Cookie("token"); err == nil && cookie.Value != "" {
 		return cookie.Value
-	}
-
-	// 3. Query Param (common for WebSockets or sendBeacon)
-	if token := r.URL.Query().Get("token"); token != "" {
-		return token
 	}
 
 	return ""

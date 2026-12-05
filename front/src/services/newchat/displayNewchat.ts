@@ -349,11 +349,9 @@ function disableInputs(elements: (HTMLInputElement | HTMLButtonElement | null)[]
 }
 
 function createWebSocket(chatid: string | number): WebSocket {
-  const token: string = getState("token") ?? "";
   const url = buildWebSocketUrl(
     CHAT_WS,
-    `/${encodeURIComponent(chatid)}`,
-    token
+    `/${encodeURIComponent(chatid)}`
   );
 
   return new WebSocket(url);

@@ -19,6 +19,7 @@ import (
 
 const (
 	RefreshTokenTTL = 7 * 24 * time.Hour
+	AccessTokenTTL  = 15 * time.Minute
 )
 
 var (
@@ -121,13 +122,46 @@ func isSecureCookie(r *http.Request) bool {
 	return isSecureCookieForHost("", r.Host)
 }
 
+func cookieSameSite(r *http.Request) http.SameSite {
+	if isSecureCookie(r) {
+		return http.SameSiteNoneMode
+	}
+	return http.SameSiteLaxMode
+}
+
+func setAccessCookie(w http.ResponseWriter, r *http.Request, token string) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "token",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: cookieSameSite(r),
+		Secure:   isSecureCookie(r),
+		Expires:  time.Now().Add(AccessTokenTTL),
+		MaxAge:   int(AccessTokenTTL.Seconds()),
+	})
+}
+
+func clearAccessCookie(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "token",
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   isSecureCookie(r),
+		SameSite: cookieSameSite(r),
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+	})
+}
+
 func setRefreshCookie(w http.ResponseWriter, r *http.Request, token string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "refresh_token",
 		Value:    token,
 		Path:     "/",
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: cookieSameSite(r),
 		Secure:   isSecureCookie(r),
 		Expires:  time.Now().Add(RefreshTokenTTL),
 		MaxAge:   int(RefreshTokenTTL.Seconds()),
@@ -141,7 +175,7 @@ func clearRefreshCookie(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		HttpOnly: true,
 		Secure:   isSecureCookie(r),
-		SameSite: http.SameSiteLaxMode,
+		SameSite: cookieSameSite(r),
 		Expires:  time.Unix(0, 0),
 		MaxAge:   -1,
 	})

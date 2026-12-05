@@ -64,6 +64,7 @@ func Login(app *infra.Deps) http.HandlerFunc {
 		_ = ClearRateLimitCounter(ctx, app, failKey)
 
 		setRefreshCookie(w, r, refreshToken)
+		setAccessCookie(w, r, accessToken)
 		_ = mq.PublishWithMeta(ctx, app.MQ, mqevent.UserLoggedIn, mqevent.UserLoggedInPayload{})
 
 		utils.RespondWithJSON(w, http.StatusOK, LoginResponse{
@@ -110,9 +111,9 @@ func AuthenticateAndCreateSession(ctx context.Context, app *infra.Deps, creds Lo
 	if !matched && len(user.Password) > 0 && isBcrypt(user.Password) {
 		if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(creds.Password)) == nil {
 			matched = true
-				if _, err := MigrateUserPasswordHash(ctx, app, user.UserID, user.Password); err != nil {
-					log.Printf("auth: failed to migrate password hash for userid=%s: %v", user.UserID, err)
-				}
+			if _, err := MigrateUserPasswordHash(ctx, app, user.UserID, user.Password); err != nil {
+				log.Printf("auth: failed to migrate password hash for userid=%s: %v", user.UserID, err)
+			}
 		}
 	}
 

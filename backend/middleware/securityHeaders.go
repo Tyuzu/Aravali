@@ -83,12 +83,19 @@ func SecurityHeaders(next http.Handler) http.Handler {
 		h.Set(
 			"Content-Security-Policy",
 			"default-src 'self'; "+
+				"script-src 'self' 'unsafe-inline'; "+
+				"style-src 'self' 'unsafe-inline'; "+
+				"img-src 'self' data: blob: https:; "+
+				"font-src 'self' data:; "+
+				"connect-src 'self' https: wss:; "+
+				"media-src 'self' blob: https:; "+
+				"worker-src 'self' blob:; "+
 				"object-src 'none'; "+
 				"base-uri 'self'; "+
+				"frame-src 'self'; "+
 				"frame-ancestors 'none'; "+
 				"form-action 'self'; "+
-				"media-src 'self'; "+
-				"block-all-mixed-content;",
+				"block-all-mixed-content",
 		)
 
 		h.Set("Cross-Origin-Opener-Policy", "same-origin")
