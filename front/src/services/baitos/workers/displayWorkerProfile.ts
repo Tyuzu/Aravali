@@ -58,7 +58,8 @@ export async function displayWorkerProfile(
     const aside = createElement("aside", { class: "worker-profile-aside" }) as HTMLElement;
 
     const bookingContainer = createElement("div", { class: "booking-container" }) as HTMLElement;
-    const slots = await getSlots(worker.baitoWorkerId ?? workerId);
+    const slotsResponse = await getSlots(worker.baitoWorkerId ?? workerId) as SlotsApiResponse;
+    const slots = slotsResponse.slots ?? [];
 
     // ===== HEADER =====
     const header = createElement("section", { class: "worker-profile-header card" }, [

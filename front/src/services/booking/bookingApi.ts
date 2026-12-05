@@ -76,7 +76,7 @@ export function bookingApi(
     // ----- Slots -----
     async function apiListSlots(): Promise<BookingSlot[]> {
         try {
-            const res = await apiFetch(
+            const res = await apiFetch<{ slots?: BookingSlot[] }>(
                 `/bookings/slots?entityType=${encodeURIComponent(entityType)}&entityId=${encodeURIComponent(entityId)}`
             );
             return res.slots || [];
@@ -91,7 +91,7 @@ export function bookingApi(
 
     async function apiCreateSlot(slot: BookingSlot): Promise<BookingSlot> {
         try {
-            const res = await apiFetch(`/bookings/slots`, "POST", slot);
+            const res = await apiFetch<{ slot: BookingSlot }>(`/bookings/slots`, "POST", slot);
             return res.slot;
         } catch (err) {
             if (isNetworkError(err)) {
@@ -117,7 +117,7 @@ export function bookingApi(
     // ----- Tiers -----
     async function apiListTiers(): Promise<PricingTier[]> {
         try {
-            const res = await apiFetch(
+            const res = await apiFetch<{ tiers?: PricingTier[] }>(
                 `/bookings/tiers?entityType=${encodeURIComponent(entityType)}&entityId=${encodeURIComponent(entityId)}`
             );
             return res.tiers || [];
@@ -132,7 +132,7 @@ export function bookingApi(
 
     async function apiCreateTier(tier: PricingTier): Promise<PricingTier> {
         try {
-            const res = await apiFetch(`/bookings/tiers`, "POST", tier);
+            const res = await apiFetch<{ tier: PricingTier }>(`/bookings/tiers`, "POST", tier);
             return res.tier;
         } catch (err) {
             if (isNetworkError(err)) {
@@ -158,7 +158,7 @@ export function bookingApi(
     // ----- Auto-generate slots from tier -----
     async function apiGenerateSlotsFromTier(tierId: string, startDate: string, endDate: string): Promise<BookingSlot[]> {
         try {
-            const res = await apiFetch(
+            const res = await apiFetch<{ slots?: BookingSlot[] }>(
                 `/bookings/tiers/${tierId}/generate-slots`,
                 "POST",
                 { startDate, endDate }
@@ -177,7 +177,7 @@ export function bookingApi(
     // ----- Bookings -----
     async function apiListBookings(): Promise<BookingItem[]> {
         try {
-            const res = await apiFetch(
+            const res = await apiFetch<{ bookings?: BookingItem[] }>(
                 `/bookings/bookings?entityType=${encodeURIComponent(entityType)}&entityId=${encodeURIComponent(entityId)}`
             );
             return res.bookings || [];
@@ -192,7 +192,7 @@ export function bookingApi(
 
     async function apiCreateBooking(payload: CreateBookingPayload): Promise<{ ok: boolean; reason?: string; booking?: BookingItem }> {
         try {
-            return await apiFetch(`/bookings/bookings`, "POST", payload);
+            return await apiFetch<{ ok: boolean; reason?: string; booking?: BookingItem }>(`/bookings/bookings`, "POST", payload);
         } catch (err: any) {
             if (!isNetworkError(err)) {
                 // Return server validation payload to the UI safely

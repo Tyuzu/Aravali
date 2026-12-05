@@ -1,21 +1,22 @@
 import { musicFetch, type HttpMethod } from "../../api/api.js";
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
 }
 
-export async function apiRequest<T = any>(
+export async function apiRequest<T = unknown>(
   endpoint: string,
   method: HttpMethod = "GET",
-  body: any = null
+  body: unknown = null
 ): Promise<ApiResponse<T>> {
   try {
-    const res = await musicFetch(endpoint, method, body);
+    const res = await musicFetch<ApiResponse<T>>(endpoint, method, body);
     return res || { success: false };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Network error" };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Network error";
+    return { success: false, error: message };
   }
 }
 

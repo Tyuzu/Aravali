@@ -1,4 +1,5 @@
 import { apiFetch } from "../../api/api.js";
+import type { MerchItem } from "../merch/merchUI.js";
 
 export async function getArtist(artistID: string | number) {
   return (await apiFetch(`/artists/${artistID}`, "GET"));
@@ -21,7 +22,7 @@ export async function getAlbums(artistID: string | number) {
 }
 
 export async function getMerch(artistID: string | number) {
-  return (await apiFetch(`/artists/${artistID}/merch`, "GET"));
+  return await apiFetch<{ data?: MerchItem[] }>(`/artists/${artistID}/merch`, "GET");
 }
 
 export async function getEvents(artistID: string | number) {
@@ -49,7 +50,7 @@ export async function deleteArtist(artistID: string | number) {
 }
 
 export async function getMembers(artistID: string | number) {
-  const artist = await apiFetch(`/artists/${artistID}`, "GET");
+  const artist = await apiFetch<{ members?: unknown[] }>(`/artists/${artistID}`, "GET");
   return artist?.members ?? [];
 }
 

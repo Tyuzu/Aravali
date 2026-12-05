@@ -18,7 +18,7 @@ function SafeTimestamp(dateInput?: string | number | Date): number {
 
 export async function getNotifications(): Promise<NotificationItem[]> {
   try {
-    const response = await apiFetch("/notifs", "GET");
+    const response = await apiFetch<NotificationItem[] | { notifications?: NotificationItem[]; data?: NotificationItem[] }>("/notifs", "GET");
     const rawList: NotificationItem[] = Array.isArray(response)
       ? response
       : response?.notifications || response?.data || [];

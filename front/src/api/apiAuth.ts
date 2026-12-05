@@ -154,23 +154,79 @@ async function withRefreshLock<T>(taskCallback: () => Promise<T>): Promise<T | L
 }
 
 /* =========================================================
-   WAIT FOR ANOTHER TAB
+   NORMALIZE ROLES AND PERMISSIONS
 ========================================================= */
+export function normalizeRoles(value: unknown): string[] {
+  const values = Array.isArray(value) ? value : typeof value === "string" && value.trim() ? [value] : [];
+  return [...new Set(values
+    .filter((item): item is string => typeof item === "string" && item.trim() !== "")
+    .map((item) => item.trim()))];
+}
+
+export function normalizePermissions(value: unknown): string[] {
+  return normalizeRoles(value);
+}
+
+/* =========================================================
+   EXTRACT JWT CLAIMS
+========================================================= */
+export function extractJwtClaims(token: string): {
+  userId: string;
+  username: string;
+  roles: string[];
+  permissions: string[];
+} {
+  const payload = parseJwt(token);
+  if (!payload) {
+    return { userId: "", username: "", roles: [], permissions: [] };
+  }
+
+  const userId = typeof payload.userid === "string"
+    ? payload.userid
+    : typeof payload.userID === "string"
+      ? payload.userID
+      : typeof payload.sub === "string"
+        ? payload.sub
+        : "";
+
+  return {
+    userId,
+    username: typeof payload.username === "string" ? payload.username : "",
+    roles: normalizeRoles(payload.roles ?? payload.role),
+    permissions: normalizePermissions(payload.permissions)
+  };
+}
+
+/* =========================================================
+   CANCEL SCHEDULED REFRESH
+========================================================= */
+export function cancelScheduledRefresh(): void {
+  if (refreshTimer) {
+    clearTimeout(refreshTimer);
+    refreshTimer = null;
+  }
+}
+
 function waitForTokenChange(previousToken: string | null, timeoutMs: number = REFRESH_WAIT_TIMEOUT): Promise<boolean> {
   return new Promise((resolve) => {
-    const started = Date.now();
-    const timer = setInterval(() => {
-      const currentToken = getState("token");
-      if (currentToken && currentToken !== previousToken) {
-        clearInterval(timer);
-        resolve(true);
-        return;
+    let settled = false;
+
+    const finish = (changed: boolean): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      AUTH_CHANNEL?.removeEventListener("message", onMessage);
+      resolve(changed);
+    };
+
+    const onMessage = (event: MessageEvent): void => {
+      if (event.data?.type === "TOKEN_REFRESHED") {
+        finish(getState("token") !== previousToken);
       }
-      if (Date.now() - started >= timeoutMs) {
-        clearInterval(timer);
-        resolve(false);
-      }
-    }, 100);
+    };
+
+    const timeoutId = setTimeout(() => finish(false), timeoutMs);
+    AUTH_CHANNEL?.addEventListener("message", onMessage);
   });
 }
 
@@ -205,68 +261,63 @@ export async function refreshToken(): Promise<boolean> {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10_000);
 
-        const response = await fetch(`${API_URL}/auth/refresh`, {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Refresh-Intent": "1"
-          },
-          signal: controller.signal
-        });
+        try {
+          const response = await fetch(`${API_URL}/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Refresh-Intent": "1"
+            },
+            signal: controller.signal
+          });
 
-        clearTimeout(timeoutId);
-
-        if (!response.ok) {
-          success = false;
-          return;
-        }
-
-        const data = await response.json().catch(() => null);
-        const token: string | undefined = data?.data?.token || data?.token || data?.Token;
-
-        if (!token) {
-          success = false;
-          return;
-        }
-
-        const parsed = parseJwt(token);
-        if (!parsed) {
-          success = false;
-          return;
-        }
-
-        const userId = parsed.userid || parsed.userID || parsed.userid || parsed.sub || "";
-        const roles = Array.isArray(parsed.roles || parsed.role)
-          ? ((parsed.roles || parsed.role) as string[])
-          : parsed.role
-            ? [parsed.role as string]
-            : [];
-        const permissions = Array.isArray(parsed.permissions) ? parsed.permissions : [];
-
-        const authPayload: AuthPayload = {
-          token,
-          user: userId || null,
-          userid: userId || null,
-          username: parsed.username || "",
-          roles,
-          permissions,
-          auth: {
-            isAuthenticated: true,
-            accessToken: token,
-            user: userId || null,
-            roles,
-            permissions
+          if (!response.ok) {
+            success = false;
+            return;
           }
-        };
 
-        setState({ ...authPayload }, { persist: true });
-        AUTH_CHANNEL?.postMessage({
-          type: "TOKEN_REFRESHED",
-          payload: authPayload
-        });
+          const data = await response.json().catch(() => null) as
+            | { data?: { token?: string; Token?: string }; token?: string; Token?: string }
+            | null;
+          const token = data?.data?.token || data?.data?.Token || data?.token || data?.Token;
 
-        success = true;
+          if (!token) {
+            success = false;
+            return;
+          }
+
+          const claims = extractJwtClaims(token);
+          if (!parseJwt(token)) {
+            success = false;
+            return;
+          }
+
+          const authPayload: AuthPayload = {
+            token,
+            user: claims.userId || null,
+            userid: claims.userId || null,
+            username: claims.username,
+            roles: claims.roles,
+            permissions: claims.permissions,
+            auth: {
+              isAuthenticated: true,
+              accessToken: token,
+              user: claims.userId || null,
+              roles: claims.roles,
+              permissions: claims.permissions
+            }
+          };
+
+          setState({ ...authPayload }, { persist: true });
+          AUTH_CHANNEL?.postMessage({
+            type: "TOKEN_REFRESHED",
+            payload: authPayload
+          });
+          success = true;
+        } finally {
+          clearTimeout(timeoutId);
+        }
       } catch (error: unknown) {
         if (error instanceof Error && error.name === "AbortError") {
           console.warn("[Auth] Token refresh request timed out.");
@@ -318,17 +369,18 @@ export function scheduleBackgroundRefresh(): void {
 
   const handleRefresh = async (): Promise<void> => {
     const success = await refreshToken();
-    if (!success && getState("token")) {
+    if (!success && getState("token") && document.visibilityState !== "hidden") {
       window.dispatchEvent(new CustomEvent("auth:unauthorized"));
     }
   };
 
   if (delay <= 0) {
-    handleRefresh();
+    void handleRefresh();
     return;
   }
 
-  refreshTimer = setTimeout(handleRefresh, delay);
+  const MAX_TIMER_DELAY = 2_147_000_000;
+  refreshTimer = setTimeout(handleRefresh, Math.min(delay, MAX_TIMER_DELAY));
 }
 
 /* =========================================================

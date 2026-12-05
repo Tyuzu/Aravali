@@ -16,12 +16,18 @@ import { t } from "../../i18n/i18n.js";
 import { registerUser, loginUser, logoutUser } from "./api.js";
 import LoadingSpinner from "../../components/ui/LoadingSpinner.js";
 import { navigate } from "../../routes/navigate.js";
+import {
+  extractJwtClaims,
+  normalizePermissions,
+  normalizeRoles,
+  parseJwt,
+  cancelScheduledRefresh,
+  scheduleBackgroundRefresh
+} from "../../api/apiAuth.js";
 import type {
   AuthResponseData,
-  AuthState,
   AuthUser,
   ExtractedAuthPayload,
-  JwtPayload,
   LoginPayload,
   RawUserRecord,
   SignupPayload
@@ -51,55 +57,6 @@ updateAdminState(getState("roles"));
    HELPERS
 ========================================================= */
 
-function normalizeRoles(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return [
-      ...new Set(
-        value
-          .filter((role): role is string => role !== null && role !== undefined && String(role).trim() !== "")
-          .map((role) => String(role).trim())
-      )
-    ];
-  }
-  if (typeof value === "string" && value.trim()) {
-    return [value.trim()];
-  }
-  return [];
-}
-
-function normalizePermissions(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return [
-      ...new Set(
-        value
-          .filter(
-            (permission): permission is string =>
-              permission !== null && permission !== undefined && String(permission).trim() !== ""
-          )
-          .map((permission) => String(permission).trim())
-      )
-    ];
-  }
-  if (typeof value === "string" && value.trim()) {
-    return [value.trim()];
-  }
-  return [];
-}
-
-function parseJwtPayload(token: string): JwtPayload | null {
-  try {
-    const parts = token?.split(".");
-    if (!parts || parts.length < 2) {
-      return null;
-    }
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    return JSON.parse(atob(padded)) as JwtPayload;
-  } catch {
-    return null;
-  }
-}
-
 function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): ExtractedAuthPayload {
   const data = response?.data && typeof response.data === "object" ? response.data : response;
   const token = response?.token ?? response?.Token ?? data?.token ?? data?.Token;
@@ -108,39 +65,27 @@ function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): 
     throw new Error("Invalid response format from server.");
   }
 
-  const jwt = parseJwtPayload(token) || {};
-  const userId =
-    response?.userid ??
-    response?.userid ??
-    response?.UserID ??
-    data?.userid ??
-    data?.userid ??
-    data?.UserID ??
-    jwt.userid ??
-    jwt.userID ??
-    jwt.userid ??
-    jwt.sub ??
-    "";
-
-  const username = response?.username ?? data?.username ?? jwt.username ?? fallbackUsername ?? "";
+  const jwt = parseJwt(token);
+  const claims = extractJwtClaims(token);
+  const userId = response?.userid ?? response?.UserID ?? data?.userid ?? data?.UserID ?? claims.userId;
+  const username = response?.username ?? data?.username ?? jwt?.username ?? fallbackUsername ?? "";
   const roles = normalizeRoles(
-    response?.roles ?? response?.role ?? data?.roles ?? data?.role ?? jwt.roles ?? jwt.role
+    response?.roles ?? response?.role ?? data?.roles ?? data?.role ?? claims.roles
   );
   const permissions = normalizePermissions(
-    response?.permissions ?? data?.permissions ?? jwt.permissions
+    response?.permissions ?? data?.permissions ?? claims.permissions
   );
 
-  const rawUser =
-    response?.user && typeof response.user === "object"
-      ? response.user
-      : data?.user && typeof data.user === "object"
+  const rawUser = response?.user && typeof response.user === "object"
+    ? response.user
+    : data?.user && typeof data.user === "object"
       ? data.user
       : null;
 
   const user: AuthUser = rawUser
     ? {
         ...rawUser,
-        userid: String(rawUser.id ?? rawUser.userid ?? userId),
+        userid: String(rawUser.id ?? rawUser.userid ?? rawUser.userId ?? rawUser.userID ?? userId ?? ""),
         username: String(rawUser.username ?? username)
       }
     : {
@@ -171,16 +116,9 @@ function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): 
 ========================================================= */
 
 export async function signup(payload: SignupPayload = {}): Promise<boolean> {
-  let username = payload?.username;
-  let email = payload?.email;
-  let password = payload?.password;
-
-  if (payload?.preventDefault && typeof document !== "undefined") {
-    payload.preventDefault();
-    username = (document.getElementById("signup-username") as HTMLInputElement)?.value?.trim() || "";
-    email = (document.getElementById("signup-email") as HTMLInputElement)?.value?.trim() || "";
-    password = (document.getElementById("signup-password") as HTMLInputElement)?.value || "";
-  }
+  const username = typeof payload.username === "string" ? payload.username.trim() : "";
+  const email = typeof payload.email === "string" ? payload.email.trim() : "";
+  const password = typeof payload.password === "string" ? payload.password : "";
 
   const errors = validateInputs([
     {
@@ -217,7 +155,7 @@ export async function signup(payload: SignupPayload = {}): Promise<boolean> {
   const hideSpinner = LoadingSpinner();
 
   try {
-    await registerUser(username as string, email as string, password as string);
+    await registerUser(username, email, password);
 
     Notify(t("auth.signup.success", {}, "Signup successful! You can now log in."), {
       type: "success",
@@ -226,10 +164,11 @@ export async function signup(payload: SignupPayload = {}): Promise<boolean> {
     });
     return true;
   } catch (error) {
-    const message =
-      typeof error === "string"
+    const message = error instanceof Error
+      ? error.message
+      : typeof error === "string"
         ? error
-        : (error as Error)?.message || (error as { error?: string })?.error || "Signup failed.";
+        : "Signup failed.";
     Notify(message, {
       type: "error",
       duration: 3000,
@@ -248,16 +187,8 @@ export async function signup(payload: SignupPayload = {}): Promise<boolean> {
 ========================================================= */
 
 export async function login(payload: LoginPayload = {}): Promise<boolean> {
-  let username = payload?.username;
-  let password = payload?.password;
-
-  if (payload?.preventDefault && typeof document !== "undefined") {
-    payload.preventDefault();
-    username = (document.getElementById("login-username") as HTMLInputElement)?.value?.trim() || "";
-    password = (document.getElementById("login-password") as HTMLInputElement)?.value || "";
-  }
-
-  username = typeof username === "string" ? username.trim() : "";
+  const username = typeof payload.username === "string" ? payload.username.trim() : "";
+  const password = typeof payload.password === "string" ? payload.password : "";
 
   if (!username || !password) {
     Notify(t("auth.login.requiredFields", {}, "Username and password are required."), {
@@ -271,25 +202,23 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
   const hideSpinner = LoadingSpinner();
 
   try {
-    const response = (await loginUser(username, password)) as AuthResponseData;
-
+    const response = await loginUser(username, password) as AuthResponseData;
     const authPayload = extractAuthPayload(response, username);
 
-    setState(
-      {
-        token: authPayload.token,
-        user: authPayload.user,
-        userid: authPayload.userId,
-        username: authPayload.username,
-        roles: authPayload.roles,
-        permissions: authPayload.permissions,
-        auth: authPayload.auth
-      },
-      true
-    );
+    setState({
+      token: authPayload.token,
+      user: authPayload.user,
+      userid: authPayload.userId,
+      username: authPayload.username,
+      roles: authPayload.roles,
+      permissions: authPayload.permissions,
+      auth: authPayload.auth
+    }, { persist: true });
+
+    scheduleBackgroundRefresh();
 
     try {
-      const profile = (await fetchProfile()) as RawUserRecord | null;
+      const profile = await fetchProfile() as RawUserRecord | null;
       if (profile) {
         setState({ userProfile: profile }, { persist: true });
 
@@ -305,20 +234,14 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
 
         const currentUser = getState("user") as AuthUser | null;
         if (currentUser && typeof currentUser === "object") {
-          setState(
-            {
-              user: {
-                ...currentUser,
-                ...profile,
-                userid: currentUser.userid ?? (getState("userid") as string | null),
-                username:
-                  (profile.username as string) ??
-                  currentUser.username ??
-                  (getState("username") as string)
-              }
-            },
-            true
-          );
+          setState({
+            user: {
+              ...currentUser,
+              ...profile,
+              userid: currentUser.userid ?? (getState("userid") as string | null) ?? undefined,
+              username: (profile.username as string) ?? currentUser.username ?? (getState("username") as string)
+            }
+          }, { persist: true });
         }
       }
     } catch {
@@ -330,7 +253,7 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
     }
     return true;
   } catch (error) {
-    const message = (error as Error)?.message || "Login failed.";
+    const message = error instanceof Error ? error.message : "Login failed.";
     Notify(message, {
       type: "error",
       duration: 3000,
@@ -363,7 +286,8 @@ export async function logout(): Promise<void> {
 ========================================================= */
 
 export function silentLogout(broadcast = true): void {
-  clearState();
+  cancelScheduledRefresh();
+  clearState(true);
 
   if (broadcast && typeof window !== "undefined") {
     window.dispatchEvent(
@@ -386,9 +310,7 @@ export function silentLogout(broadcast = true): void {
   if (typeof window !== "undefined") {
     queueMicrotask(async () => {
       try {
-        await navigate("/login", {
-          replace: true
-        });
+        await navigate("/login", { replace: true });
       } catch (error) {
         console.error("Logout navigation failed:", error);
       }

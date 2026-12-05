@@ -13,11 +13,12 @@ export interface RawUserRecord {
   id?: string;
   userid?: string;
   userId?: string;
+  userID?: string;
   username?: string;
   email?: string;
-  roles?: string[];
-  role?: string[];
-  permissions?: string[];
+  roles?: string | string[];
+  role?: string | string[];
+  permissions?: string | string[];
   name?: string;
   avatar?: string;
   banner?: string;
@@ -73,11 +74,9 @@ export interface SignupPayload {
   username?: string;
   email?: string;
   password?: string;
-  preventDefault?: () => void;
 }
 
 export interface LoginPayload {
   username?: string;
   password?: string;
-  preventDefault?: () => void;
 }
