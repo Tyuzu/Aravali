@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { normalizeAuth, normalizeRoles } from "./auth.ts";
+import { normalizeAuth, normalizeRoles } from "./auth.js";
 
 test("normalizeAuth preserves authenticated state and unique roles", () => {
   const auth = normalizeAuth({

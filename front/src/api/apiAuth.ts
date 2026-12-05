@@ -55,10 +55,35 @@ const AUTH_CHANNEL = typeof BroadcastChannel !== "undefined" ? new BroadcastChan
    NAVIGATION REQUEST CANCELLATION
 ========================================================= */
 export let navigationAbortController = new AbortController();
+let navigationRequestScope: AbortController | null = null;
+
+export function beginNavigationRequestScope(): AbortController {
+  if (navigationRequestScope) {
+    navigationRequestScope.abort();
+  }
+  navigationRequestScope = new AbortController();
+  return navigationRequestScope;
+}
+
+export function getNavigationRequestScope(): AbortController {
+  if (!navigationRequestScope) {
+    navigationRequestScope = beginNavigationRequestScope();
+  }
+  return navigationRequestScope;
+}
+
+export function endNavigationRequestScope(controller?: AbortController): void {
+  if (!controller || controller === navigationRequestScope) {
+    navigationRequestScope = null;
+  }
+}
 
 export function abortInflightApiRequests(): void {
   navigationAbortController.abort();
   navigationAbortController = new AbortController();
+  if (navigationRequestScope) {
+    navigationRequestScope.abort();
+  }
 }
 
 /* =========================================================

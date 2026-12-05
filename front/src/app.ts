@@ -4,7 +4,7 @@ import { profileEnvironment, setEnvironment, EnvironmentData } from "./utils/app
 import { trackError, showApplicationError } from "./utils/app/errors.js";
 import { setupPerformanceMonitoring } from "./utils/app/performance.js";
 import { setupServiceWorker } from "./utils/app/sw-register.js";
-import { navigate } from "./routes/navigate.js";
+import { navigate, prepareExternalNavigation } from "./routes/navigate.js";
 
 /* =========================================================
    UTILITIES
@@ -97,7 +97,8 @@ export function setupGlobalNavigation(): void {
 export function setupHistoryNavigation(): void {
   window.addEventListener("popstate", async () => {
     try {
-      await loadContent(getCurrentAppLocation());
+      const navigationId = prepareExternalNavigation();
+      await loadContent(getCurrentAppLocation(), navigationId);
       focusMainContent();
     } catch (error: unknown) {
       trackError(toError(error), { type: "popstate_navigation_failure" });
@@ -108,7 +109,8 @@ export function setupHistoryNavigation(): void {
     if (!event.persisted) return;
     try {
       hydrateAuthState(true);
-      await loadContent(getCurrentAppLocation());
+      const navigationId = prepareExternalNavigation();
+      await loadContent(getCurrentAppLocation(), navigationId);
       focusMainContent();
     } catch (error: unknown) {
       trackError(toError(error), { type: "pageshow_navigation_failure" });
@@ -210,9 +212,17 @@ window.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => 
 });
 
 /* =========================================================
-   INITIAL APPLICATION STARTUP
+   IDEMPOTENT STARTUP WRAPPER
 ========================================================= */
+let applicationStartupPromise: Promise<void> | null = null;
+
 async function startApplication(): Promise<void> {
+  if (applicationStartupPromise) return applicationStartupPromise;
+  applicationStartupPromise = initializeApplication();
+  return applicationStartupPromise;
+}
+
+async function initializeApplication(): Promise<void> {
   try {
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
@@ -231,7 +241,8 @@ async function startApplication(): Promise<void> {
     setupHistoryNavigation();
 
     const initialLocation = getCurrentAppLocation();
-    await loadContent(initialLocation || "/");
+    const navigationId = prepareExternalNavigation();
+    await loadContent(initialLocation || "/", navigationId);
 
     if (!navigator.onLine) {
       toggleOfflineBanner(true);
@@ -247,6 +258,7 @@ async function startApplication(): Promise<void> {
       setTimeout(initDeferredTasks, 200);
     }
   } catch (error) {
+    applicationStartupPromise = null;
     trackError(toError(error), { type: "init_failure" });
     showApplicationError();
   }

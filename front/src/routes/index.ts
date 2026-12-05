@@ -2,7 +2,7 @@ import { createheader } from "../components/layout/header.js";
 import { createNav, highlightActiveNav } from "../components/layout/navigation.js";
 import { Footer } from "../components/layout/footer.js";
 import LoadingSpinner from "../components/ui/LoadingSpinner.js";
-import { render } from "./router.js";
+import { render } from "./routerV2.js";
 import { getState, setState, restoreScroll, subscribe } from "../state/state.js";
 import { track } from "../services/activity/metrics.js";
 import { startPerfMonitoring } from "../services/activity/perfMonitor.js";
@@ -12,7 +12,9 @@ import {
     parseAppLocation,
     toBrowserTarget,
     navigate,
-    registerContentLoader
+    registerContentLoader,
+    isCurrentNavigation,
+    getNavigationGeneration
 } from "./navigate.js";
 
 /* Re-export navigation utilities for external modules */
@@ -199,6 +201,7 @@ function renderSkeleton(): string {
 
 export async function loadContent(
     rawLocation: string = getCurrentAppLocation(),
+    navigationId: number = getNavigationGeneration(),
     { redirectDepth = 0 }: { redirectDepth?: number } = {}
 ): Promise<unknown> {
     const { main } = getElements();
@@ -215,14 +218,12 @@ export async function loadContent(
         main.classList.add("is-transitioning");
         main.innerHTML = renderSkeleton();
 
-        await new Promise((resolve) => {
-            requestAnimationFrame(() => {
-                window.setTimeout(resolve, 80);
-            });
-        });
-
         const parsed = parseAppLocation(rawLocation);
         const result = await render(parsed.fullPath, main);
+
+        if (!isCurrentNavigation(navigationId)) {
+            return result;
+        }
 
         /* --- ROUTER REDIRECT HANDLING --- */
         const routeResult = result as RouteRedirectResult;
@@ -239,7 +240,7 @@ export async function loadContent(
                 to: routeResult.redirect
             });
 
-            return loadContent(getCurrentAppLocation(), {
+            return loadContent(getCurrentAppLocation(), navigationId, {
                 redirectDepth: redirectDepth + 1
             });
         }
@@ -269,7 +270,7 @@ export async function loadContent(
 }
 
 // Register loader with navigate module to avoid circular dependency
-registerContentLoader((location) => loadContent(location));
+registerContentLoader((location, navigationId) => loadContent(location, navigationId));
 
 /* =========================================================
    INITIAL RENDER API

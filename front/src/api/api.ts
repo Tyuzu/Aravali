@@ -13,7 +13,8 @@ import Notify from "../components/ui/Notify.js";
 import {
   isTokenNearExpiry,
   refreshToken,
-  navigationAbortController
+  navigationAbortController,
+  getNavigationRequestScope
 } from "./apiAuth.js";
 
 /* =========================================================
@@ -50,7 +51,12 @@ async function apixFetch<T = any>(
       }
     }
 
-    const signal = options.signal || navigationAbortController.signal;
+    const routeSignal = getNavigationRequestScope().signal;
+    const signal = options.signal
+      ? options.signal
+      : typeof AbortSignal.any === "function"
+        ? AbortSignal.any([routeSignal, navigationAbortController.signal])
+        : routeSignal;
     const fetchOptions: RequestInit & { headers: Record<string, string> } = {
       method,
       credentials: options.credentials ?? "include",
