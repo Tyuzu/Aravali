@@ -85,7 +85,7 @@ const stateListenerRegistry = createListenerRegistry<AppState>(
         if (key === ROUTE_STATE_KEY) {
             return routeState;
         }
-        return currentState[key];
+        return (state as unknown as Record<string, unknown>)[key];
     }
 );
 const scheduleNotify = stateListenerRegistry.scheduleNotify;
@@ -119,6 +119,16 @@ const initialAuth = normalizeAuth({
 
 const rawState: AppState = {
     auth: initialAuth,
+    ui: { isLoading: false, hasUnsavedChanges: false },
+    route: {
+        lastPath: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/",
+        currentRoute: null
+    },
+    profile: initialProfile && typeof initialProfile === "object" ? initialProfile : {},
+    notifications: {
+        unreadMessages: initialUnreadMessages,
+        unreadNotifications: initialUnreadNotifications
+    },
     userProfile: initialProfile && typeof initialProfile === "object" ? initialProfile : {},
     socket: null,
     environment: {},
@@ -132,17 +142,18 @@ const rawState: AppState = {
     unreadMessages: initialUnreadMessages,
     unreadNotifications: initialUnreadNotifications,
     favFarms: Array.isArray(initialFavFarms) ? initialFavFarms : [],
-    isLoggedIn: Boolean(initialAuth.isAuthenticated || initialUser?.id || initialUser?.userid)
+    isLoggedIn: Boolean(initialAuth.isAuthenticated || initialUser?.id || initialUser?.userid),
+    token: initialToken || null,
+    user: initialUser || null,
+    username: initialUser?.username || initialUser?.name || "",
+    userid: initialUser?.userid || initialUser?.id || null,
+    roles: initialRoles,
+    permissions: initialPermissions
 };
 
+const state: AppState = rawState;
+
 function triggerAuthNotifications(): void {
-    scheduleNotify("token");
-    scheduleNotify("user");
-    scheduleNotify("username");
-    scheduleNotify("userid");
-    scheduleNotify("roles");
-    scheduleNotify("permissions");
-    scheduleNotify("isLoggedIn");
     scheduleNotify("auth");
 }
 
@@ -231,137 +242,6 @@ function setAuthAlias(key: string, value: any): void {
     }
 }
 
-const proxyCache = new WeakMap<object, Map<string, any>>();
-
-function getCachedProxy<T extends object>(target: T, path: string[]): T {
-    let pathMap = proxyCache.get(target);
-    if (!pathMap) {
-        pathMap = new Map();
-        proxyCache.set(target, pathMap);
-    }
-    const pathKey = path.join(".");
-    const existing = pathMap.get(pathKey);
-    if (existing) {
-        return existing;
-    }
-    const proxy = createReactiveObject(target, path);
-    pathMap.set(pathKey, proxy);
-    return proxy;
-}
-
-function isObjectLike(value: any): boolean {
-    return (value !== null && typeof value === "object");
-}
-
-function shouldProxy(value: any): boolean {
-    return (isObjectLike(value) && !(value instanceof Map) && !(value instanceof Set) && !(value instanceof Date) && !(value instanceof RegExp));
-}
-
-function createReactiveObject<T extends object>(obj: T, path: string[] = []): T {
-    if (!shouldProxy(obj)) {
-        return obj;
-    }
-
-    return new Proxy(obj, {
-        get(target, prop, receiver) {
-            const key = String(prop);
-
-            if (path.length === 0 && AUTH_ALIAS_KEYS.has(key)) {
-                return getAuthAlias(rawState, key);
-            }
-
-            const value = Reflect.get(target, prop, receiver);
-
-            if (shouldProxy(value as any)) {
-                return getCachedProxy(value as any, path.concat(String(prop)));
-            }
-
-            return value;
-        },
-        set(target, prop, value, receiver) {
-            const key = String(prop);
-            if (path.length === 0 && AUTH_ALIAS_KEYS.has(key)) {
-                setAuthAlias(key, value);
-                return true;
-            }
-            if (path.length === 0 && key === "auth") {
-                const previous = (target as any).auth;
-                (target as any).auth = normalizeAuth(value, previous);
-                triggerAuthNotifications();
-                return true;
-            }
-            if (path.length === 0 && key === "isLoading") {
-                const changed = (target as any)[key] !== Boolean(value);
-                if (!changed) {
-                    return true;
-                }
-                Reflect.set(target, prop, Boolean(value), receiver);
-                (target as any).auth = normalizeAuth({
-                    ...(target as any).auth,
-                    loading: Boolean(value)
-                }, (target as any).auth);
-                scheduleNotify("isLoading");
-                scheduleNotify("auth");
-                return true;
-            }
-            const oldValue = Reflect.get(target, prop, receiver);
-            if (Object.is(oldValue, value)) {
-                return true;
-            }
-            const result = Reflect.set(target, prop, value, receiver);
-            if (!result) {
-                return false;
-            }
-            const fullPath = path.concat(key).join(".");
-            scheduleNotify(fullPath);
-            if (path.length > 0) {
-                scheduleNotify(path[0]);
-            }
-            if (path[0] === "auth") {
-                if (path[1] === "user") {
-                    scheduleNotify("user");
-                    scheduleNotify("username");
-                    scheduleNotify("userid");
-                    scheduleNotify("isLoggedIn");
-                }
-                if (path[1] === "accessToken") {
-                    scheduleNotify("token");
-                    scheduleNotify("isLoggedIn");
-                }
-                if (path[1] === "roles") {
-                    scheduleNotify("roles");
-                }
-                if (path[1] === "permissions") {
-                    scheduleNotify("permissions");
-                }
-            }
-            return true;
-        },
-        deleteProperty(target, prop) {
-            const key = String(prop);
-            if (path.length === 0 && AUTH_ALIAS_KEYS.has(key)) {
-                setAuthAlias(key, null);
-                return true;
-            }
-            if (!Object.prototype.hasOwnProperty.call(target, prop)) {
-                return true;
-            }
-            const deleted = Reflect.deleteProperty(target, prop);
-            if (!deleted) {
-                return false;
-            }
-            const fullPath = path.concat(key).join(".");
-            scheduleNotify(fullPath);
-            if (path.length > 0) {
-                scheduleNotify(path[0]);
-            }
-            return true;
-        }
-    });
-}
-
-const state = getCachedProxy(rawState, []) as AppState;
-
 function getStateValue(key: string): any {
     if (AUTH_ALIAS_KEYS.has(key)) {
         return getAuthAlias(rawState, key);
@@ -372,7 +252,7 @@ function getStateValue(key: string): any {
     if (key === ROUTE_STATE_KEY) {
         return routeState;
     }
-    return state[key];
+    return (state as unknown as Record<string, unknown>)[key];
 }
 
 function persistStateKey(key: string, value: any): void {
@@ -489,6 +369,7 @@ function setState(keyOrObject: string | Record<string, unknown>, valueOrOptions:
             continue;
         }
         (state as unknown as Record<string, unknown>)[key] = value;
+        scheduleNotify(key);
         if (persist && PERSISTED_KEYS.has(key)) {
             persistStateKey(key, value);
         }

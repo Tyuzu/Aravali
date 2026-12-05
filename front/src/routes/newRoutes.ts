@@ -31,7 +31,20 @@ import { toolsRoutes } from "./modules/tools.js";
    TYPES & INTERFACES
 ========================================================= */
 
-export type MiddlewareFn = (context: any) => Promise<boolean | string | void> | boolean | string | void;
+export type GuardResult = true | false | string;
+export type MiddlewareFn = (context: RouteContext) => Promise<GuardResult> | GuardResult;
+export type BeforeEnterFn = (context: RouteContext) => Promise<GuardResult> | GuardResult;
+export type LifecycleFn = (context: RouteContext) => Promise<void> | void;
+
+export interface RouteContext {
+  path: string;
+  search: string;
+  query: Record<string, string>;
+  fullPath: string;
+  params: Record<string, string | undefined>;
+  route: Route;
+  signal: AbortSignal;
+}
 
 export interface RouteMeta {
   title?: string;
@@ -52,8 +65,10 @@ export interface Route {
   functionName?: string;
   meta?: RouteMeta;
   middleware?: MiddlewareFn[];
-  beforeEnter?: (context: any) => Promise<boolean | string | void> | boolean | string | void;
-  afterEnter?: (context: any) => Promise<void> | void;
+  beforeEnter?: BeforeEnterFn;
+  afterEnter?: LifecycleFn;
+  beforeLeave?: BeforeEnterFn;
+  afterLeave?: LifecycleFn;
 }
 
 /* =========================================================

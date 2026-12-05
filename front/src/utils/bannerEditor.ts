@@ -1,7 +1,7 @@
 import Modal from "../components/ui/Modal.js";
 import { createElement } from "../components/createElement.js";
 import Notify from "../components/ui/Notify.js";
-import { apixFetch } from "../api/api.js";
+import { apiFetch } from "../api/api.js";
 import { FILEDROP_URL, API_URL } from "../state/state.js";
 import { resolveImagePath, PictureType } from "./imagePaths.js";
 import { SRC_URL } from "../state/state.js";
@@ -393,7 +393,7 @@ export async function uploadImage({
         if (!endpoint || tried.includes(endpoint)) continue;
         tried.push(endpoint);
         try {
-            return await apixFetch(endpoint, "POST", formData, { headers: {} });
+            return await apiFetch(endpoint, "POST", formData, { headers: {} });
         } catch (err) {
             // Try next candidate
             console.warn(`[uploadImage] attempt to ${endpoint} failed:`, err);

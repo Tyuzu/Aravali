@@ -17,16 +17,22 @@ export interface RouteContext {
   route: Route;
   signal: AbortSignal;
 }
-export type MiddlewareFn = (context: RouteContext) => Promise<boolean | string | void> | boolean | string | void;
-export type HookFn = MiddlewareFn;
+export type MiddlewareFn = (context: RouteContext) => Promise<GuardResult> | GuardResult;
+export type GuardResult = true | false | string;
+export type HookResult = GuardResult;
+export type LifecycleFn = (context: RouteContext) => Promise<void> | void;
+export type BeforeEnterFn = (context: RouteContext) => Promise<HookResult> | HookResult;
 export type RenderFunction = (auth: boolean, ...args: any[]) => Promise<void> | void;
 export interface Route {
   path: string;
   component: () => Promise<Record<string, any>>;
   functionName?: string;
+  meta?: Record<string, unknown>;
   middleware?: MiddlewareFn[];
-  beforeEnter?: HookFn;
-  afterEnter?: HookFn;
+  beforeEnter?: BeforeEnterFn;
+  afterEnter?: LifecycleFn;
+  beforeLeave?: BeforeEnterFn;
+  afterLeave?: LifecycleFn;
 }
 export interface CompiledRoute { route: Route; regex: RegExp; paramNames: string[]; cacheKey: string }
 export type MiddlewareResult = { type: "abort" } | { type: "redirect"; target: string } | { type: "allow" };
@@ -41,12 +47,20 @@ interface CachedRender {
   render: (auth: boolean, params: RouteParams, container: HTMLElement, context: RouteContext) => Promise<void> | void;
   lastUsed: number;
 }
+interface CachedModule {
+  module: Record<string, any>;
+  lastUsed: number;
+}
 
 const CACHE_LIMIT = 24;
 const MIDDLEWARE_TIMEOUT_MS = 5000;
 const routeCache = getState("routeCache") instanceof Map
   ? getState("routeCache") as Map<string, CachedRender>
   : new Map<string, CachedRender>();
+const moduleCache = new Map<string, CachedModule>();
+const routeMetaCache = new Map<string, Record<string, unknown>>();
+let previousRoute: Route | null = null;
+let activeRenderGeneration = 0;
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -119,6 +133,19 @@ function invokeRender(renderFn: RenderFunction, auth: boolean, params: RoutePara
     : renderFn(auth, container, context);
 }
 
+function getRouteIdentity(route: Route, params: RouteParams, pathname: string): string {
+  const parameterized = Object.entries(params).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `${key}=${encodeURIComponent(value || "")}`).join("&");
+  return parameterized ? `${route.path}?${parameterized}` : `${route.path}|${pathname}`;
+}
+
+function getCachedRouteMeta(route: Route): Record<string, unknown> {
+  const cached = routeMetaCache.get(route.path);
+  if (cached) return cached;
+  const meta = route.meta ? { ...route.meta } : {};
+  routeMetaCache.set(route.path, meta);
+  return meta;
+}
+
 async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   let timer: number | undefined;
   try {
@@ -135,7 +162,7 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
 
 async function runMiddleware(route: Route, context: RouteContext): Promise<MiddlewareResult> {
   for (const middleware of route.middleware || []) {
-    let result: boolean | string | void;
+    let result: GuardResult;
     try {
       result = await withTimeout(Promise.resolve(middleware(context)), MIDDLEWARE_TIMEOUT_MS, `Middleware for '${route.path}'`);
     } catch (error) {
@@ -175,18 +202,27 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
     query: parseQuery(location.search),
     fullPath: location.fullPath,
     params: matched.params,
-    route: matched.route,
+    route: { ...matched.route, meta: getCachedRouteMeta(matched.route) },
     signal: getCurrentNavigationSignal()
   };
 
+  if (previousRoute && previousRoute !== matched.route) {
+    if (typeof previousRoute.beforeLeave === "function") {
+      const leaveResult = await previousRoute.beforeLeave(context);
+      if (leaveResult === false) return { status: "aborted", path: location.path };
+      if (typeof leaveResult === "string") return { status: "redirect", redirect: leaveResult };
+    }
+  }
+
+  const renderGeneration = ++activeRenderGeneration;
   const middlewareResult = await runMiddleware(matched.route, context);
-  if (context.signal.aborted) return { status: "aborted", path: location.path };
+  if (context.signal.aborted || renderGeneration !== activeRenderGeneration) return { status: "aborted", path: location.path };
   if (middlewareResult.type === "abort") return { status: "aborted", path: location.path };
   if (middlewareResult.type === "redirect") return { status: "redirect", redirect: middlewareResult.target };
 
   if (typeof matched.route.beforeEnter === "function") {
     const hookResult = await matched.route.beforeEnter(context);
-    if (context.signal.aborted) return { status: "aborted", path: location.path };
+    if (context.signal.aborted || renderGeneration !== activeRenderGeneration) return { status: "aborted", path: location.path };
     if (hookResult === false) return { status: "aborted", path: location.path };
     if (typeof hookResult === "string") return { status: "redirect", redirect: hookResult };
   }
@@ -198,19 +234,28 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
   const auth = Boolean(state.auth?.isAuthenticated || state.auth?.accessToken || state.token);
 
   try {
-    let cached = routeCache.get(matched.route.path);
+    const cacheKey = getRouteIdentity(matched.route, matched.params, location.path);
+    let cached = routeCache.get(cacheKey);
     if (cached) {
       cached.lastUsed = Date.now();
       await cached.render(auth, matched.params, staging, context);
     } else {
-      const module = await matched.route.component();
+      let cachedModule = moduleCache.get(matched.route.path);
+      let module: Record<string, any>;
+      if (cachedModule) {
+        cachedModule.lastUsed = Date.now();
+        module = cachedModule.module;
+      } else {
+        module = await matched.route.component();
+        moduleCache.set(matched.route.path, { module, lastUsed: Date.now() });
+      }
       const exportName = matched.route.functionName || "default";
       const renderFn: RenderFunction = module[exportName] || module.default;
       if (typeof renderFn !== "function") {
         throw new RouterError("MODULE_LOAD", `Export '${exportName}' not found in component module.`);
       }
       await invokeRender(renderFn, auth, matched.params, staging, context);
-      routeCache.set(matched.route.path, {
+      routeCache.set(cacheKey, {
         render: (freshAuth, freshParams, container, freshContext) =>
           invokeRender(renderFn, freshAuth, freshParams, container, freshContext),
         lastUsed: Date.now()
@@ -218,8 +263,15 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
       trimRouteCache();
     }
 
-    if (context.signal.aborted) return { status: "aborted", path: location.path };
+    if (context.signal.aborted || renderGeneration !== activeRenderGeneration) {
+      return { status: "aborted", path: location.path };
+    }
     contentContainer.replaceChildren(...Array.from(staging.childNodes));
+
+    if (previousRoute && previousRoute !== matched.route && typeof previousRoute.afterLeave === "function") {
+      await previousRoute.afterLeave(context);
+    }
+    previousRoute = matched.route;
 
     track("route_render_time", { path: location.path, duration_ms: Math.round(performance.now() - startTime) });
     if (typeof matched.route.afterEnter === "function") await matched.route.afterEnter(context);
