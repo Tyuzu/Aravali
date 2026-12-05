@@ -38,7 +38,7 @@ export async function handleUpdateProfile(form: HTMLFormElement): Promise<void> 
     }
 
     const mergedProfile = { ...currentProfile, ...updatedProfile };
-    setState({ userProfile: mergedProfile }, true);
+    setState({ userProfile: mergedProfile }, { persist: true });
 
     Notify("Profile updated successfully.", { type: "success", duration: 3000, dismissible: true });
     navigate("/profile");

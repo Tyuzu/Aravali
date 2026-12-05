@@ -4,7 +4,7 @@ export function syncUnreadNotificationState(count: number | string): void {
   const numericCount = Number(count);
   const nextCount = Math.max(0, Number.isFinite(numericCount) ? numericCount : 0);
 
-  setState("unreadNotifications", nextCount, true);
+  setState("unreadNotifications", nextCount, { persist: true });
 }
 
 export function decrementUnreadNotificationState(): void {

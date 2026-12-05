@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { normalizeAuth, normalizeRoles } from "./auth.js";
+import { normalizeAuth, normalizePermissions, normalizeRoles } from "./auth.js";
 
 test("normalizeAuth preserves authenticated state and unique roles", () => {
   const auth = normalizeAuth({
@@ -18,4 +18,11 @@ test("normalizeAuth preserves authenticated state and unique roles", () => {
 test("normalizeRoles filters empty and duplicate values", () => {
   assert.deepEqual(normalizeRoles(["a", "", null, "a", undefined]), ["a"]);
   assert.deepEqual(normalizeRoles(null), []);
+  assert.deepEqual(normalizeRoles(" admin "), ["admin"]);
+});
+
+test("normalizePermissions trims and deduplicates values", () => {
+  assert.deepEqual(normalizePermissions(["read", " read ", "write", null]), ["read", "write"]);
+  assert.deepEqual(normalizePermissions("publish"), ["publish"]);
+  assert.deepEqual(normalizePermissions(undefined), []);
 });

@@ -14,6 +14,9 @@ export const routeState = new Map<any, any>();
 const scrollPositions = new Map<any, { top: number; left: number }>();
 
 export function readSessionStorage(key: string): string | null {
+    if (!isBrowserStorageAvailable()) {
+        return null;
+    }
     try {
         return sessionStorage.getItem(key);
     } catch {
@@ -22,6 +25,9 @@ export function readSessionStorage(key: string): string | null {
 }
 
 export function readLocalStorage(key: string): string | null {
+    if (!isBrowserStorageAvailable()) {
+        return null;
+    }
     try {
         return localStorage.getItem(key);
     } catch {
@@ -200,6 +206,18 @@ export function restoreScroll(container: HTMLElement | null, location: any): voi
         container.scrollTop = 0;
         window.scrollTo(0, 0);
     }
+}
+
+export function isBrowserStorageAvailable(): boolean {
+    return typeof window !== "undefined" && typeof sessionStorage !== "undefined" && typeof localStorage !== "undefined";
+}
+
+export function addStorageChangeListener(listener: (event: StorageEvent) => void): () => void {
+    if (typeof window === "undefined") {
+        return () => undefined;
+    }
+    window.addEventListener("storage", listener);
+    return () => window.removeEventListener("storage", listener);
 }
 
 export { PERSISTED_KEYS, SESSION_KEYS };

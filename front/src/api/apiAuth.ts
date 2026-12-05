@@ -260,7 +260,7 @@ export async function refreshToken(): Promise<boolean> {
           }
         };
 
-        setState(authPayload, true);
+        setState({ ...authPayload }, { persist: true });
         AUTH_CHANNEL?.postMessage({
           type: "TOKEN_REFRESHED",
           payload: authPayload
@@ -337,7 +337,7 @@ export function scheduleBackgroundRefresh(): void {
 AUTH_CHANNEL?.addEventListener("message", (event: MessageEvent) => {
   if (event.data?.type === "TOKEN_REFRESHED") {
     if (event.data.payload) {
-      setState(event.data.payload, true);
+      setState(event.data.payload, { persist: true });
     }
     scheduleBackgroundRefresh();
   }

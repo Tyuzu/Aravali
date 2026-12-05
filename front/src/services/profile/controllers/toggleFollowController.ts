@@ -48,7 +48,7 @@ export async function toggleAction({ entityId, entityType = 'user', button, apiP
     if (entityType === 'user') {
       const updatedProfile = await fetchProfile();
       if (updatedProfile) {
-        setState({ userProfile: updatedProfile }, true);
+        setState({ userProfile: updatedProfile }, { persist: true });
       }
     }
 

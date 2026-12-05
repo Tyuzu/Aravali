@@ -291,16 +291,16 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
     try {
       const profile = (await fetchProfile()) as RawUserRecord | null;
       if (profile) {
-        setState({ userProfile: profile }, true);
+        setState({ userProfile: profile }, { persist: true });
 
         const profileRoles = normalizeRoles(profile.roles ?? profile.role);
         const profilePermissions = normalizePermissions(profile.permissions);
 
         if (profileRoles.length > 0) {
-          setState({ roles: profileRoles }, true);
+          setState({ roles: profileRoles }, { persist: true });
         }
         if (profilePermissions.length > 0) {
-          setState({ permissions: profilePermissions }, true);
+          setState({ permissions: profilePermissions }, { persist: true });
         }
 
         const currentUser = getState("user") as AuthUser | null;

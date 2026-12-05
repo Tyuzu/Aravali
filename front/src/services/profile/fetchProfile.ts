@@ -56,7 +56,7 @@ async function fetchProfile(): Promise<UserProfile | null> {
   const token = getAccessToken();
 
   if (!token) {
-    setState({ userProfile: null }, true);
+    setState({ userProfile: null }, { persist: true });
     return null;
   }
 
@@ -64,12 +64,12 @@ async function fetchProfile(): Promise<UserProfile | null> {
     const profile = await fetchMyProfile();
 
     if (!profile) {
-      setState({ userProfile: null }, true);
+      setState({ userProfile: null }, { persist: true });
       notifyError("Failed to load profile.");
       return null;
     }
 
-    setState({ userProfile: profile }, true);
+    setState({ userProfile: profile }, { persist: true });
     return profile;
   } catch (error) {
     const err = error as Error;
@@ -78,7 +78,7 @@ async function fetchProfile(): Promise<UserProfile | null> {
     }
 
     console.error("Error fetching authenticated profile:", error);
-    setState({ userProfile: null }, true);
+    setState({ userProfile: null }, { persist: true });
     notifyError("An unexpected error occurred while fetching your profile.");
     return null;
   }

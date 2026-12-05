@@ -1,4 +1,13 @@
-﻿export type { User, AuthState, AppState, StateListener } from "./types";
+﻿export type {
+    User,
+    AuthState,
+    AppState,
+    StateListener,
+    StateKey,
+    SetStateOptions,
+    SubscribeOptions,
+    Unsubscribe
+} from "./types";
 export {
     MAIN_URL,
     EMBED_URL,
@@ -21,6 +30,8 @@ export {
     clearState,
     subscribe,
     unsubscribe,
+    subscribeDeep,
+    unsubscribeDeep,
     clearAllListeners,
     getRouteCache,
     getRouteStateMap,
@@ -29,6 +40,5 @@ export {
     deleteRouteState,
     clearRouteState,
     saveScroll,
-    restoreScroll,
-    state
+    restoreScroll
 } from "./core";

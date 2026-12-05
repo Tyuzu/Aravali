@@ -1,4 +1,4 @@
-import type { AppState, StateListener } from "./types";
+import type { AppState, StateListener, SubscribeOptions } from "./types";
 
 export function createListenerRegistry<State extends AppState>(
   getState: () => State,
@@ -88,7 +88,7 @@ export function createListenerRegistry<State extends AppState>(
     });
   }
 
-  function subscribe(key: string, fn: StateListener): () => void {
+  function subscribe(key: string, fn: StateListener, options: SubscribeOptions = {}): () => void {
     if (typeof fn !== "function") {
       throw new TypeError("State subscriber must be a function.");
     }
@@ -99,7 +99,11 @@ export function createListenerRegistry<State extends AppState>(
     }
 
     if (String(key).includes(".")) {
-      return subscribeDeep(String(key), fn);
+      const unsubscribeDeep = subscribeDeep(String(key), fn);
+      if (options.immediate) {
+        fn(getValueByPath(String(key), getState()), getState());
+      }
+      return unsubscribeDeep;
     }
 
     if (!listeners.has(key)) {
@@ -107,6 +111,10 @@ export function createListenerRegistry<State extends AppState>(
     }
 
     listeners.get(key)!.add(fn);
+    if (options.immediate) {
+      const currentState = getState();
+      fn(getStateValue(key, currentState), currentState);
+    }
     return () => unsubscribe(key, fn);
   }
 

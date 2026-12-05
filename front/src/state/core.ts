@@ -1,5 +1,5 @@
 import { apiConfig } from "../config/envConfig.js";
-import type { AppState, AuthState, StateListener, User } from "./types";
+import type { AppState, AuthState, SetStateOptions, StateListener, SubscribeOptions, User } from "./types";
 import {
     AUTH_ALIAS_KEYS,
     getAuthAlias,
@@ -11,6 +11,7 @@ import {
 } from "./auth";
 import { createListenerRegistry } from "./listeners";
 import {
+    addStorageChangeListener,
     clearRouteState,
     deleteRouteState,
     getRouteCache,
@@ -95,6 +96,8 @@ function getValueByPath(path: string, source: any = state): any {
     }
     return path.split(".").reduce((current, part) => current?.[part], source);
 }
+
+migrateLegacyToken();
 
 const initialToken = readSessionStorage("token");
 const initialUser = readPersistentJSON<User>("user", null);
@@ -409,11 +412,21 @@ function setAuthState(value: Partial<AuthState>, persist = false): void {
     }
 }
 
-function setState(keyOrObject: string | Record<string, any>, persistOrValue: boolean | any = false, maybeValue: any = undefined): void {
-    const updates: Record<string, any> = typeof keyOrObject === "object" && keyOrObject !== null ? keyOrObject : {
-        [keyOrObject as string]: persistOrValue
-    };
-    const persist = typeof keyOrObject === "object" && keyOrObject !== null ? Boolean(persistOrValue) : Boolean(maybeValue);
+function setState(key: string, value: unknown, options?: SetStateOptions | boolean): void;
+function setState(updates: Record<string, unknown>, options?: SetStateOptions | boolean): void;
+function setState(keyOrObject: string | Record<string, unknown>, valueOrOptions: unknown | SetStateOptions | boolean = {}, maybeOptions: SetStateOptions | boolean = {}): void {
+    const singleKey = typeof keyOrObject === "string";
+    const updates: Record<string, unknown> = singleKey
+        ? { [keyOrObject]: valueOrOptions }
+        : keyOrObject;
+
+    const options = singleKey
+        ? (typeof maybeOptions === "boolean" ? { persist: Boolean(maybeOptions) } : maybeOptions)
+        : (typeof valueOrOptions === "boolean"
+            ? { persist: Boolean(valueOrOptions) }
+            : (valueOrOptions as SetStateOptions | undefined) ?? {});
+    const persist = options.persist === true;
+    const broadcast = options.broadcast !== false;
 
     const authUpdates: Partial<AuthState> = {};
     let hasAuthUpdate = false;
@@ -429,10 +442,12 @@ function setState(keyOrObject: string | Record<string, any>, persistOrValue: boo
             hasAuthUpdate = true;
             switch (key) {
                 case "token":
-                    authUpdates.accessToken = value || null;
+                    authUpdates.accessToken = typeof value === "string" ? value : null;
                     break;
                 case "user":
-                    authUpdates.user = value || null;
+                    authUpdates.user = value && typeof value === "object" && !Array.isArray(value)
+                        ? value as User
+                        : null;
                     break;
                 case "isLoggedIn":
                     if (!value) {
@@ -449,38 +464,20 @@ function setState(keyOrObject: string | Record<string, any>, persistOrValue: boo
                 case "permissions":
                     authUpdates.permissions = normalizePermissions(value);
                     break;
-                case "username":
-                    if (authUpdates.user === undefined) {
-                        authUpdates.user = getAuthAlias(rawState, "user");
-                    }
-                    if (authUpdates.user && typeof authUpdates.user === "object" && !Array.isArray(authUpdates.user)) {
-                        authUpdates.user = {
-                            ...authUpdates.user,
-                            username: value ?? ""
-                        };
-                    } else {
-                        authUpdates.user = {
-                            username: value ?? ""
-                        };
-                    }
+                case "username": {
+                    const currentUser = getAuthAlias(rawState, "user");
+                    authUpdates.user = currentUser && typeof currentUser === "object"
+                        ? { ...currentUser, username: value == null ? "" : String(value) }
+                        : { username: value == null ? "" : String(value) };
                     break;
-                case "userid":
-                    if (authUpdates.user === undefined) {
-                        authUpdates.user = getAuthAlias(rawState, "user");
-                    }
-                    if (authUpdates.user && typeof authUpdates.user === "object" && !Array.isArray(authUpdates.user)) {
-                        authUpdates.user = {
-                            ...authUpdates.user,
-                            userid: value ?? null
-                        };
-                    } else {
-                        authUpdates.user = {
-                            userid: value ?? null
-                        };
-                    }
+                }
+                case "userid": {
+                    const currentUser = getAuthAlias(rawState, "user");
+                    authUpdates.user = currentUser && typeof currentUser === "object"
+                        ? { ...currentUser, userid: value as string | number | null }
+                        : { userid: value as string | number | null };
                     break;
-                default:
-                    break;
+                }
             }
             continue;
         }
@@ -491,7 +488,7 @@ function setState(keyOrObject: string | Record<string, any>, persistOrValue: boo
             }
             continue;
         }
-        state[key] = value;
+        (state as unknown as Record<string, unknown>)[key] = value;
         if (persist && PERSISTED_KEYS.has(key)) {
             persistStateKey(key, value);
         }
@@ -499,6 +496,9 @@ function setState(keyOrObject: string | Record<string, any>, persistOrValue: boo
 
     if (hasAuthUpdate) {
         setAuthState(authUpdates, persist);
+        if (persist && broadcast) {
+            broadcastAuthChange(authUpdates.isAuthenticated === false ? "logout" : "updated");
+        }
     }
 
     if (Object.prototype.hasOwnProperty.call(updates, "isLoading")) {
@@ -549,12 +549,12 @@ function getState(key?: string | null): any {
     return getStateValue(key);
 }
 
-function subscribe(key: string, fn: StateListener): () => void {
+function subscribe(key: string, fn: StateListener, options: SubscribeOptions = {}): () => void {
     const rootKey = String(key).split(".")[0];
     if (!allowedKeys.has(rootKey)) {
         throw new Error(`Cannot subscribe to invalid key:${key}`);
     }
-    return stateListenerRegistry.subscribe(key, fn);
+    return stateListenerRegistry.subscribe(key, fn, options);
 }
 
 function unsubscribe(key: string, fn: StateListener): void {
@@ -599,7 +599,32 @@ function clearState(persist = true): void {
     }
 }
 
-migrateLegacyToken();
+function hydrateAuthFromStorage(): void {
+    const token = readSessionStorage("token");
+    const user = readPersistentJSON<User>("user", null);
+    const roles = normalizeRoles(readPersistentJSON("roles", []));
+    const permissions = normalizePermissions(readPersistentJSON("permissions", []));
+
+    setAuthState({
+        accessToken: token,
+        user,
+        roles,
+        permissions,
+        isAuthenticated: Boolean(token || user)
+    }, false);
+}
+
+addStorageChangeListener((event) => {
+    if (
+        event.key === "auth:changed" ||
+        event.key === "token" ||
+        event.key === "user" ||
+        event.key === "roles" ||
+        event.key === "permissions"
+    ) {
+        hydrateAuthFromStorage();
+    }
+});
 
 export {
     getState,
@@ -616,5 +641,6 @@ export {
     clearRouteState,
     saveScroll,
     restoreScroll,
-    state
+    subscribeDeep,
+    unsubscribeDeep
 };

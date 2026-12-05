@@ -10,30 +10,27 @@ export const AUTH_ALIAS_KEYS = new Set<string>([
   "isLoggedIn"
 ]);
 
-export function normalizeRoles(roles: any): string[] {
-  if (!Array.isArray(roles)) {
-    return roles == null ? [] : [roles];
-  }
-
+export function normalizeRoles(roles: unknown): string[] {
+  const values = Array.isArray(roles) ? roles : roles == null ? [] : [roles];
   return [...new Set(
-    roles.filter(
-      (role) => role !== null && role !== undefined && String(role).length > 0
-    )
+    values
+      .filter((role) => role !== null && role !== undefined)
+      .map((role) => String(role).trim())
+      .filter((role) => role.length > 0)
   )];
 }
 
-export function normalizePermissions(permissions: any): string[] {
-  if (!Array.isArray(permissions)) {
-    return permissions == null ? [] : [permissions];
-  }
-
+export function normalizePermissions(permissions: unknown): string[] {
+  const values = Array.isArray(permissions)
+    ? permissions
+    : permissions == null
+      ? []
+      : [permissions];
   return [...new Set(
-    permissions.filter(
-      (permission) =>
-        permission !== null &&
-        permission !== undefined &&
-        String(permission).length > 0
-    )
+    values
+      .filter((permission) => permission !== null && permission !== undefined)
+      .map((permission) => String(permission).trim())
+      .filter((permission) => permission.length > 0)
   )];
 }
 

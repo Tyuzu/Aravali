@@ -258,7 +258,7 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
 
     try {
       // persist via central state API
-      setState("favFarms", Array.from(state.favorites), true);
+      setState("favFarms", Array.from(state.favorites), { persist: true });
     } catch (e) {
       console.warn("Could not save favorites to localStorage", e);
     }

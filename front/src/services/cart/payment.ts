@@ -150,7 +150,7 @@ async function ensureProfileReadyForInvoice(): Promise<boolean> {
       const freshProfile = await fetchMyProfile();
       if (freshProfile) {
         profile = freshProfile as Record<string, any>;
-        setState({ userProfile: profile }, true);
+        setState({ userProfile: profile }, { persist: true });
       }
     } catch (error) {
       console.warn("Failed to refresh profile before invoice print:", error);

@@ -3,7 +3,7 @@ export interface User {
     userid?: string | number;
     username?: string;
     name?: string;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export interface AuthState {
@@ -17,20 +17,38 @@ export interface AuthState {
 
 export interface AppState {
     auth: AuthState;
-    userProfile: Record<string, any>;
-    socket: any | null;
-    environment: Record<string, any>;
+    userProfile: Record<string, unknown>;
+    socket: unknown | null;
+    environment: Record<string, unknown>;
     lang: string;
     lastPath: string;
-    currentRoute: any | null;
-    routeCache: Map<any, any>;
-    routeState: Map<any, any>;
+    currentRoute: unknown | null;
+    routeCache: Map<unknown, unknown>;
+    routeState: Map<unknown, unknown>;
     currentChatId: string | number | null;
     isLoading: boolean;
     unreadMessages: number;
     unreadNotifications: number;
+    favFarms: string[];
     isLoggedIn: boolean;
-    [key: string]: any;
+    [key: string]: unknown;
+    token?: string | null;
+    user?: User | null;
+    username?: string;
+    userid?: string | number | null;
+    roles?: string[];
+    permissions?: string[];
 }
 
-export type StateListener = (value: any, state: AppState) => void;
+export type StateKey = keyof AppState;
+export type StateListener = (value: unknown, state: AppState) => void;
+export type Unsubscribe = () => void;
+
+export interface SetStateOptions {
+    persist?: boolean;
+    broadcast?: boolean;
+}
+
+export interface SubscribeOptions {
+    immediate?: boolean;
+}
