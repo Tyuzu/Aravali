@@ -71,7 +71,7 @@
 /* --- Page Navigation / Global Loader Overlay --- */
 .page-navigation-loader {
   position: fixed;
-  top: 1.25rem;
+  top: 50vh;
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
