@@ -224,11 +224,39 @@ window.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => 
    IDEMPOTENT STARTUP WRAPPER
 ========================================================= */
 let applicationStartupPromise: Promise<void> | null = null;
+let applicationStartupState: "idle" | "starting" | "started" | "failed" = "idle";
 
-async function startApplication(): Promise<void> {
-  if (applicationStartupPromise) return applicationStartupPromise;
+export function startApplication(): Promise<void> {
+  if (applicationStartupState === "starting" && applicationStartupPromise) {
+    return applicationStartupPromise;
+  }
+  if (applicationStartupState === "started") {
+    return applicationStartupPromise || Promise.resolve();
+  }
+
+  applicationStartupState = "starting";
   applicationStartupPromise = initializeApplication();
   return applicationStartupPromise;
+}
+
+function scheduleDeferredStartupTasks(): void {
+  const initDeferredTasks = (): void => {
+    // The initial route already performs the essential layout hydration.
+    // Additional layout refreshes are triggered by state subscriptions and navigation.
+    setupServiceWorker();
+    setupPerformanceMonitoring();
+
+    const lang = detectLanguage();
+    void setLanguage(lang).catch((error: unknown) => {
+      trackError(toError(error), { type: "language_init_failure" });
+    });
+  };
+
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(initDeferredTasks, { timeout: 2000 });
+  } else {
+    setTimeout(initDeferredTasks, 200);
+  }
 }
 
 async function initializeApplication(): Promise<void> {
@@ -237,15 +265,11 @@ async function initializeApplication(): Promise<void> {
       history.scrollRestoration = "manual";
     }
 
-    const lang = detectLanguage();
-    await setLanguage(lang).catch((error: unknown) => {
-      trackError(toError(error), { type: "language_init_failure" });
-    });
-
+    // Stage 1: synchronous state hydration must finish before route guards run.
     hydrateAuthState(true);
     profileEnvironment();
 
-    setupServiceWorker();
+    // Stage 2: navigation and initial route/guard execution.
     setupGlobalNavigation();
     setupHistoryNavigation();
 
@@ -257,20 +281,16 @@ async function initializeApplication(): Promise<void> {
       finishNavigation(navigationId);
     }
 
+    applicationStartupState = "started";
+
     if (!navigator.onLine) {
       toggleOfflineBanner(true);
     }
 
-    const initDeferredTasks = (): void => {
-      setupPerformanceMonitoring();
-    };
-
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(initDeferredTasks, { timeout: 2000 });
-    } else {
-      setTimeout(initDeferredTasks, 200);
-    }
+    // Stages 3-4: translations and non-critical layout/performance setup run later.
+    scheduleDeferredStartupTasks();
   } catch (error) {
+    applicationStartupState = "failed";
     applicationStartupPromise = null;
     trackError(toError(error), { type: "init_failure" });
     showApplicationError();
