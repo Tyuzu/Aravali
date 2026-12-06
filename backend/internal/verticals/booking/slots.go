@@ -76,6 +76,26 @@ func DeleteTier(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		var slots []Slot
+		if err := FindSlots(ctx, app.DB, map[string]any{"tierId": tierID}, &slots); err != nil {
+			http.Error(w, "db error", http.StatusInternalServerError)
+			return
+		}
+		for _, slot := range slots {
+			if err := DeleteBookingsBySlot(ctx, app.DB, slot.ID); err != nil {
+				http.Error(w, "db error", http.StatusInternalServerError)
+				return
+			}
+		}
+		if err := DeleteBookingsByTier(ctx, app.DB, tierID); err != nil {
+			http.Error(w, "db error", http.StatusInternalServerError)
+			return
+		}
+		if err := DeleteSlotsByTier(ctx, app.DB, tierID); err != nil {
+			http.Error(w, "db error", http.StatusInternalServerError)
+			return
+		}
+
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
@@ -182,7 +202,39 @@ func GenerateSlotsFromTier(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		slots := buildSlotsFromTier(tier, startDate, endDate)
+		var existing []Slot
+		if err := FindSlots(ctx, app.DB, map[string]any{"tierId": tierID, "generated": true}, &existing); err != nil {
+			http.Error(w, "db error", http.StatusInternalServerError)
+			return
+		}
+
+		tierSlotCount := tier.SlotCount
+		if tierSlotCount < 1 {
+			tierSlotCount = 1
+		}
+		remaining := tierSlotCount - len(existing)
+		if remaining < 1 {
+			remaining = 0
+		}
+
+		candidates := buildSlotsFromTier(tier, startDate, endDate)
+		seen := make(map[string]bool)
+		for _, slot := range existing {
+			seen[slot.Date+"|"+slot.Start+"|"+slot.End] = true
+		}
+
+		slots := make([]Slot, 0, remaining)
+		for _, slot := range candidates {
+			key := slot.Date + "|" + slot.Start + "|" + slot.End
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+			slots = append(slots, slot)
+			if len(slots) >= remaining {
+				break
+			}
+		}
 
 		if len(slots) > 0 {
 			docs := make([]any, len(slots))
@@ -230,6 +282,7 @@ func buildSlotsFromTier(tier Tier, startDate, endDate time.Time) []Slot {
 			TierId:     tier.ID,
 			TierName:   tier.Name,
 			CreatedAt:  now,
+			Generated:  true,
 		})
 	}
 

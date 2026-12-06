@@ -6,18 +6,20 @@ import Modal from "../../components/ui/Modal.js";
 import Notify from "../../components/ui/Notify.js";
 import { fetchUserMeta } from "../../utils/usersMeta.js";
 import { genId, bookingStorage, bookingApi } from "./bookingApi.js";
+import type { CreateBookingPayload } from "./bookingApi.js";
 import { BookingItem, PricingTier, BookingSlot } from "./bookingManager.js";
 
 export interface BookingApiInstance {
     apiListBookings: () => Promise<BookingItem[]>;
     apiCancelBooking: (id: string) => Promise<boolean>;
     apiListTiers: () => Promise<PricingTier[]>;
-    apiDeleteTier: (id: string) => Promise<any>;
-    apiCreateTier: (tier: PricingTier) => Promise<any>;
+    apiDeleteTier: (id: string) => Promise<boolean>;
+    apiCreateTier: (tier: PricingTier) => Promise<PricingTier>;
     apiListSlots: () => Promise<BookingSlot[]>;
+    apiCreateSlot: (slot: BookingSlot) => Promise<BookingSlot>;
     apiDeleteSlot: (id: string) => Promise<boolean>;
-    apiGenerateSlotsFromTier: (tierId: string, start: string, end: string) => Promise<any>;
-    apiCreateBooking: (payload: any) => Promise<{ ok: boolean; reason?: string }>;
+    apiGenerateSlotsFromTier: (tierId: string, start: string, end: string) => Promise<BookingSlot[]>;
+    apiCreateBooking: (payload: CreateBookingPayload) => Promise<BookingActionResult>;
 }
 
 export interface DisplayBookingOptions {
@@ -28,7 +30,20 @@ export interface DisplayBookingOptions {
     isAdmin?: boolean;
 }
 
+type BookingActionResult = { ok: boolean; reason?: string };
+
 type RefreshFunction = () => Promise<any> | void;
+
+const activeSeatCount = (bookings: BookingItem[], predicate: (booking: BookingItem) => boolean): number =>
+    bookings.reduce((total, booking) =>
+        total + (booking.status !== "cancelled" && predicate(booking) ? (booking.seats || 1) : 0),
+    0);
+
+function parseSeatCount(value: unknown, maximum: number): number {
+    const parsed = typeof value === "number" ? value : parseInt(String(value || "1"), 10);
+    if (!Number.isFinite(parsed) || parsed < 1) return 1;
+    return Math.min(Math.floor(parsed), Math.max(1, maximum));
+}
 
 // ---------- Helpers ----------
 
@@ -214,6 +229,7 @@ function renderTierManager(
     const nameInput = createFormGroup({ label: "Tier Name", id: "tier-name", type: "text", placeholder: "Tier name", required: true });
     const priceInput = createFormGroup({ label: "Price ($)", id: "tier-price", type: "number", value: 10, placeholder: "Price", min: 0 });
     const capInput = createFormGroup({ label: "Capacity per Slot", id: "tier-capacity", type: "number", value: 20, placeholder: "Capacity", min: 1 });
+    const slotCountInput = createFormGroup({ label: "Slots in Tier", id: "tier-slot-count", type: "number", value: 1, placeholder: "Number of generated slots", min: 1 });
     const addBtn = createElement("button", { type: "submit", class: "btn btn-primary" }, ["Add Tier"]);
 
     const form = createElement("form", {
@@ -229,6 +245,7 @@ function renderTierManager(
                     name: (formEl.querySelector("#tier-name") as HTMLInputElement)?.value || "Untitled",
                     price: Math.max(0, parseFloat((formEl.querySelector("#tier-price") as HTMLInputElement)?.value || "0")),
                     capacity: Math.max(1, parseInt((formEl.querySelector("#tier-capacity") as HTMLInputElement)?.value || "1", 10)),
+                    slotCount: Math.max(1, parseInt((formEl.querySelector("#tier-slot-count") as HTMLInputElement)?.value || "1", 10)),
                     timeRange: ["09:00", "17:00"],
                     daysOfWeek: [1, 2, 3, 4, 5],
                     features: [],
@@ -241,7 +258,7 @@ function renderTierManager(
                 return true;
             }, [refreshTiers])
         }
-    }, [nameInput, priceInput, capInput, addBtn]);
+    }, [nameInput, priceInput, capInput, slotCountInput, addBtn]);
 
     const tierSection = createElement("section", { class: "tier-manager-section" }, [
         createElement("h3", {}, ["Pricing Tiers"]),
@@ -276,9 +293,7 @@ function renderAdminUi(
 
         slots.sort((a, b) => new Date(`${a.date}T${a.start}`).getTime() - new Date(`${b.date}T${b.start}`).getTime());
         slots.forEach(slot => {
-            const bookedSeats = bookings
-                .filter(b => b.slotId === slot.id)
-                .reduce((s, bb) => s + (bb.seats || 1), 0);
+            const bookedSeats = activeSeatCount(bookings, b => b.slotId === slot.id);
 
             const label = `${slot.date} • ${slot.start}${slot.end ? ` - ${slot.end}` : ""} — ${bookedSeats}/${slot.capacity} [${slot.tierName || "no tier"}]`;
 
@@ -341,25 +356,137 @@ function renderAdminUi(
         }
     }, [tierSelect, dateRangeStart, dateRangeEnd, genBtn]);
 
-    const adminSection = createElement("section", { class: "admin-dashboard" }, [
-        adminSlotsContainer,
-        tierGenForm
+    // Manual slot creation form
+    const manualTierSelect = createFormGroup({ type: "select", id: "manual-tier-select", label: "Tier", required: true });
+    const manualDate = createFormGroup({ type: "date", id: "manual-slot-date", label: "Date", required: true });
+    const manualStart = createFormGroup({ type: "time", id: "manual-slot-start", label: "Start Time", value: "09:00", required: true });
+    const manualEnd = createFormGroup({ type: "time", id: "manual-slot-end", label: "End Time", value: "10:00", required: true });
+    const manualCapacity = createFormGroup({ type: "number", id: "manual-slot-capacity", label: "Capacity", value: 20, min: 1, required: true });
+    const manualAddBtn = createElement("button", { type: "submit", class: "btn btn-primary" }, ["Add Slot"]);
+
+    const manualSlotForm = createElement("form", {
+        class: "slot-gen-panel manual-slot-panel",
+        events: {
+            submit: withRefresh(async (e: SubmitEvent) => {
+                e.preventDefault();
+                const formEl = e.currentTarget as HTMLFormElement;
+                const tierId = (formEl.querySelector("#manual-tier-select") as HTMLSelectElement).value;
+                const date = (formEl.querySelector("#manual-slot-date") as HTMLInputElement).value;
+                const start = (formEl.querySelector("#manual-slot-start") as HTMLInputElement).value;
+                const end = (formEl.querySelector("#manual-slot-end") as HTMLInputElement).value;
+                const capacity = Math.max(1, parseInt((formEl.querySelector("#manual-slot-capacity") as HTMLInputElement).value || "1", 10));
+
+                if (!tierId || !date || !start || !end) {
+                    notifyError("missing-fields", { "missing-fields": "Complete every manual slot field." });
+                    return false;
+                }
+                if (end <= start) {
+                    notifyError("invalid-dates", { "invalid-dates": "End time must be after start time." });
+                    return false;
+                }
+
+                const tiers = await api.apiListTiers();
+                const tier = tiers.find(item => item.id === tierId);
+                await api.apiCreateSlot({
+                    id: genId(),
+                    entityType,
+                    entityId,
+                    tierId,
+                    tierName: tier?.name,
+                    date,
+                    start,
+                    end,
+                    capacity,
+                    generated: false
+                });
+                notifySuccess("Slot added");
+                formEl.reset();
+                return true;
+            }, [renderAdminSlots])
+        }
+    }, [manualTierSelect, manualDate, manualStart, manualEnd, manualCapacity, manualAddBtn]);
+
+    const tabButtons = createElement("div", { class: "tab-buttons", role: "tablist", "aria-label": "Booking administration" });
+    const tabContents = createElement("div", { class: "tab-contents" });
+
+    const slotsTab = createElement("article", {
+        id: "booking-slots-tab",
+        class: "tab-content active",
+        role: "tabpanel",
+        "aria-labelledby": "booking-slots-tab-button",
+        tabindex: 0
+    }, [
+        createElement("section", { class: "admin-dashboard slots-admin-panel" }, [
+            createElement("h3", {}, ["Manage Slots"]),
+            tierGenForm,
+            createElement("h3", {}, ["Add a Slot Manually"]),
+            manualSlotForm,
+            adminSlotsContainer
+        ])
     ]);
 
-    modalContent.appendChild(adminSection);
+    const tiersTab = createElement("article", {
+        id: "booking-tiers-tab",
+        class: "tab-content",
+        role: "tabpanel",
+        "aria-labelledby": "booking-tiers-tab-button",
+        tabindex: 0,
+        hidden: true
+    });
+
+    const slotsTabButton = createElement("button", {
+        id: "booking-slots-tab-button",
+        type: "button",
+        class: "tab-button active",
+        role: "tab",
+        "aria-controls": "booking-slots-tab",
+        "aria-selected": "true",
+        events: { click: () => activateAdminTab("slots") }
+    }, ["Manage Slots"]);
+
+    const tiersTabButton = createElement("button", {
+        id: "booking-tiers-tab-button",
+        type: "button",
+        class: "tab-button",
+        role: "tab",
+        "aria-controls": "booking-tiers-tab",
+        "aria-selected": "false",
+        events: { click: () => activateAdminTab("tiers") }
+    }, ["Manage Tiers"]);
+
+    tabButtons.append(slotsTabButton, tiersTabButton);
+    tabContents.append(slotsTab, tiersTab);
+    modalContent.append(tabButtons, tabContents);
+
+    function activateAdminTab(tab: "slots" | "tiers"): void {
+        const showSlots = tab === "slots";
+        slotsTab.classList.toggle("active", showSlots);
+        tiersTab.classList.toggle("active", !showSlots);
+        slotsTab.hidden = !showSlots;
+        tiersTab.hidden = showSlots;
+        slotsTabButton.classList.toggle("active", showSlots);
+        tiersTabButton.classList.toggle("active", !showSlots);
+        slotsTabButton.setAttribute("aria-selected", String(showSlots));
+        tiersTabButton.setAttribute("aria-selected", String(!showSlots));
+    }
 
     async function refreshTierDropdown(): Promise<void> {
-        const select = tierSelect.querySelector("select") as HTMLSelectElement;
-        if (!select) return;
-        select.replaceChildren(createElement("option", { value: "" }, ["Choose a tier"]));
+        const selects = [
+            tierSelect.querySelector("select") as HTMLSelectElement,
+            manualTierSelect.querySelector("select") as HTMLSelectElement
+        ];
+        if (selects.some(select => !select)) return;
+
         const tiers = await api.apiListTiers();
-        tiers.forEach(t => {
-            const opt = createElement("option", { value: t.id }, [t.name]);
-            select.appendChild(opt);
+        selects.forEach(select => {
+            select.replaceChildren(createElement("option", { value: "" }, ["Choose a tier"]));
+            tiers.forEach(tier => {
+                select.appendChild(createElement("option", { value: tier.id }, [tier.name]));
+            });
         });
     }
 
-    renderTierManager(api, modalContent, renderAdminSlots, entityType, entityId, refreshTierDropdown);
+    renderTierManager(api, tiersTab, renderAdminSlots, entityType, entityId, refreshTierDropdown);
     refreshTierDropdown();
     renderAdminSlots();
 }
@@ -416,13 +543,23 @@ function renderUserUi(
 
                         const formEl = e.currentTarget as HTMLFormElement;
                         const dateValue = (formEl.querySelector(`#tier-date-${tier.id}`) as HTMLInputElement).value;
-                        const seatsToBook = Math.max(
-                            1,
-                            Math.min(parseInt((formEl.querySelector(`#tier-seats-${tier.id}`) as HTMLInputElement).value || "1", 10), rem)
+                        if (!dateValue) {
+                            notifyError("missing-date", { "missing-date": "Please select a booking date." });
+                            return false;
+                        }
+
+                        const bookedForDate = activeSeatCount(bookings,
+                            b => b.tierId === tier.id && b.date === dateValue);
+                        const remainingForDate = Math.max(0, (tier.capacity || 0) - bookedForDate);
+                        if (remainingForDate <= 0) return false;
+
+                        const seatsToBook = parseSeatCount(
+                            (formEl.querySelector(`#tier-seats-${tier.id}`) as HTMLInputElement).value,
+                            remainingForDate
                         );
 
-                        const payload = {
-                            userId,
+                        const payload: CreateBookingPayload = {
+                            userid: userId,
                             entityType,
                             entityId,
                             tierId: tier.id,
@@ -450,7 +587,7 @@ function renderUserUi(
             }, [dateInput, seatsInput, bookBtn]);
 
             return createElement("div", { class: "tier-row" }, [
-                createElement("div", { class: "tier-label" }, [
+                createElement("div", { class: "tier_label" }, [
                     `${tier.name} — $${tier.price}/seat — ${bookedSeats}/${tier.capacity} taken` +
                     `${tier.timeRange?.[0] ? ` — ${tier.timeRange[0]}${tier.timeRange[1] ? ` - ${tier.timeRange[1]}` : ""}` : ""}`
                 ]),
@@ -476,7 +613,7 @@ function renderUserUi(
             slots.sort((a, b) => new Date(`${a.date}T${a.start}`).getTime() - new Date(`${b.date}T${b.start}`).getTime());
             for (const slot of slots) {
                 const tier = tiers.find(t => t.id === slot.tierId);
-                const bookedSeats = bookings.filter(b => b.slotId === slot.id && b.status !== "cancelled").reduce((s, bb) => s + (bb.seats || 1), 0);
+                const bookedSeats = activeSeatCount(bookings, b => b.slotId === slot.id);
                 const rem = Math.max(0, (slot.capacity || 0) - bookedSeats);
 
                 const seatsInput = createFormGroup({
@@ -500,14 +637,20 @@ function renderUserUi(
                             e.preventDefault();
                             if (rem <= 0) return false;
                             const formEl = e.currentTarget as HTMLFormElement;
-                            const seatsToBook = Math.max(
-                                1,
-                                Math.min(parseInt((formEl.querySelector(`#seats-${slot.id}`) as HTMLInputElement).value || "1", 10), rem)
+                            const seatsToBook = parseSeatCount(
+                                (formEl.querySelector(`#seats-${slot.id}`) as HTMLInputElement).value,
+                                rem
                             );
-                            const payload = {
-                                userId, entityType, entityId,
-                                slotId: slot.id, date: slot.date, start: slot.start, end: slot.end || null,
-                                seats: seatsToBook, tierId: slot.tierId
+                            const payload: CreateBookingPayload = {
+                                userid: userId,
+                                entityType,
+                                entityId,
+                                slotId: slot.id,
+                                date: slot.date,
+                                start: slot.start,
+                                end: slot.end || undefined,
+                                seats: seatsToBook,
+                                tierId: slot.tierId
                             };
                             const res = await api.apiCreateBooking(payload);
                             if (!res.ok) {
@@ -567,7 +710,7 @@ function openBookingModal(
     }
 
     Modal({
-        title: isAdmin ? `Manage Slots & Tiers for ${entityCategory || "Entity"}` : `Book Slot for ${entityCategory || "Entity"}`,
+        title: isAdmin ? `Manage Booking for ${entityCategory || "Entity"}` : `Book Slot for ${entityCategory || "Entity"}`,
         content,
         size: "large",
         closeOnOverlayClick: true,
@@ -590,11 +733,11 @@ export function displayBooking(
 
     const actionBtn = createElement("button", {
         type: "button",
-        class: "btn btn-primary",
+        class: "buttonx btn-primary",
         events: {
             click: () => openBookingModal(api, storage, entityType, entityId, entityCategory, userId, isAdmin, renderBookings)
         }
-    }, [isAdmin ? "Manage Slots & Tiers" : "Book Now"]);
+    }, [isAdmin ? "Manage Booking" : "Book Now"]);
 
     bookingContainer.replaceChildren();
     bookingContainer.appendChild(bookingsList);

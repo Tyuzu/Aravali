@@ -387,7 +387,8 @@ export async function uploadImage({
     if (FILEDROP_URL) candidates.push(FILEDROP_URL);
     if (API_URL) candidates.push(`${API_URL.replace(/\/+$/, "")}/filedrop`);
     // Ensure there's at least a relative path fallback
-    candidates.push("/api/v1/filedrop");
+    // candidates.push("/api/v1/filedrop");
+    candidates.push("/filedrop");
 
     for (const endpoint of candidates) {
         if (!endpoint || tried.includes(endpoint)) continue;

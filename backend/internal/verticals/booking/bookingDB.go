@@ -92,3 +92,11 @@ func DeleteTierByID(ctx context.Context, d db.Database, tierID string) (int64, e
 func InsertSlot(ctx context.Context, d db.Database, s Slot) error {
 	return d.InsertOne(ctx, slotsCollection, s)
 }
+
+func DeleteSlotsByTier(ctx context.Context, d db.Database, tierID string) error {
+	return d.DeleteMany(ctx, slotsCollection, map[string]any{"tierId": tierID})
+}
+
+func DeleteBookingsByTier(ctx context.Context, d db.Database, tierID string) error {
+	return d.DeleteMany(ctx, bookingsCollection, map[string]any{"tierId": tierID})
+}

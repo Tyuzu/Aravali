@@ -69,13 +69,23 @@ export default async function displayPlace(
       throw new Error("Invalid place data received.");
     }
 
-    const currentUser = getState("user") as { userid?: string | number } | undefined;
+    const currentUser = getState("user") as { userid?: string | number; id?: string | number } | undefined;
+    const currentUserid = getState("userid") as string | number | null | undefined;
+    const currentUserProfile = getState("userProfile") as { userid?: string | number; id?: string | number } | undefined;
+    const creatorId = String(placeData.createdBy ?? (placeData as Place & { createdby?: string | number }).createdby ?? "").trim();
+    const currentUserIds = [
+      currentUser?.userid,
+      currentUser?.id,
+      currentUserid,
+      currentUserProfile?.userid,
+      currentUserProfile?.id
+    ]
+      .filter((id) => id !== undefined && id !== null)
+      .map((id) => String(id).trim());
     const isCreator = Boolean(
       isLoggedIn &&
-      currentUser &&
-      currentUser.userid !== undefined &&
-      currentUser.userid !== null &&
-      String(currentUser.userid) === String(placeData.createdBy ?? "")
+      creatorId &&
+      currentUserIds.includes(creatorId)
     );
 
     contentContainer.replaceChildren();
@@ -231,7 +241,7 @@ function renderBookingSection(
   placeData: Place,
   isCreator: boolean
 ): void {
-  const bookingContainer = createElement("div", { id: "place-booking" });
+  const bookingContainer = createElement("div", { id: "place-booking", class: "booking-section" });
   editSection.appendChild(bookingContainer);
 
   const user = getState("user") as { userid?: string } | undefined;
@@ -257,7 +267,7 @@ function renderBookingSection(
         displayBooking(payload, bookingContainer);
       }
     }
-  }, ["View Bookings"]);
+  }, [isCreator ? "Manage Booking" : "View Bookings"]);
 
   bookingContainer.appendChild(bookButton);
 }

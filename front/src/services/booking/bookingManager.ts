@@ -24,6 +24,7 @@ export interface PricingTier {
   name: string;
   price: number;
   capacity: number;
+  slotCount?: number;
   timeRange?: [string, string];
   daysOfWeek?: number[];
   features?: string[];
@@ -39,5 +40,6 @@ export interface BookingSlot {
   capacity: number;
   tierId?: string;
   tierName?: string;
+  generated?: boolean;
   [key: string]: any;
 }

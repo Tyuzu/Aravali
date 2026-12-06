@@ -65,6 +65,7 @@ type Slot struct {
 	TierId     string `json:"tierId,omitempty" bson:"tierId,omitempty"`
 	TierName   string `json:"tierName,omitempty" bson:"tierName,omitempty"`
 	CreatedAt  int64  `json:"createdAt" bson:"createdAt"`
+	Generated  bool   `json:"generated,omitempty" bson:"generated,omitempty"`
 }
 
 type Booking struct {
@@ -98,6 +99,7 @@ type Tier struct {
 	Name       string   `json:"name" bson:"name"`
 	Price      float64  `json:"price" bson:"price"`
 	Capacity   int      `json:"capacity" bson:"capacity"`
+	SlotCount  int      `json:"slotCount,omitempty" bson:"slotCount,omitempty"`
 	TimeRange  []string `json:"timeRange,omitempty" bson:"timeRange,omitempty"`   // ["09:00", "17:00"]
 	DaysOfWeek []int    `json:"daysOfWeek,omitempty" bson:"daysOfWeek,omitempty"` // 0=Sun..6=Sat
 	Features   []string `json:"features,omitempty" bson:"features,omitempty"`

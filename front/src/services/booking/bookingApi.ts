@@ -359,21 +359,40 @@ export function bookingStorage(entityType: string, entityId: string): BookingSto
     }
 
     function localDeleteTier(tierId: string): boolean {
-        const all = readJson(TIER_KEY);
-        if (!all[entityType]?.[entityId]) {
+        const tiers = readJson(TIER_KEY);
+        if (!tiers[entityType]?.[entityId]) {
             return false;
         }
-        all[entityType][entityId] = all[entityType][entityId].filter((t: PricingTier) => t.id !== tierId);
-        writeJson(TIER_KEY, all);
+
+        tiers[entityType][entityId] = tiers[entityType][entityId].filter((t: PricingTier) => t.id !== tierId);
+        writeJson(TIER_KEY, tiers);
+
+        const slots = readJson(SLOT_KEY);
+        if (slots[entityType]?.[entityId]) {
+            slots[entityType][entityId] = slots[entityType][entityId].filter((s: BookingSlot) => s.tierId !== tierId);
+            writeJson(SLOT_KEY, slots);
+        }
+
+        const bookings = readJson(BOOKING_KEY);
+        if (bookings[entityType]?.[entityId]) {
+            bookings[entityType][entityId] = bookings[entityType][entityId].filter((b: BookingItem) => b.tierId !== tierId);
+            writeJson(BOOKING_KEY, bookings);
+        }
+
         return true;
     }
 
     function localGenerateSlotsFromTier(tier: PricingTier, { startDate, endDate }: { startDate: string; endDate: string }): BookingSlot[] {
         const slots: BookingSlot[] = [];
+        const existingGenerated = localGetSlots().filter(slot => slot.tierId === tier.id && slot.generated);
+        const limit = Math.max(1, tier.slotCount || 1);
+        const remaining = Math.max(0, limit - existingGenerated.length);
+        if (remaining === 0) return slots;
+
         const start = new Date(startDate);
         const end = new Date(endDate);
 
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        for (let d = new Date(start); d <= end && slots.length < remaining; d.setDate(d.getDate() + 1)) {
             if (tier.daysOfWeek && tier.daysOfWeek.length > 0 && !tier.daysOfWeek.includes(d.getDay())) {
                 continue;
             }
@@ -381,15 +400,20 @@ export function bookingStorage(entityType: string, entityId: string): BookingSto
             const dateStr = d.toISOString().split("T")[0] || "";
             const [startH, startM] = (tier.timeRange?.[0] || "09:00").split(":").map(Number);
             const [endH, endM] = (tier.timeRange?.[1] || "17:00").split(":").map(Number);
+            const startTime = `${String(startH).padStart(2, "0")}:${String(startM).padStart(2, "0")}`;
+            const endTime = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+            const duplicate = existingGenerated.some(slot => slot.date === dateStr && slot.start === startTime && slot.end === endTime);
+            if (duplicate) continue;
 
             const slot: BookingSlot = {
                 id: genId(),
                 tierId: tier.id,
                 tierName: tier.name,
                 date: dateStr,
-                start: `${String(startH).padStart(2, "0")}:${String(startM).padStart(2, "0")}`,
-                end: `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`,
-                capacity: tier.capacity
+                start: startTime,
+                end: endTime,
+                capacity: tier.capacity,
+                generated: true
             };
             localSaveSlot(slot);
             slots.push(slot);
