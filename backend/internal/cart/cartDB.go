@@ -594,6 +594,7 @@ func lookupProduct(
 		Unit:       product.Unit,
 		EntityID:   product.UserID,
 		EntityType: "vendor",
+		CreatorID:  product.UserID,
 		Available:  product.Quantity,
 	}, nil
 }
@@ -809,4 +810,20 @@ func buildCartFilter(
 	}
 
 	return filter
+}
+
+func rejectCreatorPurchase(userID string, details *ItemDetails) error {
+	if strings.TrimSpace(userID) == "" || details == nil {
+		return nil
+	}
+
+	itemType := strings.ToLower(strings.TrimSpace(details.Type))
+	if itemType != "product" && itemType != "tool" {
+		return nil
+	}
+
+	if strings.TrimSpace(details.CreatorID) != "" && details.CreatorID == userID {
+		return errors.New("product creators cannot purchase their own products")
+	}
+	return nil
 }

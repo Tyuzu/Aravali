@@ -30,4 +30,7 @@ func AddMerchRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *mid
 	// Payment flows
 	router.HandlerFunc(http.MethodPost, "/api/v1/merch/:entityType/:eventid/:merchid/payment-session", rateLimiter.Limit(authmidware(CreateMerchPaymentSession(app))))
 	router.HandlerFunc(http.MethodPost, "/api/v1/merch/:entityType/:eventid/:merchid/confirm-purchase", rateLimiter.Limit(authmidware(ConfirmMerchPurchase(app))))
+
+	// Add merchandise coupon
+	router.HandlerFunc(http.MethodPost, "/api/v1/merch/:entityType/:eventid/:merchid/coupon", rateLimiter.Limit(authmidware(AddMerchCoupon(app))))
 }

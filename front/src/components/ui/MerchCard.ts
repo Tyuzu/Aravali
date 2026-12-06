@@ -13,6 +13,7 @@ export interface MerchCardProps {
   onBuy?: (e: Event) => void;
   onEdit?: (e: Event) => void;
   onDelete?: (e: Event) => void;
+  onCoupon?: (e: Event) => void;
   onReport?: (e: Event) => void;
   isCreator?: boolean;
   isLoggedIn?: boolean;
@@ -28,6 +29,7 @@ const MerchCard = ({
   onBuy,
   onEdit,
   onDelete,
+  onCoupon,
   onReport,
   isCreator = false,
   isLoggedIn = false,
@@ -65,6 +67,13 @@ const MerchCard = ({
         classes: "delete-btn buttonx",
         events: {
           click: (e: Event) => onDelete?.(e),
+        },
+      }),
+      Button({
+        title: "Add Coupon",
+        classes: "buttonx",
+        events: {
+          click: (e: Event) => onCoupon?.(e),
         },
       })
     );

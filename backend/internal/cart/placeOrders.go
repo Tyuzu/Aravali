@@ -82,6 +82,11 @@ func PlaceOrder(app *infra.Deps) http.HandlerFunc {
 				return
 			}
 
+			if err := rejectCreatorPurchase(userID, details); err != nil {
+				http.Error(w, err.Error(), http.StatusForbidden)
+				return
+			}
+
 			price := int64(details.Price * 100)
 			itemDiscount := int64(details.Discount * 100)
 

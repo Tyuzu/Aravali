@@ -65,5 +65,6 @@ type ItemDetails struct {
 	EntityID   string  `json:"entity_id" bson:"entity_id"`
 	EntityName string  `json:"entity_name" bson:"entity_name"`
 	EntityType string  `json:"entity_type" bson:"entity_type"`
+	CreatorID  string  `json:"creator_id" bson:"creator_id"`
 	Available  int     `json:"available" bson:"available"`
 }

@@ -137,6 +137,11 @@ func AddToCart(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		if err := rejectCreatorPurchase(userID, itemDetails); err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
+
 		/*
 			Server-owned cart representation.
 		*/

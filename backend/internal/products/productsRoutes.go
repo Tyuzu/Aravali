@@ -45,4 +45,6 @@ func AddProductRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *m
 	router.HandlerFunc(http.MethodDelete, "/api/v1/farm/tool/:id", rateLimiter.Limit(authmidware(DeleteTool(app))))
 
 	router.HandlerFunc(http.MethodGet, "/api/v1/products/:entityType/:entityId", middleware.OptionalAuth(GetProductDetails(app)))
+	router.HandlerFunc(http.MethodPost, "/api/v1/farms/product/:id/coupon", rateLimiter.Limit(authmidware(AddItemCoupon(app))))
+	router.HandlerFunc(http.MethodPost, "/api/v1/farms/tool/:id/coupon", rateLimiter.Limit(authmidware(AddItemCoupon(app))))
 }

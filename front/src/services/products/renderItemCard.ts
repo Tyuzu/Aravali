@@ -13,6 +13,9 @@ import { getState } from "../../state/state.js";
 import { renderItemForm } from "./createOrEdit.js";
 import ProductCard from "../../components/ui/ProductCard.js";
 import { FarmItem, ItemType, UserState } from "./types.js";
+import { apiFetch } from "../../api/api.js";
+import Modal from "../../components/ui/Modal.js";
+import Notify from "../../components/ui/Notify.js";
 
 const MAX_CART_QUANTITY = 99;
 
@@ -214,7 +217,9 @@ export function renderItemCard(
   // ACTIONS
   const actionWrapper = createElement("div", { class: "card-actions" });
 
-  if (maxStock > 0) {
+  if (isCreator) {
+    actionWrapper.append(createElement("div", { class: "owner-product-badge" }, ["Your Product"]));
+  } else if (maxStock > 0) {
     actionWrapper.append(
       createElement("div", { class: "quantity-row" }, [
         createElement("label", { class: "quantity-label" }, ["Qty:"]),
@@ -243,7 +248,64 @@ export function renderItemCard(
             renderItemForm(container, "edit", item, type, refresh);
           },
         },
-      })
+      }),
+      Button({
+        title: "Add Coupon",
+        id: `coupon-${type}-${item.productid}`,
+        classes: "buttonx secondary-action-btn coupon-item-btn",
+        events: {
+          click: (e: Event) => {
+            e.stopPropagation();
+
+            const form = createElement("form", { class: "item-coupon-form" }) as HTMLFormElement;
+            form.style.display = "grid";
+            form.style.gap = "12px";
+
+            const codeInput = createElement("input", { name: "code", placeholder: "Coupon code", required: "true" }) as HTMLInputElement;
+            const discountInput = createElement("input", {
+              name: "discount", type: "number", min: "1", max: "100", step: "0.01", placeholder: "Discount percentage", required: "true"
+            }) as HTMLInputElement;
+            const expiryInput = createElement("input", { name: "expiresAt", type: "datetime-local" }) as HTMLInputElement;
+
+            const activeInput = createElement("input", { name: "active", type: "checkbox" }) as HTMLInputElement;
+            activeInput.checked = true;
+            const activeLabel = createElement("label", {}, [activeInput, " Active"]);
+            const submitButton = createElement("button", { type: "submit", class: "buttonx primary" }, ["Create Coupon"]) as HTMLButtonElement;
+            form.append(codeInput, discountInput, expiryInput, activeLabel, submitButton);
+
+            let modalRef: ReturnType<typeof Modal> | null = null;
+            form.addEventListener("submit", async (event: SubmitEvent) => {
+              event.preventDefault();
+              submitButton.disabled = true;
+
+              try {
+                await apiFetch(
+                  `/farms/${encodeURIComponent(type === "tool" ? "tool" : "product")}/${encodeURIComponent(item.productid)}/coupon`,
+                  "POST",
+                  {
+                    code: codeInput.value.trim(),
+                    discount: Number(discountInput.value),
+                    expiresAt: expiryInput.value ? new Date(expiryInput.value).toISOString() : "",
+                    active: activeInput.checked
+                  }
+                );
+                Notify(`Coupon created for ${item.name || type}.`, { type: "success", dismissible: true });
+                modalRef?.close();
+              } catch (error: unknown) {
+                Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+                submitButton.disabled = false;
+              }
+            });
+
+            modalRef = Modal({
+              title: `Add Coupon - ${item.name || type}`,
+              content: form,
+              size: "small",
+              closeOnOverlayClick: true
+            });
+          }
+        }
+      }),
     );
   }
 

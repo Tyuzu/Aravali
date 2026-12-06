@@ -5,6 +5,9 @@ import Imagex from "../../components/base/Imagex.js";
 import Notify from "../../components/ui/Notify.js";
 import { addToCart, isValidCartQuantity } from "../cart/addToCart.js";
 import { EntityType, PictureType, resolveImagePath } from "../../utils/imagePaths.js";
+import { getState } from "../../state/state.js";
+import { apiFetch } from "../../api/api.js";
+import Modal from "../../components/ui/Modal.js";
 
 function normalizeProductImage(item: ProductDetail): string {
   const raw = item.banner || item.photo || item.images;
@@ -110,7 +113,71 @@ export async function displayProduct(
 
     const actions = createElement("div", { class: "product-actions" });
 
-    if (isLoggedIn) {
+    const user = getState("user") as { userid?: string | number; id?: string | number } | null;
+    const currentUserId = user?.userid ?? user?.id;
+    const productOwnerId = (product as ProductDetail & { userid?: string | number }).userid;
+    const isCreator = Boolean(isLoggedIn)
+      && currentUserId != null
+      && productOwnerId != null
+      && String(currentUserId) === String(productOwnerId);
+
+    if (isCreator) {
+      actions.appendChild(createElement("p", {}, ["This is your product."]));
+      const couponButton = Button({
+        title: "Add Coupon",
+        classes: "primary-button",
+        events: {
+          click: () => {
+            const form = createElement("form", { class: "item-coupon-form" }) as HTMLFormElement;
+            form.style.display = "grid";
+            form.style.gap = "12px";
+
+            const codeInput = createElement("input", { name: "code", placeholder: "Coupon code", required: "true" }) as HTMLInputElement;
+            const discountInput = createElement("input", {
+              name: "discount", type: "number", min: "1", max: "100", step: "0.01", placeholder: "Discount percentage", required: "true"
+            }) as HTMLInputElement;
+            const expiryInput = createElement("input", { name: "expiresAt", type: "datetime-local" }) as HTMLInputElement;
+            const activeInput = createElement("input", { name: "active", type: "checkbox" }) as HTMLInputElement;
+            activeInput.checked = true;
+            const submitButton = createElement("button", { type: "submit", class: "buttonx primary" }, ["Create Coupon"]) as HTMLButtonElement;
+
+            form.append(codeInput, discountInput, expiryInput, createElement("label", {}, [activeInput, " Active"]), submitButton);
+
+            let modalRef: ReturnType<typeof Modal> | null = null;
+            form.addEventListener("submit", async (event: SubmitEvent) => {
+              event.preventDefault();
+              submitButton.disabled = true;
+
+              try {
+                await apiFetch(
+                  `/farms/${encodeURIComponent(safeType === "tool" ? "tool" : "product")}/${encodeURIComponent(product.productid || safeId)}/coupon`,
+                  "POST",
+                  {
+                    code: codeInput.value.trim(),
+                    discount: Number(discountInput.value),
+                    expiresAt: expiryInput.value ? new Date(expiryInput.value).toISOString() : "",
+                    active: activeInput.checked
+                  }
+                );
+                Notify("Coupon created successfully.", { type: "success", dismissible: true });
+                modalRef?.close();
+              } catch (error: unknown) {
+                Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+                submitButton.disabled = false;
+              }
+            });
+
+            modalRef = Modal({
+              title: `Add Coupon - ${product.name || "Product"}`,
+              content: form,
+              size: "small",
+              closeOnOverlayClick: true
+            });
+          }
+        }
+      }) as HTMLElement;
+      actions.appendChild(couponButton);
+    } else if (isLoggedIn) {
       const addButton = Button({
         title: "Add to Cart",
         classes: "primary-button",

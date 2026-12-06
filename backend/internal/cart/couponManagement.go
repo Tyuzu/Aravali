@@ -25,7 +25,7 @@ type couponPayload struct {
 func normalizeCouponScope(entityType string) string {
 	value := strings.ToLower(strings.TrimSpace(entityType))
 	switch value {
-	case "product", "products", "vendor":
+	case "product", "products", "tool", "tools", "vendor":
 		return "product"
 	case "merch", "merchandise", "event", "place":
 		return "merch"

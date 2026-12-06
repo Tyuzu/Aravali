@@ -28,6 +28,10 @@ func GetCropFarms(app *infra.Deps) http.HandlerFunc {
 
 		crops, err := getCropsByCropID(ctx, app.DB, cropID)
 		if err != nil || len(crops) == 0 {
+			cropNameQuery := strings.TrimSpace(strings.ReplaceAll(cropID, "_", " "))
+			crops, err = getCropsByNameFilter(ctx, app.DB, cropNameQuery)
+		}
+		if err != nil || len(crops) == 0 {
 			utils.RespondWithError(w, http.StatusNotFound, "Crop not found")
 			return
 		}

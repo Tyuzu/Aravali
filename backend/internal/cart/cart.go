@@ -265,6 +265,11 @@ func UpdateItemQuantity(app *infra.Deps) http.HandlerFunc {
 		entityID := details.EntityID
 		entityType := details.EntityType
 
+		if err := rejectCreatorPurchase(userID, details); err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
+
 		_, err = updateCartItemQuantityInDB(
 			ctx,
 			userID,
@@ -390,6 +395,10 @@ func prepareValidatedCartDocs(
 			return nil, errors.New(
 				"one or more cart items exceed available stock",
 			)
+		}
+
+		if err := rejectCreatorPurchase(userID, details); err != nil {
+			return nil, err
 		}
 
 		docs = append(

@@ -371,7 +371,57 @@ async function displayMerchandise(
 
       onEdit: () => editMerchForm(entityType, merch.merchid, eventId),
       onDelete: () => deleteMerch(entityType, merch.merchid, eventId),
-      onReport: () => reportEntity(String(merch.merchid), "merch", entityType, String(eventId))
+      onReport: () => reportEntity(String(merch.merchid), "merch", entityType, String(eventId)),
+
+      onCoupon: (event: Event) => {
+        event.stopPropagation();
+
+        const form = createElement("form", { class: "merch-coupon-form" }) as HTMLFormElement;
+        form.style.display = "grid";
+        form.style.gap = "12px";
+
+        const codeInput = createElement("input", { name: "code", placeholder: "Coupon code", required: "true" }) as HTMLInputElement;
+        const discountInput = createElement("input", {
+          name: "discount", type: "number", min: "1", max: "100", step: "0.01", placeholder: "Discount percentage", required: "true"
+        }) as HTMLInputElement;
+        const expiryInput = createElement("input", { name: "expiresAt", type: "datetime-local" }) as HTMLInputElement;
+        const activeInput = createElement("input", { name: "active", type: "checkbox" }) as HTMLInputElement;
+        activeInput.checked = true;
+        const activeLabel = createElement("label", {}, [activeInput, " Active"]);
+        const submitButton = createElement("button", { type: "submit", class: "buttonx primary" }, ["Create Coupon"]) as HTMLButtonElement;
+        form.append(codeInput, discountInput, expiryInput, activeLabel, submitButton);
+
+        let modalRef: ReturnType<typeof Modal> | null = null;
+        form.addEventListener("submit", async (submitEvent: SubmitEvent) => {
+          submitEvent.preventDefault();
+          submitButton.disabled = true;
+
+          try {
+            await apiFetch(
+              `/merch/${encodeURIComponent(entityType)}/${encodeURIComponent(String(eventId))}/${encodeURIComponent(String(merch.merchid))}/coupon`,
+              "POST",
+              {
+                code: codeInput.value.trim(),
+                discount: Number(discountInput.value),
+                expiresAt: expiryInput.value ? new Date(expiryInput.value).toISOString() : "",
+                active: activeInput.checked
+              }
+            );
+            Notify(`Coupon created for ${merch.name || "merchandise"}.`, { type: "success", dismissible: true });
+            modalRef?.close();
+          } catch (error: unknown) {
+            Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+            submitButton.disabled = false;
+          }
+        });
+
+        modalRef = Modal({
+          title: `Add Coupon - ${merch.name || "Merchandise"}`,
+          content: form,
+          size: "small",
+          closeOnOverlayClick: true
+        });
+      },
     });
 
     merchList.appendChild(card);

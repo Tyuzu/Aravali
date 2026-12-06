@@ -85,6 +85,7 @@ func InitiateCheckout(app *infra.Deps) http.HandlerFunc {
 		*/
 		if err := validateCartForCheckout(
 			ctx,
+			userID,
 			items,
 			app,
 		); err != nil {
@@ -222,6 +223,7 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 		validatedItems, subtotal, itemDiscountTotal, err :=
 			validateAndPriceItems(
 				ctx,
+				userID,
 				cartItems,
 				app,
 			)
@@ -300,6 +302,7 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 
 func validateCartForCheckout(
 	ctx context.Context,
+	userID string,
 	items []CartItem,
 	app *infra.Deps,
 ) error {
@@ -339,6 +342,14 @@ func validateCartForCheckout(
 				"one or more cart items are out of stock",
 			)
 		}
+
+		/*
+			Block checkout of owned products.
+		*/
+
+		if err := rejectCreatorPurchase(userID, details); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -348,9 +359,11 @@ func validateCartForCheckout(
 
 func validateAndPriceItems(
 	ctx context.Context,
+	userID string,
 	items []CartItem,
 	app *infra.Deps,
 ) ([]CartItem, int64, int64, error) {
+	_ = userID
 	validatedItems := make(
 		[]CartItem,
 		0,
