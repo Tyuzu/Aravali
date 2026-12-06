@@ -183,11 +183,13 @@ async function apixFetch<TData = unknown>(
       const errorData = data && typeof data === "object"
         ? data as Record<string, unknown>
         : undefined;
-      const message = typeof errorData?.error === "string"
-        ? errorData.error
-        : typeof errorData?.message === "string"
-          ? errorData.message
-          : `HTTP ${response.status}`;
+      const message = typeof data === "string" && data.trim()
+        ? data.trim()
+        : typeof errorData?.error === "string"
+          ? errorData.error
+          : typeof errorData?.message === "string"
+            ? errorData.message
+            : `HTTP ${response.status}`;
       throw new ApiError<TData>(message, response.status, data, "http");
     }
 

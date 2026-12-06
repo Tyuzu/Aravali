@@ -2,6 +2,7 @@ import { createElement } from "../../components/createElement.js";
 import { getState } from "../../state/state.js";
 import { fetchRecipeById } from "./api.js";
 import { displayMedia } from "../media/ui/mediaGallery.js";
+import { adspace } from "../ads/newads.js";
 
 import {
   getFavorites,
@@ -77,6 +78,13 @@ export async function displayRecipe(
   const infoBox = renderInfoBox(recipe);
   const tagsEl = renderTags(recipe.tags);
 
+  const bannerAd = adspace("inbody", "recipes", {
+    layout: "horizontal",
+    width: 728,
+    height: 90,
+    refreshInterval: 45000,
+  });
+
   /* SECTIONS (Replacing Tabs) */
 
   // Top Sticky / Quick Actions Bar
@@ -116,6 +124,7 @@ export async function displayRecipe(
     ...metaInfo,
     authorEl,
     bannerEl,
+    bannerAd,
     infoBox,
     tagsEl,
     actionsSection,

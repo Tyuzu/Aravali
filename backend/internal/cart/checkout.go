@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -157,6 +158,9 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 		var payload struct {
 			Address string `json:"address"`
 			Coupon  string `json:"coupon"`
+			Items   map[string][]struct {
+				ItemID string `json:"itemId"`
+			} `json:"items"`
 		}
 
 		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
@@ -218,6 +222,28 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 				http.StatusBadRequest,
 			)
 			return
+		}
+
+		if len(payload.Items) > 0 {
+			selected := make(map[string]struct{})
+			for _, payloadItems := range payload.Items {
+				for _, payloadItem := range payloadItems {
+					itemID := strings.TrimSpace(payloadItem.ItemID)
+					if itemID != "" {
+						selected[itemID] = struct{}{}
+					}
+				}
+			}
+
+			if len(selected) > 0 {
+				filtered := make([]CartItem, 0, len(selected))
+				for _, cartItem := range cartItems {
+					if _, ok := selected[strings.TrimSpace(cartItem.ItemID)]; ok {
+						filtered = append(filtered, cartItem)
+					}
+				}
+				cartItems = filtered
+			}
 		}
 
 		validatedItems, subtotal, itemDiscountTotal, err :=
@@ -402,14 +428,26 @@ func validateAndPriceItems(
 		)
 
 		if err != nil {
-			return nil, 0, 0, errors.New(
-				"one or more cart items are unavailable",
-			)
+			name := strings.TrimSpace(item.ItemName)
+			if name == "" {
+				name = "Cart item"
+			}
+			return nil, 0, 0, fmt.Errorf("%s is unavailable", name)
 		}
 
 		if item.Quantity > details.Available {
-			return nil, 0, 0, errors.New(
-				"insufficient stock",
+			name := strings.TrimSpace(details.Name)
+			if name == "" {
+				name = strings.TrimSpace(item.ItemName)
+			}
+			if name == "" {
+				name = "Cart item"
+			}
+			return nil, 0, 0, fmt.Errorf(
+				"%s: insufficient stock (requested %d, available %d)",
+				name,
+				item.Quantity,
+				details.Available,
 			)
 		}
 

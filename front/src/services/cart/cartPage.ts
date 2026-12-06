@@ -60,17 +60,6 @@ export async function displayCart(
   const sectionTotals: SectionTotals = {};
   const grandTotalText = createElement("h3", { class: "grand-total" });
 
-  categories.forEach(category => {
-    renderCartCategory({
-      cart: groupedRegistry,
-      category,
-      sectionTotals,
-      updateGrandTotal,
-      displayCheckout,
-      contentContainer: container
-    });
-  });
-
   const checkoutAllBtn = Button({
     title: "Checkout All",
     id: "checkout-all-btn",
@@ -92,6 +81,17 @@ export async function displayCart(
     },
     classes: "buttonx primary"
   }) as HTMLButtonElement;
+
+  categories.forEach(category => {
+    renderCartCategory({
+      cart: groupedRegistry,
+      category,
+      sectionTotals,
+      updateGrandTotal,
+      displayCheckout,
+      contentContainer: container
+    });
+  });
 
   container.append(createElement("div", { class: "grand-box" }, [grandTotalText, checkoutAllBtn]),);
   updateGrandTotal();

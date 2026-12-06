@@ -3,7 +3,6 @@ import { Button } from "../../components/base/Button.js";
 import Imagex from "../../components/base/Imagex.js";
 import { navigate } from "../../routes/navigate.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
-import { createRecipe } from "./createOrEditRecipe.js";
 import { fetchRecipes } from "./api.js";
 import { adspace } from "../../services/ads/newads.js";
 import { t } from "../../i18n/i18n.js";
@@ -55,7 +54,7 @@ export async function displayRecipes(container: HTMLElement, isLoggedIn: boolean
     title: t("recipes.createNewRecipe", {}, "Create Recipe"),
     id: "create-recipe-shortcut",
     classes: "buttonx secondary",
-    events: { click: () => createRecipe(container) },
+    events: { click: () => navigate("/create-recipe") },
   });
 
   const actionsWrapper = createElement("div", { class: "aside-actions-group" }, [actionButton]);
@@ -93,7 +92,7 @@ export async function displayRecipes(container: HTMLElement, isLoggedIn: boolean
         title: t("recipes.createNewRecipe", {}, "Create New Recipe"),
         id: "create-recipe-btn",
         classes: "buttonx primary",
-        events: { click: () => createRecipe(container) },
+        events: { click: () => navigate("/create-recipe") },
       })
     );
   }
