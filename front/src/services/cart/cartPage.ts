@@ -1,15 +1,26 @@
 import { createElement } from "../../components/createElement.js";
-import { renderCartCategory, CartItem, CartData, SectionTotals } from "./cartUtils.js";
+import { renderCartCategory } from "./cartUtils.js";
+import type { CartData, SectionTotals } from "./cart.types.js";
+import { groupCartByCategory } from "./cart.normalizers.js";
+import { cartStore } from "./cart.store.js";
 import { displayCheckout } from "./checkout.js";
-import { getCart } from "./api.js";
+import Button from "../../components/base/Button.js";
+import Notify from "../../components/ui/Notify.js";
 
-/**
- * Display the user's cart dynamically.
- */
-export async function displayCart(content: HTMLElement | null, isLoggedIn: boolean): Promise<void> {
+export interface CartPageOptions {
+  mode?: "page" | "modal";
+}
+
+export async function displayCart(
+  content: HTMLElement | null,
+  isLoggedIn: boolean,
+  options: CartPageOptions = {}
+): Promise<void> {
   if (!content) return;
 
-  const container = createElement("div", { class: "cartpage" });
+  const container = createElement("div", {
+    class: options.mode === "modal" ? "cartpage cart-modal" : "cartpage"
+  });
   content.replaceChildren(container);
 
   if (!isLoggedIn) {
@@ -17,19 +28,20 @@ export async function displayCart(content: HTMLElement | null, isLoggedIn: boole
     return;
   }
 
-  let serverCart: any;
+  container.replaceChildren(createElement("p", { class: "cart-loading", role: "status" }, ["Loading cart…"]));
+
+  let groupedRegistry: CartData;
   try {
-    serverCart = await getCart();
-  } catch (err) {
-    console.error("Cart fetch failed:", err);
+    groupedRegistry = await cartStore.load();
+  } catch (error) {
+    console.error("Cart fetch failed:", error);
     renderMessage(container, "Failed to load cart. Try again.");
+    Notify("Failed to load cart", { type: "error", duration: 3000 });
     return;
   }
 
-  // Maintain a dynamically up-to-date registry mapping categories to active item states
-  const groupedRegistry: CartData = groupCartByCategory(serverCart);
   const categories = Object.keys(groupedRegistry).filter(
-    cat => Array.isArray(groupedRegistry[cat]) && groupedRegistry[cat].length
+    category => Array.isArray(groupedRegistry[category]) && groupedRegistry[category].length > 0
   );
 
   if (!categories.length) {
@@ -40,21 +52,14 @@ export async function displayCart(content: HTMLElement | null, isLoggedIn: boole
   const backButton = createElement("button", {
     type: "button",
     class: "back-button",
-    events: {
-      click: (e: Event) => {
-        e.preventDefault();
-        history.back();
-      }
-    }
+    events: { click: (event: Event) => { event.preventDefault(); history.back(); } }
   }, ["← Back"]);
 
-  const titleHeader = createElement("h2", {}, ["Your Cart"]);
-  container.replaceChildren(backButton, titleHeader);
+  container.replaceChildren(backButton, createElement("h2", {}, ["Your Cart"]));
 
   const sectionTotals: SectionTotals = {};
   const grandTotalText = createElement("h3", { class: "grand-total" });
 
-  // Render each category with its own section checkout handler
   categories.forEach(category => {
     renderCartCategory({
       cart: groupedRegistry,
@@ -66,69 +71,44 @@ export async function displayCart(content: HTMLElement | null, isLoggedIn: boole
     });
   });
 
-  const grandBox = createElement("div", { class: "grand-box" }, [
-    grandTotalText
-  ]);
+  const checkoutAllBtn = Button({
+    title: "Checkout All",
+    id: "checkout-all-btn",
+    events: {
+      click: async () => {
+        try {
+          await cartStore.flushPendingUpdates();
+          const activeItems = cartStore.getItems().filter(item => item.quantity > 0);
+          if (!activeItems.length) {
+            Notify("There are no active items in your cart to checkout.", { type: "warning", duration: 3000 });
+            return;
+          }
+          displayCheckout(container, activeItems);
+        } catch (error) {
+          console.error("Failed to flush cart updates:", error);
+          Notify("Could not synchronize the cart. Please try again.", { type: "error", duration: 3000 });
+        }
+      }
+    },
+    classes: "buttonx primary"
+  }) as HTMLButtonElement;
 
-  container.appendChild(grandBox);
+  container.append(createElement("div", { class: "grand-box" }, [grandTotalText, checkoutAllBtn]),);
   updateGrandTotal();
-
-  /* ---------------- Internals ---------------- */
 
   function updateGrandTotal(): void {
     const total = Object.values(sectionTotals).reduce(
-      (sum, val) => sum + (Number(val) || 0),
+      (sum, value) => sum + (Number(value) || 0),
       0
     );
-    grandTotalText.replaceChildren(`Grand Total across categories: ₹${total.toFixed(2)}`);
+    grandTotalText.textContent = `Grand Total: ₹${total.toFixed(2)}`;
+    checkoutAllBtn.disabled = total <= 0;
   }
-}
-
-/**
- * Group cart items by category and merge duplicates safely
- */
-function groupCartByCategory(cartData: any): CartData {
-  if (!cartData || typeof cartData !== "object") return {};
-
-  let rawItems: CartItem[] = [];
-  if (Array.isArray(cartData)) {
-    rawItems = cartData;
-  } else {
-    rawItems = Object.values(cartData).filter(Boolean).flat() as CartItem[];
-  }
-
-  const byCategory: Record<string, CartItem[]> = {};
-  rawItems.forEach(it => {
-    if (!it) return;
-    const cat = String(it.category || "unknown").trim().toLowerCase();
-    if (!byCategory[cat]) {
-      byCategory[cat] = [];
-    }
-    byCategory[cat].push(it);
-  });
-
-  const grouped: CartData = {};
-  Object.keys(byCategory).forEach(cat => {
-    const map: Record<string, CartItem> = {};
-    byCategory[cat].forEach(it => {
-      if (!it) return;
-      const key = `${it.itemId || "null"}__${it.entityId || "null"}`;
-      if (!map[key]) {
-        map[key] = { ...it };
-        map[key].quantity = Number(map[key].quantity) || 0;
-      } else {
-        map[key].quantity = (Number(map[key].quantity) || 0) + (Number(it.quantity) || 0);
-      }
-    });
-    grouped[cat] = Object.values(map);
-  });
-
-  return grouped;
 }
 
 function renderMessage(container: HTMLElement, message: string): void {
-  if (!container) return;
-  container.replaceChildren(createElement("p", { class: "cart-message-info" }, [String(message)]));
+  container.replaceChildren(createElement("p", { class: "cart-message-info", role: "status" }, [message]));
 }
 
+export { groupCartByCategory };
 export default displayCart;

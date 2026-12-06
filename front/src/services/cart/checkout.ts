@@ -1,10 +1,14 @@
 // src/ui/cart/checkoutPage.ts
 import { createElement } from "../../components/createElement.js";
+import Notify from "../../components/ui/Notify.js";
 import { displayPayment } from "./payment.js";
-import { getCart, validateCoupon as validateCartCoupon, createCheckoutSession } from "./api.js";
+import { getCart, validateCoupon as validateCartCoupon, createCheckoutSession } from "./cartAPI.js";
+import { flattenCartItems, toRupees } from "./cart.normalizers.js";
+import type { CheckoutPayload } from "./cartAPI.js";
+import type { CartItem } from "./cart.types.js";
 
 // --- INTERFACES & TYPES ---
-export interface CheckoutItem {
+export interface CheckoutItem extends Partial<CartItem> {
   itemId?: string | number;
   id?: string | number;
   price?: number;
@@ -14,7 +18,7 @@ export interface CheckoutItem {
   entityType?: string;
   itemName?: string;
   discount?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface AddressFormPayload {
@@ -38,8 +42,7 @@ export interface CheckoutHandlerProps {
 
 /* ────────────────────── Helpers ────────────────────── */
 
-const toRupees = (p: number = 0): number => p / 100;
-const formatPrice = (v: number): string => `₹${v.toFixed(2)}`;
+const formatPrice = (value: number): string => `₹${value.toFixed(2)}`;
 
 const normalizeDiscountPercent = (value: number | string | undefined): number => {
   const numericValue = Number(value ?? 0);
@@ -55,49 +58,35 @@ const normalizeDiscountPercent = (value: number | string | undefined): number =>
 
 const calculateSubtotal = (items: CheckoutItem[] = []): number =>
   items.reduce(
-    (sum, i) => sum + toRupees(i.price) * (Number(i.quantity) || 0),
+    (sum, item) => sum + toRupees(item.price) * (Number(item.quantity) || 0),
     0
   );
 
-/* ────────────────────── Coupon API (UX only) ────────────────────── */
-
 async function validateCouponPreview({ code, subtotal }: { code: string; subtotal: number }): Promise<{ valid: boolean | null; discount: number; message: string }> {
-  if (!code?.trim()) {
-    return { valid: null, discount: 0, message: "" };
-  }
+  if (!code?.trim()) return { valid: null, discount: 0, message: "" };
 
   try {
-    try {
-      const res: any = await validateCartCoupon(code, subtotal);
-
-      if (res?.valid) {
-        const discount = Math.max(0, Number(res.discount) || 0);
-        return {
-          valid: true,
-          discount,
-          message: res.message || `${formatPrice(discount)} discount applied`
-        };
-      }
-
+    const response = await validateCartCoupon(code, subtotal);
+    if (response?.valid) {
+      const discount = Math.max(0, Number(response.discount) || 0);
       return {
-        valid: false,
-        discount: 0,
-        message: res?.message || "Invalid or expired coupon"
-      };
-    } catch (err) {
-      console.warn("Coupon preview validation failed:", err);
-      return {
-        valid: null,
-        discount: 0,
-        message: "Code will be verified at checkout"
+        valid: true,
+        discount,
+        message: response.message || `${formatPrice(discount)} discount applied`
       };
     }
-  } catch (err) {
-    console.error(err);
+
     return {
       valid: false,
       discount: 0,
-      message: "Validation failed"
+      message: response?.message || "Invalid or expired coupon"
+    };
+  } catch (error) {
+    console.warn("Coupon preview validation failed:", error);
+    return {
+      valid: null,
+      discount: 0,
+      message: "Code will be verified at checkout"
     };
   }
 }
@@ -121,20 +110,14 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
     placeholder: "Enter coupon code (optional)"
   }) as HTMLInputElement;
 
-  const feedback = createElement("div", { class: "coupon-feedback" });
-  const submitBtn = createElement("button", { class: "primary-button", type: "submit" }, [
-    "Proceed to Checkout"
-  ]) as HTMLButtonElement;
+  const feedback = createElement("div", { class: "coupon-feedback", "aria-live": "polite" });
+  const submitBtn = createElement("button", { class: "primary-button", type: "submit" }, ["Proceed to Checkout"]) as HTMLButtonElement;
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let requestId = 0;
-  let isValidating = false; // FIXED: Lock form transition during flight network processing
+  let isValidating = false;
 
-  const couponState = {
-    code: "",
-    valid: null as boolean | null,
-    discount: 0
-  };
+  const couponState = { code: "", valid: null as boolean | null, discount: 0 };
 
   const executeValidation = async (code: string) => {
     const currentRequest = ++requestId;
@@ -144,21 +127,11 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
 
     try {
       const result = await validateCouponPreview({ code, subtotal });
-      
       if (currentRequest !== requestId) return;
 
       couponState.valid = result.valid;
       couponState.discount = result.discount;
-
-      feedback.replaceChildren(
-        createElement(
-          "span",
-          { style: `color:${result.valid ? "green" : "red"}` },
-          [result.message]
-        )
-      );
-    } catch (err) {
-      console.error(err);
+      feedback.replaceChildren(createElement("span", { style: `color:${result.valid ? "green" : "red"}` }, [result.message]));
     } finally {
       if (currentRequest === requestId) {
         isValidating = false;
@@ -170,7 +143,6 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
   couponInput.addEventListener("input", () => {
     const code = couponInput.value.trim();
     couponState.code = code;
-
     if (debounceTimer) clearTimeout(debounceTimer);
 
     if (!code) {
@@ -182,27 +154,23 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
       return;
     }
 
-    debounceTimer = setTimeout(() => executeValidation(code), 400);
+    debounceTimer = setTimeout(() => void executeValidation(code), 400);
   });
 
-  form.onsubmit = async (e: Event) => {
-    e.preventDefault();
+  form.onsubmit = async (event: Event) => {
+    event.preventDefault();
 
-    // FIXED: Catch rapid submission attempts while validation timers are actively in-flight
     if (isValidating) {
       if (debounceTimer) clearTimeout(debounceTimer);
       await executeValidation(couponState.code);
     }
 
     if (couponState.code && couponState.valid === false) {
-      alert("Invalid coupon code entered.");
+      Notify("Invalid coupon code entered.", { type: "warning", duration: 3000 });
       return;
     }
 
-    onSubmit({
-      address: addressInput.value.trim(),
-      couponCode: couponState.code
-    });
+    onSubmit({ address: addressInput.value.trim(), couponCode: couponState.code });
   };
 
   form.append(
@@ -219,183 +187,110 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
 
 function renderSummary(container: HTMLElement, { items, address, couponCode }: SummaryProps): void {
   const subtotal = calculateSubtotal(items);
-  const itemDiscountTotal = items.reduce((sum, i) => {
-    const price = toRupees(i.price);
-    const discountPercent = normalizeDiscountPercent(i.discount);
-    const lineDiscount = discountPercent > 0 ? price * (discountPercent / 100) * (Number(i.quantity) || 0) : 0;
-    return sum + lineDiscount;
+  const itemDiscountTotal = items.reduce((sum, item) => {
+    const price = toRupees(item.price);
+    const discountPercent = normalizeDiscountPercent(item.discount);
+    return sum + (discountPercent > 0 ? price * (discountPercent / 100) * (Number(item.quantity) || 0) : 0);
   }, 0);
 
   const summary = createElement("section", { class: "checkout-summary" });
-
-  const list = createElement(
-    "ul",
-    {},
-    items.map(i => {
-      const price = toRupees(i.price);
-      const lineTotal = price * (Number(i.quantity) || 0);
-
-      return createElement("li", {}, [
-        `${i.itemName || "Item"} – ${i.quantity} × ${formatPrice(price)} `,
-        createElement("strong", {}, [`= ${formatPrice(lineTotal)}`])
-      ]);
-    })
-  );
+  const list = createElement("ul", {}, items.map(item => {
+    const price = toRupees(item.price);
+    const lineTotal = price * (Number(item.quantity) || 0);
+    return createElement("li", {}, [`${item.itemName || "Item"} – ${item.quantity} × ${formatPrice(price)} `, createElement("strong", {}, [`= ${formatPrice(lineTotal)}`])]);
+  }));
 
   const totals = createElement("div", {}, [
     createElement("div", {}, [`Subtotal: ${formatPrice(subtotal)}`]),
-    itemDiscountTotal > 0
-      ? createElement("div", { style: "color:#e53935;font-weight:bold" }, [`Item discount: −${formatPrice(itemDiscountTotal)}`])
-      : null,
-    couponCode
-      ? createElement("div", { style: "color:#e53935;font-weight:bold" }, [`Coupon Code Applied: ${couponCode}`])
-      : null,
-    createElement(
-      "div",
-      { style: "font-weight:bold; margin-top: 8px;" },
-      ["Final total will be calculated securely at payment"]
-    )
-  ].filter(Boolean) as HTMLElement[]);
+    ...(itemDiscountTotal > 0 ? [createElement("div", { style: "color:#e53935;font-weight:bold" }, [`Item discount: −${formatPrice(itemDiscountTotal)}`])] : []),
+    ...(couponCode ? [createElement("div", { style: "color:#e53935;font-weight:bold" }, [`Coupon Code Applied: ${couponCode}`])] : []),
+    createElement("div", { style: "font-weight:bold; margin-top: 8px;" }, ["Final total will be calculated securely at payment"])
+  ]);
 
-  const btn = createElement(
-    "button",
-    { class: "primary-button" },
-    ["Proceed to Payment"]
-  ) as HTMLButtonElement;
-
-  btn.onclick = (e: MouseEvent) => {
-    e.preventDefault();
-    handleCheckout({
-      container,
-      button: btn,
-      items,
-      address,
-      couponCode
-    });
+  const button = createElement("button", { class: "primary-button" }, ["Proceed to Payment"]) as HTMLButtonElement;
+  button.onclick = event => {
+    event.preventDefault();
+    void handleCheckout({ container, button, items, address, couponCode });
   };
 
-  summary.append(
-    createElement("h2", {}, ["Checkout Summary"]),
-    list,
-    totals,
-    btn
-  );
-
+  summary.append(createElement("h2", {}, ["Checkout Summary"]), list, totals, button);
   container.replaceChildren(summary);
 }
 
 /* ────────────────────── Checkout Handler ────────────────────── */
 
-async function handleCheckout({
-  container,
-  button,
-  items,
-  address,
-  couponCode
-}: CheckoutHandlerProps): Promise<void> {
+async function handleCheckout({ container, button, items, address, couponCode }: CheckoutHandlerProps): Promise<void> {
+  if (button.disabled) return;
   button.disabled = true;
   button.textContent = "Processing…";
 
   try {
-    const itemsByCategory = groupByCategory(items);
-
-    const session: any = await createCheckoutSession({
+    const session = await createCheckoutSession({
       address,
-      items: itemsByCategory,
+      items: groupByCategory(items),
       coupon: couponCode || null
     });
 
-    displayPayment(container, {
-      ...session,
-      couponCode
-    });
-  } catch (err: any) {
-    console.error(err);
+    displayPayment(container, { ...session, couponCode });
+  } catch (error) {
+    console.error("Checkout failed:", error);
     button.disabled = false;
     button.textContent = "Proceed to Payment";
-    alert(err?.message || "Checkout failed. Please try again.");
+    Notify(error instanceof Error ? error.message : "Checkout failed. Please try again.", { type: "error", duration: 4000 });
   }
 }
 
-/**
- * Group items by category for checkout
- * SECURITY: Never send prices to backend - backend looks them up from database
- */
-function groupByCategory(items: CheckoutItem[] | Record<string, CheckoutItem[]> = []): Record<string, CheckoutItem[]> {
-  const grouped: Record<string, CheckoutItem[]> = {};
-  
-  // Flatten union input into a clean single array of CheckoutItem
-  const normalizedItems: CheckoutItem[] = Array.isArray(items)
-    ? items
-    : Object.values(items || {}).flat();
-  
-  normalizedItems.forEach(item => {
-    if (!item) return;
+function groupByCategory(items: CheckoutItem[] | Record<string, CheckoutItem[]> = []): Record<string, Array<Partial<CartItem> & { itemId: string | number; quantity: number }>> {
+  const grouped: Record<string, Array<Partial<CartItem> & { itemId: string | number; quantity: number }>> = {};
+
+  for (const item of flattenCartItems(items) as CheckoutItem[]) {
+    if (!item) continue;
     const category = item.category || "products";
-    
-    if (!grouped[category]) {
-      grouped[category] = [];
-    }
-    
+    const itemId = item.itemId || item.id;
+    if (itemId === undefined || itemId === null) continue;
+
+    grouped[category] ??= [];
     grouped[category].push({
-      itemId: item.itemId || item.id,
+      itemId,
       quantity: Number(item.quantity) || 1,
-      category: item.category,
+      category,
       entityId: item.entityId,
-      entityType: item.entityType,
-      // FIXED: Maintain non-pricing presentation properties downstream transparently
-      itemName: item.itemName,
-      discount: item.discount
+      entityType: item.entityType
     });
-  });
-  
+  }
+
   return grouped;
 }
 
-/* ────────────────────── Main Entry ────────────────────── */
-
-export async function displayCheckout(container: HTMLElement | null, passedItems: CheckoutItem[] | Record<string, CheckoutItem[]> | null = null): Promise<void> {
+export async function displayCheckout(
+  container: HTMLElement | null,
+  passedItems: CheckoutItem[] | Record<string, CheckoutItem[]> | null = null
+): Promise<void> {
   if (!container) return;
-  
-  container.replaceChildren(
-    createElement("p", { class: "loading" }, ["Loading Details..."])
-  );
+
+  container.replaceChildren(createElement("p", { class: "loading", role: "status" }, ["Loading Details..."]));
 
   try {
     let items: CheckoutItem[];
-    
+
     if (!passedItems) {
-      const cartData: any = await getCart();
-      items = Array.isArray(cartData) 
-        ? cartData 
-        : Object.values(cartData || {}).filter(Boolean).flat() as CheckoutItem[];
+      items = flattenCartItems(await getCart()) as CheckoutItem[];
     } else {
-      // FIXED: Safely verify collection alignment shape before calling flattening maps
-      items = Array.isArray(passedItems) 
-        ? passedItems 
-        : Object.values(passedItems || {}).filter(Boolean).flat() as CheckoutItem[];
+      items = flattenCartItems(passedItems) as CheckoutItem[];
     }
 
     if (!items.length) {
-      container.replaceChildren(
-        createElement("p", { class: "empty" }, ["Nothing to checkout"])
-      );
+      container.replaceChildren(createElement("p", { class: "empty" }, ["Nothing to checkout"]));
       return;
     }
 
     renderAddressForm(container, {
       items,
-      onSubmit: data =>
-        renderSummary(container, {
-          items,
-          ...data
-        })
+      onSubmit: data => renderSummary(container, { items, ...data })
     });
-  } catch (err) {
-    console.error(err);
-    container.replaceChildren(
-      createElement("div", { class: "error" }, ["Failed to load cart configuration"])
-    );
+  } catch (error) {
+    console.error("Failed to load checkout:", error);
+    container.replaceChildren(createElement("div", { class: "error", role: "alert" }, ["Failed to load cart configuration"]));
   }
 }
 

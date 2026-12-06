@@ -2,7 +2,7 @@ import { createElement } from "../../components/createElement.js";
 import { buildOrdersPage } from "./orders/builders.js";
 import { normalizeOrders } from "./orders/orderutils.js";
 import { OrderPageState } from "./orders/types.js";
-import { getMyOrders } from "./api.js";
+import { getMyOrders } from "./cartAPI.js";
 
 /**
  * Renders and coordinates the User Orders page.
@@ -55,12 +55,19 @@ export async function displayMyOrders(
     const res = await getMyOrders();
 
     // Safely extract orders array from response variations
-    const ordersData = Array.isArray(res) ? res : res?.orders;
+    const ordersData = Array.isArray(res)
+      ? res
+      : res && typeof res === "object" && Array.isArray((res as { orders?: unknown }).orders)
+        ? (res as { orders: unknown[] }).orders
+        : null;
     if (!Array.isArray(ordersData)) {
       throw new Error("Invalid format received from orders API.");
     }
 
-    state.orders = normalizeOrders(ordersData);
+    const normalizedRecords = ordersData.filter(
+      (order): order is Record<string, unknown> => Boolean(order && typeof order === "object")
+    );
+    state.orders = normalizeOrders(normalizedRecords as Record<string, any>[]);
     state.loading = false;
 
     // First interactive render after successful data load

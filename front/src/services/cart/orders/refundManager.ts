@@ -1,4 +1,5 @@
 import { createElement } from "../../../components/createElement.js";
+import Notify from "../../../components/ui/Notify.js";
 import { RefundRequest, RefundStatus, Order, StateMutatedCallback } from "./types.js";
 import {
   approveRefundRequest as approveRefundRequestApi,
@@ -6,7 +7,7 @@ import {
   getAdminRefunds,
   submitRefundRequest as submitRefundRequestApi,
   fetchMyRefunds as fetchMyRefundsApi
-} from "../api.js";
+} from "../cartAPI.js";
 
 /**
  * Render refund requests section for admin dashboard
@@ -209,16 +210,16 @@ async function handleApproveRefund(
 
   try {
     await approveRefundRequestApi(refundId, notes);
-    alert("Refund approved successfully");
+    Notify("Refund approved successfully", { type: "success", duration: 3000 });
 
     if (typeof onStateMutated === "function") {
       onStateMutated();
     } else {
       location.reload();
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to approve refund:", err);
-    alert(`Failed to approve refund: ${err?.message || "Unknown error"}`);
+    Notify(`Failed to approve refund: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 4000 });
   }
 }
 
@@ -231,22 +232,22 @@ async function handleRejectRefund(
 ): Promise<void> {
   const notes = prompt("Enter rejection reason (required):");
   if (!notes || notes.trim() === "") {
-    alert("Rejection reason is required");
+    Notify("Rejection reason is required", { type: "warning", duration: 3000 });
     return;
   }
 
   try {
     await rejectRefundRequestApi(refundId, notes);
-    alert("Refund rejected successfully");
+    Notify("Refund rejected successfully", { type: "success", duration: 3000 });
 
     if (typeof onStateMutated === "function") {
       onStateMutated();
     } else {
       location.reload();
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to reject refund:", err);
-    alert(`Failed to reject refund: ${err?.message || "Unknown error"}`);
+    Notify(`Failed to reject refund: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 4000 });
   }
 }
 
@@ -289,7 +290,7 @@ export async function fetchAdminRefunds(
     if (status) params.append("status", status);
     if (orderType) params.append("order_type", orderType);
 
-    return await getAdminRefunds(status, orderType, skip, limit);
+    return (await getAdminRefunds(status, orderType, skip, limit)) as RefundRequest[];
   } catch (err) {
     console.error("Failed to fetch refunds:", err);
     throw err;
@@ -323,7 +324,7 @@ export function renderRefundRequestForm(
         click: async () => {
           const reason = textareaEl.value.trim();
           if (!reason || reason.length < 10) {
-            alert("Please provide at least 10 characters explaining the reason");
+            Notify("Please provide at least 10 characters explaining the reason", { type: "warning", duration: 3000 });
             return;
           }
 
@@ -408,7 +409,7 @@ export async function submitRefundRequest(orderId: string, reason: string): Prom
 
 export async function fetchMyRefunds(skip: number = 0, limit: number = 10): Promise<RefundRequest[]> {
   try {
-    return await fetchMyRefundsApi(skip, limit);
+    return await fetchMyRefundsApi(skip, limit) as RefundRequest[];
   } catch (err) {
     console.error("Failed to fetch refund requests:", err);
     throw err;

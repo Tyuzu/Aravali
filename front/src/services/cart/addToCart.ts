@@ -1,6 +1,6 @@
 // src/ui/cart/cartService.ts
 import Notify from "../../components/ui/Notify.js";
-import { addCartItem } from "./api.js";
+import { addCartItem } from "./cartAPI.js";
 
 /**
  * Cart configuration.

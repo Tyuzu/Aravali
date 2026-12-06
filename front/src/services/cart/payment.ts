@@ -4,7 +4,7 @@ import { showPaymentModal } from "../pay/pay.js";
 import Notify from "../../components/ui/Notify.js";
 import Button from "../../components/base/Button.js";
 import { printInvoice } from "./invoice.js";
-import { createCartOrder, clearCart } from "./api.js";
+import { createCartOrder, clearCart } from "./cartAPI.js";
 import { getState, setState } from "../../state/state.js";
 import { navigate } from "../../routes/navigate.js";
 import { fetchMyProfile } from "../profile/profileAPI.js";
