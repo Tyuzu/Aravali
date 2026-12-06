@@ -146,8 +146,9 @@ async function displayEvent(
 
     try {
         const eventData = await fetchEventData(eventId);
-        const userState = getState("user");
-        const isCreator = userState?.userid === eventData.creatorid && isLoggedIn;
+        const currentUserId = String(getState("user")?.userid ?? getState("userid") ?? "");
+        const eventCreatorId = String(eventData.creatorid ?? "");
+        const isCreator = Boolean(isLoggedIn && currentUserId && eventCreatorId && currentUserId === eventCreatorId);
 
         await displayEventDetails(container, eventData, isCreator, isLoggedIn);
 
@@ -156,7 +157,7 @@ async function displayEvent(
                 ? eventData.seating
                 : eventData.seating != null
                     ? JSON.stringify(eventData.seating)
-                    : undefined;
+                    : "";
 
             if (seatingData) {
                 container.appendChild(showSeatingBanner({ ...eventData, seating: seatingData }, isCreator));
@@ -164,13 +165,7 @@ async function displayEvent(
         }
 
         const tabs = setupTabs(eventData, eventId, isCreator, isLoggedIn);
-
-        const tabUI = createTabs(
-            tabs,
-            `event-tabs:${eventId}`,
-            null,
-            (_newTabId) => {}
-        );
+        const tabUI = createTabs(tabs, `event-tabs:${eventId}`, null, (_newTabId) => {});
         container.appendChild(tabUI);
 
         if (eventData?.seating) {
@@ -192,4 +187,4 @@ export {
     editEvent,
     fetchEventData,
     displayEvent,
-};  
+};

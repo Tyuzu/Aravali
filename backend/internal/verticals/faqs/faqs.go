@@ -10,6 +10,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 
+	"scav/config"
 	"scav/config/mqevent"
 	"scav/infra"
 	"scav/infra/mq"
@@ -46,6 +47,26 @@ func CreateFAQ(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		userID := utils.GetUserIDFromRequest(r)
+		if userID == "" {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Unauthorized")
+			return
+		}
+
+		if entityType == "event" {
+			var event struct {
+				CreatorID string `bson:"creatorid" json:"creatorid"`
+			}
+			if err := app.DB.FindOne(ctx, config.Collections.EventsCollection, map[string]any{"eventid": entityID}, &event); err != nil {
+				utils.RespondWithError(w, http.StatusNotFound, "Event not found")
+				return
+			}
+			if event.CreatorID != userID {
+				utils.RespondWithError(w, http.StatusForbidden, "Only the event creator can add FAQs")
+				return
+			}
+		}
+
 		var body struct {
 			Content string `json:"content"`
 		}
@@ -65,7 +86,7 @@ func CreateFAQ(app *infra.Deps) http.HandlerFunc {
 			EntityType: entityType,
 			EntityID:   entityID,
 			Content:    content,
-			CreatedBy:  utils.GetUserIDFromRequest(r),
+			CreatedBy:  userID,
 			Likes:      0,
 			CreatedAt:  time.Now(),
 			UpdatedAt:  time.Now(),

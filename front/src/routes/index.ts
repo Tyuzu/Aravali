@@ -282,8 +282,13 @@ subscribe("token", (token: unknown) => {
     });
 });
 
-subscribe("lang", async () => {
+subscribe("lang", async (language: unknown) => {
     try {
+        const previousLanguage = document.documentElement.lang || "";
+        if (typeof language === "string" && previousLanguage === language) {
+            updateLayout(true);
+            return;
+        }
         updateLayout(true);
         await loadContent(getCurrentAppLocation());
     } catch (error) {

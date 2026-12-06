@@ -14,7 +14,7 @@ import { reportEntity } from "../reporting/reporting.js";
 import { createFormGroup } from "../../components/form/createFormGroupEnhanced.js";
 import { addToCart, isValidCartQuantity } from "../cart/addToCart.js";
 import { getState } from "../../state/state.js";
-import { addMerchandise } from "./merchAPI.js";
+import { addMerchandise, fetchMerchForEntity } from "./merchAPI.js";
 
 // External declarations for unprovided helpers
 declare function editMerchForm(entityType: string, merchId: string | number, eventId: string | number): void;
@@ -120,6 +120,12 @@ function addMerchForm(
 
     try {
       await addMerchandise(entityType, String(eventId), merchList);
+      const refreshed = await fetchMerchForEntity(entityType, eventId);
+      const merchItems = Array.isArray(refreshed?.data) ? refreshed.data : [];
+      const merchContainer = merchList.parentElement;
+      if (merchContainer) {
+        await displayMerchandise(merchContainer, entityType, eventId, true, true, merchItems);
+      }
       modal.close();
     } catch (error: any) {
       console.error("Failed to add merchandise:", error);

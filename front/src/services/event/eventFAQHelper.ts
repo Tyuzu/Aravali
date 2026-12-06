@@ -3,7 +3,7 @@ import Modal from "../../components/ui/Modal.js";
 import { createElement } from "../../components/createElement.js";
 import { Accordion } from "../../components/ui/Accordion.js";
 import { createFormGroup } from "../../components/form/createFormGroupEnhanced.js";
-import { createFaqForEvent } from "./api.js";
+import { createFaqForEvent, fetchFaqsForEvent } from "./api.js";
 
 // --- Type Definitions ---
 
@@ -118,7 +118,8 @@ function showFaqForm(
             const created = response && (response.faqid || response.id || response.content || response._id);
 
             if (created) {
-                renderFaqItem(title, content, faqContainer);
+                const latestFaqs = await fetchFaqsForEvent(eventId);
+                await displayEventFAQs(true, faqContainer, eventId, latestFaqs);
                 close();
             } else {
                 alert("Failed to add FAQ. Please try again.");
