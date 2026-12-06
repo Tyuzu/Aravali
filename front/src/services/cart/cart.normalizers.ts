@@ -31,19 +31,32 @@ export function flattenCartItems(cartData: unknown): CartItem[] {
     .filter((item): item is CartItem => Boolean(item && typeof item === "object"));
 }
 
+export function inferCartItemType(category: unknown, itemType?: unknown): string {
+  const explicit = typeof itemType === "string" ? itemType.trim().toLowerCase() : "";
+  if (explicit) return explicit;
+
+  const normalizedCategory = typeof category === "string" ? category.trim().toLowerCase() : "";
+  if (["crop", "crops", "farm"].some(value => normalizedCategory.includes(value))) return "crop";
+  if (["menu", "food"].some(value => normalizedCategory.includes(value))) return "menu";
+  if (["merch", "merchandise"].some(value => normalizedCategory.includes(value))) return "merch";
+  return "product";
+}
+
 export function normalizeCartItem(raw: Record<string, unknown>): CartItem {
   const itemId = raw.itemId ?? raw.id;
+  const category = String(raw.category || "unknown").trim().toLowerCase() || "unknown";
+
   return {
     ...raw,
     itemId: itemId as string | number,
     id: raw.id as string | number | undefined,
     quantity: Math.max(1, Math.min(99, Number(raw.quantity) || 1)),
     price: Number(raw.price) || 0,
-    category: String(raw.category || "unknown").trim().toLowerCase() || "unknown",
+    category,
     entityId: raw.entityId as string | number | undefined,
     entityType: typeof raw.entityType === "string" ? raw.entityType.trim().toLowerCase() : undefined,
     itemName: typeof raw.itemName === "string" ? raw.itemName : undefined,
-    itemType: typeof raw.itemType === "string" ? raw.itemType : undefined,
+    itemType: inferCartItemType(category, raw.itemType ?? raw.item_type ?? raw.type),
     entityName: typeof raw.entityName === "string" ? raw.entityName : undefined
   };
 }

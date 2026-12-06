@@ -1,5 +1,5 @@
 import type { CartData, CartItem } from "./cart.types.js";
-import { getCartItemIdentity, groupCartByCategory } from "./cart.normalizers.js";
+import { getCartItemIdentity, groupCartByCategory, inferCartItemType } from "./cart.normalizers.js";
 import {
   getCart,
   removeCartItem,
@@ -58,7 +58,7 @@ export class CartStore {
     try {
       await removeCartItem({
         itemId: item.itemId,
-        itemType: item.itemType,
+        itemType: inferCartItemType(item.category, item.itemType),
         category: item.category,
         entityId: item.entityId,
         entityType: item.entityType
@@ -133,6 +133,7 @@ export class CartStore {
     try {
       await updateCartItem({
         itemId: item.itemId,
+        itemType: inferCartItemType(item.category, item.itemType),
         category: item.category,
         quantity: item.quantity,
         entityId: item.entityId,

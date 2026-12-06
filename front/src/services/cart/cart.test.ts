@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { flattenCartItems, groupCartByCategory, toPaise, toRupees } from "./cart.normalizers.js";
+import { flattenCartItems, groupCartByCategory, inferCartItemType, toPaise, toRupees } from "./cart.normalizers.js";
 
 test("flattenCartItems supports arrays and category records", () => {
   assert.equal(flattenCartItems([{ itemId: "a", quantity: 1 }]).length, 1);
@@ -21,4 +21,11 @@ test("groupCartByCategory merges duplicate item and entity identities", () => {
 test("currency conversion uses paise consistently", () => {
   assert.equal(toRupees(1250), 12.5);
   assert.equal(toPaise(12.5), 1250);
+});
+
+test("itemType is inferred for legacy cart payloads", () => {
+  assert.equal(inferCartItemType("flour"), "product");
+  assert.equal(inferCartItemType("crops"), "crop");
+  assert.equal(inferCartItemType("menu"), "menu");
+  assert.equal(inferCartItemType("unknown", "merch"), "merch");
 });
