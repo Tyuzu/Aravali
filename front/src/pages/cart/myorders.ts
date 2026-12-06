@@ -1,4 +1,3 @@
-
 import "../../../css/farmstyles/myorders.css";
 import { displayMyOrders } from "../../services/cart/myOrdersPage.js";
 
@@ -7,5 +6,5 @@ export async function MyOrders(
   contentContainer: HTMLElement
 ): Promise<void> {
   contentContainer.innerHTML = "";
-  displayMyOrders(contentContainer, isLoggedIn);
+  await displayMyOrders(contentContainer, isLoggedIn);
 }

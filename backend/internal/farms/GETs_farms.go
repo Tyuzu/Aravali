@@ -61,13 +61,44 @@ func GetCropFarms(app *infra.Deps) http.HandlerFunc {
 				continue
 			}
 			if farm, ok := farmMap[crop.FarmID]; ok {
+				var harvestDate string
+				if crop.HarvestDate != nil {
+					harvestDate = crop.HarvestDate.Format(time.RFC3339)
+				}
+
 				listings = append(listings, CropListing{
-					FarmID:     crop.FarmID,
-					FarmName:   farm.Name,
-					Location:   farm.Location,
-					Breed:      crop.Notes,
-					PricePerKg: crop.Price,
-					Banner:     crop.Banner,
+					FarmID:   crop.FarmID,
+					CropId:   crop.CropId,
+					FarmName: farm.Name,
+					Location: farm.Location,
+					Breed:    crop.Notes,
+
+					PricePerKg:     crop.Price,
+					AvailableQtyKg: crop.Quantity,
+					Unit:           crop.Unit,
+					HarvestDate:    harvestDate,
+					PlantedDate: func() string {
+						if crop.PlantedDate.IsZero() {
+							return ""
+						}
+						return crop.PlantedDate.Format(time.RFC3339)
+					}(),
+					LastSoldAt: func() string {
+						if crop.LastSoldAt.IsZero() {
+							return ""
+						}
+						return crop.LastSoldAt.Format(time.RFC3339)
+					}(),
+					Featured:       crop.Featured,
+					OutOfStock:     crop.OutOfStock || crop.Quantity <= 0,
+					AvgRating:      farm.AvgRating,
+					ReviewCount:    farm.ReviewCount,
+					FavoritesCount: farm.FavoritesCount,
+					Availability:   farm.Availability,
+					Phone:          farm.ContactInfo.Phone,
+					InventoryValue: crop.Price * float64(crop.Quantity),
+					Tags:           farm.Tags,
+					Banner:         crop.Banner,
 				})
 			}
 		}
@@ -144,48 +175,38 @@ func GetCropTypeFarms(app *infra.Deps) http.HandlerFunc {
 				}
 
 				listings = append(listings, CropListing{
-					FarmID: crop.FarmID,
-					CropId: crop.CropId,
-
+					FarmID:   crop.FarmID,
+					CropId:   crop.CropId,
 					FarmName: farm.Name,
 					Location: farm.Location,
-
-					Breed: crop.Notes,
+					Breed:    crop.Notes,
 
 					PricePerKg:     crop.Price,
 					AvailableQtyKg: crop.Quantity,
 					Unit:           crop.Unit,
-
-					HarvestDate: harvestDate,
+					HarvestDate:    harvestDate,
 					PlantedDate: func() string {
 						if crop.PlantedDate.IsZero() {
 							return ""
 						}
 						return crop.PlantedDate.Format(time.RFC3339)
 					}(),
-
 					LastSoldAt: func() string {
 						if crop.LastSoldAt.IsZero() {
 							return ""
 						}
 						return crop.LastSoldAt.Format(time.RFC3339)
 					}(),
-
-					Featured:   crop.Featured,
-					OutOfStock: crop.OutOfStock,
-
-					AvgRating:   farm.AvgRating,
-					ReviewCount: farm.ReviewCount,
-
+					Featured:       crop.Featured,
+					OutOfStock:     crop.OutOfStock || crop.Quantity <= 0,
+					AvgRating:      farm.AvgRating,
+					ReviewCount:    farm.ReviewCount,
 					FavoritesCount: farm.FavoritesCount,
-
-					Availability: farm.Availability,
-					Phone:        farm.ContactInfo.Phone,
-
+					Availability:   farm.Availability,
+					Phone:          farm.ContactInfo.Phone,
 					InventoryValue: crop.Price * float64(crop.Quantity),
-
-					Tags:   farm.Tags,
-					Banner: crop.Banner,
+					Tags:           farm.Tags,
+					Banner:         crop.Banner,
 				})
 			}
 		}
