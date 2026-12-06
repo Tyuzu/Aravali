@@ -12,7 +12,9 @@ export interface Ingredient {
   itemid?: string | number;
   productId?: string | number;
   productid?: string | number;
-  type?: string;
+  cropId?: string | number;
+  cropid?: string | number;
+  type?: "product" | "crop" | string;
   alternatives?: IngredientAlternative[];
 }
 

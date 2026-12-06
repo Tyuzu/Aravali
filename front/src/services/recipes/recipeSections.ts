@@ -3,15 +3,16 @@ import Button from "../../components/base/Button.js";
 import { addToCart, isValidCartQuantity } from "../cart/addToCart.js";
 import { getState } from "../../state/state.js";
 import { createCommentsSection } from "../comments/comments.js";
-import { editRecipe } from "./createOrEditRecipe.js";
 import { makeInlineEditable, getStepKey } from "./recipeRenderers.js";
 import Notify from "../../components/ui/Notify.js";
 import {
   isRecipeOwner,
   normalizeCartQuantity,
-  getIngredientItemId
+  getIngredientItemId,
+  getIngredientItemType
 } from "./recipeHelpers.js";
 import { Recipe, Ingredient, RecipeStep, User } from "./types/recipe.js";
+import { navigate } from "../../routes/navigate.js";
 
 /* ============================================================
    HELPERS & STORAGE
@@ -139,6 +140,7 @@ function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number |
           return;
         }
 
+        const itemType = getIngredientItemType(ingredient) || "product";
         const isLoggedIn = Boolean(getState("token"));
 
         isAdding = true;
@@ -146,14 +148,17 @@ function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number |
         btn.textContent = "Adding...";
 
         try {
-          await addToCart({
+          const success = await addToCart({
             itemId,
-            itemType: "product",
+            itemType,
             quantity,
             isLoggedIn,
             onCartUpdated: (res) => console.debug("Cart updated:", res)
           });
-          Notify(`Added ${ingredient.name || "item"} to cart.`, { type: "success", duration: 2000 });
+
+          if (success) {
+            Notify(`Added ${ingredient.name || "item"} to cart.`, { type: "success", duration: 2000 });
+          }
         } catch (error) {
           console.error("Failed to add to cart:", error);
           Notify("Could not add item to cart.", { type: "error" });
@@ -448,7 +453,19 @@ export function renderActions(
     const editBtn = Button({
       title: "✏️ Edit Recipe",
       classes: "buttonx secondary",
-      events: { click: () => editRecipe(contentContainer, recipe) }
+      events: {
+        click: (e?: Event) => {
+          e?.preventDefault();
+          e?.stopPropagation();
+          try {
+            // Navigate to the edit page
+            navigate(`/recipe/${encodeURIComponent(String(recipeid))}/edit`);
+          } catch (error) {
+            console.error("Failed to navigate to edit recipe page:", error);
+            Notify("Could not navigate to the edit page.", { type: "error" });
+          }
+        }
+      }
     });
     actions.push(editBtn);
   }

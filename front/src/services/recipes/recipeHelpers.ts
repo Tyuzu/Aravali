@@ -59,6 +59,41 @@ export function getIngredientItemId(ingredient?: Ingredient | null): string | nu
     return undefined;
   }
   return (
-    ingredient.itemId ?? ingredient.itemid ?? ingredient.productid ?? ingredient.productId ?? undefined
+    ingredient.itemId ??
+    ingredient.itemid ??
+    ingredient.productid ??
+    ingredient.productId ??
+    ingredient.cropid ??
+    ingredient.cropId ??
+    undefined
   );
+}
+
+/**
+ * Resolve whether an ingredient link targets a product or crop.
+ */
+export function getIngredientItemType(ingredient?: Ingredient | null): "product" | "crop" | undefined {
+  if (!ingredient) {
+    return undefined;
+  }
+
+  const explicitType = String(ingredient.type || "").trim().toLowerCase();
+  if (explicitType === "crop" || explicitType === "product") {
+    return explicitType;
+  }
+
+  if (ingredient.cropid !== undefined || ingredient.cropId !== undefined) {
+    return "crop";
+  }
+
+  if (
+    ingredient.itemId !== undefined ||
+    ingredient.itemid !== undefined ||
+    ingredient.productid !== undefined ||
+    ingredient.productId !== undefined
+  ) {
+    return "product";
+  }
+
+  return undefined;
 }

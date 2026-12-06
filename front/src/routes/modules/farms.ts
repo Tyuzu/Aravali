@@ -200,5 +200,18 @@ export const farmsRoutes: AppRoute[] = [
     meta: {
       title: "Recipe"
     }
+  },
+
+  {
+    path: "/recipe/:id/edit",
+    component: () =>
+      import(
+        "../../pages/recipe/editRecipe.js"
+      ),
+    functionName: "EditRecipe",
+    meta: {
+      requiresAuth: true,
+      title: "Edit Recipe"
+    }
   }
 ];

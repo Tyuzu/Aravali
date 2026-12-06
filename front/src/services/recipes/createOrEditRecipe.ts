@@ -8,6 +8,7 @@ import Modal from "../../components/ui/Modal.js";
 import { fetchFarmItems, fetchFarmCategories } from "../products/api.js";
 import Imagex from "../../components/base/Imagex.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
+import { apiFetch } from "../../api/api.js";
 
 let ingredientPickerCounter = 0;
 
@@ -155,7 +156,25 @@ function renderRecipeForm(
     const hiddenItemId = createElement("input", { type: "hidden", name: "ingredientItemId[]", value: linkedItemId || "" });
     const hiddenItemType = createElement("input", { type: "hidden", name: "ingredientType[]", value: linkedItemType || "" });
 
-    const linkedLabel = createElement("span", { class: "linked-item" }, [linkedItemId ? "Linked" : "Not linked"]);
+    const linkedLabel = createElement("span", { class: "linked-item" }, [
+      linkedItemId
+        ? `Linked${linkedItemType ? ` (${linkedItemType})` : ""}: ${linkedItemId}`
+        : "Not linked"
+    ]);
+
+    const unlinkBtn = Button({
+      title: "Unlink",
+      type: "button",
+      classes: "small-button secondary",
+      events: {
+        click: (e: Event) => {
+          e.preventDefault();
+          (hiddenItemId as HTMLInputElement).value = "";
+          (hiddenItemType as HTMLInputElement).value = "";
+          linkedLabel.replaceChildren("Not linked");
+        }
+      }
+    });
 
     const linkBtn = Button({
       title: "Link Item",
@@ -165,18 +184,41 @@ function renderRecipeForm(
         click: async (e: Event) => {
           e.preventDefault();
           const pickId = `ingredient-picker-${++ingredientPickerCounter}`;
-          const searchInput = createElement("input", { type: "search", placeholder: "Search products...", id: `${pickId}-input`, autocomplete: "off" }) as HTMLInputElement;
+          const itemTypeSelect = createElement("select", { id: `${pickId}-type` }) as HTMLSelectElement;
+          itemTypeSelect.appendChild(createElement("option", { value: "product" }, ["Products"]));
+          itemTypeSelect.appendChild(createElement("option", { value: "crop" }, ["Crops"]));
+          itemTypeSelect.value = linkedItemType === "crop" ? "crop" : "product";
+
+          const searchInput = createElement("input", { type: "search", placeholder: "Search products or crops...", id: `${pickId}-input`, autocomplete: "off" }) as HTMLInputElement;
           const categorySelect = createElement("select", { id: `${pickId}-category` }) as HTMLSelectElement;
           const results = createElement("div", { class: "picker-results" });
 
-          // populate categories
-          try {
-            const cats = await fetchFarmCategories("product");
-            categorySelect.appendChild(createElement("option", { value: "" }, ["All categories"]));
-            cats.forEach((c: string) => categorySelect.appendChild(createElement("option", { value: c }, [c])));
-          } catch (err) {
-            categorySelect.appendChild(createElement("option", { value: "" }, ["All categories"]));
-          }
+          const populateCategories = async () => {
+            categorySelect.replaceChildren(createElement("option", { value: "" }, ["All categories"]));
+            const itemType = itemTypeSelect.value;
+
+            try {
+              if (itemType === "product") {
+                const categories = await fetchFarmCategories("product");
+                categories.forEach((category: string) =>
+                  categorySelect.appendChild(createElement("option", { value: category }, [category]))
+                );
+              } else {
+                const response = await apiFetch<{ success?: boolean; crops?: any[] }>("/crops/catalogue");
+                const categories = Array.from(new Set((response.crops || [])
+                  .map((crop: any) => String(crop.category || "").trim())
+                  .filter(Boolean))) as string[];
+                categories.forEach((category) =>
+                  categorySelect.appendChild(createElement("option", { value: category }, [category]))
+                );
+              }
+            } catch (_) {
+              // Keep the all-categories option available.
+            }
+          };
+
+          await populateCategories();
+
           let typingTimer: number | undefined;
           let searchSeq = 0;
           let active = true;
@@ -189,26 +231,56 @@ function renderRecipeForm(
               const q = searchInput.value.trim();
               const cat = (categorySelect as HTMLSelectElement).value || "";
               results.replaceChildren();
-              if (!q && !cat) return;
+              if (!q && !cat && itemTypeSelect.value === "product") return;
               const seq = ++searchSeq;
               try {
-                const resp = await fetchFarmItems("product", { search: q, limit: 20, category: cat });
-                if (!active || seq !== searchSeq) return; // ignore out-of-order results
-                const items = resp.items || [];
+                const itemType = itemTypeSelect.value;
+                let items: any[] = [];
+
+                if (itemType === "product") {
+                  const resp = await fetchFarmItems("product", { search: q, limit: 20, category: cat });
+                  items = resp.items || [];
+                } else {
+                  const params = new URLSearchParams();
+                  if (cat) params.set("category", cat);
+                  params.set("inStock", "true");
+                  const response = await apiFetch<{ success?: boolean; crops?: any[] }>(
+                    `/crops${params.size ? `?${params.toString()}` : ""}`
+                  );
+                  items = (response.crops || []).filter((crop: any) => {
+                    if (!q) return true;
+                    return String(crop.name || "").toLowerCase().includes(q.toLowerCase());
+                  }).slice(0, 20);
+                }
+
+                if (!active || seq !== searchSeq) return;
                 if (items.length === 0) {
-                  results.appendChild(createElement("p", {}, ["No products found."]));
+                  results.appendChild(createElement("p", {}, [itemTypeSelect.value === "crop" ? "No crops found." : "No products found."]));
                   return;
                 }
+
                 items.forEach((it: any) => {
-                  const thumbSrc = resolveImagePath(EntityType.PRODUCT, PictureType.THUMB, it.banner || (Array.isArray(it.images) ? it.images[0] : it.images));
+                  const itemType = itemTypeSelect.value;
+                  const itemId = itemType === "crop"
+                    ? it.cropid || it.cropId || it.id
+                    : it.productid || it.productId || it.id;
+                  const thumbSrc = resolveImagePath(
+                    itemType === "crop" ? EntityType.CROP : EntityType.PRODUCT,
+                    PictureType.THUMB,
+                    it.banner || (Array.isArray(it.images) ? it.images[0] : it.images)
+                  );
                   const thumb = Imagex({ src: thumbSrc, alt: it.name || "", classes: "picker-thumb" });
-                  const meta = createElement("div", { class: "picker-meta" }, [createElement("div", { class: "picker-name" }, [it.name || String(it.productid || it.productId || "")]), it.category ? createElement("div", { class: "picker-cat" }, [it.category]) : null].filter(Boolean) as HTMLElement[]);
+                  const meta = createElement("div", { class: "picker-meta" }, [
+                    createElement("div", { class: "picker-name" }, [it.name || String(itemId || "")]),
+                    it.category ? createElement("div", { class: "picker-cat" }, [it.category]) : null
+                  ].filter(Boolean) as HTMLElement[]);
                   const itemBtn = createElement("button", { type: "button", class: "picker-item" }, [thumb, meta]) as HTMLButtonElement;
                   itemBtn.addEventListener("click", (ev: Event) => {
                     ev.preventDefault();
-                    (hiddenItemId as HTMLInputElement).value = it.productid || it.productId || it.id || "";
-                    (hiddenItemType as HTMLInputElement).value = "product";
-                    linkedLabel.replaceChildren(it.name || String(it.productid || it.productId || ""));
+                    if (!itemId) return;
+                    (hiddenItemId as HTMLInputElement).value = String(itemId);
+                    (hiddenItemType as HTMLInputElement).value = itemType;
+                    linkedLabel.replaceChildren(it.name || String(itemId));
                     cleanupAndClose();
                   });
                   results.appendChild(itemBtn);
@@ -222,20 +294,27 @@ function renderRecipeForm(
 
           const onInput = () => doSearch();
           const onCategoryChange = () => doSearch();
+          const onItemTypeChange = async () => {
+            const itemType = itemTypeSelect.value;
+            results.replaceChildren(createElement("p", {}, ["Loading..."]));
+            await populateCategories();
+            doSearch();
+          };
 
           const cleanupAndClose = () => {
             active = false;
             window.clearTimeout(typingTimer);
             searchInput.removeEventListener("input", onInput);
             categorySelect.removeEventListener("change", onCategoryChange);
+            itemTypeSelect.removeEventListener("change", onItemTypeChange);
             try {
               modalRefHolder.ref?.close();
             } catch (_) {}
           };
 
           const modalRef = Modal({
-            title: "Select Product",
-            content: createElement("div", {}, [searchInput, categorySelect, results]),
+            title: "Select Product or Crop",
+            content: createElement("div", {}, [itemTypeSelect, searchInput, categorySelect, results]),
             size: "medium",
             actions: () => Button({ title: "Close", type: "button", events: { click: () => cleanupAndClose() } })
           });
@@ -243,6 +322,7 @@ function renderRecipeForm(
 
           searchInput.addEventListener("input", onInput);
           categorySelect.addEventListener("change", onCategoryChange);
+          itemTypeSelect.addEventListener("change", onItemTypeChange);
         }
       }
     }) as HTMLButtonElement;
@@ -280,6 +360,7 @@ function renderRecipeForm(
       hiddenItemType,
       linkedLabel,
       linkBtn,
+      unlinkBtn,
       removeBtn,
     ]);
 
@@ -293,8 +374,15 @@ function renderRecipeForm(
         ing.quantity,
         ing.unit,
         ing.alternatives || [],
-        (ing.itemId as unknown as string) || null,
-        (ing.type as unknown as string) || null
+        (ing.itemId as unknown as string) ||
+          (ing.itemid as unknown as string) ||
+          (ing.productId as unknown as string) ||
+          (ing.productid as unknown as string) ||
+          (ing.cropId as unknown as string) ||
+          (ing.cropid as unknown as string) ||
+          null,
+        (ing.type as unknown as string) ||
+        (ing.cropId !== undefined || ing.cropid !== undefined ? "crop" : "product")
       )
     );
   } else {
