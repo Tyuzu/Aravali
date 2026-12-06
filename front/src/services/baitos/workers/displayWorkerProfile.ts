@@ -30,36 +30,27 @@ interface SlotsApiResponse {
 export async function displayWorkerProfile(
     contentContainer: HTMLElement,
     isLoggedIn: boolean,
-    workerId: string | number
+    workerId: string | number,
+    worker: Worker | null = null
 ): Promise<void> {
     const container = createElement("div", { id: "worker-profile-page", class: "worker-profile-page" }) as HTMLElement;
+
+    if (!worker) {
+        container.appendChild(createElement("p", { class: "error-msg" }, ["⚠️ Worker profile not found."]));
+        contentContainer.replaceChildren(container);
+        return;
+    }
+
     container.appendChild(createElement("p", { class: "loading-msg" }, ["⏳ Loading worker profile..."]));
     contentContainer.replaceChildren(container);
 
-    let worker: Worker | null = null;
+    let slots: Slot[] = [];
     try {
-        worker = await getWorker(workerId) as Worker;
-    } catch (e) {
-        container.replaceChildren(
-            createElement("p", { class: "error-msg" }, ["⚠️ Failed to load worker profile."])
-        );
-        return;
+        const slotsResponse = await getSlots(worker.baitoWorkerId ?? workerId) as SlotsApiResponse;
+        slots = slotsResponse.slots ?? [];
+    } catch (slotsError) {
+        console.warn("Failed to load worker slots; rendering profile without availability.", slotsError);
     }
-
-    if (!worker) {
-        container.replaceChildren(
-            createElement("p", { class: "error-msg" }, ["⚠️ Worker profile not found."])
-        );
-        return;
-    }
-
-    const layout = createElement("div", { class: "worker-profile-layout" }) as HTMLElement;
-    const main = createElement("div", { class: "worker-profile-main" }) as HTMLElement;
-    const aside = createElement("aside", { class: "worker-profile-aside" }) as HTMLElement;
-
-    const bookingContainer = createElement("div", { class: "booking-container" }) as HTMLElement;
-    const slotsResponse = await getSlots(worker.baitoWorkerId ?? workerId) as SlotsApiResponse;
-    const slots = slotsResponse.slots ?? [];
 
     // ===== HEADER =====
     const header = createElement("section", { class: "worker-profile-header card" }, [
@@ -264,3 +255,8 @@ function createSidebarActions(worker: Worker, isLoggedIn: boolean): HTMLElement[
     items.push(favBtn);
     return items;
 }
+
+const layout = createElement("div", { class: "worker-profile-layout" }) as HTMLElement;
+const main = createElement("div", { class: "worker-profile-main" }) as HTMLElement;
+const aside = createElement("aside", { class: "worker-profile-aside" }) as HTMLElement;
+const bookingContainer = createElement("div", { class: "booking-container" }) as HTMLElement;

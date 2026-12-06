@@ -1,0 +1,93 @@
+            if (redirectDepth >= 10) {
+                throw new Error("Too many consecutive route redirects.");
+            }
+
+            const browserTarget = toBrowserTarget(routeResult.redirect, parsed.mode);
+            history.replaceState(null, "", browserTarget);
+
+            track("route_redirect", {
+                from: parsed.fullPath,
+                to: routeResult.redirect
+            });
+
+            return loadContent(getCurrentAppLocation(), navigationId, {
+                redirectDepth: redirectDepth + 1
+            });
+        }
+
+        /* --- NAVIGATION UI --- */
+        highlightActiveNav(parsed.path);
+
+        /* --- SCROLL RESTORATION --- */
+        requestAnimationFrame(() => {
+            restoreScroll(main, getCurrentAppLocation());
+        });
+
+        return result;
+    } finally {
+        hidePageLoadingIndicator();
+    }
+}
+
+// Register loader with navigate module to avoid circular dependency
+registerContentLoader((location, navigationId) => loadContent(location, navigationId));
+
+/* =========================================================
+   INITIAL RENDER API
+========================================================= */
+export async function renderPage(): Promise<void> {
+    startPerfMonitoring();
+    await loadContent(getCurrentAppLocation());
+}
+
+
+/* =========================================================
+   AUTH REACTIVITY & CROSS-TAB SYNC
+========================================================= */
+subscribe("token", (token: unknown) => {
+    updateLayout(true);
+
+    if (!token) return;
+
+    const current = parseAppLocation(getCurrentAppLocation());
+    if (current.path !== "/login") return;
+
+    const redirect = normalizeStoredRedirect(sessionStorage.getItem("redirectAfterLogin"));
+    sessionStorage.removeItem("redirectAfterLogin");
+
+    const target = redirect || "/";
+
+    queueMicrotask(() => {
+        navigate(target, { replace: true }).catch((error) => {
+            console.error("Post-login redirect failed:", error);
+        });
+    });
+});
+
+subscribe("lang", async (language: unknown) => {
+    try {
+        const previousLanguage = document.documentElement.lang || "";
+        if (typeof language === "string" && previousLanguage === language) {
+            updateLayout(true);
+            return;
+        }
+        updateLayout(true);
+        await loadContent(getCurrentAppLocation());
+    } catch (error) {
+        console.error("[LANG] Failed to refresh UI after language change:", error);
+    }
+});
+
+window.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key === "token" || event.key === "user") {
+        hydrateAuthState(true);
+        updateLayout(true);
+    }
+
+    if (event.key === "lang") {
+        updateLayout(true);
+        loadContent(getCurrentAppLocation()).catch((error) => {
+            console.error("[LANG] Failed to re-render after storage language change:", error);
+        });
+    }
+});

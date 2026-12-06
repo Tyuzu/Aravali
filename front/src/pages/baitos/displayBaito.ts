@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/baitopage.css";
 import { displayBaito } from "../../services/baitos/onebaito/baitoDisplay.js";
 
@@ -10,5 +9,5 @@ export async function Baito(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).baitoid)) || "";
-  displayBaito(isLoggedIn, String(resolved), contentContainer);
+  await displayBaito(isLoggedIn, String(resolved), contentContainer);
 }

@@ -75,7 +75,7 @@
 
 .baitos-list.grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: var(--space-md);
 }
 
@@ -117,8 +117,23 @@
 
 @media (width >= 520px) {
   .baito-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .baitos-list.grid .baito-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .baitos-list.list .baito-card {
     flex-direction: row;
     align-items: stretch;
+  }
+
+  .baitos-list.list .baito-card-img {
+    width: 180px;
+    min-width: 180px;
   }
 }
 
@@ -131,11 +146,9 @@
   cursor: pointer;
 }
 
-@media (width >= 520px) {
-  .baito-card-img {
-    width: 180px;
-    min-width: 180px;
-  }
+.baitos-list.grid .baito-card-img {
+  width: 100%;
+  min-width: 0;
 }
 
 .baito-banner-thumb {
@@ -160,6 +173,7 @@
   padding: var(--space-md);
   flex: 1;
   min-width: 0;
+  width: 100%;
 }
 
 .baito-title {
@@ -235,6 +249,52 @@
   justify-content: center;
 }
 
+/* ============================================================
+   Baito card layout safeguards
+   ============================================================ */
+.baitos-list.grid .baito-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+
+.baitos-list.grid .baito-card-img,
+.baitos-list.grid .baito-card-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.baitos-list.grid .baito-banner-thumb {
+  height: 180px;
+  min-height: 180px;
+  max-height: 180px;
+  object-fit: cover;
+}
+
+.baitos-list.grid .baito-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.baitos-list.grid .baito-actions .buttonx,
+.baitos-list.grid .baito-actions button {
+  width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+@media (width < 520px) {
+  .baitos-list.grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .baitos-list.grid .baito-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ==========================================================================
    4. ASIDE ACTIONS & CONTROLS
    ========================================================================== */
@@ -263,9 +323,4 @@
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition: border-color var(--transition-fast);
-}
-
-#lang-toggle:focus {
-  outline: none;
-  border-color: var(--color-input-focus);
 }

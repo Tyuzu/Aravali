@@ -2,6 +2,7 @@ import { createheader } from "../components/layout/header.js";
 import { createNav, highlightActiveNav } from "../components/layout/navigation.js";
 import { Footer } from "../components/layout/footer.js";
 import LoadingSpinner from "../components/ui/LoadingSpinner.js";
+import { createElement } from "../components/createElement.js";
 import { render } from "./routerV2.js";
 import { getState, setState, restoreScroll, subscribe } from "../state/state.js";
 import { track } from "../services/activity/metrics.js";
@@ -201,13 +202,19 @@ export async function loadContent(
     }
 
     showPageLoadingIndicator();
+    main.replaceChildren(createElement("p", { class: "route-loading", role: "status", "aria-live": "polite" }, ["Loading…"]));
 
     try {
         hydrateAuthState();
         updateLayout(false);
 
         const parsed = parseAppLocation(rawLocation);
-        const result = await render(parsed.fullPath, main);
+        let result = await render(parsed.fullPath, main);
+
+        if ((result as unknown as { status?: string }).status === "aborted" && isCurrentNavigation(navigationId) && redirectDepth < 10) {
+            await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+            result = await render(parsed.fullPath, main);
+        }
 
         if (!isCurrentNavigation(navigationId)) {
             return result;
@@ -240,6 +247,37 @@ export async function loadContent(
         requestAnimationFrame(() => {
             restoreScroll(main, getCurrentAppLocation());
         });
+
+        if (main.childElementCount === 0 && parsed.path.startsWith("/baito/")) {
+            const baitoId = parsed.path.slice("/baito/".length);
+            const hasBaitoContent = Boolean(main.querySelector(".baito-detail-wrapper"));
+            const hasRouteLoading = Boolean(main.querySelector(".route-loading"));
+            if (baitoId && (!hasBaitoContent || hasRouteLoading)) {
+                try {
+                    const module = await import("../pages/baitos/displayBaito.js");
+                    if (typeof module.Baito === "function") {
+                        await module.Baito(Boolean(getState("token")), { id: baitoId }, main);
+                    }
+                } catch (error) {
+                    console.error("Baito fallback rendering failed:", error);
+                }
+            }
+        }
+
+        window.setTimeout(async () => {
+            if (!parsed.path.startsWith("/baito/")) return;
+            if (main.querySelector(".baito-detail-wrapper")) return;
+            const baitoId = parsed.path.slice("/baito/".length);
+            if (!baitoId) return;
+            try {
+                const module = await import("../pages/baitos/displayBaito.js");
+                if (typeof module.Baito === "function") {
+                    await module.Baito(Boolean(getState("token")), { id: baitoId }, main);
+                }
+            } catch (error) {
+                console.error("Delayed baito fallback failed:", error);
+            }
+        }, 150);
 
         return result;
     } finally {

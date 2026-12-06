@@ -2,7 +2,7 @@
 
 import { createElement } from "../../../components/createElement";
 import { Button } from "../../../components/base/Button";
-import { getWorker, deleteWorker, getBookingsForWorker } from "../api.js";
+import { deleteWorker, getBookingsForWorker } from "../api.js";
 import { resolveImagePath, EntityType, PictureType } from "../../../utils/imagePaths";
 import { navigate } from "../../../routes/navigate";
 import Imagex from "../../../components/base/Imagex";
@@ -11,6 +11,7 @@ import { displayCreateOrEditBaitoProfile } from "../create/createBaitoProfile";
 import Notify from "../../../components/ui/Notify";
 import { createTabs } from "../../../utils/persistTabs";
 import { Worker } from "./WorkerModal";
+import { getUserAvatarSrc } from "../../../components/layout/ProfileSection.js";
 
 // ---------------------------------
 // INTERFACES & TYPES
@@ -32,31 +33,26 @@ interface BookingsApiResponse {
 export async function displayManageWorkerProfile(
     contentContainer: HTMLElement,
     isLoggedIn: boolean,
-    workerId: string | number
+    workerId: string | number,
+    worker: Worker | null = null
 ): Promise<void> {
     const container = createElement("div", { id: "manage-worker-profile-page", class: "manage-worker-profile-page" }) as HTMLElement;
-    container.appendChild(createElement("p", { class: "loading-msg" }, ["⏳ Loading profile..."]));
-    contentContainer.replaceChildren(container);
-
-    let worker: Worker | null = null;
-    try {
-        worker = (await getWorker(workerId)) as Worker;
-    } catch (e) {
-        container.replaceChildren(createElement("p", { class: "error-msg" }, ["⚠️ Failed to load profile."]));
-        return;
-    }
 
     if (!worker) {
-        container.replaceChildren(createElement("p", { class: "error-msg" }, ["⚠️ Profile not found."]));
+        container.appendChild(createElement("p", { class: "error-msg" }, ["⚠️ Profile not found."]));
+        contentContainer.replaceChildren(container);
         return;
     }
+
+    container.appendChild(createElement("p", { class: "loading-msg" }, ["⏳ Loading profile..."]));
+    contentContainer.replaceChildren(container);
 
     const layout = createElement("div", { class: "manage-profile-layout" }) as HTMLElement;
     const main = createElement("div", { class: "manage-profile-main" }) as HTMLElement;
 
     // ===== HEADER =====
     const header = createElement("section", { class: "profile-header card" }, [
-        createEditableWorkerPhoto(worker),
+        createEditableWorkerPhoto(worker, () => updatePhoto()),
         createElement("div", { class: "header-content" }, [
             createElement("h2", {}, [worker.name || "Your Worker Profile"]),
             createElement("p", { class: "profile-id" }, [`Worker ID: ${worker["baitoWorkerId"]}`]),
@@ -234,13 +230,27 @@ export async function displayManageWorkerProfile(
 
 // ===== HELPERS =====
 
-function createEditableWorkerPhoto(worker: Worker): HTMLElement {
+function createEditableWorkerPhoto(worker: Worker, onUpdate: () => void): HTMLElement {
     const container = createElement("div", { class: "editable-photo-wrapper" }) as HTMLElement;
+    const customPhoto = worker.avatar
+        ? resolveImagePath(EntityType.WORKER, PictureType.PHOTO, worker.avatar)
+        : getUserAvatarSrc();
     const img = Imagex({
         id: "worker-avatar-img",
-        src: resolveImagePath(EntityType.WORKER, PictureType.PHOTO, worker.avatar || ""),
+        src: customPhoto,
         alt: worker.name || "Worker",
         classes: "worker-profile-photo"
+    });
+    img.style.cursor = "pointer";
+    img.setAttribute("role", "button");
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("aria-label", "Update worker profile photo");
+    img.addEventListener("click", onUpdate);
+    img.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onUpdate();
+        }
     });
     container.appendChild(img);
 

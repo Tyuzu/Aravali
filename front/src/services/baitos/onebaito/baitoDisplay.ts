@@ -446,11 +446,27 @@ export async function displayBaito(
 ): Promise<void> {
   contentContainer.replaceChildren();
 
+  const loading = createElement("p", { class: "baito-loading", role: "status", "aria-live": "polite" }, ["Loading job details…"]);
+  contentContainer.appendChild(loading);
+
   try {
-    const baito = (await getBaito(baitoid)) as Baito;
+    let baito: Baito | null = null;
+    try {
+      baito = (await getBaito(baitoid)) as Baito | null;
+    } catch (apiError) {
+      try {
+        const response = await fetch(`/api/v1/baitos/baito/${encodeURIComponent(String(baitoid))}`, { credentials: "include" });
+        if (response.ok) baito = (await response.json()) as Baito;
+      } catch {
+        console.warn("Fallback baito fetch failed", apiError);
+      }
+    }
+
     if (!baito) {
       throw new Error("Baito not found");
     }
+
+    loading.remove();
 
     const userState = getState("user") as UserState | null;
     const loggedInUser = userState?.userid ?? userState?.id;
@@ -460,13 +476,7 @@ export async function displayBaito(
         String(loggedInUser) === String(baito.ownerId));
 
     const section = createElement("div", { class: "baito-detail-wrapper" }) as HTMLElement;
-    section.appendChild(createElement("h2", { class: "baito-title" }, [baito.title || "Untitled Job"]));
-    section.appendChild(createBaitoBannerSection(baito, isOwner));
 
-    const employerSection = createEmployerSection(baito.employer, baito);
-    if (employerSection) section.appendChild(employerSection);
-
-    section.appendChild(createMetaSection(baito));
     section.appendChild(
       adspace("inbody", "baitos", {
         layout: "horizontal",
@@ -475,6 +485,14 @@ export async function displayBaito(
         refreshInterval: 45000,
       })
     );
+
+    section.appendChild(createElement("h2", { class: "baito-title" }, [baito.title || "Untitled Job"]));
+    section.appendChild(createBaitoBannerSection(baito, isOwner));
+
+    const employerSection = createEmployerSection(baito.employer, baito);
+    if (employerSection) section.appendChild(employerSection);
+
+    section.appendChild(createMetaSection(baito));
 
     const tagsSection = createTagsSection(baito.tags);
     if (tagsSection) section.appendChild(tagsSection);
@@ -520,6 +538,7 @@ export async function displayBaito(
 
     contentContainer.appendChild(section);
   } catch (error) {
+    loading.remove();
     contentContainer.appendChild(
       createElement("p", { class: "error-message" }, ["🚫 Unable to load job details. Please try again later."])
     );

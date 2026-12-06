@@ -16,8 +16,11 @@ export async function displayWorkerPage(
     isLoggedIn: boolean,
     workerId: string | number
 ): Promise<void> {
-    const userState = getState("user") as { userid?: string | number } | null;
-    const currentUser = userState?.userid;
+    const userState = getState("user") as string | { userid?: string | number } | null;
+    const authState = getState("auth") as { user?: string | number; userid?: string | number } | null;
+    const currentUser = typeof userState === "string"
+        ? userState
+        : (userState?.userid ?? authState?.userid ?? authState?.user ?? null);
     
     // Fetch worker to check ownership
     let worker: Worker | null = null;
@@ -40,10 +43,10 @@ export async function displayWorkerPage(
     // Route based on ownership
     if (worker.userid === currentUser) {
         // Worker viewing their own profile - show management interface
-        displayManageWorkerProfile(contentContainer, isLoggedIn, workerId);
+        await displayManageWorkerProfile(contentContainer, isLoggedIn, workerId, worker);
     } else {
         // Other user viewing this worker - show hirer interface
-        displayWorkerProfile(contentContainer, isLoggedIn, workerId);
+        await displayWorkerProfile(contentContainer, isLoggedIn, workerId, worker);
     }
 }
 
