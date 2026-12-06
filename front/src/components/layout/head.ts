@@ -1,4 +1,4 @@
-import { DOMAIN_METADATA } from "../../config/domainFeatures.js";
+import { getActiveDomainMetadata } from "../../config/domainFeatures.js";
 
 export interface DomainMetadata {
   title?: string;
@@ -28,8 +28,7 @@ const DEFAULT_META: Required<Pick<DomainMetadata, "title" | "description" | "ima
  * Gets active domain-specific branding/metadata defaults
  */
 function getDomainMetadata(): DomainMetadata {
-  const hostname = window.location.hostname;
-  return (DOMAIN_METADATA as Record<string, DomainMetadata>)?.[hostname] || DEFAULT_META;
+  return getActiveDomainMetadata() || DEFAULT_META;
 }
 
 /**

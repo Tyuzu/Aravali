@@ -5,7 +5,9 @@ import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const isProd = mode === 'production';
+  const buildVariant = String(env.VITE_APP_VARIANT || process.env.VITE_APP_VARIANT || '').trim().toLowerCase();
+  const isVariantBuild = ['farms', 'baitos', 'events', 'places', 'social'].includes(buildVariant);
+  const isProd = mode === 'production' || isVariantBuild;
   const isDevServer = command === 'serve';
 
   // Default backend target for development vs production deployment
@@ -29,7 +31,7 @@ export default defineConfig(({ mode, command }) => {
     ].filter(Boolean),
 
     build: {
-      outDir: 'dist',
+      outDir: isVariantBuild ? `dist-${buildVariant}` : 'dist',
       // Use Terser for more aggressive production minification after chunk splitting.
       minify: 'terser',
       terserOptions: {
@@ -182,6 +184,7 @@ export default defineConfig(({ mode, command }) => {
     define: {
       __DEV__: JSON.stringify(!isProd),
       __PROD__: JSON.stringify(isProd),
+      'import.meta.env.VITE_APP_VARIANT': JSON.stringify(buildVariant),
     },
   };
 });

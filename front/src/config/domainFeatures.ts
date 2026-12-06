@@ -108,8 +108,20 @@ function getUrlFeatureOverride(): string | null {
   return override ? override.toLowerCase() : null;
 }
 
+function getBuildVariant(): string | null {
+  const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
+  const variant = String(env.VITE_APP_VARIANT || "").trim().toLowerCase();
+  return ["farms", "baitos", "events", "places", "social"].includes(variant) ? variant : null;
+}
+
 /** Returns allowed features for the current hostname or URL override. */
 export function getCurrentAllowedFeatures(): FeatureKey[] {
+  const buildVariant = getBuildVariant();
+  if (buildVariant) {
+    const featureKey = buildVariant === "baitos" ? "baito" : buildVariant;
+    return ["core", featureKey];
+  }
+
   const featureOverride = getUrlFeatureOverride();
   if (featureOverride) {
     return ["core", featureOverride];
@@ -121,6 +133,12 @@ export function getCurrentAllowedFeatures(): FeatureKey[] {
 
 /** Returns metadata object for current hostname or target URL override. */
 export function getActiveDomainMetadata(): DomainMetadata {
+  const buildVariant = getBuildVariant();
+  if (buildVariant) {
+    const metadataKey = buildVariant === "baitos" ? "baito.netlify.app" : `${buildVariant}.netlify.app`;
+    return DOMAIN_METADATA[metadataKey] || DOMAIN_METADATA[buildVariant] || DOMAIN_METADATA["localhost"];
+  }
+
   const featureOverride = getUrlFeatureOverride();
   if (featureOverride) {
     const direct = DOMAIN_METADATA[featureOverride];

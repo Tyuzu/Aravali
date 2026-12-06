@@ -103,7 +103,7 @@ const getPermittedNavItems = (allNavItems: NavItemConfig[]): NavItemConfig[] => 
 const createNav = (): HTMLDivElement => {
   // 1. Master list of navigation items mapped to feature keys
   const allNavItems: NavItemConfig[] = [
-    { href: "/", label: t("nav.home", {}, "Home"), feature: "farms" },
+    { href: "/", label: t("nav.home", {}, "Home") },
     { href: "/dash", label: t("nav.dash", {}, "Dash"), feature: "farms", roles: ["farmer", "admin"] },
     { href: "/farms", label: t("nav.farms", {}, "Farms"), feature: "farms" },
     { href: "/grocery", label: t("nav.grocery", {}, "Grocery"), feature: "farms" },
@@ -112,8 +112,8 @@ const createNav = (): HTMLDivElement => {
     { href: "/events", label: t("nav.events", {}, "Events"), feature: "events" },
     { href: "/products", label: t("nav.products", {}, "Products"), feature: "farms" },
     { href: "/tools", label: t("nav.tools", {}, "Tools"), feature: "farms" },
-    { href: "/baitos", label: t("nav.baitos", {}, "Baitos"), feature: "baitos" },
-    { href: "/baitos/hire", label: t("nav.hire", {}, "Workers"), feature: "baitos" },
+    { href: "/baitos", label: t("nav.baitos", {}, "Baitos"), feature: "baito" },
+    { href: "/baitos/hire", label: t("nav.hire", {}, "Workers"), feature: "baito" },
     { href: "/posts", label: t("nav.posts", {}, "Posts"), feature: "social" },
   ];
 

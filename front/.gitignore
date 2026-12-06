@@ -90,6 +90,11 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+dist-farms
+dist-baitos
+dist-events
+dist-places
+dist-social
 
 # Gatsby files
 .cache/
