@@ -53,32 +53,42 @@ const elements: LayoutElements = {
 };
 
 let pageLoadingIndicator: HTMLElement | null = null;
+let pageLoadingIndicatorTimer: number | null = null;
 
 function showPageLoadingIndicator(): void {
-    if (pageLoadingIndicator && pageLoadingIndicator.isConnected) {
+    if (pageLoadingIndicator || pageLoadingIndicatorTimer !== null) {
         return;
     }
 
-    const indicator = document.createElement("div");
-    indicator.id = "page-navigation-loader";
-    indicator.className = "page-navigation-loader";
-    indicator.setAttribute("role", "status");
-    indicator.setAttribute("aria-live", "polite");
-    indicator.setAttribute("aria-busy", "true");
-    indicator.appendChild(LoadingSpinner.createElement());
+    pageLoadingIndicatorTimer = window.setTimeout(() => {
+        pageLoadingIndicatorTimer = null;
+        if (pageLoadingIndicator?.isConnected) return;
 
-    const root = document.body || document.documentElement;
-    if (root) {
-        root.appendChild(indicator);
-        pageLoadingIndicator = indicator;
-    }
+        const indicator = document.createElement("div");
+        indicator.id = "page-navigation-loader";
+        indicator.className = "page-navigation-loader";
+        indicator.setAttribute("role", "status");
+        indicator.setAttribute("aria-live", "polite");
+        indicator.setAttribute("aria-busy", "true");
+        indicator.appendChild(LoadingSpinner.createElement());
+
+        const root = document.body || document.documentElement;
+        if (root) {
+            root.appendChild(indicator);
+            pageLoadingIndicator = indicator;
+        }
+    }, 300);
 }
 
 function hidePageLoadingIndicator(): void {
-    if (!pageLoadingIndicator) return;
-
-    pageLoadingIndicator.remove();
-    pageLoadingIndicator = null;
+    if (pageLoadingIndicatorTimer !== null) {
+        window.clearTimeout(pageLoadingIndicatorTimer);
+        pageLoadingIndicatorTimer = null;
+    }
+    if (pageLoadingIndicator) {
+        pageLoadingIndicator.remove();
+        pageLoadingIndicator = null;
+    }
 }
 
 function getElements(): LayoutElements {
@@ -180,16 +190,6 @@ export function hydrateAuthState(force = false): void {
 /* =========================================================
    CONTENT LOADING & ROUTING
 ========================================================= */
-function renderSkeleton(): string {
-    return `
-        <div class="skeleton-loader" aria-live="polite" aria-busy="true">
-            <div class="skeleton-bar short"></div>
-            <div class="skeleton-bar"></div>
-            <div class="skeleton-bar long"></div>
-        </div>
-    `;
-}
-
 export async function loadContent(
     rawLocation: string = getCurrentAppLocation(),
     navigationId: number = getNavigationGeneration(),
@@ -205,9 +205,6 @@ export async function loadContent(
     try {
         hydrateAuthState();
         updateLayout(false);
-
-        main.classList.add("is-transitioning");
-        main.innerHTML = renderSkeleton();
 
         const parsed = parseAppLocation(rawLocation);
         const result = await render(parsed.fullPath, main);
@@ -242,19 +239,11 @@ export async function loadContent(
         /* --- SCROLL RESTORATION --- */
         requestAnimationFrame(() => {
             restoreScroll(main, getCurrentAppLocation());
-            main.classList.remove("is-transitioning");
-        });
-
-        requestAnimationFrame(() => {
-            main.classList.remove("is-transitioning");
         });
 
         return result;
     } finally {
         hidePageLoadingIndicator();
-        requestAnimationFrame(() => {
-            main.classList.remove("is-transitioning");
-        });
     }
 }
 

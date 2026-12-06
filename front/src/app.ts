@@ -1,4 +1,5 @@
 import { loadContent, getCurrentAppLocation, hydrateAuthState } from "./routes/index.js";
+import { refreshToken } from "./api/apiAuth.js";
 import { detectLanguage, setLanguage } from "./i18n/i18n.js";
 import { profileEnvironment, setEnvironment, EnvironmentData } from "./utils/app/env.js";
 import { trackError, showApplicationError } from "./utils/app/errors.js";
@@ -268,6 +269,10 @@ async function initializeApplication(): Promise<void> {
     // Stage 1: synchronous state hydration must finish before route guards run.
     hydrateAuthState(true);
     profileEnvironment();
+
+    // Access tokens are memory-only; restore them from the HTTP-only refresh cookie
+    // before the initial protected route (for example /profile) is rendered.
+    await refreshToken();
 
     // Stage 2: navigation and initial route/guard execution.
     setupGlobalNavigation();

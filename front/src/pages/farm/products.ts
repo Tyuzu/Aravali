@@ -6,5 +6,5 @@ export async function Products(
   contentContainer: HTMLElement
 ): Promise<void> {
   contentContainer.innerHTML = "";
-  displayItems("product", contentContainer, isLoggedIn);
+  await displayItems("product", contentContainer, isLoggedIn);
 }

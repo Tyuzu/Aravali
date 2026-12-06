@@ -1,4 +1,3 @@
-
 import "../../../css/farmstyles/protools.css";
 import { displayItems } from "../../services/products/displayItems.js";
 
@@ -7,7 +6,7 @@ export async function Products(
   contentContainer: HTMLElement
 ): Promise<void> {
   contentContainer.innerHTML = "";
-  displayItems("product", contentContainer, isLoggedIn);
+  await displayItems("product", contentContainer, isLoggedIn);
 }
 
 export async function Tools(
@@ -15,5 +14,5 @@ export async function Tools(
   contentContainer: HTMLElement
 ): Promise<void> {
   contentContainer.innerHTML = "";
-  displayItems("tool", contentContainer, isLoggedIn);
+  await displayItems("tool", contentContainer, isLoggedIn);
 }
