@@ -43,6 +43,113 @@
     flex-direction: column;
     gap: 20px;
   }
+
+  /* Booking administration */
+  .booking-modal-body {
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+  }
+
+  .booking-modal-body > .tab-buttons {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-height: 52px;
+    width: 100%;
+    padding: 0 12px;
+  }
+
+  .booking-modal-body > .tab-contents {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 16px;
+  }
+
+  .booking-modal-body .tab-content {
+    width: 100%;
+  }
+
+  .slots-admin-panel,
+  .tier-manager-section {
+    min-width: 0;
+  }
+
+  .slots-admin-panel h3,
+  .tier-manager-section h3 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+  }
+
+  .slots-admin-panel h3:not(:first-child),
+  .tier-manager-section h3:not(:first-child) {
+    margin-top: 20px;
+  }
+
+  .slot-gen-panel,
+  .tier-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    padding: 14px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    background: var(--color-card-bg);
+  }
+
+  .slot-gen-panel .form-group,
+  .tier-form .form-group {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .slot-gen-panel > .btn,
+  .tier-form > .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .manual-slot-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .manual-slot-panel .form-group:nth-of-type(1),
+  .manual-slot-panel .form-group:nth-of-type(2) {
+    grid-column: span 1;
+  }
+
+  .admin-slots-container,
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .slot-row,
+  .tier-item {
+    width: 100%;
+    min-width: 0;
+    gap: 12px;
+    border-color: var(--color-border-light);
+    background: var(--color-card-bg);
+  }
+
+  .slot-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .empty-state {
+    width: 100%;
+    padding: 18px;
+    border: 1px dashed var(--color-border-light);
+    border-radius: var(--radius-md);
+    color: var(--color-muted);
+    text-align: center;
+  }
   
   /* Footer */
   .booking-modal-footer {
@@ -99,4 +206,32 @@
     width: 60px;
     text-align: center;
   }
-  
+
+  @media (width <= 700px) {
+    .booking-modal-body > .tab-contents {
+      padding: 12px;
+    }
+
+    .slot-gen-panel,
+    .tier-form,
+    .manual-slot-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .slot-gen-panel > .btn,
+    .tier-form > .btn {
+      width: 100%;
+      justify-self: stretch;
+    }
+
+    .slot-row,
+    .tier-item {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .slot-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }

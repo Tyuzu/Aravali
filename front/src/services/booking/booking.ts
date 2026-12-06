@@ -1,5 +1,6 @@
 // bookingManager.ts
 
+import "../../../css/subpages/booking.css";
 import { createElement } from "../../components/createElement.js";
 import { createFormGroup } from "../../components/form/createFormGroupEnhanced.js";
 import Modal from "../../components/ui/Modal.js";
