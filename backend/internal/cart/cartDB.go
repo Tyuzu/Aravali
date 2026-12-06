@@ -49,7 +49,12 @@ func findCouponByCode(ctx context.Context, app *infra.Deps, code string) (Coupon
 	return coupon, nil
 }
 
-func validateCouponServer(ctx context.Context, code string, subtotal int64, app *infra.Deps) (*CouponResult, error) {
+type CouponEntityHint struct {
+	EntityID   string
+	EntityType string
+}
+
+func validateCouponServer(ctx context.Context, code string, subtotal int64, app *infra.Deps, hints ...CouponEntityHint) (*CouponResult, error) {
 	code = strings.TrimSpace(strings.ToLower(code))
 	if code == "" {
 		return &CouponResult{DiscountAmount: 0}, nil
@@ -62,6 +67,33 @@ func validateCouponServer(ctx context.Context, code string, subtotal int64, app 
 
 	if !coupon.ExpiresAt.IsZero() && time.Now().After(coupon.ExpiresAt) {
 		return nil, errors.New("coupon expired")
+	}
+
+	couponType := normalizeCouponScope(coupon.EntityType)
+	couponEntityID := strings.TrimSpace(coupon.EntityID)
+	if couponType != "" && couponType != "general" {
+		matchedType := false
+		for _, hint := range hints {
+			if normalizeCouponScope(hint.EntityType) == couponType {
+				matchedType = true
+				break
+			}
+		}
+		if !matchedType {
+			return nil, errors.New("coupon not applicable to this cart")
+		}
+	}
+	if couponEntityID != "" && couponEntityID != "general" {
+		matchedEntity := false
+		for _, hint := range hints {
+			if strings.TrimSpace(hint.EntityID) == couponEntityID {
+				matchedEntity = true
+				break
+			}
+		}
+		if !matchedEntity {
+			return nil, errors.New("coupon not applicable to this entity")
+		}
 	}
 
 	discount := int64(0)

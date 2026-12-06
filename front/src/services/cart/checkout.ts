@@ -6,6 +6,7 @@ import { getCart, validateCoupon as validateCartCoupon, createCheckoutSession } 
 import { flattenCartItems, toRupees } from "./cart.normalizers.js";
 import type { CheckoutPayload } from "./cartAPI.js";
 import type { CartItem } from "./cart.types.js";
+import { ApiError } from "../../api/api.js";
 
 // --- INTERFACES & TYPES ---
 export interface CheckoutItem extends Partial<CartItem> {
@@ -62,11 +63,30 @@ const calculateSubtotal = (items: CheckoutItem[] = []): number =>
     0
   );
 
-async function validateCouponPreview({ code, subtotal }: { code: string; subtotal: number }): Promise<{ valid: boolean | null; discount: number; message: string }> {
+async function validateCouponPreview({ code, subtotal, items = [] }: { code: string; subtotal: number; items?: CheckoutItem[] }): Promise<{ valid: boolean | null; discount: number; message: string }> {
   if (!code?.trim()) return { valid: null, discount: 0, message: "" };
 
   try {
-    const response = await validateCartCoupon(code, subtotal);
+    const entityTypes = [...new Set(items.map(item => {
+      const category = String(item.category || "").trim().toLowerCase();
+      if (category.includes("crop") || category.includes("farm")) return "crop";
+      if (category.includes("merch") || category.includes("merchandise") || category.includes("event")) return "merch";
+      if (category.includes("menu") || category.includes("food") || category.includes("place")) return "general";
+      return "product";
+    }))];
+
+    const entityIds = [...new Set(items.map(item => String(item.entityId || "general")).filter(Boolean))];
+    const primaryEntityType = entityTypes[0] || "general";
+    const primaryEntityId = entityIds[0] || "general";
+
+    const response = await validateCartCoupon(
+      code,
+      subtotal,
+      primaryEntityId,
+      primaryEntityType,
+      entityIds,
+      entityTypes
+    );
     if (response?.valid) {
       const discount = Math.max(0, Number(response.discount) || 0);
       return {
@@ -83,10 +103,22 @@ async function validateCouponPreview({ code, subtotal }: { code: string; subtota
     };
   } catch (error) {
     console.warn("Coupon preview validation failed:", error);
+
+    if (error instanceof ApiError) {
+      const responseData = error.data as { valid?: boolean; message?: string } | undefined;
+      if ([400, 404, 410].includes(error.status)) {
+        return {
+          valid: false,
+          discount: 0,
+          message: responseData?.message || "Coupon does not exist or is not applicable"
+        };
+      }
+    }
+
     return {
       valid: null,
       discount: 0,
-      message: "Code will be verified at checkout"
+      message: "Coupon could not be verified; it will not be applied"
     };
   }
 }
@@ -126,11 +158,16 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
     feedback.replaceChildren("Validating…");
 
     try {
-      const result = await validateCouponPreview({ code, subtotal });
+      const result = await validateCouponPreview({ code, subtotal, items });
       if (currentRequest !== requestId) return;
 
       couponState.valid = result.valid;
       couponState.discount = result.discount;
+
+      if (result.valid !== true) {
+        couponState.code = "";
+      }
+
       feedback.replaceChildren(createElement("span", { style: `color:${result.valid ? "green" : "red"}` }, [result.message]));
     } finally {
       if (currentRequest === requestId) {
@@ -166,11 +203,14 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
     }
 
     if (couponState.code && couponState.valid === false) {
-      Notify("Invalid coupon code entered.", { type: "warning", duration: 3000 });
-      return;
+      couponState.code = "";
+      Notify("Coupon is not applicable and will not be applied.", { type: "warning", duration: 3000 });
     }
 
-    onSubmit({ address: addressInput.value.trim(), couponCode: couponState.code });
+    onSubmit({
+      address: addressInput.value.trim(),
+      couponCode: couponState.valid === true ? couponState.code : ""
+    });
   };
 
   form.append(
@@ -247,16 +287,18 @@ function groupByCategory(items: CheckoutItem[] | Record<string, CheckoutItem[]> 
     if (!item) continue;
     const category = item.category || "products";
     const itemId = item.itemId || item.id;
-    if (itemId === undefined || itemId === null) continue;
+    if (!itemId) continue;
 
-    grouped[category] ??= [];
-    grouped[category].push({
-      itemId,
-      quantity: Number(item.quantity) || 1,
-      category,
-      entityId: item.entityId,
-      entityType: item.entityType
-    });
+    if (!grouped[category]) {
+      grouped[category] = [];
+    }
+
+    const existing = grouped[category].find(i => i.itemId === itemId);
+    if (existing) {
+      existing.quantity += Number(item.quantity) || 0;
+    } else {
+      grouped[category].push({ ...item, itemId, quantity: Number(item.quantity) || 0 });
+    }
   }
 
   return grouped;
@@ -271,13 +313,9 @@ export async function displayCheckout(
   container.replaceChildren(createElement("p", { class: "loading", role: "status" }, ["Loading Details..."]));
 
   try {
-    let items: CheckoutItem[];
-
-    if (!passedItems) {
-      items = flattenCartItems(await getCart()) as CheckoutItem[];
-    } else {
-      items = flattenCartItems(passedItems) as CheckoutItem[];
-    }
+    const items = passedItems
+      ? flattenCartItems(passedItems) as CheckoutItem[]
+      : flattenCartItems(await getCart()) as CheckoutItem[];
 
     if (!items.length) {
       container.replaceChildren(createElement("p", { class: "empty" }, ["Nothing to checkout"]));
@@ -293,5 +331,20 @@ export async function displayCheckout(
     container.replaceChildren(createElement("div", { class: "error", role: "alert" }, ["Failed to load cart configuration"]));
   }
 }
+
+export {
+  renderAddressForm,
+  renderSummary,
+  handleCheckout,
+  calculateSubtotal,
+  normalizeDiscountPercent,
+  formatPrice
+};
+
+export type {
+  AddressFormPayload as CheckoutAddressFormPayload,
+  SummaryProps as CheckoutSummaryProps,
+  CheckoutHandlerProps as CheckoutHandlerOptions
+};
 
 export default displayCheckout;

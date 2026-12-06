@@ -235,12 +235,18 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		hints := make([]CouponEntityHint, 0, len(validatedItems))
+		for _, item := range validatedItems {
+			hints = append(hints, CouponEntityHint{EntityID: item.EntityID, EntityType: item.ItemType})
+		}
+
 		discount := calculateTotalDiscount(
 			ctx,
 			payload.Coupon,
 			subtotal,
 			itemDiscountTotal,
 			app,
+			hints,
 		)
 
 		if discount > subtotal {
@@ -463,6 +469,7 @@ func calculateTotalDiscount(
 	subtotal int64,
 	itemDiscountTotal int64,
 	app *infra.Deps,
+	hints []CouponEntityHint,
 ) int64 {
 	discount := itemDiscountTotal
 
@@ -475,6 +482,7 @@ func calculateTotalDiscount(
 		couponCode,
 		subtotal,
 		app,
+		hints...,
 	)
 
 	if err != nil {

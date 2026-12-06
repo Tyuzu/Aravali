@@ -413,37 +413,3 @@ func prepareValidatedCartDocs(
 
 	return docs, nil
 }
-
-/* ───────────────────────── Stock Validation ───────────────────────── */
-
-//nolint:unused
-func validateStockAvailability(
-	ctx context.Context,
-	itemID string,
-	itemType string,
-	category string,
-	requestedQty int,
-	app *infra.Deps,
-) error {
-	if err := validateCartQuantity(requestedQty); err != nil {
-		return err
-	}
-
-	details, err := lookupItemDetailsByType(
-		ctx,
-		itemID,
-		itemType,
-		category,
-		app,
-	)
-
-	if err != nil {
-		return err
-	}
-
-	if requestedQty > details.Available {
-		return errors.New("insufficient stock")
-	}
-
-	return nil
-}

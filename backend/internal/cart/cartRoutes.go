@@ -30,4 +30,9 @@ func AddCartRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *midd
 
 	router.HandlerFunc(http.MethodPost, "/api/v1/coupon/validate", rateLimiter.Limit(authmidware(ValidateCouponHandler(app))))
 
+	adminOnly := middleware.Chain(authmidware, middleware.RequireRoles("admin"))
+	router.HandlerFunc(http.MethodGet, "/api/v1/admin/coupons", adminOnly(ListCoupons(app)))
+	router.HandlerFunc(http.MethodPost, "/api/v1/admin/coupons", middleware.Chain(rateLimiter.Limit, adminOnly)(CreateCoupon(app)))
+	router.HandlerFunc(http.MethodPut, "/api/v1/admin/coupons/:id", middleware.Chain(rateLimiter.Limit, adminOnly)(UpdateCoupon(app)))
+	router.HandlerFunc(http.MethodDelete, "/api/v1/admin/coupons/:id", middleware.Chain(rateLimiter.Limit, adminOnly)(DeleteCoupon(app)))
 }

@@ -41,8 +41,14 @@ export async function displayAdminDash(container, isLoggedIn) {
   moderatorBtn.textContent = "Review Moderator Applications";
   moderatorBtn.addEventListener("click", () => navigate("/admin/moderator-applications"));
 
+  const couponBtn = document.createElement("button");
+  couponBtn.type = "button";
+  couponBtn.textContent = "Manage Coupons";
+  couponBtn.addEventListener("click", () => navigate("/admin/coupons"));
+
   actions.appendChild(roleRequestBtn);
   actions.appendChild(moderatorBtn);
+  actions.appendChild(couponBtn);
   panel.appendChild(actions);
 
   const summary = document.createElement("div");

@@ -106,7 +106,13 @@ func PlaceOrder(app *infra.Deps) http.HandlerFunc {
 		// 3. Coupon and total calculation
 		discount := itemDiscountTotal
 		if payload.Coupon != "" {
-			couponRes, err := validateCouponServer(ctx, payload.Coupon, subtotal, app)
+			hints := make([]CouponEntityHint, 0)
+			for _, items := range validatedGroupedItems {
+				for _, item := range items {
+					hints = append(hints, CouponEntityHint{EntityID: item.EntityID, EntityType: item.EntityType})
+				}
+			}
+			couponRes, err := validateCouponServer(ctx, payload.Coupon, subtotal, app, hints...)
 			if err != nil {
 				log.Printf("Coupon validation error: %v", err)
 			} else if couponRes != nil {

@@ -54,6 +54,20 @@ export const adminRoutes: AdminRoute[] = [
     }
   },
 
+  {
+    path: "/admin/coupons",
+    component: () =>
+      import(
+        "../../pages/admin/coupons.js"
+      ),
+    functionName: "CouponsPage",
+    meta: {
+      requiresAuth: true,
+      roles: ["admin"],
+      title: "Coupons"
+    }
+  },
+
   /* =======================================================
      DASHBOARD
   ======================================================= */

@@ -37,12 +37,21 @@ export async function updateCartCategory(category: string, items: unknown): Prom
   return apiFetch<CartApiResponse>("/cart/update", "POST", { category, items });
 }
 
-export async function validateCoupon(code: string, subtotal: number): Promise<CouponValidation> {
+export async function validateCoupon(
+  code: string,
+  subtotal: number,
+  entityId = "general",
+  entityType = "general",
+  entityIds: string[] = [],
+  entityTypes: string[] = []
+): Promise<CouponValidation> {
   return apiFetch<CouponValidation>("/coupon/validate", "POST", {
     code: code.trim(),
     cart: subtotal,
-    entityId: "general",
-    entityType: "cart"
+    entityid: entityId,
+    entitytype: entityType,
+    entityids: entityIds,
+    entitytypes: entityTypes
   });
 }
 

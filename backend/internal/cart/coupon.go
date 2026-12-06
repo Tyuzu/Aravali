@@ -43,15 +43,6 @@ type CouponResult struct {
 	DiscountAmount int64
 }
 
-type dbCoupon struct {
-	Code        string  `bson:"code"`
-	Active      bool    `bson:"active"`
-	ExpiresAt   int64   `bson:"expiresat"`
-	Type        string  `bson:"type"`  // "flat" or "percent"
-	Value       float64 `bson:"value"` // ₹ or %
-	MaxDiscount float64 `bson:"maxdiscount"`
-}
-
 /* ───────────────────────── Validate Coupon Handler ───────────────────────── */
 
 // ValidateCouponHandler checks if a coupon code is applicable for an entity and returns calculated discounts.
@@ -78,18 +69,43 @@ func ValidateCouponHandler(app *infra.Deps) http.HandlerFunc {
 		defer cancel()
 
 		code := strings.TrimSpace(strings.ToLower(req.Code))
-		filter := map[string]any{
-			"code":       code,
-			"entityId":   req.EntityID,
-			"entityType": strings.ToLower(req.EntityType),
-			"active":     true,
+		requestedType := strings.ToLower(strings.TrimSpace(req.EntityType))
+		requestedEntityID := strings.TrimSpace(req.EntityID)
+
+		entityTypes := append([]string{requestedType}, req.EntityTypes...)
+		entityIDs := append([]string{requestedEntityID}, req.EntityIDs...)
+
+		var coupon Coupon
+		var err error
+		for _, entityType := range entityTypes {
+			if entityType == "" {
+				continue
+			}
+			for _, entityID := range entityIDs {
+				if entityID == "" {
+					entityID = "general"
+				}
+				coupon, err = findCouponByFilter(ctx, app, map[string]any{
+					"code": code, "entityid": entityID, "entitytype": entityType, "active": true,
+				})
+				if err == nil {
+					break
+				}
+			}
+			if err == nil {
+				break
+			}
 		}
 
-		coupon, err := findCouponByFilter(ctx, app, filter)
+		if err != nil {
+			coupon, err = findCouponByFilter(ctx, app, map[string]any{
+				"code": code, "entityid": "general", "entitytype": "general", "active": true,
+			})
+		}
+
 		if err != nil {
 			utils.RespondWithJSON(w, http.StatusNotFound, CouponResponse{
-				Valid:   false,
-				Message: "Coupon not valid for this entity",
+				Valid: false, Message: "Coupon not valid for this entity",
 			})
 			return
 		}

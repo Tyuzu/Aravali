@@ -34,27 +34,24 @@ type combinedOrder struct {
 }
 
 type Coupon struct {
+	ID         string    `bson:"_id,omitempty" json:"id,omitempty"`
 	Code       string    `bson:"code" json:"code"`
 	Discount   float64   `bson:"discount" json:"discount"` // % value
 	ExpiresAt  time.Time `bson:"expiresat" json:"expiresat"`
 	Active     bool      `bson:"active" json:"active"`
 	EntityID   string    `bson:"entityid" json:"entityid"`
 	EntityType string    `bson:"entitytype" json:"entitytype"`
+	CreatedAt  time.Time `bson:"createdAt" json:"createdAt"`
+	UpdatedAt  time.Time `bson:"updatedAt" json:"updatedAt"`
 }
 
 type CouponRequest struct {
-	Code       string  `json:"code"`
-	Cart       float64 `json:"cart"`
-	EntityID   string  `json:"entityid"`
-	EntityType string  `json:"entitytype"`
-}
-
-//nolint:unused
-type createSessionPayload struct {
-	Address       string                `json:"address"`
-	Items         map[string][]CartItem `json:"items"`
-	PaymentMethod string                `json:"paymentmethod"`
-	Coupon        string                `json:"coupon"`
+	Code        string   `json:"code"`
+	Cart        float64  `json:"cart"`
+	EntityID    string   `json:"entityid"`
+	EntityType  string   `json:"entitytype"`
+	EntityIDs   []string `json:"entityids,omitempty"`
+	EntityTypes []string `json:"entitytypes,omitempty"`
 }
 
 // ItemDetails represents item metadata fetched across various entity collections.
