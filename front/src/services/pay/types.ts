@@ -19,6 +19,8 @@ export interface PaymentIntentRequest {
   paymentType?: string;
   entityType: string;
   entityId: string | number;
+  amount?: number;
+  currency?: string;
 }
 
 export interface PaymentIntentResponse {
@@ -114,6 +116,8 @@ export interface StripePaymentParams {
   paymentType?: PaymentType;
   entityType: string;
   entityId: string | number;
+  amount?: number;
+  currency?: string;
 }
 
 export interface ShowPaymentModalParams extends StripePaymentParams {

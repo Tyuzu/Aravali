@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/postpage.css";
 import { displayPost } from "../../services/posts/postDisplay.js";
 
@@ -10,5 +9,5 @@ export async function Post(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).postid)) || "";
-  displayPost(isLoggedIn, String(resolved), contentContainer);
+  await displayPost(isLoggedIn, String(resolved), contentContainer);
 }

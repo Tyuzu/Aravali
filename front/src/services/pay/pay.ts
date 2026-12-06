@@ -150,9 +150,32 @@ function loadStripeJs(key: string): Promise<any> {
 /* Stripe Modern Unified Checkout Flow */
 /* ───────────────────────────────────────── */
 
-async function payViaStripe({ paymentType = "purchase", entityType, entityId }: StripePaymentParams): Promise<PaymentResult> {
+async function payViaStripe({
+  paymentType = "purchase",
+  entityType,
+  entityId,
+  amount,
+  currency = "usd"
+}: StripePaymentParams): Promise<PaymentResult> {
   const validation = validatePaymentConfig(paymentType, entityType);
   if (!validation.valid) return { success: false, error: validation.error };
+
+  let paymentAmount = amount;
+  if (paymentType === "funding") {
+    if (paymentAmount === undefined) {
+      const input = window.prompt("Enter funding amount (USD):", "10");
+      if (input === null) return { success: false, error: "Funding cancelled" };
+      const parsedAmount = Number(input);
+      if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+        return { success: false, error: "Enter a valid funding amount" };
+      }
+      paymentAmount = Math.round(parsedAmount * 100);
+    }
+
+    if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+      return { success: false, error: "Enter a valid funding amount" };
+    }
+  }
 
   let stripe: any;
   let clientSecret: string;
@@ -160,7 +183,13 @@ async function payViaStripe({ paymentType = "purchase", entityType, entityId }: 
 
   try {
     stripe = await loadStripeJs(STRIPE_PUB_KEY);
-    const res = await createPaymentIntent({ paymentType, entityType, entityId });
+    const res = await createPaymentIntent({
+      paymentType,
+      entityType,
+      entityId,
+      amount: paymentAmount,
+      currency
+    });
     if (!res?.clientSecret) throw new Error("Missing client secret from gateway");
     clientSecret = res.clientSecret;
   } catch (err: any) {
@@ -218,7 +247,8 @@ async function payViaStripe({ paymentType = "purchase", entityType, entityId }: 
                   paymentType,
                   entityType,
                   entityId,
-                  paymentIntentId: paymentIntent.id
+                  paymentIntentId: paymentIntent.id,
+                  amount: paymentAmount
                 });
 
                 msgEl.textContent = "Payment Verified Successfully!";
