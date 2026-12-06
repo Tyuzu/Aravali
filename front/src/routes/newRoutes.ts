@@ -24,8 +24,6 @@ import { baitoRoutes } from "./modules/baito.js";
 import { socialRoutes } from "./modules/social.js";
 import { chatsRoutes } from "./modules/chats.js";
 import { placesRoutes } from "./modules/places.js";
-import { mediaRoutes } from "./modules/media.js";
-import { toolsRoutes } from "./modules/tools.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -375,8 +373,6 @@ const featureModules: Record<string, Route[]> = {
   social: socialRoutes,
   chats: chatsRoutes,
   places: placesRoutes,
-  media: mediaRoutes,
-  tools: toolsRoutes
 };
 
 /* =========================================================
