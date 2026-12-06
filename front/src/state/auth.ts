@@ -41,12 +41,23 @@ export function normalizeAuth(
   const source = authValue && typeof authValue === "object" ? authValue : {};
   const previous = previousAuth && typeof previousAuth === "object" ? previousAuth : {};
 
-  const accessToken = Object.prototype.hasOwnProperty.call(source, "accessToken")
-    ? source.accessToken || null
-    : previous.accessToken || null;
-  const user = Object.prototype.hasOwnProperty.call(source, "user")
-    ? source.user || null
-    : previous.user || null;
+  const explicitAuthState = Object.prototype.hasOwnProperty.call(
+    source,
+    "isAuthenticated"
+  )
+    ? Boolean(source.isAuthenticated)
+    : undefined;
+
+  const accessToken = explicitAuthState === false
+    ? null
+    : Object.prototype.hasOwnProperty.call(source, "accessToken")
+      ? source.accessToken || null
+      : previous.accessToken || null;
+  const user = explicitAuthState === false
+    ? null
+    : Object.prototype.hasOwnProperty.call(source, "user")
+      ? source.user || null
+      : previous.user || null;
   const roles = normalizeRoles(
     Object.prototype.hasOwnProperty.call(source, "roles") ? source.roles : previous.roles
   );
@@ -58,12 +69,6 @@ export function normalizeAuth(
   const hasUserIdentity = Boolean(
     user && typeof user === "object" && (user.id || user.userid)
   );
-  const explicitAuthState = Object.prototype.hasOwnProperty.call(
-    source,
-    "isAuthenticated"
-  )
-    ? Boolean(source.isAuthenticated)
-    : undefined;
   const isAuthenticated =
     explicitAuthState !== undefined
       ? explicitAuthState

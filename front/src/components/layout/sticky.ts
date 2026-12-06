@@ -41,7 +41,7 @@ function createBadge(count: number): HTMLElement {
 ========================================================= */
 
 function updateNav(container: HTMLElement, extraOptions: StickyExtraOptions = {}): void {
-    const isLoggedIn: boolean = !!getState("user") || !!getState("token");
+    const isLoggedIn: boolean = Boolean(getState("isLoggedIn") ?? getState("auth")?.isAuthenticated);
     const unreadMessages: number = (getState("unreadMessages") as number) || 0;
     const unreadNotifications: number = (getState("unreadNotifications") as number) || 0;
 
@@ -157,6 +157,8 @@ export function Sticky(divs: StickyExtraOptions = {}): HTMLDivElement {
     // Subscriptions
     const unsubToken: UnsubscribeFn = subscribe("token", scheduleUpdate);
     const unsubUser: UnsubscribeFn = subscribe("user", scheduleUpdate);
+    const unsubAuth: UnsubscribeFn = subscribe("isLoggedIn", scheduleUpdate);
+    const unsubAuthState: UnsubscribeFn = subscribe("auth", scheduleUpdate);
     const unsubMessages: UnsubscribeFn = subscribe("unreadMessages", scheduleUpdate);
     const unsubNotifications: UnsubscribeFn = subscribe("unreadNotifications", scheduleUpdate);
 
@@ -169,6 +171,8 @@ export function Sticky(divs: StickyExtraOptions = {}): HTMLDivElement {
                 }
                 unsubToken?.();
                 unsubUser?.();
+                unsubAuth?.();
+                unsubAuthState?.();
                 unsubMessages?.();
                 unsubNotifications?.();
                 observer.disconnect();
