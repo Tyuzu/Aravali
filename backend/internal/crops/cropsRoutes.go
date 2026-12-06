@@ -15,6 +15,7 @@ func AddCropRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *midd
 
 	// 🌱 Crops (within farm)
 	router.HandlerFunc(http.MethodPost, "/api/v1/farms/farm/:id/crops", rateLimiter.Limit(authmidware(AddCrop(app))))
+	router.HandlerFunc(http.MethodPost, "/api/v1/farms/farm/:id/crops/:cropid/coupon", rateLimiter.Limit(authmidware(AddCropCoupon(app))))
 	router.HandlerFunc(http.MethodPut, "/api/v1/farms/farm/:id/crops/:cropid", rateLimiter.Limit(authmidware(EditCrop(app))))
 	router.HandlerFunc(http.MethodDelete, "/api/v1/farms/farm/:id/crops/:cropid", rateLimiter.Limit(authmidware(DeleteCrop(app))))
 

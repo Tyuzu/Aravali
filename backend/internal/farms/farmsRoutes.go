@@ -22,7 +22,7 @@ func AddFarmRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *midd
 	// 📊 Dashboard
 	router.HandlerFunc(http.MethodGet, "/api/v1/dash/farms", authmidware(GetFarmDash(app)))
 
-	router.HandlerFunc(http.MethodGet, "/api/v1/crops/crop/:cropname", middleware.OptionalAuth(GetCropTypeFarms(app)))
+	router.HandlerFunc(http.MethodGet, "/api/v1/crops/crop/:cropid", middleware.OptionalAuth(GetCropFarms(app)))
 
 	// 🖼 Upload
 	// router.HandlerFunc(http.MethodPost,"/api/v1/upload/images", rateLimiter.Limit(authmidware(utils.UploadImages)))

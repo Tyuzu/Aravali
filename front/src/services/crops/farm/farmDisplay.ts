@@ -94,8 +94,35 @@ export async function displayFarm(
   }
 
   const normalizedFarmId = String(farm.farmid);
-  const currentUser = getState("user")?.userid;
-  const isCreator = Boolean(currentUser && currentUser === farm.createdBy);
+
+  const authState = getState("auth") as {
+    user?: string | { id?: string | number; userid?: string | number; userId?: string | number };
+  } | undefined;
+  const userState = getState("user") as
+    | string
+    | { id?: string | number; userid?: string | number; userId?: string | number }
+    | null;
+  const userObject = typeof userState === "object" ? userState : null;
+  const authUser = authState?.user;
+  const authUserObject = typeof authUser === "object" ? authUser : null;
+
+  const currentUserId = String(
+    getState("userid")
+      ?? (typeof userState === "string" ? userState : undefined)
+      ?? userObject?.userid
+      ?? userObject?.id
+      ?? userObject?.userId
+      ?? (typeof authUser === "string" ? authUser : undefined)
+      ?? authUserObject?.userid
+      ?? authUserObject?.id
+      ?? authUserObject?.userId
+      ?? ""
+  ).trim();
+  const farmCreatorId = String(farm.createdBy ?? farm.createdby ?? "").trim();
+  const isCreator = isLoggedIn
+    && Boolean(currentUserId)
+    && Boolean(farmCreatorId)
+    && currentUserId === farmCreatorId;
 
   // ─────────── Header & Breadcrumb ───────────
   const farmBreadcrumb = createBreadcrumb([

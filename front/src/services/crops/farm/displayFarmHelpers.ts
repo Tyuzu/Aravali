@@ -8,6 +8,8 @@ import { EntityType } from "../../../utils/imagePaths.js";
 import Bannerx from "../../../components/base/Bannerx.js";
 import { renderFarmCropCard } from "../crop/farmCropCard.js";
 import type { AvailabilitySchedule, Crop, Farm, PriceHistory } from "../types.js";
+import Modal from "../../../components/ui/Modal.js";
+import Notify from "../../../components/ui/Notify.js";
 
 const MAX_CART_QUANTITY = 99;
 
@@ -348,6 +350,85 @@ function createCreatorControls(
           if (typeof (window as unknown as { editCrop?: Function }).editCrop === "function") {
             (window as unknown as { editCrop: Function }).editCrop(farmId, crop, editcon);
           }
+        }
+      }
+    }),
+    Button({
+      title: "🎟️ Add Coupon",
+      classes: "buttonx",
+      events: {
+        click: () => {
+          const form = document.createElement("form") as HTMLFormElement;
+          form.className = "crop-coupon-form";
+          form.style.display = "grid";
+          form.style.gap = "12px";
+
+          const codeInput = document.createElement("input");
+          codeInput.name = "code";
+          codeInput.placeholder = "Coupon code";
+          codeInput.required = true;
+
+          const discountInput = document.createElement("input");
+          discountInput.name = "discount";
+          discountInput.type = "number";
+          discountInput.min = "1";
+          discountInput.max = "100";
+          discountInput.placeholder = "Discount percentage";
+          discountInput.required = true;
+
+          const expiryInput = document.createElement("input");
+          expiryInput.name = "expiresAt";
+          expiryInput.type = "datetime-local";
+
+          const activeLabel = document.createElement("label");
+          const activeInput = document.createElement("input");
+          activeInput.name = "active";
+          activeInput.type = "checkbox";
+          activeInput.checked = true;
+          activeLabel.append(activeInput, " Active");
+
+          const submitButton = document.createElement("button");
+          submitButton.type = "submit";
+          submitButton.className = "buttonx primary";
+          submitButton.textContent = "Create Coupon";
+
+          form.append(codeInput, discountInput, expiryInput, activeLabel, submitButton);
+
+          let modalRef: ReturnType<typeof Modal> | null = null;
+          form.addEventListener("submit", async (event: SubmitEvent) => {
+            event.preventDefault();
+            submitButton.disabled = true;
+
+            let expiresAt = "";
+            if (expiryInput.value) {
+              expiresAt = new Date(expiryInput.value).toISOString();
+            }
+
+            try {
+              await apiFetch(
+                `/farms/farm/${encodeURIComponent(String(farmId))}/crops/${encodeURIComponent(String(crop.cropid))}/coupon`,
+                "POST",
+                {
+                  code: codeInput.value.trim(),
+                  discount: Number(discountInput.value),
+                  expiresAt,
+                  active: activeInput.checked
+                }
+              );
+              Notify(`Coupon created for ${crop.name || "crop"}.`, { type: "success", dismissible: true });
+              modalRef?.close();
+            } catch (error: unknown) {
+              Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+              submitButton.disabled = false;
+            }
+          });
+
+          modalRef = Modal({
+            title: `Add Coupon - ${crop.name || "Crop"}`,
+            content: form,
+            size: "small",
+            closeOnOverlayClick: true
+          });
         }
       }
     }),

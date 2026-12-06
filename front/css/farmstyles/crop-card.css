@@ -22,9 +22,24 @@
   box-shadow: var(--shadow-elev-2);
 }
 
+.crop-card--interactive:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-elev-2);
+}
+
 .crop-card-image {
   display: block;
   width: 100%;
   object-fit: cover;
   background: var(--color-bg-tertiary);
+}
+
+.crop-card-btn {
+  align-self: flex-start;
+  margin-top: var(--space-xs);
+}
+
+.crop-card-btn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }

@@ -47,6 +47,31 @@ export function displayCropCard(crop: CropCardData): HTMLElement {
         ? Number((basePrice * (1 - normalizedDiscount / 100)).toFixed(2))
         : basePrice;
 
+    const cropId = crop.cropid != null ? String(crop.cropid) : "";
+
+    const openCropDetails = async (e?: Event): Promise<void> => {
+        e?.stopPropagation();
+        if (!cropId) return;
+
+        await navigate(`/crop/${encodeURIComponent(cropId)}`);
+    };
+
+    if (cropId) {
+        card.dataset.cropId = cropId;
+        card.classList.add("crop-card--interactive");
+        card.style.cursor = "pointer";
+
+        card.addEventListener("click", (e: Event) => {
+            const target = e.target;
+            if (target instanceof Element) {
+                if (target.closest("button, a, input, select, textarea, [role='button']")) {
+                    return;
+                }
+            }
+            void openCropDetails(e);
+        });
+    }
+
     const elements: (HTMLElement | null)[] = [
         createElement("h4", { class: "crop-card-title" }, [crop.name || "Unnamed Crop"]),
         createElement("p", { class: "crop-card-price" }, [
@@ -61,14 +86,16 @@ export function displayCropCard(crop: CropCardData): HTMLElement {
             : null,
         createElement("p", { class: "crop-card-stock" }, [`📦 In Stock: ${crop.quantity ?? 0}`]),
         createElement("p", { class: "crop-card-farm" }, [`👨‍🌾 Farm: ${crop.farmName || "Unknown"}`]),
-        crop.cropid
+        cropId
             ? Button({
                   title: "View Details",
+                  id: `crop-details-${cropId}`,
+                  "aria-label": `View details for ${crop.name || "crop"}`,
+                  type: "button",
                   classes: "buttonx primary crop-card-btn",
                   events: {
                       click: (e: Event) => {
-                          e.stopPropagation();
-                          navigate(`/crop/${crop.cropid}`);
+                          void openCropDetails(e);
                       }
                   }
               })
