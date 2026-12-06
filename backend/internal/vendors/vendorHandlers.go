@@ -43,6 +43,7 @@ func RegisterVendorHandler(app *infra.Deps) http.HandlerFunc {
 			Phone       string `json:"phone"`
 			Email       string `json:"email"`
 			Location    string `json:"location"`
+			EventID     string `json:"eventid"`
 		}
 
 		decoder := json.NewDecoder(r.Body)
@@ -58,10 +59,21 @@ func RegisterVendorHandler(app *infra.Deps) http.HandlerFunc {
 		req.Email = strings.TrimSpace(req.Email)
 		req.Phone = strings.TrimSpace(req.Phone)
 		req.Location = strings.TrimSpace(req.Location)
+		req.EventID = strings.TrimSpace(req.EventID)
 
 		if req.Name == "" || req.Category == "" {
 			writeJSONError(w, http.StatusBadRequest, "VALIDATION_ERROR", "Name and category are required")
 			return
+		}
+
+		if req.EventID != "" {
+			var event struct {
+				CreatorID string `bson:"creatorid" json:"creatorid"`
+			}
+			if err := app.DB.FindOne(ctx, config.Collections.EventsCollection, map[string]string{"eventid": req.EventID}, &event); err == nil && event.CreatorID == userID {
+				writeJSONError(w, http.StatusForbidden, "EVENT_CREATOR_VENDOR_FORBIDDEN", "Event creators cannot register themselves as vendors")
+				return
+			}
 		}
 
 		vendor, err := RegisterVendor(

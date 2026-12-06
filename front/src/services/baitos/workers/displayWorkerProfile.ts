@@ -168,7 +168,7 @@ function renderHireAction(isLoggedIn: boolean, bookingContainer: HTMLElement, _w
 
     return Button("Book Now", "hire-btn", {
         click: () => bookingContainer.scrollIntoView({ behavior: "smooth" })
-    }, "primary") as HTMLElement;
+    }, "buttonx primary") as HTMLElement;
 }
 
 function createSectionCard(title: string, children: (HTMLElement | null)[]): HTMLElement {

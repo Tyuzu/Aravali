@@ -2,6 +2,7 @@ import Notify from "../../../components/ui/Notify.js";
 import { loadVendors } from "./loadVendors.js";
 import { vendorForm } from "./vendorForm.js";
 import { createElement } from "../../../components/createElement.js";
+import "../../../../css/subpages/vendors.css";
 
 interface HireVendorsOptions {
     onChange?: () => Promise<void> | void;
@@ -11,12 +12,12 @@ interface HireVendorsOptions {
 /**
  * Builds the marketplace top header section.
  */
-function buildHeader(eventId?: string): HTMLElement {
+function buildHeader(isCreator: boolean, eventId?: string): HTMLElement {
     return createElement("div", { class: "vendors-header" }, [
         createElement("h2", { class: "vendors-title" }, "Vendors Marketplace"),
-        createElement("p", { class: "vendors-subtitle" }, eventId
-            ? "Hire vendors for your event"
-            : "Browse vendors and register your own profile")
+        createElement("p", { class: "vendors-subtitle" }, isCreator
+            ? (eventId ? "Hire vendors for your event" : "Hire available vendors")
+            : (eventId ? "Register as a vendor for this event" : "Browse vendors and register your own profile"))
     ]) as HTMLElement;
 }
 
@@ -80,7 +81,7 @@ export async function hireVendors(
             id: "vendors-wrapper",
             class: "vendors-container"
         }, [
-            buildHeader(eventId)
+            buildHeader(isCreator, eventId)
         ]) as HTMLElement;
 
         // Load Vendor List (isCreator determines if action buttons are visible)
@@ -115,7 +116,13 @@ export async function hireVendors(
             setupToggleInterface(registrationSection, toggleBtn, formElement);
             wrapper.appendChild(registrationSection);
         } else {
-            console.log("Event creator detected: registration form hidden.");
+            const creatorNotice = createElement("div", {
+                class: "vendor-creator-notice"
+            }, [
+                createElement("strong", {}, "Event creator account"),
+                createElement("p", {}, "You can hire vendors for this event, but the event creator account cannot be listed as a vendor.")
+            ]);
+            wrapper.appendChild(creatorNotice);
         }
 
         anacon.appendChild(wrapper);

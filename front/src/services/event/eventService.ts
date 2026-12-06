@@ -146,7 +146,13 @@ async function displayEvent(
 
     try {
         const eventData = await fetchEventData(eventId);
-        const currentUserId = String(getState("user")?.userid ?? getState("userid") ?? "");
+        const userState = getState("user");
+        const currentUserId = String(
+            getState("userid")
+            ?? (typeof userState === "string" ? userState : "")
+            ?? (typeof userState === "object" && userState ? userState.userid : "")
+            ?? ""
+        );
         const eventCreatorId = String(eventData.creatorid ?? "");
         const isCreator = Boolean(isLoggedIn && currentUserId && eventCreatorId && currentUserId === eventCreatorId);
 

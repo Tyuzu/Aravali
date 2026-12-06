@@ -205,6 +205,7 @@ async function handleVendorSubmit(
         const payload: Record<string, any> = {
             name,
             category,
+            ...(eventId && { eventid: eventId }),
             ...(description && { description }),
             ...(email && { email }),
             ...(phone && { phone }),

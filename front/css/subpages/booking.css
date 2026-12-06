@@ -1,3 +1,224 @@
+/* Place booking summary */
+#place-booking.booking-section {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 16px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-elev-1);
+}
+
+#place-booking .bookings-list-container {
+  min-width: 0;
+}
+
+#place-booking .booking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+#place-booking .booking-header h3 {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-tight);
+}
+
+#place-booking .bookings-ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#place-booking .booking-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-card-bg);
+}
+
+#place-booking .booking-item > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+  line-height: var(--line-height-normal);
+}
+
+#place-booking .booking-item-current {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border-light));
+}
+
+#place-booking .booking-item-cancelled {
+  opacity: 0.72;
+}
+
+#place-booking > .buttonx {
+  align-self: flex-start;
+  min-height: 40px;
+  padding-inline: 18px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Booking modal surfaces */
+.booking-overlay {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.booking-modal {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  backdrop-filter: none;
+}
+
+.booking-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.booking-modal-header h2 {
+  font-size: var(--font-size-xl);
+  color: var(--color-fg);
+}
+
+.booking-modal-body {
+  color: var(--color-fg);
+}
+
+.booking-modal-body > .tab-buttons {
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.booking-modal-body > .tab-contents {
+  background: var(--color-surface);
+}
+
+.slot-gen-panel,
+.tier-form,
+.tier-booking-section,
+.slots-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.slot-gen-panel,
+.tier-form {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elev-1);
+}
+
+.slot-row,
+.tier-item,
+.tier-row {
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-card-bg);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.slot-row:hover,
+.tier-item:hover,
+.tier-row:hover {
+  border-color: var(--color-border);
+  background: var(--color-bg-secondary);
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(280px, 1.2fr);
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding: 14px;
+}
+
+.tier_label,
+.slot-label {
+  color: var(--color-fg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+}
+
+.tier-booking-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr)) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.tier-booking-form .form-group {
+  margin: 0;
+}
+
+.tier-booking-form > .btn,
+.slot-actions > .btn {
+  min-height: 38px;
+}
+
+.tier-booking-section h3,
+.slots-admin-panel h3,
+.tier-manager-section h3 {
+  color: var(--color-fg);
+}
+
+.empty-state {
+  background: var(--color-bg-secondary);
+}
+
+.booking-modal-footer {
+  border-top: 1px solid var(--color-border-light);
+  background: var(--color-bg-secondary);
+}
+
+@media (width <= 700px) {
+  #place-booking.booking-section {
+    padding: 12px;
+  }
+
+  #place-booking .booking-header,
+  #place-booking .booking-item {
+    align-items: flex-start;
+  }
+
+  #place-booking .booking-header {
+    flex-direction: column;
+  }
+
+  #place-booking .booking-item {
+    flex-direction: column;
+  }
+
+  #place-booking > .buttonx {
+    width: 100%;
+  }
+
+  .tier-row,
+  .tier-booking-form {
+    grid-template-columns: 1fr;
+  }
+
+  .tier-booking-form > .btn {
+    width: 100%;
+  }
+}
+
 /* Overlay */
 .booking-overlay {
     position: fixed;

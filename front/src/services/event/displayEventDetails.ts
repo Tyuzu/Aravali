@@ -205,7 +205,11 @@ function createInfoSection(eventData: EventDetailData, isCreator: boolean, isLog
     }
     
     if (isLoggedIn) {
-        actions.push({ text: 'Hire Vendors', onClick: () => hireVendors(evanacon, isCreator, isLoggedIn, String(eventData.eventid)), classes: ['analytics-btn', "buttonx"] });
+        actions.push({
+            text: isCreator ? 'Hire Vendors' : 'List Yourself as Vendor',
+            onClick: () => hireVendors(evanacon, isCreator, isLoggedIn, String(eventData.eventid)),
+            classes: ['analytics-btn', "buttonx"]
+        });
     } else {
         actions.push({ text: 'Report Event', onClick: () => reportEntity(String(eventData.eventid), 'event'), classes: ['report-btn', 'buttonx'] });
     }
@@ -252,7 +256,7 @@ export async function displayEventDetails(
     card.append(createInfoSection(eventData, isCreator, isLoggedIn));
 
     wrapper.appendChild(card);
-    content.appendChild(wrapper);
+
     content.appendChild(
         adspace("inbody", "events", {
             layout: "horizontal",
@@ -261,6 +265,7 @@ export async function displayEventDetails(
             refreshInterval: 45000,
         })
     );
+    content.appendChild(wrapper);
     content.appendChild(createElement("div", { id: "edittabs" }, []));
 }
 

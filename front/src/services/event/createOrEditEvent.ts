@@ -115,7 +115,17 @@ async function submitEvent(
     eventId: string | number | null = null
 ): Promise<void> {
     const userState = getState("user");
-    if (!isLoggedIn || !userState?.userid) {
+    if (!isLoggedIn) {
+        navigate('/login');
+        return;
+    }
+
+    // Some legacy sessions store only the user ID in state.user.
+    const authenticatedUserId = getState("userid")
+        || (typeof userState === "object" && userState ? userState.userid : null)
+        || (typeof userState === "string" ? userState : null);
+
+    if (!authenticatedUserId) {
         navigate('/login');
         return;
     }
@@ -216,12 +226,12 @@ function generateEventForm(
     const submitBtn = Button({
         title: eventData.eventid ? "Update Event" : "Create Event",
         classes: "buttonx",
-        events: {
-            click: (e: Event) => {
-                e.preventDefault(); 
-                submitEvent(form, isLoggedIn, eventData.eventid || null);
-            }
-        }
+        type: "submit"
+    });
+
+    form.addEventListener("submit", (e: Event) => {
+        e.preventDefault();
+        submitEvent(form, isLoggedIn, eventData.eventid || null);
     });
 
     form.appendChild(submitBtn);

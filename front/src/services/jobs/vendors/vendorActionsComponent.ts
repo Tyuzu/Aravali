@@ -35,7 +35,7 @@ export function renderVendorActions({
     if (eventId) {
         const hireButton = createElement("button", {
             type: "button",
-            class: `hire-btn${hired ? " hired" : ""}`,
+            class: ` buttonx hire-btn${hired ? " hired" : ""}`,
             disabled: hired,
             events: {
                 click: async () => {
@@ -71,7 +71,7 @@ export function renderVendorActions({
     // 2. Render Calendar Booking Modal Trigger Button
     const bookBtn = createElement("button", {
         type: "button",
-        class: "btn-primary book-vendor-btn",
+        class: "buttonx primary book-vendor-btn",
         events: {
             click: async () => {
                 if (!getState || !getState("token")) {
