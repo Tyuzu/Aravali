@@ -4,17 +4,16 @@ import "../../../css/subpages/fanmedia.css";
 import "../../../css/subpages/livpage.css";
 import "../../../css/subpages/livcon.css";
 import { displayArtist } from "../../services/artist/artistPage.js";
+import { resolveRouteParam } from "../../utils/routeParams.js";
 
 async function Artist(
   isLoggedIn: boolean,
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).artistID)) || "";
+  const resolved = resolveRouteParam(params, "artistID");
   contentContainer.innerHTML = "";
-  displayArtist(contentContainer, String(resolved), isLoggedIn);
+  await displayArtist(contentContainer, resolved, isLoggedIn);
 }
 
 export { Artist };

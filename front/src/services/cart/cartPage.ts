@@ -6,6 +6,7 @@ import { cartStore } from "./cart.store.js";
 import { displayCheckout } from "./checkout.js";
 import Button from "../../components/base/Button.js";
 import Notify from "../../components/ui/Notify.js";
+import { renderEmptyState, renderErrorState, renderLoadingState } from "../../components/ui/PageState.js";
 
 export interface CartPageOptions {
   mode?: "page" | "modal";
@@ -24,18 +25,18 @@ export async function displayCart(
   content.replaceChildren(container);
 
   if (!isLoggedIn) {
-    renderMessage(container, "Please log in to view your cart.");
+    renderEmptyState(container, "Please log in to view your cart.");
     return;
   }
 
-  container.replaceChildren(createElement("p", { class: "cart-loading", role: "status" }, ["Loading cart…"]));
+  renderLoadingState(container, "Loading cart…");
 
   let groupedRegistry: CartData;
   try {
     groupedRegistry = await cartStore.load();
   } catch (error) {
     console.error("Cart fetch failed:", error);
-    renderMessage(container, "Failed to load cart. Try again.");
+    renderErrorState(container, "Failed to load cart. Try again.");
     Notify("Failed to load cart", { type: "error", duration: 3000 });
     return;
   }
@@ -45,7 +46,7 @@ export async function displayCart(
   );
 
   if (!categories.length) {
-    renderMessage(container, "Your cart is empty.");
+    renderEmptyState(container, "Your cart is empty.");
     return;
   }
 
@@ -104,10 +105,6 @@ export async function displayCart(
     grandTotalText.textContent = `Grand Total: ₹${total.toFixed(2)}`;
     checkoutAllBtn.disabled = total <= 0;
   }
-}
-
-function renderMessage(container: HTMLElement, message: string): void {
-  container.replaceChildren(createElement("p", { class: "cart-message-info", role: "status" }, [message]));
 }
 
 export { groupCartByCategory };

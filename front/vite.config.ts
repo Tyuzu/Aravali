@@ -64,7 +64,6 @@ export default defineConfig(({ mode, command }) => {
 
             if (normalizedId.includes('node_modules')) {
               if (normalizedId.includes('cropperjs')) return 'vendor-cropper';
-              if (normalizedId.includes('hls.js')) return 'vendor-hls';
               if (normalizedId.includes('uuid')) return 'vendor-uuid';
               return 'vendor-core';
             }
@@ -127,7 +126,7 @@ export default defineConfig(({ mode, command }) => {
     },
 
     optimizeDeps: {
-      include: ['uuid', 'hls.js'],
+      include: ['uuid'],
     },
 
     server: {
