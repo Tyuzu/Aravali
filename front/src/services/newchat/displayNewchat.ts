@@ -37,6 +37,22 @@ export function displayNewChat(
     class: "chat-box"
   }) as HTMLElement;
 
+  const chatHeader = createElement("div", { class: "chat-header" }, [
+    createElement("button", {
+      type: "button",
+      class: "chat-back-button",
+      "aria-label": "Back to conversations",
+      events: {
+        click: (() => {
+          const wrapper = contentContainer.closest(".chat-wrapper");
+          wrapper?.classList.remove("show-chat");
+          contentContainer.replaceChildren();
+        }) as EventListener
+      }
+    }, ["← Back"]),
+    createElement("strong", { class: "chat-header-title" }, ["Conversation"])
+  ]);
+
   const messagesContainer = createElement("div", {
     id: "messages",
     class: "messages-container"
@@ -96,7 +112,7 @@ export function displayNewChat(
     );
   }
 
-  chatBox.append(messagesContainer, upcon);
+  chatBox.append(chatHeader, messagesContainer, upcon);
   contentContainer.appendChild(chatBox);
 
   if (!isLoggedIn || !socket) {

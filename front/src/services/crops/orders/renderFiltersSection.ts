@@ -1,4 +1,4 @@
-import "../../../../css/filters.css";
+import "../../../../css/subpages/filters.css";
 
 import { createElement } from "../../../components/createElement.js";
 import Button from "../../../components/base/Button.js";

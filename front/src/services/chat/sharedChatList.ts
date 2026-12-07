@@ -181,6 +181,15 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
 
   const wrapper = createElement("div", { class: "chat-wrapper" });
   const sidebar = createElement("div", { class: "chat-sidebar" });
+  const sidebarHeader = createElement("div", { class: "chat-sidebar-header" }, [
+    createElement("strong", { class: "chat-sidebar-title" }, ["Chats"])
+  ]);
+  const searchInput = createElement("input", {
+    class: "chat-search",
+    type: "search",
+    placeholder: "Search conversations",
+    "aria-label": "Search conversations"
+  }) as HTMLInputElement;
   const list = createElement("ul", {
     class: "chat-list",
     role: "listbox",
@@ -188,7 +197,15 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
   });
   const chatView = createElement("div", { class: "chat-view" }) as HTMLElement;
 
-  sidebar.appendChild(list);
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    list.querySelectorAll<HTMLLIElement>(".chat-item").forEach((item) => {
+      item.hidden = !item.textContent?.toLowerCase().includes(query);
+    });
+  });
+
+  sidebarHeader.appendChild(searchInput);
+  sidebar.append(sidebarHeader, list);
   wrapper.append(sidebar, chatView);
   container.appendChild(wrapper);
 
@@ -217,6 +234,7 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
         itemElement.classList.add("chat-item-active");
         itemElement.setAttribute("aria-selected", "true");
         activeChatItem = itemElement;
+        wrapper.classList.add("show-chat");
 
         renderChat(chatView, chat, { currentUser, isLoggedIn });
       };
