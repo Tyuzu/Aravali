@@ -94,7 +94,7 @@ function updateNav(container: HTMLElement, extraOptions: StickyExtraOptions = {}
         const chatBtn: HTMLElement = createIconButton({
             classSuffix: "stickychat",
             svgMarkup: chatCircleSVG,
-            onClick: () => navigate("/newchats"),
+            onClick: () => navigate("/merechats"),
             label: "Chats"
         });
 

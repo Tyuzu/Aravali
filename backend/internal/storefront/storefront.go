@@ -10,6 +10,7 @@ import (
 
 	"scav/config"
 	"scav/infra"
+	"scav/internal/auth"
 	"scav/internal/farms"
 	"scav/internal/verticals/merch"
 	"scav/middleware"
@@ -42,11 +43,28 @@ func GetMine(app *infra.Deps) http.HandlerFunc {
 
 func GetByUser(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		userID := utils.GetParam(r, "userId")
-		if userID == "" {
+		identifier := utils.GetParam(r, "userId")
+		if identifier == "" {
 			utils.RespondWithJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": "storefront not found"})
 			return
 		}
+
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+
+		userID := identifier
+		var user auth.User
+		if err := app.DB.FindOne(ctx, config.Collections.UserCollection, map[string]any{"userid": identifier}, &user); err != nil {
+			user = auth.User{}
+			if err := app.DB.FindOne(ctx, config.Collections.UserCollection, map[string]any{"username": identifier}, &user); err != nil {
+				utils.RespondWithJSON(w, http.StatusNotFound, map[string]any{"success": false, "error": "storefront not found"})
+				return
+			}
+		}
+		if user.UserID != "" {
+			userID = user.UserID
+		}
+
 		serveStorefront(w, r, app, userID, false)
 	}
 }

@@ -233,7 +233,7 @@ const coreRoutes: Route[] = [
   },
 
   {
-    path: "/storefront/:id",
+    path: "/storefront/u/:id",
     component: () => import("../pages/storefront/storefront.js"),
     functionName: "Storefront",
     meta: {
