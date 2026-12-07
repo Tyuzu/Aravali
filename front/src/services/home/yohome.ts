@@ -2,7 +2,10 @@ import { clearElement } from "./listingcon.js";
 import {
   createWeatherInfoWidget,
   createAuthForms,
+  createNavWrapper,
+  createSearchBar,
 } from "./homeHelpers.js";
+import { createListingTabs } from "./listingcon.js";
 import { adspace } from "../../services/ads/newads.js";
 import { createMainLayout } from "../../components/layout/mainLayout.js";
 import { createAsideContent } from "../../components/layout/asideLayout.js";
@@ -16,9 +19,7 @@ export function YoHome(isLoggedIn: boolean, container: HTMLElement): void {
   // ---------- ASIDE CONTENT ----------
   const asideContent = createAsideContent({
     title: "",
-    children: [
-      createWeatherInfoWidget(),
-    ],
+    children: [createWeatherInfoWidget()],
     showAd: true,
     page: PAGE_NAME,
     adPosition: "aside",
@@ -33,25 +34,32 @@ export function YoHome(isLoggedIn: boolean, container: HTMLElement): void {
 
   // ---------- MAIN CONTENT ----------
   const mainContent: (HTMLElement | Node)[] = [
-    adspace("top", PAGE_NAME, {
-      layout: "horizontal",
+    adspace("main-top", PAGE_NAME, {
+      layout: "banner",
       width: 728,
-      height: 90,
+      height: 96,
       refreshInterval: 45000,
     }),
-    adspace("middle", PAGE_NAME, {
+    createNavWrapper(),
+    createSearchBar(),
+    adspace("inbody", PAGE_NAME, {
       layout: "horizontal",
       width: 728,
-      height: 90,
+      height: 140,
       refreshInterval: 50000,
     }),
-    adspace("bottom", PAGE_NAME, {
+    createListingTabs(),
+    adspace("main-bottom", PAGE_NAME, {
       layout: "horizontal",
       width: 728,
-      height: 90,
+      height: 140,
       refreshInterval: 60000,
     }),
   ];
+
+  if (!isLoggedIn) {
+    mainContent.push(createAuthForms());
+  }
 
   // ---------- LAYOUT ----------
   const layout = createMainLayout({
@@ -59,18 +67,6 @@ export function YoHome(isLoggedIn: boolean, container: HTMLElement): void {
     asideContent,
     pageClass: "hyperlocal-home",
   });
-
-  // Handle conditional auth / listing tabs
-  if (isLoggedIn) {
-    requestIdleCallback(() => {
-      const mainElement = layout.querySelector(".layout-main");
-      // if (mainElement) {
-      //   mainElement.appendChild(createListingTabs());
-      // }
-    });
-  } else {
-    mainContent.push(createAuthForms());
-  }
 
   const fragment = document.createDocumentFragment();
   fragment.appendChild(layout);

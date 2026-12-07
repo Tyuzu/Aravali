@@ -1,12 +1,12 @@
-import { createElement } from "../components/createElement.js";
-import { fetchMyStorefront, fetchUserStorefront, StorefrontItem, StorefrontKind } from "../services/storefront/storefrontAPI.js";
-import { getState } from "../state/state.js";
-import { navigate } from "../routes/navigate.js";
-import { openItemFormModal } from "../services/products/createOrEdit.js";
-import { deleteFarmItem } from "../services/products/productsAPI.js";
-import { deleteMerchItem } from "../services/merch/merchAPI.js";
-import { addToCart } from "../services/cart/addToCart.js";
-import { resolveImagePath, EntityType, PictureType } from "../utils/imagePaths.js";
+import { createElement } from "../../components/createElement.js";
+import { fetchMyStorefront, fetchUserStorefront, StorefrontItem, StorefrontKind } from "../../services/storefront/storefrontAPI.js";
+import { getState } from "../../state/state.js";
+import { navigate } from "../../routes/navigate.js";
+import { openItemFormModal } from "../../services/products/createOrEdit.js";
+import { deleteFarmItem } from "../../services/products/productsAPI.js";
+import { deleteMerchItem } from "../../services/merch/merchAPI.js";
+import { addToCart } from "../../services/cart/addToCart.js";
+import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import "../../css/subpages/storefront.css";
 
 function formatPrice(value: number): string {

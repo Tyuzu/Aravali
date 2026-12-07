@@ -224,7 +224,7 @@ const coreRoutes: Route[] = [
 
   {
     path: "/storefront",
-    component: () => import("../pages/storefront.js"),
+    component: () => import("../pages/storefront/storefront.js"),
     functionName: "Storefront",
     meta: {
       requiresAuth: true,
@@ -234,7 +234,7 @@ const coreRoutes: Route[] = [
 
   {
     path: "/storefront/:id",
-    component: () => import("../pages/storefront.js"),
+    component: () => import("../pages/storefront/storefront.js"),
     functionName: "Storefront",
     meta: {
       title: "Storefront"
