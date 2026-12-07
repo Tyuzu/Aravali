@@ -65,11 +65,12 @@ async function addMenu(
                 id: uid(),
                 file: imageFile,
                 entityType: "menu",
-                entityId: String(placeId)
+                entityId: "",
+                key: "thumb"
             });
 
-            if (!uploadedImage?.filename && !uploadedImage?.key) {
-                throw new Error("Image upload failed.");
+            if (!uploadedImage?.filename) {
+                throw new Error("Image upload did not return a filename.");
             }
         }
 
@@ -78,7 +79,7 @@ async function addMenu(
             price,
             discount,
             stock,
-            menu_pic: uploadedImage?.filename || uploadedImage?.key || ""
+            menu_pic: uploadedImage?.filename || ""
         };
 
         const response = await createMenuItem(placeId, payload);
@@ -269,14 +270,15 @@ async function editMenuForm(menuId: string | number, placeId: string | number): 
                         id: uid(),
                         file: imageFile,
                         entityType: "menu",
-                        entityId: String(placeId)
+                        entityId: "",
+                        key: "thumb"
                     });
 
-                    if (!uploadedImage?.filename && !uploadedImage?.key) {
-                        throw new Error("Image upload failed.");
+                    if (!uploadedImage?.filename) {
+                        throw new Error("Image upload did not return a filename.");
                     }
 
-                    updatedMenu.menu_pic = uploadedImage.filename || uploadedImage.key || "";
+                    updatedMenu.menu_pic = uploadedImage.filename;
                 } else {
                     updatedMenu.menu_pic = menu.menu_pic || "";
                 }

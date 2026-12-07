@@ -74,8 +74,7 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
         { label: "Country", type: "text", id: "place-country", placeholder: "Country", required: true },
         { label: "Zip Code", type: "text", id: "place-zipcode", placeholder: "Zip Code", required: true },
         { label: "Capacity", type: "number", id: "capacity", placeholder: "Capacity", required: true, additionalProps: { min: 1 } },
-        { label: "Phone Number", type: "text", id: "phone", placeholder: "Phone Number" },
-        { label: "Place Image", type: "file", id: "place-image", additionalProps: { accept: "image/*" } }
+        { label: "Phone Number", type: "text", id: "phone", placeholder: "Phone Number" }
     ];
     fields.forEach(field => form.appendChild(createFormGroup(field)));
 
@@ -160,21 +159,14 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
             "place-zipcode": "zipCode",
             "capacity": "capacity",
             "phone": "phone",
-            "category": "category",
-            "place-image": "image"
+            "category": "category"
         };
 
         for (const [id, key] of Object.entries(fieldMap)) {
             const input = form.querySelector(`#${id}`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
             if (!input) continue;
 
-            if (input instanceof HTMLInputElement && input.type === "file") {
-                if (input.files && input.files[0]) {
-                    formData.append(key, input.files[0]);
-                }
-            } else {
-                formData.append(key, input.value.trim());
-            }
+            formData.append(key, input.value.trim());
         }
 
         // Send array values consistently
