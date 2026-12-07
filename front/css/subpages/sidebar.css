@@ -2,37 +2,41 @@
    Control Center Sheet & Internal Component Styles
    ========================================================================== */
 
-/* --- Modal Sheet Container Adjustments --- */
+.modal--sheet .modal-dialog {
+  height: auto;
+  max-height: min(620px, 90vh);
+}
+
 .modal-sheet,
 dialog[data-variant="sheet"] {
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-
-  /* Uses your global backdrop, surface, and border tokens */
   background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid var(--color-border);
-  border-top-left-radius: var(--radius-lg);
-  border-top-right-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-elev-3);
   touch-action: pan-y;
 }
 
-/* --- Scrollable Body (.cc-scroll) --- */
+.modal-body--flush {
+  padding: 0;
+  min-height: 0;
+}
+
 .cc-scroll {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
+  align-items: stretch;
+  gap: 0.65rem;
   width: 100%;
-  max-height: 82vh;
-  padding: var(--space-xs) var(--container-padding) var(--space-xl);
+  max-height: min(620px, 90vh);
+  padding: 0.65rem 1rem 1rem;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
@@ -43,15 +47,13 @@ dialog[data-variant="sheet"] {
 /* Grab Handle Indicator */
 .cc-handle {
   flex-shrink: 0;
+  align-self: center;
   width: 36px;
   height: 4px;
-  margin-top: var(--space-sm);
-  margin-bottom: var(--space-xs);
+  margin: 0 0 0.15rem;
   border-radius: var(--radius-full);
   background-color: var(--color-border);
   opacity: 0.7;
-  cursor: grab;
-  transition: opacity var(--transition-fast);
 }
 
 .cc-handle:hover {
@@ -64,23 +66,25 @@ dialog[data-variant="sheet"] {
 
 /* --- Personal Hub Section (.cc-personal-hub) --- */
 .cc-personal-hub {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
+  gap: 0.65rem;
   width: 100%;
-  text-align: center;
+  padding: 0.65rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-card);
+  background: var(--color-card-bg);
 }
 
 /* User Avatar */
 .cc-avatar {
   position: relative;
-  width: 68px;
-  height: 68px;
-  margin-bottom: var(--space-sm);
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-circle);
   background-color: var(--color-bg-secondary);
-  border: 2px solid var(--color-border);
-  box-shadow: var(--shadow-elev-1);
+  border: 1px solid var(--color-border);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -100,105 +104,94 @@ dialog[data-variant="sheet"] {
   border-radius: var(--radius-circle);
 }
 
+.cc-profile-info {
+  min-width: 0;
+  text-align: left;
+}
+
 .cc-profile-name {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-fg);
-  margin-bottom: var(--space-sm);
-  letter-spacing: -0.01em;
-}
-
-.cc-btn-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-}
-
-.cc-small-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 6px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg-secondary);
-  color: var(--color-fg);
-  font-family: var(--font-base);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  user-select: none;
-  transition: background-color var(--transition-fast), 
-              border-color var(--transition-fast), 
-              color var(--transition-fast),
-              transform var(--transition-fast);
-}
-
-.cc-small-btn:hover {
-  background-color: var(--color-card-hover);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.cc-small-btn:active {
-  transform: scale(0.96);
-}
-
-.cc-small-btn:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* --- Live Tiles Grid (.cc-tiles) --- */
-.cc-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: var(--space-sm);
-  width: 100%;
-  max-width: var(--max-width-sm);
-}
-
-.cc-live-tile {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--space-sm) var(--space-md);
-  background-color: var(--color-card-bg);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-elev-1);
-  transition: background-color var(--transition-fast), 
-              border-color var(--transition-fast), 
-              transform var(--transition-fast);
-}
-
-.cc-live-tile:hover {
-  background-color: var(--color-card-hover);
-  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-  transform: translateY(-1px);
-}
-
-.cc-tile-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-muted);
-  margin-bottom: var(--space-xxs);
-}
-
-.cc-tile-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--color-fg);
 }
 
+.cc-profile-caption {
+  margin-top: 0.1rem;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+}
+
+.cc-btn-row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.cc-small-btn {
+  min-height: 34px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  color: var(--color-fg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.cc-small-btn:hover,
+.cc-small-btn:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.cc-small-btn--quiet {
+  background: transparent;
+}
+
+/* --- Live Tiles Grid (.cc-tiles) --- */
+.cc-tiles {
+  display: grid;
+  width: 100%;
+  gap: 0.45rem;
+}
+
+.cc-tiles {
+  grid-template-columns: 1fr;
+}
+
+.cc-live-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.55rem 0.75rem;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-card);
+}
+
+.cc-tile-label {
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.cc-tile-value {
+  color: var(--color-fg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+}
+
 /* --- Navigation Grid (.cc-nav-grid) --- */
 .cc-nav-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: var(--space-sm);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
   width: 100%;
   max-width: var(--max-width-sm);
 }
@@ -207,56 +200,53 @@ dialog[data-variant="sheet"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: var(--space-xs) var(--space-sm);
+  min-height: 42px;
+  padding: 0.45rem 0.4rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background-color: var(--color-bg-secondary);
+  background: var(--color-bg-secondary);
   color: var(--color-fg);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  user-select: none;
-  transition: background-color var(--transition-fast), 
-              border-color var(--transition-fast), 
-              color var(--transition-fast),
-              transform var(--transition-fast);
 }
 
-.cc-nav-link:hover {
-  background-color: var(--color-card-hover);
+.cc-nav-link:hover,
+.cc-nav-link:focus-visible {
   border-color: var(--color-primary);
+  background: var(--color-card-hover);
   color: var(--color-primary);
 }
 
-.cc-nav-link:active {
-  transform: scale(0.95);
-  background-color: var(--color-primary);
-  color: var(--color-btn-fg);
-}
-
-.cc-nav-link:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* --- Tablet / Desktop Centered Sheet Overlay --- */
-@media (width >= 768px) {
-  .modal-sheet,
-  dialog[data-variant="sheet"] {
-    top: auto;
-    bottom: var(--space-lg);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: var(--max-width-sm);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-elev-3);
+@media (width <= 600px) {
+  .cc-scroll {
+    max-height: 84vh;
   }
 
-  .cc-scroll {
-    max-height: 70vh;
-    padding-top: var(--space-sm);
+  .cc-personal-hub {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .cc-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cc-btn-row {
+    grid-column: 1 / -1;
+  }
+
+  .cc-small-btn {
+    flex: 1;
+  }
+
+  .cc-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 768px) {
+  .modal--sheet .modal-dialog {
+    margin: auto;
   }
 }

@@ -255,7 +255,7 @@ export function titleGuard(context: RouteContext): void {
 
   const meta = context.route?.meta || {};
   const { title, description } = meta;
-  document.title = title ? `${title} | My App` : "My App";
+  document.title = title ? `${title}` : "Aravali";
   if (description) {
     let metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!metaDescription) {

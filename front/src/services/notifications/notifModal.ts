@@ -1,212 +1,136 @@
 import "../../../css/subpages/notifications.css";
 import Modal from "../../components/ui/Modal.js";
 import { createElement } from "../../components/createElement.js";
-import { getNotifications, NotificationItem } from "./notifService.js";
-import * as idxDB from "../../utils/idxDB.js";
-import { getUserId } from "../../utils/getUserID.js";
 import {
-  createActionBar,
+  clearAllNotifications,
+  getNotifications,
+  markAllNotificationsAsRead,
+  NotificationItem,
+} from "./notifService.js";
+import {
   createNotificationCard,
-  createSystemActionBar,
-  createSystemLogCard,
   filterNotifications,
-  filterSystemLogs,
   renderEmptyState,
-  renderSummaryChips,
-  SummaryChip,
-  SystemLog
 } from "./notifRender.js";
-
-const UI_STATE = {
-  search: "",
-  activityFilter: "all",
-  systemFilter: "all",
-};
+import { syncUnreadNotificationState } from "./notifState.js";
+import { getUserId } from "../../utils/getUserID.js";
 
 export async function openNotificationsModal(): Promise<void> {
   const userId = getUserId();
-  let activeTab: "activity" | "system" = "activity";
+  let filter = "all";
+  let query = "";
 
   const content = createElement("div", { class: "notification-modal" });
-  const tabHeader = createElement("div", { class: "notification-tab-header" });
-  const activityTabBtn = createElement("button", { class: "notification-tab-button" }, ["Activity"]);
-  const systemTabBtn = createElement("button", { class: "notification-tab-button is-active" }, ["System Logs"]);
 
   const toolbar = createElement("div", { class: "notification-toolbar" });
   const searchInput = createElement("input", {
     class: "notification-search",
     type: "search",
-    placeholder: "Search activity...",
-    value: UI_STATE.search,
+    placeholder: "Search notifications...",
   }) as HTMLInputElement;
 
   const filterGroup = createElement("div", { class: "notification-filter-group" });
-  const activityFilterButtons: Record<string, HTMLButtonElement> = {
-    all: createElement("button", { class: "notification-filter-btn is-active", type: "button" }, ["All"]) as HTMLButtonElement,
-    unread: createElement("button", { class: "notification-filter-btn", type: "button" }, ["Unread"]) as HTMLButtonElement,
-  };
+  const allButton = createElement("button", {
+    class: "notification-filter-btn is-active",
+    type: "button",
+  }, ["All"]) as HTMLButtonElement;
+  const unreadButton = createElement("button", {
+    class: "notification-filter-btn",
+    type: "button",
+  }, ["Unread"]) as HTMLButtonElement;
 
-  function renderActivityFilters(): void {
-    filterGroup.replaceChildren();
-    Object.entries(activityFilterButtons).forEach(([key, button]) => {
-      button.classList.toggle("is-active", UI_STATE.activityFilter === key);
-      button.onclick = () => {
-        UI_STATE.activityFilter = key;
-        renderActivityFilters();
-        renderActivityTab();
-      };
-      filterGroup.appendChild(button);
-    });
-  }
+  allButton.addEventListener("click", () => {
+    filter = "all";
+    allButton.classList.add("is-active");
+    unreadButton.classList.remove("is-active");
+    void render();
+  });
+  unreadButton.addEventListener("click", () => {
+    filter = "unread";
+    unreadButton.classList.add("is-active");
+    allButton.classList.remove("is-active");
+    void render();
+  });
 
-  function renderSystemFilters(): void {
-    const systemFilterButtons: Record<string, HTMLButtonElement> = {
-      all: createElement("button", { class: "notification-filter-btn is-active", type: "button" }, ["All"]) as HTMLButtonElement,
-      unread: createElement("button", { class: "notification-filter-btn", type: "button" }, ["Unread"]) as HTMLButtonElement,
-      error: createElement("button", { class: "notification-filter-btn", type: "button" }, ["Errors"]) as HTMLButtonElement,
-      success: createElement("button", { class: "notification-filter-btn", type: "button" }, ["Success"]) as HTMLButtonElement,
-    };
-
-    filterGroup.replaceChildren();
-    Object.entries(systemFilterButtons).forEach(([key, button]) => {
-      button.classList.toggle("is-active", UI_STATE.systemFilter === key);
-      button.onclick = () => {
-        UI_STATE.systemFilter = key;
-        renderSystemFilters();
-        renderSystemTab();
-      };
-      filterGroup.appendChild(button);
-    });
-  }
-
+  filterGroup.appendChild(allButton);
+  filterGroup.appendChild(unreadButton);
   toolbar.appendChild(searchInput);
   toolbar.appendChild(filterGroup);
-  tabHeader.appendChild(systemTabBtn);
-  tabHeader.appendChild(activityTabBtn);
-  content.appendChild(tabHeader);
   content.appendChild(toolbar);
 
   const tabContentView = createElement("div", { class: "notification-tab-content" });
   content.appendChild(tabContentView);
 
-  Modal({ title: "📬 Notifications & Logs", content, size: "medium", showCloseButton: true });
-
-  searchInput.addEventListener("input", (event: Event) => {
-    const target = event.target as HTMLInputElement | null;
-    UI_STATE.search = target ? target.value : "";
-    if (activeTab === "activity") renderActivityTab();
-    else renderSystemTab();
+  searchInput.addEventListener("input", () => {
+    query = searchInput.value;
+    void render();
   });
 
-  activityTabBtn.addEventListener("click", () => {
-    if (activeTab === "activity") return;
-    activeTab = "activity";
-    updateTabStyles();
-    applyActivityFilterState();
-    renderActivityTab();
-  });
+  async function render(): Promise<void> {
+    tabContentView.replaceChildren();
+    tabContentView.appendChild(createElement("div", { class: "notification-loading" }, ["Loading..."]));
 
-  systemTabBtn.addEventListener("click", () => {
-    if (activeTab === "system") return;
-    activeTab = "system";
-    updateTabStyles();
-    applySystemFilterState();
-    renderSystemTab();
-  });
-
-  function applyActivityFilterState(): void {
-    searchInput.placeholder = "Search activity...";
-    renderActivityFilters();
-  }
-
-  function applySystemFilterState(): void {
-    searchInput.placeholder = "Search system logs...";
-    renderSystemFilters();
-  }
-
-  function updateTabStyles(): void {
-    const isActivity = activeTab === "activity";
-    activityTabBtn.classList.toggle("is-active", isActivity);
-    systemTabBtn.classList.toggle("is-active", !isActivity);
-  }
-
-  async function renderActivityTab(): Promise<void> {
-    tabContentView.innerHTML = "";
-    const summaryHost = createElement("div");
-    tabContentView.appendChild(summaryHost);
-    summaryHost.innerHTML = '<div class="notification-loading">Loading activity...</div>';
-
+    let notifications: NotificationItem[] = [];
     try {
-      const notifications: NotificationItem[] = (await getNotifications()) || [];
-      const filtered = filterNotifications(notifications, UI_STATE.activityFilter, UI_STATE.search);
-      const unreadCount = notifications.filter((n) => !n.isRead).length;
+      notifications = (await getNotifications()) || [];
+    } catch (error) {
+      console.error("Failed to load notifications:", error);
+    }
 
-      const summaryChips: SummaryChip[] = [
-        { label: "Total", value: notifications.length },
-        { label: "Unread", value: unreadCount, tone: "warning" },
-      ];
-      renderSummaryChips(summaryHost, summaryChips);
+    const filtered = filterNotifications(notifications, filter, query);
+    tabContentView.replaceChildren();
 
-      const actionBar = createActionBar(userId, filtered, renderActivityTab);
-      if (actionBar) tabContentView.appendChild(actionBar);
+    if (notifications.length && userId) {
+      const unreadExists = notifications.some((item) => !item.isRead);
+      const actionBar = createElement("div", { class: "notification-action-bar" });
 
-      if (!filtered.length) {
-        renderEmptyState(tabContentView, "No matching activity updates yet.");
-        return;
+      if (unreadExists) {
+        const markAllButton = createElement("button", {
+          class: "notification-action-bar__btn notification-action-bar__btn--success",
+          type: "button",
+        }, ["Mark all read"]);
+        markAllButton.addEventListener("click", async () => {
+          try {
+            await markAllNotificationsAsRead();
+            syncUnreadNotificationState(0);
+            await render();
+          } catch (error) {
+            console.error("Failed to mark notifications as read:", error);
+          }
+        });
+        actionBar.appendChild(markAllButton);
       }
 
-      const listContainer = createElement("div", { class: "notification-list" });
-      filtered.forEach((notification: NotificationItem) => {
-        listContainer.appendChild(createNotificationCard(notification, userId, renderActivityTab));
+      const clearButton = createElement("button", {
+        class: "notification-action-bar__btn notification-action-bar__btn--danger",
+        type: "button",
+      }, ["Clear"]);
+      clearButton.addEventListener("click", async () => {
+        if (!confirm("Clear all notifications?")) return;
+        try {
+          await clearAllNotifications();
+          syncUnreadNotificationState(0);
+          await render();
+        } catch (error) {
+          console.error("Failed to clear notifications:", error);
+        }
       });
-      tabContentView.appendChild(listContainer);
-    } catch (err) {
-      console.error("Failed to load activity notifications:", err);
-      tabContentView.innerHTML = '<div class="notification-error">Failed to load activity notifications.</div>';
+      actionBar.appendChild(clearButton);
+      tabContentView.appendChild(actionBar);
     }
-  }
-
-  async function renderSystemTab(): Promise<void> {
-    tabContentView.innerHTML = "";
-    const summaryHost = createElement("div");
-    tabContentView.appendChild(summaryHost);
-    summaryHost.innerHTML = '<div class="notification-loading">Loading system logs...</div>';
-
-    let logs: SystemLog[] = [];
-    try {
-      logs = userId ? ((await idxDB.getAll(userId)) || []) : [];
-      logs.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-    } catch (err) {
-      console.error("Failed to fetch system logs from IndexedDB:", err);
-    }
-
-    const filtered = filterSystemLogs(logs, UI_STATE.systemFilter, UI_STATE.search);
-    const unreadCount = logs.filter((log) => !log.isRead).length;
-    const errorCount = logs.filter((log) => String(log.type || "info").toLowerCase() === "error").length;
-
-    const summaryChips: SummaryChip[] = [
-      { label: "Total", value: logs.length },
-      { label: "Unread", value: unreadCount, tone: "warning" },
-      { label: "Errors", value: errorCount, tone: "error" },
-    ];
-    renderSummaryChips(summaryHost, summaryChips);
 
     if (!filtered.length) {
-      renderEmptyState(tabContentView, "No matching system logs found.");
+      renderEmptyState(tabContentView, query ? "No matching notifications." : "You're all caught up.");
       return;
     }
 
-    const actionBar = createSystemActionBar(userId, filtered, renderSystemTab);
-    if (actionBar) tabContentView.appendChild(actionBar);
-
-    const listContainer = createElement("div", { class: "notification-list" });
-    filtered.forEach((log) => {
-      listContainer.appendChild(createSystemLogCard(userId, log, renderSystemTab));
+    const list = createElement("div", { class: "notification-list" });
+    filtered.forEach((notification) => {
+      list.appendChild(createNotificationCard(notification, userId, () => void render()));
     });
-    tabContentView.appendChild(listContainer);
+    tabContentView.appendChild(list);
   }
 
-  applyActivityFilterState();
-  updateTabStyles();
-  await renderActivityTab();
+  Modal({ title: "Notifications", content, size: "medium", showCloseButton: true });
+  await render();
 }

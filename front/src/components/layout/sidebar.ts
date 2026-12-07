@@ -4,8 +4,9 @@ import { createElement } from "../createElement.js";
 import { navigate } from "../../routes/navigate.js";
 import Imagex from "../base/Imagex.js";
 import { getState } from "../../state/state.js";
-import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import { silentLogout } from "../../services/auth/authService.js";
+import { fetchWeather } from "../../services/crops/api.js";
+import { getCurrentUserState, getUserAvatarSrc } from "./ProfileSection.js";
 
 /* ---------------------------------- */
 /* Types & Interfaces                 */
@@ -24,8 +25,14 @@ export interface TileConfig {
 export interface UserState {
   id?: string;
   userid?: string;
+  userId?: string;
   username?: string;
   name?: string;
+  avatar?: string;
+  profilepicture?: string;
+  profileImage?: string;
+  image?: string;
+  picture?: string;
   [key: string]: unknown;
 }
 
@@ -45,10 +52,6 @@ const LINKS: NavLinkConfig[] = [
   { href: "/dash", label: "Dash" }
 ];
 
-const TILES: TileConfig[] = [
-  { label: "Weather", value: "Clear, 22°C" }
-];
-
 /* ---------------------------------- */
 /* State                              */
 /* ---------------------------------- */
@@ -60,48 +63,77 @@ let activeControlCenter: ActiveControlCenter | null = null;
 /* ---------------------------------- */
 
 function buildPersonalHub(): HTMLDivElement {
-  const user = (getState("user") || {}) as UserState;
-  const userid = user.userid || user.id;
+  const user = getCurrentUserState() as UserState;
+  const isLoggedIn = Boolean(
+    getState("isLoggedIn") ??
+    getState("auth")?.isAuthenticated ??
+    user.userid ??
+    user.userId ??
+    user.id
+  );
+  const displayName = user.name || user.username || (isLoggedIn ? "My Account" : "Guest");
 
-  const avatarUrl = userid
-    ? resolveImagePath(EntityType.USER, PictureType.THUMB, `${userid}.jpg`)
-    : "";
-
-  const avatarImage = Imagex({ src: avatarUrl, alt: "User avatar", classes: "chat-message-avatar" });
+  const avatarImage = Imagex({
+    src: getUserAvatarSrc(user),
+    alt: displayName,
+    classes: "chat-message-avatar"
+  });
 
   const avatarContainer = createElement(
     "div",
-    { class: "cc-avatar", role: "img", "aria-label": "User Avatar" },
+    { class: "cc-avatar", role: "img", "aria-label": `${displayName} avatar` },
     [avatarImage]
   );
 
+  const profileText = createElement("div", { class: "cc-profile-info" }, [
+    createElement("div", { class: "cc-profile-name" }, [displayName]),
+    createElement("div", { class: "cc-profile-caption" }, [isLoggedIn ? "Signed in" : "Browse without an account"])
+  ]);
+
+  const actions = createElement("div", { class: "cc-btn-row" }, [
+    createElement(
+      "button",
+      { class: "cc-small-btn", type: "button", "data-nav": isLoggedIn ? "/profile" : "/login" },
+      [isLoggedIn ? "Edit Profile" : "Sign In"]
+    ),
+    ...(!isLoggedIn ? [] : [createElement(
+      "button",
+      { class: "cc-small-btn cc-small-btn--quiet", type: "button", "data-action": "logout" },
+      ["Logout"]
+    )])
+  ]);
+
   return createElement("div", { class: "cc-personal-hub" }, [
     avatarContainer,
-    createElement("div", { class: "cc-profile-name" }, [user.name || user.username || "Guest User"]),
-    createElement("div", { class: "cc-btn-row" }, [
-      createElement(
-        "button",
-        { class: "cc-small-btn", type: "button", "data-nav": "/profile" },
-        ["Edit Profile"]
-      ),
-      createElement(
-        "button",
-        { class: "cc-small-btn", type: "button", "data-action": "logout" },
-        ["Logout"]
-      )
-    ])
+    profileText,
+    actions
   ]) as HTMLDivElement;
 }
 
 function buildTiles(): HTMLDivElement {
-  const tiles = TILES.map(tile =>
-    createElement("div", { class: "cc-live-tile", role: "region", "aria-label": tile.label }, [
-      createElement("div", { class: "cc-tile-label" }, [tile.label]),
-      createElement("div", { class: "cc-tile-value" }, [tile.value])
-    ])
-  );
+  const value = createElement("div", { class: "cc-tile-value" }, ["Loading..."]);
+  const weatherTile = createElement("div", { class: "cc-live-tile", role: "region", "aria-label": "Weather" }, [
+    createElement("div", { class: "cc-tile-label" }, ["Weather"]),
+    value
+  ]);
 
-  return createElement("div", { class: "cc-tiles" }, tiles) as HTMLDivElement;
+  fetchWeather()
+    .then((data: unknown) => {
+      const weather = data as {
+        airTemp?: number;
+        icon?: string;
+        location?: string;
+      };
+      const temperature = typeof weather.airTemp === "number" ? `${weather.airTemp}°C` : "Unavailable";
+      value.textContent = weather.location
+        ? `${weather.icon || ""} ${temperature} · ${weather.location}`.trim()
+        : `${weather.icon || ""} ${temperature}`.trim();
+    })
+    .catch(() => {
+      value.textContent = "Unavailable";
+    });
+
+  return createElement("div", { class: "cc-tiles" }, [weatherTile]) as HTMLDivElement;
 }
 
 function buildNavGrid(): HTMLDivElement {

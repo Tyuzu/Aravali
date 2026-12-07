@@ -129,7 +129,7 @@
   color: var(--color-fg);
   font-size: var(--font-size-sm);
   text-decoration: none;
-  background: transparent;
+  background: var(--color-card-bg);
   border: none;
   width: 100%;
   text-align: left;
