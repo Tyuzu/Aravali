@@ -17,6 +17,7 @@ import Bannerx from "../../../components/base/Bannerx";
 import Datex from "../../../components/base/Datex";
 import { reportEntity } from "../../reporting/reporting.js";
 import { adspace } from "../../ads/newads.js";
+import Modal from "../../../components/ui/Modal.js";
 
 // ---------------------------------
 // INTERFACES & TYPES
@@ -66,11 +67,43 @@ interface UserState {
 }
 
 /** Open chat with employer */
-function startChatWithEmployer(userId: string | number | undefined, baitoId: string | number): void {
-  if (userId !== undefined) {
-    meChat(userId, "baito", baitoId);
-  } else {
-    Notify("Employer contact information is currently unavailable.", { type: "warning" });
+async function startChatWithEmployer(
+  employerId: string | number | undefined,
+  baitoId: string | number,
+  isLoggedIn: boolean,
+  button: HTMLButtonElement
+): Promise<void> {
+  if (!isLoggedIn) {
+    Notify("Please log in to chat with the employer.", { type: "warning", duration: 3000, dismissible: true });
+    return;
+  }
+
+  if (employerId === undefined || employerId === null || String(employerId).trim() === "") {
+    Notify("Employer contact information is currently unavailable.", { type: "warning", duration: 3000, dismissible: true });
+    return;
+  }
+
+  const userState = getState("user") as UserState | null;
+  const loggedInUser = userState?.userid ?? userState?.id;
+  const normalizedLoggedInUser = typeof loggedInUser === "object" && loggedInUser !== null
+    ? loggedInUser.id
+    : loggedInUser;
+  if (normalizedLoggedInUser !== undefined && String(normalizedLoggedInUser) === String(employerId)) {
+    Notify("You cannot start a chat with yourself.", { type: "warning", duration: 3000, dismissible: true });
+    return;
+  }
+
+  const oldText = button.textContent || "💬 Chat with Employer";
+  button.disabled = true;
+  button.textContent = "Opening chat…";
+
+  try {
+    await meChat(employerId, "baito", baitoId);
+  } catch (error) {
+    console.error("Failed to open employer chat", error);
+    Notify("Failed to open the employer chat. Please try again.", { type: "error", duration: 3000, dismissible: true });
+    button.disabled = false;
+    button.textContent = oldText;
   }
 }
 
@@ -226,32 +259,71 @@ function renderApplicantControls(
             Notify("Please log in to apply for this position.", { type: "warning", duration: 3000, dismissible: true });
             return;
           }
-          const pitch = window.prompt("Write a short intro or pitch to the employer:");
-          if (pitch === null) return;
-          if (!pitch.trim()) {
-            Notify("Please provide a short pitch message.", { type: "warning", duration: 3000, dismissible: true });
-            return;
-          }
-
           const btn = e.currentTarget as HTMLButtonElement;
-          btn.disabled = true;
-          btn.textContent = "Applying…";
+          let pitchModal: ReturnType<typeof Modal<{ pitch: string }>>;
+          const pitchInput = createElement("textarea", {
+            id: "baito-pitch-input",
+            class: "form-input",
+            rows: "5",
+            maxlength: "1000",
+            placeholder: "Write a short intro or pitch to the employer..."
+          }) as HTMLTextAreaElement;
 
-          try {
-            const form = new FormData();
-            form.append("pitch", pitch.trim());
-            const res = (await applyToBaito(baitoid, form)) as { success?: boolean; message?: string };
-            Notify(res?.success ? "✅ Application submitted!" : (res?.message || "Applied successfully"), {
-              type: "success",
-              duration: 3000,
-              dismissible: true
-            });
-            btn.textContent = "Applied";
-          } catch {
-            Notify("❌ Failed to submit application.", { type: "error", duration: 3000, dismissible: true });
-            btn.disabled = false;
-            btn.textContent = "📩 Apply / Contact";
-          }
+          pitchModal = Modal<{ pitch: string }>({
+            title: "Apply for this position",
+            content: createElement("div", { class: "form-group" }, [
+              createElement("label", { for: "baito-pitch-input" }, ["Your pitch"]),
+              pitchInput
+            ]),
+            size: "small",
+            autofocusSelector: "#baito-pitch-input",
+            returnDataOnClose: true,
+            actions: () => {
+              const footer = createElement("div", { class: "button-group" }) as HTMLDivElement;
+              footer.append(
+                Button({
+                  title: "Cancel",
+                  classes: "buttonx btn-secondary",
+                  events: { click: () => pitchModal.close() }
+                }),
+                Button({
+                  title: "Submit Application",
+                  classes: "buttonx btn-primary",
+                  events: {
+                    click: async () => {
+                      const pitch = pitchInput.value.trim();
+                      if (!pitch) {
+                        Notify("Please provide a short pitch message.", { type: "warning", duration: 3000, dismissible: true });
+                        pitchInput.focus();
+                        return;
+                      }
+
+                      pitchModal.close({ pitch });
+                      btn.disabled = true;
+                      btn.textContent = "Applying…";
+
+                      try {
+                        const form = new FormData();
+                        form.append("pitch", pitch);
+                        const res = (await applyToBaito(baitoid, form)) as { success?: boolean; message?: string };
+                        Notify(res?.success ? "✅ Application submitted!" : (res?.message || "Applied successfully"), {
+                          type: "success",
+                          duration: 3000,
+                          dismissible: true
+                        });
+                        btn.textContent = "Applied";
+                      } catch {
+                        Notify("❌ Failed to submit application.", { type: "error", duration: 3000, dismissible: true });
+                        btn.disabled = false;
+                        btn.textContent = "📩 Apply / Contact";
+                      }
+                    }
+                  }
+                })
+              );
+              return footer;
+            }
+          });
         }
       },
       classes: `buttonx btn-primary${expired ? " disabled" : ""}`
@@ -282,7 +354,16 @@ function renderApplicantControls(
     Button({
       title: "💬 Chat with Employer",
       id: "chat-btn",
-      events: { click: () => startChatWithEmployer(baito.ownerId, baitoid) },
+      events: {
+        click: (event: MouseEvent) => {
+          startChatWithEmployer(
+            baito.ownerId,
+            baitoid,
+            isLoggedIn,
+            event.currentTarget as HTMLButtonElement
+          );
+        }
+      },
       classes: "buttonx btn-secondary"
     }),
 

@@ -18,7 +18,7 @@ export interface JwtPayload {
 
 export interface AuthPayload {
   token: string;
-  user: string | null;
+  user: Record<string, unknown> | null;
   userid: string | null;
   username: string;
   roles: string[];
@@ -26,7 +26,7 @@ export interface AuthPayload {
   auth: {
     isAuthenticated: boolean;
     accessToken: string;
-    user: string | null;
+    user: Record<string, unknown> | null;
     roles: string[];
     permissions: string[];
   };
@@ -295,9 +295,10 @@ export async function refreshToken(): Promise<boolean> {
             return;
           }
 
+          const refreshedUser = claims.userId ? { userid: claims.userId, id: claims.userId, username: claims.username } : null;
           const authPayload: AuthPayload = {
             token,
-            user: claims.userId || null,
+            user: refreshedUser,
             userid: claims.userId || null,
             username: claims.username,
             roles: claims.roles,
@@ -305,13 +306,29 @@ export async function refreshToken(): Promise<boolean> {
             auth: {
               isAuthenticated: true,
               accessToken: token,
-              user: claims.userId || null,
+              user: refreshedUser,
               roles: claims.roles,
               permissions: claims.permissions
             }
           };
 
-          setState({ ...authPayload }, { persist: true });
+          setState({
+            token,
+            user: claims.userId ? { userid: claims.userId, id: claims.userId, username: claims.username } : null,
+            userid: claims.userId || null,
+            username: claims.username,
+            roles: claims.roles,
+            permissions: claims.permissions,
+            auth: {
+              isAuthenticated: true,
+              accessToken: token,
+              user: claims.userId ? { userid: claims.userId, id: claims.userId, username: claims.username } : null,
+              roles: claims.roles,
+              permissions: claims.permissions,
+              loading: false,
+              status: "authenticated"
+            }
+          }, { persist: true });
           AUTH_CHANNEL?.postMessage({
             type: "TOKEN_REFRESHED",
             payload: authPayload

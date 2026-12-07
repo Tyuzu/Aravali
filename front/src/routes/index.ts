@@ -146,43 +146,27 @@ function updateLayout(force = false): void {
 /* =========================================================
    AUTH HYDRATION
 ========================================================= */
-function getStoredValue(key: string): string | null {
-    return sessionStorage.getItem(key) || localStorage.getItem(key) || null;
-}
-
 export function hydrateAuthState(force = false): void {
     if (layoutState.isHydrated && !force) return;
 
     const state = getState() || {};
     const auth = state.auth || {};
-    const token = getStoredValue("token");
-    const userRaw = getStoredValue("user");
-    let user: unknown = null;
 
-    if (userRaw) {
-        try {
-            const trimmed = userRaw.trim();
-            user = (trimmed.startsWith("{") || trimmed.startsWith("[")) 
-                ? JSON.parse(trimmed) 
-                : userRaw;
-        } catch (error) {
-            console.warn("Failed parsing stored user JSON:", error);
-            user = userRaw;
-        }
-    }
-
+    // Access tokens are memory-only. Stored user/profile data is for display and
+    // must not be treated as proof that the current browser has an authenticated session.
     setState(
         {
-            token,
-            user,
+            token: null,
             auth: {
                 ...auth,
-                accessToken: token || auth.accessToken || null,
-                isAuthenticated: Boolean(token || auth.accessToken),
-                user: user || auth.user || null
+                accessToken: null,
+                isAuthenticated: false,
+                user: null,
+                loading: true,
+                status: "refreshing"
             }
         },
-        true
+        false
     );
 
     layoutState.isHydrated = true;

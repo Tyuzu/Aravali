@@ -144,7 +144,7 @@ const rawState: AppState = {
     unreadMessages: initialUnreadMessages,
     unreadNotifications: initialUnreadNotifications,
     favFarms: Array.isArray(initialFavFarms) ? initialFavFarms : [],
-    isLoggedIn: Boolean(initialAuth.isAuthenticated || initialUser?.id || initialUser?.userid),
+    isLoggedIn: false,
     token: initialToken || null,
     user: initialUser || null,
     username: initialUser?.username || initialUser?.name || "",
@@ -491,17 +491,17 @@ function clearState(persist = true): void {
 }
 
 function hydrateAuthFromStorage(): void {
-    const token = readSessionStorage("token");
+    const token = rawState.auth.accessToken || readSessionStorage("token") || null;
     const user = readPersistentJSON<User>("user", null);
     const roles = normalizeRoles(readPersistentJSON("roles", []));
     const permissions = normalizePermissions(readPersistentJSON("permissions", []));
 
     setAuthState({
         accessToken: token,
-        user,
+        user: token ? user : null,
         roles,
         permissions,
-        isAuthenticated: Boolean(token || user)
+        isAuthenticated: Boolean(token)
     }, false);
 }
 
