@@ -220,6 +220,25 @@ const coreRoutes: Route[] = [
       requiresAuth: true,
       title: "Wallet"
     }
+  },
+
+  {
+    path: "/storefront",
+    component: () => import("../pages/storefront.js"),
+    functionName: "Storefront",
+    meta: {
+      requiresAuth: true,
+      title: "My Storefront"
+    }
+  },
+
+  {
+    path: "/storefront/:id",
+    component: () => import("../pages/storefront.js"),
+    functionName: "Storefront",
+    meta: {
+      title: "Storefront"
+    }
   }
 ];
 

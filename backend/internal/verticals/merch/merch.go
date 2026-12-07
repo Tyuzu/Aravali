@@ -82,6 +82,7 @@ func CreateMerch(app *infra.Deps) http.HandlerFunc {
 			Discount:   body.Discount,
 			Stock:      body.Stock,
 			MerchPhoto: body.Photo,
+			UserID:     userID,
 			CreatedAt:  now,
 			UpdatedAt:  now,
 		}

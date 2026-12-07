@@ -38,6 +38,7 @@ import (
 	"scav/internal/reports"
 	"scav/internal/search"
 	"scav/internal/settings"
+	"scav/internal/storefront"
 	"scav/internal/vendors"
 	"scav/internal/verticals/booking"
 	"scav/internal/verticals/comments"
@@ -102,6 +103,7 @@ func RoutesWrapper(router *httprouter.Router, app *infra.Deps, rateLimiter *midd
 	reviews.AddReviewsRoutes(router, app, rateLimiter)
 	search.AddSearchRoutes(router, app, rateLimiter)
 	settings.AddSettingsRoutes(router, app, rateLimiter)
+	storefront.AddStorefrontRoutes(router, app, rateLimiter)
 	songs.AddSongsRoutes(router, app, rateLimiter)
 	stripe.AddStripeRoutes(router, app, rateLimiter)
 	subscribe.AddSubscribeRoutes(router, app, rateLimiter)
