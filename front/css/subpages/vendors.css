@@ -4,24 +4,23 @@
 
 .vendors-container,
 #vendors-wrapper {
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
+  max-width: none;
 }
 
 .vendors-header {
-    margin-bottom: 2rem;
+  margin-bottom: 12px;
 }
 
 .vendors-title {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 700;
+  color: var(--color-fg);
+  font-size: 1.15rem;
 }
 
 .vendors-subtitle {
-    margin-top: 0.5rem;
-    opacity: 0.8;
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  opacity: 1;
 }
 
 /* ==========================================
@@ -29,74 +28,43 @@
 ========================================== */
 
 .vendor-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.25rem;
-    margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 8px;
 }
 
 .vendor-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.25rem;
-    border: 1px solid rgb(255 255 255 / 10%);
-    border-radius: 14px;
-    background: var(--surface-color, #1b1b1b);
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 11px;
+  background: var(--color-card-bg, var(--color-bg));
+  box-shadow: 0 6px 18px rgb(15 23 42 / 6%);
 }
 
 .vendor-card:hover {
-    transform: translateY(-2px);
-    border-color: rgb(255 255 255 / 15%);
-    box-shadow:
-        0 10px 24px rgb(0 0 0 / 15%);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  box-shadow: 0 10px 24px rgb(15 23 42 / 10%);
 }
 
 .vendor-card h5 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
+  color: var(--color-fg);
+  font-size: 0.95rem;
 }
 
 .vendor-category {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    background: rgb(255 255 255 / 8%);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+  font-size: 0.72rem;
 }
 
-.vendor-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-.vendor-rating {
-    font-size: 0.95rem;
-    font-weight: 600;
-}
-
+.vendor-info,
 .vendor-contact {
-    font-size: 0.9rem;
-    word-break: break-word;
-    opacity: 0.85;
-}
-
-.vendor-actions {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
 }
 
 /* ==========================================
@@ -137,14 +105,15 @@
 ========================================== */
 
 .vendor-registration-section {
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-light);
 }
 
 .registration-title {
-    margin: 0 0 0.75rem;
-    font-size: 1.1rem;
+  margin: 0 0 8px;
+  color: var(--color-fg);
+  font-size: 1rem;
 }
 
 .vendor-list-btn,
@@ -153,15 +122,15 @@
 }
 
 .vendor-registration-form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-top: 1rem;
-    padding: 1.25rem;
-    border: 1px solid rgb(255 255 255 / 10%);
-    border-radius: 12px;
-    background: linear-gradient(145deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%));
-    box-shadow: 0 10px 30px rgb(0 0 0 / 10%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 11px;
+  background: var(--color-card-bg, var(--color-bg));
+  box-shadow: none;
 }
 
 .vendor-registration-form h4 {
@@ -181,52 +150,53 @@
     min-width: 170px;
 }
 
+.vendors-search,
+.vendors-category-filter,
 .form-input {
-    min-height: 44px;
-    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  /* width: 100%; */
+  min-height: 42px;
+  border: 1px solid var(--color-input-border, var(--color-border));
+  border-radius: 9px;
+  background: var(--color-input-bg, var(--color-bg-secondary));
+  color: var(--color-fg);
+  padding: 9px 11px;
+  font-size: 0.84rem;
+  outline: none;
+  margin-right: 8px;
 }
 
+.vendors-search:focus,
+.vendors-category-filter:focus,
 .form-input:focus {
-    border-color: var(--color-primary, rgb(40 153 245));
-    background: rgb(255 255 255 / 7%);
-    box-shadow: 0 0 0 3px rgb(40 153 245 / 12%);
-}
-
-.vendor-card {
-    min-height: 210px;
-}
-
-.vendor-card .vendor-category {
-    margin-bottom: 0.15rem;
-}
-
-.vendors-toolbar {
-    align-items: end;
+  border-color: var(--color-input-focus, var(--color-primary));
+  background: var(--color-input-bg, var(--color-bg-secondary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .vendors-result-count {
-    grid-column: 1 / -1;
-    margin: -0.25rem 0 0;
+  margin: 8px 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
 }
 
 @media (max-width: 640px) {
-    .vendors-toolbar {
-        grid-template-columns: 1fr;
-    }
+  .vendors-toolbar {
+    grid-template-columns: 1fr;
+  }
 
-    .vendor-registration-form {
-        grid-template-columns: 1fr;
-    }
+  .vendor-registration-form {
+    grid-template-columns: 1fr;
+  }
 
-    .vendor-registration-form h4,
-    .vendor-registration-form textarea.form-input,
-    .vendor-registration-form .btn-primary {
-        grid-column: 1;
-    }
+  .vendor-registration-form h4,
+  .vendor-registration-form textarea.form-input,
+  .vendor-registration-form .btn-primary {
+    grid-column: 1;
+  }
 
-    .vendor-registration-form .btn-primary {
-        width: 100%;
-    }
+  .vendor-registration-form .btn-primary {
+    width: 100%;
+  }
 }
 
 @media (width <= 768px) {

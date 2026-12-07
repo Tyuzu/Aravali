@@ -3,13 +3,9 @@
    ================================================================---------- */
 
 .farmpage {
-  background-color: var(--color-space);
-  color: var(--color-fg);
-  font-family: var(--font-base);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
-  padding: var(--space-md);
   min-height: 100vh;
+  padding: 16px;
+  background: var(--color-space);
 }
 
 /* ─────────── Breadcrumbs ─────────── */
@@ -60,11 +56,13 @@
   gap: var(--space-lg);
   max-width: var(--max-width-xl);
   margin: 0 auto;
+  align-items: start;
 }
 
 @media (max-width: 1024px) {
   .two-column.farm-layout {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 
@@ -74,16 +72,18 @@
 .farm-banner {
   position: relative;
   width: 100%;
-  height: 280px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-elev-2);
-  background-color: var(--color-bg-secondary);
+  height: clamp(220px, 28vw, 320px);
+  margin-bottom: 14px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 14px;
+  background: var(--color-bg-secondary);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 8%);
 }
 
 .farm-banner img {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
 }
 
@@ -142,25 +142,27 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--space-md);
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-light);
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
 .crop-header h3 {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
+  color: var(--color-fg);
+  font-size: 1.05rem;
+  font-weight: 700;
   margin: 0;
 }
 
 .crop-sort-select {
-  background: var(--color-input-bg);
-  border: 1px solid var(--color-input-border);
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-sm);
+  min-height: 38px;
+  border: 1px solid var(--color-input-border, var(--color-border));
+  border-radius: 8px;
+  background: var(--color-input-bg, var(--color-bg-secondary));
   color: var(--color-fg);
-  font-family: var(--font-base);
-  font-size: var(--font-size-xs);
+  padding: 7px 10px;
   cursor: pointer;
 }
 
@@ -172,33 +174,62 @@
 
 .crop-list.grid-view {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  align-items: stretch;
+  gap: 12px;
 }
 
 /* Crop Card */
 .crop-card {
-  padding: var(--space-md);
-  gap: var(--space-sm);
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-card-bg);
 }
 
-.crop-banner {
-  position: relative;
-  height: 140px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  margin-bottom: var(--space-xs);
-  background: var(--color-bg-secondary);
+.crop-card-title {
+  margin: 0 0 6px;
+  color: var(--color-fg);
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
-.crop-banner img {
+.crop-card-price {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.crop-card-stock,
+.crop-card-farm {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.crop-card-btn {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  margin: 8px 0 12px;
 }
 
-#add-crop-btn {
-  margin-bottom: var(--space-md);
+.quantity-control {
+  display: grid;
+  grid-template-columns: 38px minmax(48px, 64px) 38px;
+  align-items: center;
+  margin: 6px 0 10px;
+}
+
+.quantity-control .buttonx {
+  min-height: 38px;
+  min-width: 38px;
+  padding: 0;
+}
+
+.quantity-display {
+  display: grid;
+  min-height: 38px;
+  place-items: center;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
 }
 
 /* ─────────── Aside & Widgets ─────────── */
@@ -206,20 +237,27 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .aside-title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-medium);
   margin: 0;
-  padding-bottom: var(--space-xs);
-  border-bottom: 2px solid var(--color-border-light);
+  padding: 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-card-bg, var(--color-surface));
 }
 
 .aside-section {
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  padding: var(--space-md);
+  padding: 12px;
   box-shadow: var(--shadow-elev-1);
   border: 1px solid var(--color-border);
 }
@@ -230,6 +268,18 @@
   margin-top: 0;
   margin-bottom: var(--space-sm);
   color: var(--color-fg);
+}
+
+.aside-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.aside-actions .buttonx {
+  min-height: 38px;
+  padding: 7px 8px;
+  font-size: 0.78rem;
 }
 
 /* Weather Widget */
@@ -273,13 +323,19 @@
   font-size: var(--font-size-xs);
   color: var(--color-muted);
   margin-top: var(--space-xs);
+  border-radius: 10px;
 }
 
 /* Crop Summary & Distribution */
+.crop-summary,
+.crop-distribution {
+  display: grid;
+  gap: 6px;
+}
+
 .crop-summary p,
 .crop-distribution p {
-  margin: var(--space-xxs) 0;
-  color: var(--color-muted);
+  margin: 0;
 }
 
 .crop-distribution strong {
@@ -293,6 +349,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  border-radius: 10px;
 }
 
 .availability-status-pill {
@@ -345,8 +402,9 @@
 /* Review Block */
 .review-block {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .review-block p {
@@ -425,4 +483,41 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-link);
+}
+
+@media (width <= 1024px) {
+  .layout-aside {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (width <= 640px) {
+  .farmpage {
+    padding: 10px;
+  }
+
+  .two-column.farm-layout {
+    gap: 12px;
+  }
+
+  .farm-banner {
+    height: 200px;
+  }
+
+  .crop-header {
+    align-items: stretch;
+  }
+
+  .crop-sort-select {
+    width: 100%;
+  }
+
+  .crop-list.grid-view {
+    grid-template-columns: 1fr;
+  }
+
+  .aside-actions {
+    grid-template-columns: 1fr;
+  }
 }

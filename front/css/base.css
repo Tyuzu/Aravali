@@ -68,12 +68,9 @@ hr {
   gap: var(--space-md);
 }
 
-
-
-
-
-video{width: 100%;}
-
+video {
+  width: 100%;
+}
 
 ul li {
   list-style-type: none;
@@ -90,8 +87,6 @@ textarea {
 .gap10 {
   gap: 10px;
 }
-
-
 
 /* For text containers like <div>, <p>, <span>, etc. */
 
@@ -158,47 +153,52 @@ textarea {
   border-color: var(--color-primary);
 }
 
+/* Shared tab navigation */
 .tabs-container {
   display: flex;
   flex-direction: column;
   width: 100%;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
   overflow: hidden;
+  border: 1px solid var(--color-border-light);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
 }
 
 .tab-buttons {
   display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+  align-items: stretch;
+  gap: 2px;
   overflow-x: auto;
-  padding: 0 var(--space-xs);
-  background-color: var(--color-bg-secondary);
+  padding: 6px;
+  background: var(--color-bg-secondary);
   border-bottom: 1px solid var(--color-border-light);
+  scrollbar-width: thin;
 }
 
 .tab-button {
   position: relative;
+  flex: 0 0 auto;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-sm) var(--space-md);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-base);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--color-muted);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
 .tab-button:hover {
   color: var(--color-fg);
-  background-color: var(--color-bg-tertiary);
+  background: color-mix(in srgb, var(--color-surface) 75%, transparent);
 }
 
 .tab-button:focus-visible {
@@ -209,24 +209,31 @@ textarea {
 .tab-button.active,
 .tab-button[aria-selected="true"] {
   color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 1px 5px rgb(15 23 42 / 10%);
   font-weight: var(--font-weight-bold);
-  border-bottom-color: var(--color-primary);
-  background-color: var(--color-surface);
 }
 
 .tab-contents {
   position: relative;
-  background-color: var(--color-surface);
-  padding: var(--space-md);
+  min-width: 0;
+  background: var(--color-surface);
+  padding: 18px;
 }
 
 .tab-content {
   display: none;
+  min-width: 0;
   outline: none;
 }
 
-.tab-content.active {
+.tab-content.active,
+.tab-content:not([hidden]) {
   display: block;
+}
+
+.tab-content:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 .buttonx,
