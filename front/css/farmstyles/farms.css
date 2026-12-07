@@ -12,37 +12,6 @@
   font-family: var(--font-body);
 }
 
-.two-column.farm-page {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: var(--space-md);
-  align-items: start;
-  max-width: var(--max-width);
-  margin-inline: auto;
-}
-
-.layout-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  min-width: 0;
-}
-
-.layout-aside {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-/* Sticky Sidebar */
-.aside-container {
-  position: sticky;
-  inset-block-start: var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
 /* ==========================================================================
    FILTER CONTROL BAR
    ========================================================================== */

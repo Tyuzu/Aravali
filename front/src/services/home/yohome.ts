@@ -1,3 +1,5 @@
+import "../../../css/inistyles/home.css";
+import "../../../css/inistyles/hming.css";
 import { clearElement } from "./listingcon.js";
 import {
   createWeatherInfoWidget,

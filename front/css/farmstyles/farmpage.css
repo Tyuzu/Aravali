@@ -69,11 +69,6 @@
 }
 
 /* ─────────── Main Content Area ─────────── */
-.layout-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
 
 /* Farm Banner */
 .farm-banner {
