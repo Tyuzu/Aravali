@@ -475,7 +475,8 @@ function renderComments(post: Post): HTMLElement {
         commentsEl = await createCommentsSection(
           EntityType.BLOGPOST,
           post.postid,
-          currentUser?.userid
+          // currentUser?.userid
+          currentUser
         );
 
         if (commentsEl) {

@@ -125,10 +125,12 @@ export async function displayArtist(content: HTMLElement, artistID: string | num
             return;
         }
 
-        const userState = getState("user") as { userid?: string | number };
-        const user = userState?.userid;
-        const isCreator = isLoggedIn && artist.creatorid === user;
-        const isSubscribed = artist.subscribed === true;
+        const userState = getState("user") as { userid?: string | number; id?: string | number; userId?: string | number } | string | null;
+        const user = typeof userState === "string"
+            ? userState
+            : String(userState?.userid ?? userState?.userId ?? userState?.id ?? getState("userid") ?? "");
+        const isCreator = isLoggedIn && String(artist.creatorid ?? "") === user;
+        const isSubscribed = artist.subscribed === true || artist.issubscribed === true;
 
         // --- PHOTO & BANNER ROW ---
         const photoBannerRow = createElement("div", { class: "flex hflex-sb photocon" }) as HTMLElement;

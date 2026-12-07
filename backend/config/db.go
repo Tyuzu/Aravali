@@ -88,6 +88,7 @@ var Collections = DB{
 	AlbumsCollection:                   "albums",
 	AnalyticsCollection:                "analytics",
 	AppealsCollection:                  "appeals",
+	ArtistAlbumsCollection:             "artistalbums",
 	ArtistEventsCollection:             "artistevents",
 	ArtistsCollection:                  "artists",
 	AutocompleteCollection:             "autocomplete",

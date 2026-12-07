@@ -44,6 +44,16 @@ func GetMerchs(app *infra.Deps) http.HandlerFunc {
 		entityType := utils.GetParam(r, "entityType")
 		eventID := utils.GetParam(r, "eventid")
 
+		// Artist routes use /artists/:id/merch instead of
+		// /merch/:entityType/:eventid. Map the alias route parameters
+		// before invoking the shared merch loader.
+		if entityType == "" {
+			entityType = "artist"
+		}
+		if eventID == "" {
+			eventID = utils.GetParam(r, "id")
+		}
+
 		if !validateEntityType(entityType) {
 			utils.RespondWithJSON(w, http.StatusBadRequest, map[string]any{
 				"success": false,
