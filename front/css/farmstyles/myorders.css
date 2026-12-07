@@ -122,6 +122,19 @@
   align-items: center;
   justify-content: center;
   font-weight: bold;
+  cursor: pointer;
+  border: 1px solid var(--color-border, #d1d5db);
+  background: var(--color-bg-secondary, #f3f4f6);
+  color: var(--color-fg, #111827);
+}
+
+.toggle-btn:hover {
+  background: var(--color-card-hover, #e5e7eb);
+}
+
+.toggle-btn:focus-visible {
+  outline: 2px solid var(--color-input-focus, #2563eb);
+  outline-offset: 2px;
 }
 
 /* Expanded Detail Row & Nested Grid */

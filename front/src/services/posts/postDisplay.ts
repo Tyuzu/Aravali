@@ -210,8 +210,6 @@ export async function displayPost(
 
   const frag = document.createDocumentFragment();
 
-  frag.append(renderHeader(post));
-  frag.append(renderBody(post));
   frag.append(
     adspace("inbody", "posts", {
       layout: "horizontal",
@@ -220,6 +218,8 @@ export async function displayPost(
       refreshInterval: 45000,
     })
   );
+  frag.append(renderHeader(post));
+  frag.append(renderBody(post));
 
   const refEl = renderReference(post);
   if (refEl) {
@@ -233,8 +233,24 @@ export async function displayPost(
 
   frag.append(await renderProfile(post));
 
-  const currentUser = getState("user") as UserState | undefined;
-  if (isLoggedIn && currentUser && post.createdBy === currentUser.userid) {
+  const currentUser = getState("user") as UserState | string | undefined;
+  const currentUserProfile = getState("userProfile") as
+    | { userid?: string | number; id?: string | number }
+    | undefined;
+  const currentUserId = getState("userid")
+    ?? (typeof currentUser === "string" ? currentUser : currentUser?.userid)
+    ?? (typeof currentUser === "object" && currentUser !== null
+      ? (currentUser as { id?: string | number }).id
+      : undefined)
+    ?? currentUserProfile?.userid
+    ?? currentUserProfile?.id;
+
+  if (
+    isLoggedIn
+    && currentUserId != null
+    && post.createdBy != null
+    && String(post.createdBy) === String(currentUserId)
+  ) {
     frag.append(renderPostActions(post.postid, isLoggedIn, page));
   }
 

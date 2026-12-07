@@ -41,7 +41,7 @@ export function buildCard(job: BaitoJob): HTMLElement {
     const saveBtn = Button({
         title: "Save",
         id: `save-${job.baitoid}`,
-        classes: "buttonx btn-bookmark",
+        classes: "buttonx btn-secondary",
         events: {
             click: () => saveJob(job.baitoid)
         }
@@ -87,7 +87,7 @@ export function buildCard(job: BaitoJob): HTMLElement {
             Button({
                 title: "View Details",
                 id: `view-${job.baitoid}`,
-                classes: "buttonx btn-secondary",
+                classes: "buttonx btn-primary",
                 events: {
                     click: () => navigate(`/baito/${job.baitoid}`)
                 }

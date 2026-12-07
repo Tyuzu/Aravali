@@ -159,11 +159,33 @@ function buildExpandableOrderRows(
       createElement("td", {}, [
         Button({
           title: expanded ? "−" : "+",
+          id: `toggle-order-${order.orderId || "unknown"}`,
+          type: "button",
           classes: "toggle-btn",
+          "aria-label": expanded ? "Collapse order details" : "Expand order details",
+          "aria-expanded": expanded ? "true" : "false",
           events: {
-            click: () => {
+            click: (event: Event) => {
+              const button = event.currentTarget as HTMLButtonElement;
+              const summaryRow = button.closest("tr");
+
               toggleExpanded(state, order.orderId);
-              rerender();
+
+              const isExpanded = state.expandedOrders.has(order.orderId);
+              button.textContent = isExpanded ? "−" : "+";
+              button.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+              button.setAttribute("aria-label", isExpanded ? "Collapse order details" : "Expand order details");
+
+              if (!summaryRow) return;
+
+              const existingDetail = summaryRow.nextElementSibling;
+              if (existingDetail?.classList.contains("order-detail-row")) {
+                existingDetail.remove();
+              }
+
+              if (isExpanded) {
+                summaryRow.insertAdjacentElement("afterend", buildDesktopOrderDetailRow(order, meta, products, addressInfo, farmInfo, approvedList));
+              }
             },
           },
         }),
@@ -185,22 +207,31 @@ function buildExpandableOrderRows(
 
   // Don't inject hidden row nodes if not expanded
   if (expanded) {
-    rows.push(
-      createElement("tr", { class: "order-detail-row" }, [
-        createElement("td", { colspan: "8" }, [
-          createElement("div", { class: "order-detail-grid" }, [
-            createElement("p", {}, [`Payment: ${capitalize(valOrFallback(meta.payment))}`]),
-            createElement("p", {}, [`Address: ${addressInfo}`]),
-            createElement("p", {}, [`Farm: ${farmInfo}`]),
-            createElement("p", {}, [`Approved By: ${approvedList}`]),
-            buildOrderItemsTable(products, farmInfo),
-          ]),
-        ]),
-      ])
-    );
+    rows.push(buildDesktopOrderDetailRow(order, meta, products, addressInfo, farmInfo, approvedList));
   }
 
   return rows;
+}
+
+function buildDesktopOrderDetailRow(
+  order: Order,
+  meta: Record<string, unknown>,
+  products: OrderItem[],
+  addressInfo: string,
+  farmInfo: string,
+  approvedList: string
+): HTMLElement {
+  return createElement("tr", { class: "order-detail-row" }, [
+    createElement("td", { colspan: "8" }, [
+      createElement("div", { class: "order-detail-grid" }, [
+        createElement("p", {}, [`Payment: ${capitalize(valOrFallback(meta.payment as string))}`]),
+        createElement("p", {}, [`Address: ${addressInfo}`]),
+        createElement("p", {}, [`Farm: ${farmInfo}`]),
+        createElement("p", {}, [`Approved By: ${approvedList}`]),
+        buildOrderItemsTable(products, farmInfo),
+      ]),
+    ]),
+  ]);
 }
 
 function buildOrderItemsTable(products: OrderItem[], farmFallback = "N/A"): HTMLElement {
