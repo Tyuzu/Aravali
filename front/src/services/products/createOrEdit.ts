@@ -229,8 +229,11 @@ export function renderItemForm(
           try {
             await deleteFarmItem(type, itemData.productid);
             onDone();
-          } catch (err: any) {
-            if (err?.status === 403) {
+          } catch (err: unknown) {
+            const status = err && typeof err === "object" && "status" in err
+              ? (err as { status?: number }).status
+              : undefined;
+            if (status === 403) {
               alert("You can only delete items you created");
             } else {
               alert("Delete failed");

@@ -360,8 +360,8 @@ function handleFiles(
 ): void {
     try {
         files.forEach(validateFile);
-    } catch (err: any) {
-        Notify(err.message, {
+    } catch (err: unknown) {
+        Notify(err instanceof Error ? err.message : "Invalid media file", {
             type: "error"
         });
         return;

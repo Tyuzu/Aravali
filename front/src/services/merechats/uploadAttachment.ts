@@ -1,4 +1,6 @@
 import { getState } from "../../state/state.js";
+import { merechatFetch } from "./api.js";
+import { uploadFiles } from "../media/api/mediaApi.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces                       */
@@ -169,7 +171,6 @@ export async function uploadAttachment(chatid: string, fileInput: HTMLInputEleme
   }
 
   try {
-    const { uploadFiles } = await import("../media/api/mediaApi.js");
     const uploaded = await uploadFiles(validFiles, {
       entityType: "chat",
       entityId: chatid,
@@ -178,13 +179,11 @@ export async function uploadAttachment(chatid: string, fileInput: HTMLInputEleme
       key: "photo"
     });
 
-    const { merechatFetch } = await import("./api.js");
-
     for (let index = 0; index < uploaded.length; index++) {
-      const result: any = uploaded[index];
-      if (!result || result.error) continue;
+      const result = uploaded[index];
+      if (!result || "error" in result) continue;
 
-      const filename = String(result.filename || result.savedname || result.url || "").trim();
+      const filename = String(result.filename || result.url || "").trim();
       if (!filename) continue;
 
       const sourceFile = validFiles[index];
