@@ -7,7 +7,7 @@ export interface DeliveryLocation {
   address?: string;
   lat?: number;
   lng?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface DeliveryData {
@@ -17,70 +17,77 @@ export interface DeliveryData {
   dropoff_contact?: string;
   payout?: number | string;
   vehicle_type?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface StatusData {
   status: string;
   otp?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ProofData {
   url?: string;
   recipient_name?: string;
   notes?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface DriverProfileData {
   name?: string;
   phone?: string;
   vehicle_type?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface GPSLocationData {
   lat: number;
   lng: number;
   accuracy?: number;
-  [key: string]: any;
+  heading?: number;
+  speed?: number;
 }
 
 export interface WebhookData {
   url: string;
   events: string[];
-  [key: string]: any;
+  [key: string]: unknown;
+}
+
+export interface DeliveryRecord {
+  deliveryid?: string | number;
+  id?: string | number;
+  [key: string]: unknown;
 }
 
 // --- DELIVERIES ---
-export async function fetchAllDeliveries(params: Record<string, any> = {}): Promise<any> {
-  const query = new URLSearchParams(params).toString();
-  return await apiFetch(`${BASE_URL}${query ? `?${query}` : ""}`, "GET");
+export async function fetchAllDeliveries(params: Record<string, string | number | boolean> = {}): Promise<DeliveryRecord[]> {
+  const queryParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) queryParams.set(key, String(value));
+  const query = queryParams.toString();
+  return await apiFetch<DeliveryRecord[]>(`${BASE_URL}${query ? `?${query}` : ""}`, "GET");
 }
 
-export async function fetchDeliveryById(deliveryId: string | number): Promise<any> {
-  return await apiFetch(`${BASE_URL}/${deliveryId}`, "GET");
+export async function fetchDeliveryById(deliveryId: string | number): Promise<DeliveryRecord> {
+  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}`, "GET");
 }
 
-export async function createDeliveryRequest(deliveryData: DeliveryData): Promise<any> {
-  return await apiFetch(BASE_URL, "POST", deliveryData);
+export async function createDeliveryRequest(deliveryData: DeliveryData): Promise<DeliveryRecord> {
+  return await apiFetch<DeliveryRecord>(BASE_URL, "POST", deliveryData);
 }
 
-export async function cancelDelivery(deliveryId: string | number): Promise<any> {
-  return await apiFetch(`${BASE_URL}/${deliveryId}`, "DELETE");
+export async function cancelDelivery(deliveryId: string | number): Promise<DeliveryRecord> {
+  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}`, "DELETE");
 }
 
 // --- LIFECYCLE & STATUS UPDATES ---
 export async function updateDeliveryLifecycle(
   deliveryId: string | number,
   action: string,
-  body: any = null
-): Promise<any> {
-  if (action === "cancel") {
-    return await cancelDelivery(deliveryId);
-  }
-  return await apiFetch(`${BASE_URL}/${deliveryId}/${action}`, "POST", body);
+  body: unknown = null
+): Promise<DeliveryRecord> {
+  if (action === "cancel") return await cancelDelivery(deliveryId);
+  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}/${action}`, "POST", body);
 }
 
 export async function updateDeliveryStatus(

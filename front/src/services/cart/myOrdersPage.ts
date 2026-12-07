@@ -67,7 +67,7 @@ export async function displayMyOrders(
     const normalizedRecords = ordersData.filter(
       (order): order is Record<string, unknown> => Boolean(order && typeof order === "object")
     );
-    state.orders = normalizeOrders(normalizedRecords as Record<string, any>[]);
+    state.orders = normalizeOrders(normalizedRecords as Record<string, unknown>[]);
     state.loading = false;
 
     // First interactive render after successful data load

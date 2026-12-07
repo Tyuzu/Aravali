@@ -217,10 +217,10 @@ export function openSongModal({ mode, song = {}, artistID, container, _container
 
             Notify("Song saved successfully", { type: "success" });
 
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
 
-            Notify(`Upload failed: ${err.message}`, { type: "error" });
+            Notify(`Upload failed: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error" });
         }
     });
 }

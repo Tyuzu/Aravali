@@ -207,8 +207,8 @@ export function jobsHire(container: HTMLElement, entityType: string, entityId: s
 
       Notify("Job created successfully!", { type: "success", duration: 3000 });
       closeModal();
-    } catch (err: any) {
-      Notify(`Error creating job: ${err?.message || "Unknown error"}`, { type: "error", duration: 5000 });
+    } catch (err: unknown) {
+      Notify(`Error creating job: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 5000 });
     }
   });
 }

@@ -8,7 +8,11 @@ function normalizeMoney(value: any): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function derivePaymentStatus(order: Record<string, any>): string {
+export interface UnknownOrderRecord {
+  [key: string]: unknown;
+}
+
+function derivePaymentStatus(order: UnknownOrderRecord): string {
   const explicitStatus = String(
     order["paymentStatus"] || order["payment_status"] || order["payment"] || order["paymentMethod"] || ""
   ).trim().toLowerCase();
@@ -36,7 +40,7 @@ function derivePaymentStatus(order: Record<string, any>): string {
 /**
  * Normalizes user order payload parameters into strict local layout configurations.
  */
-export function normalizeOrders(orders: Record<string, any>[]): Order[] {
+export function normalizeOrders(orders: UnknownOrderRecord[]): Order[] {
   if (!Array.isArray(orders)) return [];
 
   return [...orders]
@@ -63,22 +67,31 @@ export function normalizeOrders(orders: Record<string, any>[]): Order[] {
         return undefined;
       })();
 
+      const orderTypeValue = order["orderType"] || (order["farmId"] || order["farmid"] ? "farm" : inferredTypeFromItems || "regular");
+      const addressValue = order["address"] || order["deliveryAddress"] || order["shippingAddress"] || "";
+      const farmIdValue = order["farmId"] || order["farmid"] || "";
+      const itemsValue = order["items"];
+
       return {
         ...order,
         orderId: String(order["orderId"] || order["orderid"] || order["id"] || order["OrderID"] || ""),
-        orderType: order["orderType"] || (order["farmId"] || order["farmid"] ? "farm" : inferredTypeFromItems || "regular"),
-        createdAt: explicitTime,
+        orderType: String(orderTypeValue),
+        createdAt: typeof explicitTime === "string" || typeof explicitTime === "number" ? explicitTime : 0,
         status: normalizedStatus || "pending",
         paymentMethod: derivePaymentStatus(order),
-        address: order["address"] || order["deliveryAddress"] || order["shippingAddress"] || "",
+        address: String(addressValue),
         total: normalizeMoney(order["total"]),
         subtotal: normalizeMoney(order["subtotal"]),
         discount: normalizeMoney(order["discount"]),
         tax: normalizeMoney(order["tax"]),
         delivery: normalizeMoney(order["delivery"]),
-        approvedBy: Array.isArray(order["approvedBy"]) ? order["approvedBy"].filter(Boolean) : [],
-        farmId: order["farmId"] || order["farmid"] || "",
-        items: order["items"] || {},
+        approvedBy: Array.isArray(order["approvedBy"])
+          ? order["approvedBy"].filter((item): item is string => typeof item === "string")
+          : [],
+        farmId: String(farmIdValue),
+        items: itemsValue && typeof itemsValue === "object" && !Array.isArray(itemsValue)
+          ? itemsValue as Order["items"]
+          : {},
       };
     })
     .sort((a, b) => {

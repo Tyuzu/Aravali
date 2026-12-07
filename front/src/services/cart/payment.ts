@@ -8,6 +8,7 @@ import { createCartOrder, clearCart } from "./cartAPI.js";
 import { getState, setState } from "../../state/state.js";
 import { navigate } from "../../routes/navigate.js";
 import { fetchMyProfile } from "../profile/profileAPI.js";
+import type { CartApiResponse } from "./cart.types.js";
 
 // --- INTERFACES & TYPES ---
 interface OrderItem {
@@ -19,7 +20,7 @@ interface OrderItem {
   price?: number;
   itemName?: string;
   name?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface SessionData {
@@ -27,7 +28,7 @@ interface SessionData {
   category?: string;
   address?: string;
   couponCode?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface OrderPayload {
@@ -46,7 +47,7 @@ interface OrderData {
   delivery?: number;
   total?: number;
   totalAmount?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /* ────────────────────── Helpers ────────────────────── */
@@ -140,7 +141,7 @@ function renderTotalsFromBackend(order: OrderData): HTMLElement {
 /* ────────────────────── API ────────────────────── */
 
 async function ensureProfileReadyForInvoice(): Promise<boolean> {
-  let profile = (getState("userProfile") || {}) as Record<string, any>;
+  let profile = (getState("userProfile") || {}) as Record<string, unknown>;
 
   const hasName = !!String(profile?.name || profile?.fullName || "").trim();
   const hasPhone = !!String(profile?.phone_number || profile?.phone || profile?.mobile || "").trim();
@@ -149,10 +150,10 @@ async function ensureProfileReadyForInvoice(): Promise<boolean> {
     try {
       const freshProfile = await fetchMyProfile();
       if (freshProfile) {
-        profile = freshProfile as Record<string, any>;
+        profile = freshProfile as Record<string, unknown>;
         setState({ userProfile: profile }, { persist: true });
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.warn("Failed to refresh profile before invoice print:", error);
     }
   }
@@ -170,7 +171,10 @@ async function createOrder({ items, address, couponCode }: { items: OrderItem[];
     coupon: couponCode || null
   };
 
-  const res: any = await createCartOrder(payload);
+  const res = await createCartOrder(payload) as CartApiResponse & {
+    farmOrders?: OrderData[];
+    order?: OrderData;
+  };
 
   if (!res?.success) {
     throw new Error(res?.message || "Order creation failed");
@@ -311,10 +315,10 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
       successContainer.append(printBtn);
       container.replaceChildren(successContainer);
       
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Checkout process error:", err);
 
-      Notify(err?.message || "Order processing failed", {
+      Notify(err instanceof Error ? err.message : "Order processing failed", {
         type: "error",
         duration: 4000
       });

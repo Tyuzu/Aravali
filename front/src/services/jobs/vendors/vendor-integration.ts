@@ -314,7 +314,7 @@ export async function showVendorProfile(userId: string, container: HTMLElement):
                             });
 
                             await showVendorProfile(userId, container);
-                        } catch (error: any) {
+                        } catch (error: unknown) {
                             console.error("Error deleting vendor profile:", error);
                             Notify("Failed to delete vendor profile.", {
                                 type: "error",
@@ -597,9 +597,9 @@ export async function openEditVendorProfile(
                             Notify("Availability slot added.", { type: "success", duration: 3000 });
                             availabilityForm.reset();
                             await loadAvailability();
-                        } catch (error: any) {
+                        } catch (error: unknown) {
                             console.error("Unable to add availability slot:", error);
-                            Notify(error?.message || "Failed to add availability slot.", { type: "error", duration: 3000 });
+                            Notify(error instanceof Error ? error.message : "Failed to add availability slot.", { type: "error", duration: 3000 });
                         } finally {
                             if (submitBtn) {
                                 submitBtn.disabled = false;
@@ -720,9 +720,9 @@ export async function openEditVendorProfile(
                                         }
                                         Notify("Slot removed.", { type: "success", duration: 2500 });
                                         await loadAvailability();
-                                    } catch (error: any) {
-                                        console.error("Unable to remove availability slot:", error);
-                                        Notify(error?.message || "Failed to remove slot.", { type: "error", duration: 3000 });
+                                    } catch (error: unknown) {
+                                        console.error("Unable to remove slot:", error);
+                                        Notify(error instanceof Error ? error.message : "Failed to remove slot.", { type: "error", duration: 3000 });
                                     }
                                 }
                             }

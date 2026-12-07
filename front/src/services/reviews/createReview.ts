@@ -59,8 +59,12 @@ function handleAddReview(
       await createReviewRequest(entityType, entityId, { rating, comment });
       container.replaceChildren();
       onDone();
-    } catch (err: any) {
-      alert(err?.error || "You already reviewed this item.");
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "error" in err && typeof err.error === "string"
+          ? err.error
+          : "You already reviewed this item.";
+      alert(message);
     }
   });
 }

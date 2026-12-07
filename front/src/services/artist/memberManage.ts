@@ -122,8 +122,8 @@ export function createUploadControls(member: BandMember, artist: Artist, img: HT
                 type: "success",
                 duration: 2500
             });
-        } catch (err: any) {
-            Notify(`Failed to upload photo: ${err.message}`, {
+        } catch (err: unknown) {
+            Notify(`Failed to upload photo: ${err instanceof Error ? err.message : "Unknown error"}`, {
                 type: "error",
                 duration: 2500
             });

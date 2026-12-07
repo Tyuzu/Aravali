@@ -163,8 +163,8 @@ export async function uploadFileInChunks({
       try {
         await uploadChunk(formData, signal);
         success = true;
-      } catch (err: any) {
-        if (err.name === "AbortError" || signal?.aborted) {
+      } catch (err: unknown) {
+        if ((err instanceof DOMException && err.name === "AbortError") || signal?.aborted) {
           throw new DOMException("Upload safely cancelled.", "AbortError");
         }
 
@@ -240,13 +240,13 @@ export async function uploadImagesWithQueue({
           }
         });
         uploaded.push(result);
-      } catch (err: any) {
-        failed.push({ file, error: err.message || "Upload error" });
+      } catch (err: unknown) {
+        failed.push({ file, error: err instanceof Error ? err.message : "Upload error" });
         if (bar) {
           bar.value = 0;
           bar.classList.add("error");
         }
-        if (err.name !== "AbortError") {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
           Notify(`Upload failed: ${file.name}`, { type: "error", duration: 3000, dismissible: true });
         }
       } finally {

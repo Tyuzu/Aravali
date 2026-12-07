@@ -239,8 +239,8 @@ export async function displayCreateOrEditBaitoProfile(
                 Notify("Profile updated successfully!", { type: "success", duration: 3000, dismissible: true });
             }
             navigate("/baitos/hire");
-        } catch (err: any) {
-            Notify(`Error: ${err?.message || err || "Profile save failed."}`, { type: "error", duration: 3000, dismissible: true });
+        } catch (err: unknown) {
+            Notify(`Error: ${err instanceof Error ? err.message : "Profile save failed."}`, { type: "error", duration: 3000, dismissible: true });
         } finally {
             submitBtn.disabled = false;
         }

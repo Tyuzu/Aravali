@@ -255,10 +255,10 @@ export async function DeliveryTracking(
     pageWrapper.append(stepper, summaryPanel, mapSection, historySection);
     if (proofSection) pageWrapper.append(proofSection);
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     pageWrapper.replaceChildren(
       createElement("div", { class: "tracking-error" }, [
-        err?.message || "Failed to load live tracking data."
+        err instanceof Error ? err.message : "Failed to load live tracking data."
       ])
     );
   }

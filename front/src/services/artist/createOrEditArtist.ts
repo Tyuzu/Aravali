@@ -69,8 +69,8 @@ async function submitArtistForm(section: HTMLElement): Promise<void> {
         const response = (await apiCreateArtist(formData)) as { artistid: string | number };
         Notify("Artist created successfully!", { type: "success", duration: 3000 });
         navigate(`/artist/${response.artistid}`);
-    } catch (err: any) {
-        Notify(`Failed to create artist: ${err.message}`, { type: "error", duration: 3000 });
+    } catch (err: unknown) {
+        Notify(`Failed to create artist: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 3000 });
     }
 }
 
@@ -81,8 +81,8 @@ async function updateArtistForm(artistID: string | number, section: HTMLElement)
         await apiUpdateArtist(artistID, formData);
         Notify("Artist updated successfully", { type: "success", duration: 3000 });
         navigate(`/artist/${artistID}`);
-    } catch (err: any) {
-        Notify(`Failed to update artist: ${err.message}`, { type: "error", duration: 3000 });
+    } catch (err: unknown) {
+        Notify(`Failed to update artist: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 3000 });
     }
 }
 
@@ -270,7 +270,7 @@ export async function deleteArtistForm(
         await apiDeleteArtist(artistID);
         Notify("Artist deleted successfully.", { type: "success", duration: 3000 });
         navigate("/artists");
-    } catch (err: any) {
-        Notify(`Failed to delete artist: ${err.message}`, { type: "error", duration: 4000 });
+    } catch (err: unknown) {
+        Notify(`Failed to delete artist: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 4000 });
     }
 }

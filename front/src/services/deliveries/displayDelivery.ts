@@ -221,7 +221,7 @@ export async function displayDelivery(
           const isCurrent = idx === currentStepIndex && currentStatus !== "CANCELLED";
           const stepClass = `stepper-step ${isCompleted ? "completed" : "pending"}`;
 
-          const stepAttrs: Record<string, any> = { class: stepClass };
+          const stepAttrs: Record<string, unknown> = { class: stepClass };
           if (isCurrent) stepAttrs["aria-current"] = "step";
 
           return createElement("li", stepAttrs, [
@@ -272,8 +272,8 @@ export async function displayDelivery(
                 await claimDelivery(id);
                 Notify("Delivery claimed! Heading to pickup.", { type: "success" });
                 displayDelivery(container, deliveryId, options);
-              } catch (err: any) {
-                Notify(err?.message || "Failed to claim delivery.", { type: "error" });
+              } catch (err: unknown) {
+                Notify(err instanceof Error ? err.message : "Failed to claim delivery.", { type: "error" });
               }
             }
           },
@@ -333,8 +333,8 @@ export async function displayDelivery(
                 await cancelDelivery(id);
                 Notify("Delivery cancelled successfully", { type: "success" });
                 navigate("/deliveries");
-              } catch (err: any) {
-                Notify(err?.message || "Failed to cancel delivery", { type: "error" });
+              } catch (err: unknown) {
+                Notify(err instanceof Error ? err.message : "Failed to cancel delivery", { type: "error" });
               }
             }
           }
@@ -480,10 +480,10 @@ export async function displayDelivery(
     ]);
 
     pageWrapper.appendChild(card);
-  } catch (err: any) {
+  } catch (err: unknown) {
     pageWrapper.replaceChildren(
       createElement("div", { class: "deliveries-error", role: "alert" }, [
-        err?.message || "Failed to load delivery details."
+        err instanceof Error ? err.message : "Failed to load delivery details."
       ])
     );
   }
@@ -494,14 +494,14 @@ async function handleStatusUpdate(
   newStatus: string,
   container: HTMLElement | null,
   options: DisplayDeliveryOptions,
-  extraPayload: Record<string, any> = {}
+  extraPayload: Record<string, unknown> = {}
 ): Promise<void> {
   try {
     await updateDeliveryStatus(deliveryId, { status: newStatus, ...extraPayload });
     Notify(`Delivery status updated to ${newStatus}`, { type: "success" });
     displayDelivery(container, deliveryId, options);
-  } catch (err: any) {
-    Notify(err?.message || `Failed to update status to ${newStatus}`, { type: "error" });
+  } catch (err: unknown) {
+    Notify(err instanceof Error ? err.message : `Failed to update status to ${newStatus}`, { type: "error" });
   }
 }
 

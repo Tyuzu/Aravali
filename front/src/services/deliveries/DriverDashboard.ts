@@ -161,8 +161,8 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
           await sendGPSLocation(payload);
           const speedKmH = Math.round((payload.speed || 0) * 3.6);
           locationReadout.textContent = `📍 Live GPS: ${payload.lat.toFixed(4)}, ${payload.lng.toFixed(4)} (${speedKmH} km/h)`;
-        } catch (err: any) {
-          locationReadout.textContent = `⚠️ GPS Sync Failed: ${err?.message || "Network Error"}`;
+        } catch (err: unknown) {
+          locationReadout.textContent = `⚠️ GPS Sync Failed: ${err instanceof Error ? err.message : "Network Error"}`;
         }
       },
       (err) => {
@@ -200,8 +200,8 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
             startGpsTracker();
             Notify("Driver status set to Online", { type: "success" });
           }
-        } catch (err: any) {
-          Notify(err?.message || "Failed to update driver status", { type: "error" });
+        } catch (err: unknown) {
+          Notify(err instanceof Error ? err.message : "Failed to update driver status", { type: "error" });
         } finally {
           (toggleStatusBtn as HTMLButtonElement).disabled = false;
         }
@@ -301,8 +301,8 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
                 await updateDeliveryStatus(jobId as string | number, { status: "DELIVERED", otp });
                 Notify("Delivery completed successfully!", { type: "success" });
                 await loadDeliveries(); // Re-fetch list instead of whole view re-render
-              } catch (err: any) {
-                Notify(err?.message || "Verification failed.", { type: "error" });
+              } catch (err: unknown) {
+                Notify(err instanceof Error ? err.message : "Verification failed.", { type: "error" });
                 (completeBtn as HTMLButtonElement).disabled = false;
               }
             }

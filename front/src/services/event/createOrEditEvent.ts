@@ -173,9 +173,9 @@ async function submitEvent(
         if (!eventId && result?.eventid) {
             navigate(`/event/${result.eventid}`);
         }
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error(err);
-        Notify(`Error submitting event: ${err?.message || err}`, { type: "error", duration: 3000, dismissible: true });
+        Notify(`Error submitting event: ${err instanceof Error ? err.message : String(err)}`, { type: "error", duration: 3000, dismissible: true });
     }
 }
 

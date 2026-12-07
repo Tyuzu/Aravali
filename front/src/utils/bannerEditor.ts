@@ -154,9 +154,9 @@ export async function updateImageWithCrop({
 
         return response;
 
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error(`[ImageUpdate Error]:`, err);
-        handleError(err.message || `Error updating ${imageType} picture.`);
+        handleError(err instanceof Error ? err.message : `Error updating ${imageType} picture.`);
         return false;
     } finally {
         removeLoadingMessage();

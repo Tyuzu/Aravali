@@ -103,7 +103,7 @@ migrateLegacyToken();
 
 const initialToken = null;
 const initialUser = readPersistentJSON<User>("user", null);
-const initialProfile = readPersistentJSON<Record<string, any>>("userProfile", {});
+const initialProfile = readPersistentJSON<Record<string, unknown>>("userProfile", {});
 const initialRoles = normalizeRoles(readPersistentJSON("roles", []));
 const initialPermissions = normalizePermissions(readPersistentJSON("permissions", []));
 const initialUnreadMessages = readPersistentNumber("unreadMessages", 0);
@@ -401,7 +401,7 @@ function setState(keyOrObject: string | Record<string, unknown>, valueOrOptions:
     }
 }
 
-function buildPublicSnapshot(): Partial<AppState> & Record<string, any> {
+function buildPublicSnapshot(): Partial<AppState> & Record<string, unknown> {
     return {
         token: getAuthAlias(rawState, "token"),
         user: getAuthAlias(rawState, "user"),

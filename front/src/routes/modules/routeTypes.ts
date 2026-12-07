@@ -5,6 +5,7 @@ export interface RouteMeta {
   title?: string;
   description?: string;
   keywords?: string;
+  [key: string]: unknown;
 }
 
 export interface AppRoute {

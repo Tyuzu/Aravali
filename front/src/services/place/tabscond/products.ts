@@ -88,8 +88,8 @@ function renderProduct(
             try {
                 await apiFetch(`/place/${placeId}/products/${item.productid}/buy`, "POST");
                 alert(`Purchased ${item.name}`);
-            } catch (e: any) {
-                alert(`Purchase failed: ${e.message}`);
+            } catch (e: unknown) {
+                alert(`Purchase failed: ${e instanceof Error ? e.message : String(e)}`);
             }
         }));
     }
@@ -123,8 +123,8 @@ function renderProduct(
             try {
                 await apiFetch(`/place/${placeId}/products/${item.productid}`, "DELETE");
                 displayPlaceProducts(container, placeId, isCreator, isLoggedIn);
-            } catch (e: any) {
-                alert(`Delete failed: ${e.message}`);
+            } catch (e: unknown) {
+                alert(`Delete failed: ${e instanceof Error ? e.message : String(e)}`);
             }
         });
 

@@ -68,14 +68,14 @@ export async function toggleAction({
             `You have ${!isActive ? actionName : `un${actionName}`} this ${entityType}.`,
             { type: "success", duration: 3000, dismissible: true }
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
         // Rollback on failure
         button.textContent = originalText;
         button.dataset.active = String(isActive);
         button.disabled = false;
 
         console.error(`Error toggling ${actionName}:`, error);
-        Notify(`Failed to update ${actionName}: ${error?.message || "Unknown error"}`, { type: "error", duration: 3000, dismissible: true });
+        Notify(`Failed to update ${actionName}: ${error instanceof Error ? error.message : "Unknown error"}`, { type: "error", duration: 3000, dismissible: true });
     }
 }
 

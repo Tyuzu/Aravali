@@ -80,7 +80,7 @@ export async function bulkAcceptOrders(orderIds: (string | number)[]): Promise<B
       message: response?.message || "",
       errors: response?.errors || [],
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to bulk accept orders:", err);
 
     return {
@@ -88,7 +88,7 @@ export async function bulkAcceptOrders(orderIds: (string | number)[]): Promise<B
       updated: 0,
       failed: Array.isArray(orderIds) ? orderIds.length : 0,
       message: "Failed to bulk accept orders",
-      errors: [err?.message || "Unknown error"],
+      errors: [err instanceof Error ? err.message : "Unknown error"],
     };
   }
 }
@@ -104,7 +104,7 @@ export async function bulkRejectOrders(orderIds: (string | number)[]): Promise<B
       message: response?.message || "",
       errors: response?.errors || [],
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to bulk reject orders:", err);
 
     return {
@@ -112,7 +112,7 @@ export async function bulkRejectOrders(orderIds: (string | number)[]): Promise<B
       updated: 0,
       failed: Array.isArray(orderIds) ? orderIds.length : 0,
       message: "Failed to bulk reject orders",
-      errors: [err?.message || "Unknown error"],
+      errors: [err instanceof Error ? err.message : "Unknown error"],
     };
   }
 }
@@ -128,7 +128,7 @@ export async function bulkMarkOrdersDelivered(orderIds: (string | number)[]): Pr
       message: response?.message || "",
       errors: response?.errors || [],
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to bulk mark orders as delivered:", err);
 
     return {
@@ -136,7 +136,7 @@ export async function bulkMarkOrdersDelivered(orderIds: (string | number)[]): Pr
       updated: 0,
       failed: Array.isArray(orderIds) ? orderIds.length : 0,
       message: "Failed to bulk mark orders as delivered",
-      errors: [err?.message || "Unknown error"],
+      errors: [err instanceof Error ? err.message : "Unknown error"],
     };
   }
 }

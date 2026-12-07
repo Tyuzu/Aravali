@@ -192,9 +192,9 @@ async function payViaStripe({
     });
     if (!res?.clientSecret) throw new Error("Missing client secret from gateway");
     clientSecret = res.clientSecret;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Initialization error:", err);
-    return { success: false, error: err.message || "Failed to initialize secure checkout panel" };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to initialize secure checkout panel" };
   }
 
   let isSettled = false;
@@ -254,8 +254,8 @@ async function payViaStripe({
                 msgEl.textContent = "Payment Verified Successfully!";
                 safeResolve({ success: true, paymentIntentId: paymentIntent.id, method: "card" });
                 setTimeout(() => modal.close(), 500);
-              } catch (err: any) {
-                msgEl.textContent = err.message || "Payment transaction processing failed.";
+              } catch (err: unknown) {
+                msgEl.textContent = err instanceof Error ? err.message : "Payment transaction processing failed.";
                 payBtn.disabled = false;
               }
             }
@@ -263,9 +263,9 @@ async function payViaStripe({
         });
 
         wrapper.appendChild(payBtn);
-      } catch (err: any) {
+      } catch (err: unknown) {
         msgEl.textContent = "Failed to load secure payment elements.";
-        safeResolve({ success: false, error: err.message });
+        safeResolve({ success: false, error: err instanceof Error ? err.message : "Failed to load secure payment elements." });
       }
     },
     onClose: () => {
@@ -348,9 +348,9 @@ async function showPaymentModal({
           } else {
             setMessage(messageEl, result?.error || "Payment failed");
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Payment processing error:", err);
-          setMessage(messageEl, err?.message || "An unexpected error occurred");
+          setMessage(messageEl, err instanceof Error ? err.message : "An unexpected error occurred");
         } finally {
           confirmBtn.disabled = false;
           confirmBtn.textContent = originalText;

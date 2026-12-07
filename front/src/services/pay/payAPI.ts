@@ -105,9 +105,9 @@ export async function validateCouponCode(
       cart_total: cartTotal
     });
     return response?.data || { valid: false, discount: 0 };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Coupon alignment verification error:", error);
-    return { valid: false, discount: 0, reason: error?.message || "Validation failed" };
+    return { valid: false, discount: 0, reason: error instanceof Error ? error.message : "Validation failed" };
   }
 }
 

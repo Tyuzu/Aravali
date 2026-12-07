@@ -193,10 +193,10 @@ export function bookingApi(
     async function apiCreateBooking(payload: CreateBookingPayload): Promise<{ ok: boolean; reason?: string; booking?: BookingItem }> {
         try {
             return await apiFetch<{ ok: boolean; reason?: string; booking?: BookingItem }>(`/bookings/bookings`, "POST", payload);
-        } catch (err: any) {
+        } catch (err: unknown) {
             if (!isNetworkError(err)) {
                 // Return server validation payload to the UI safely
-                return { ok: false, reason: err.message || "server-error" };
+                return { ok: false, reason: err instanceof Error ? err.message : "server-error" };
             }
 
             // Local fallback validation rules

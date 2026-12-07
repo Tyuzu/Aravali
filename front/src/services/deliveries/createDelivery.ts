@@ -63,7 +63,7 @@ export async function CreateDelivery(
     };
 
     try {
-      const res: any = await createDeliveryRequest(payload);
+      const res = await createDeliveryRequest(payload);
       const deliveryId = res?.deliveryid ?? res?.id;
       Notify("Delivery scheduled successfully!", { type: "success" });
 
@@ -72,13 +72,12 @@ export async function CreateDelivery(
       } else {
         navigate("/deliveries");
       }
-    } catch (err: any) {
-      Notify(err?.message || "Failed to schedule delivery", { type: "error" });
+    } catch (err: unknown) {
+      Notify(err instanceof Error ? err.message : "Failed to schedule delivery", { type: "error" });
     }
   };
 
-  // Reusable address validator callback
-  const validateAddress = (val: any): string | null => {
+  const validateAddress = (val: unknown): string | null => {
     const strVal = String(val || "");
     if (!strVal.trim()) return "Address is required.";
     if (strVal.trim().length < 5) return "Address must be at least 5 characters long.";
@@ -86,7 +85,7 @@ export async function CreateDelivery(
   };
 
   // Reusable latitude/longitude validator callback
-  const validateCoordinate = (val: any): string | null => {
+  const validateCoordinate = (val: unknown): string | null => {
     if (val === "" || val === null || val === undefined) return null; // Optional field
     const num = Number(val);
     if (isNaN(num)) return "Must be a valid number.";

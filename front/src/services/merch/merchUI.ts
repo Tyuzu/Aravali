@@ -127,9 +127,9 @@ function addMerchForm(
         await displayMerchandise(merchContainer, entityType, eventId, true, true, merchItems);
       }
       modal.close();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to add merchandise:", error);
-      Notify(error?.message || "Failed to add merchandise.", {
+      Notify(error instanceof Error ? error.message : "Failed to add merchandise.", {
         type: "error",
         duration: 3000
       });

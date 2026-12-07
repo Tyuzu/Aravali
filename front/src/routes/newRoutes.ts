@@ -52,14 +52,14 @@ export interface RouteMeta {
   roleMatchMode?: "ANY" | "ALL";
   permissions?: string[];
   featureFlag?: string;
-  [key: string]: any;
+  [key: string]: unknown;
   description?: string;
   keywords?: string;
 }
 
 export interface Route {
   path: string;
-  component: () => Promise<any>;
+  component: () => Promise<unknown>;
   functionName?: string;
   meta?: RouteMeta;
   middleware?: MiddlewareFn[];

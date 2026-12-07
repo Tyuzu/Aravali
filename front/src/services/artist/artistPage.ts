@@ -241,10 +241,10 @@ export async function displayArtist(content: HTMLElement, artistID: string | num
 
         persistTabs(contentContainer, tabs, `artist-tabs:${artistID}`);
 
-    } catch (error: any) {
+    } catch (error: unknown) {
         contentContainer.replaceChildren();
         contentContainer.appendChild(
-            createElement("p", {}, [`Error loading artist profile: ${error.message}`])
+            createElement("p", {}, [`Error loading artist profile: ${error instanceof Error ? error.message : "Unknown error"}`])
         );
     }
 }

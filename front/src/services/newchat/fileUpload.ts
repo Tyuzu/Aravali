@@ -94,9 +94,9 @@ export function setupFileUpload(
       });
 
       fileInput.value = "";
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Chat upload failed", err);
-      alert(err?.message || "Upload failed.");
+      alert(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setUploading(false);
     }

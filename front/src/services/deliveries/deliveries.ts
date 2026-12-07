@@ -304,9 +304,9 @@ export async function displayDeliveries(
       const resp: any = await fetchAllDeliveries();
       rawDeliveries = Array.isArray(resp) ? resp : resp?.data || resp?.deliveries || [];
       applyFiltersAndRender();
-    } catch (err: any) {
+    } catch (err: unknown) {
       listContainer.replaceChildren(
-        createElement("div", { class: "deliveries-error", role: "alert" }, [err?.message || "Failed to load deliveries."])
+        createElement("div", { class: "deliveries-error", role: "alert" }, [err instanceof Error ? err.message : "Failed to load deliveries."])
       );
     }
   }
@@ -458,8 +458,8 @@ function createDeliveryCard(
             Notify("Delivery claimed successfully!", { type: "success" });
             item.status = "CLAIMED";
             navigate(`/delivery/${deliveryId}`);
-          } catch (err: any) {
-            Notify(err?.message || "Failed to claim delivery.", { type: "error" });
+          } catch (err: unknown) {
+            Notify(err instanceof Error ? err.message : "Failed to claim delivery.", { type: "error" });
           }
         }
       },
@@ -478,8 +478,8 @@ function createDeliveryCard(
             Notify("Delivery request cancelled.", { type: "info" });
             item.status = "CANCELLED";
             if (onRenderList) onRenderList();
-          } catch (err: any) {
-            Notify(err?.message || "Failed to cancel order.", { type: "error" });
+          } catch (err: unknown) {
+            Notify(err instanceof Error ? err.message : "Failed to cancel order.", { type: "error" });
           }
         }
       },

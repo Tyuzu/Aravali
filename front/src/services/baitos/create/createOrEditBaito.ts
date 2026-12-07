@@ -317,8 +317,8 @@ export async function createOrEditBaito({
                     navigate(`/baito/${res.baitoid}`);
                 }
             }
-        } catch (err: any) {
-            Notify(`Error: ${err?.message || "Failed to save baito."}`, { type: "error", duration: 3000, dismissible: true });
+        } catch (err: unknown) {
+            Notify(`Error: ${err instanceof Error ? err.message : "Failed to save baito."}`, { type: "error", duration: 3000, dismissible: true });
         } finally {
             submitBtn.disabled = false;
         }

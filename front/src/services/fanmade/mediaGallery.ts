@@ -407,8 +407,8 @@ async function uploadFileAndTrack(u: any, uploadsDiv: HTMLElement, submit: HTMLE
         Notify(`Uploaded: ${u.file.name}`, {
             type: "success"
         });
-    } catch (err: any) {
-        Notify(err.message || "Upload failed", {
+    } catch (err: unknown) {
+        Notify(err instanceof Error ? err.message : "Upload failed", {
             type: "error"
         });
     } finally {
@@ -477,8 +477,8 @@ async function submitGroupedUploads(
                 }
             }
         }
-    } catch (err: any) {
-        Notify(err.message || "Failed to submit media", {
+    } catch (err: unknown) {
+        Notify(err instanceof Error ? err.message : "Failed to submit media", {
             type: "error"
         });
     }
