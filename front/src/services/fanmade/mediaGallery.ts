@@ -90,7 +90,29 @@ function buildMediaFragment(
                     figure.append(...translation);
                 }
             }
-            const actions = createMediaActions(media as any, entityType, entityId, isLoggedIn, confirmDelete, prefix);
+            const deleteFanMedia = async (mediaId: string | number, targetEntityType: string, targetEntityId: string | number) => {
+                if (!confirm("Delete this media?")) {
+                    return;
+                }
+                try {
+                    const res = await deleteMedia(mediaId, targetEntityType, targetEntityId) as any;
+                    if (res?.success === true) {
+                        const item = figure;
+                        const parent = item.parentElement;
+                        item.remove();
+                        if (parent && !parent.querySelector(".fanmade-item")) {
+                            parent.remove();
+                        }
+                        Notify("Media deleted.", { type: "success" });
+                    } else {
+                        Notify("Failed to delete media.", { type: "error" });
+                    }
+                } catch (err) {
+                    console.error(err);
+                    Notify("Error deleting media.", { type: "error" });
+                }
+            };
+            const actions = createMediaActions(media as any, entityType, entityId, isLoggedIn, deleteFanMedia, prefix);
             figure.append(actions);
             wrapper.append(figure);
         });
@@ -419,10 +441,13 @@ async function submitGroupedUploads(
     const payload = {
         caption: caption.value,
         captionLang,
-        files: ready.map((u: any) => ({
-            filename: u.dropData.filename || u.dropData.key,
-            extn: u.dropData.extension || u.extension
-        }))
+        files: ready.map((u: any) => {
+            const filename = u.dropData?.savedname || u.dropData?.filename || u.dropData?.key || "";
+            return {
+                filename,
+                extn: u.dropData?.extension || u.dropData?.extn || u.extension
+            };
+        })
     };
 
     try {
@@ -437,7 +462,20 @@ async function submitGroupedUploads(
                 type: "success",
                 dismissible: true
             });
+            UploadStore.clear();
             modal.close?.();
+
+            const fanmadePanel = document.querySelector<HTMLElement>("#panel-artist-fanmade");
+            const farmFanmadePanel = document.querySelector<HTMLElement>(".tab-content.active .fanmade-list")?.closest<HTMLElement>(".tab-content");
+            const panel = fanmadePanel || farmFanmadePanel;
+            if (panel) {
+                await displayFanMedia(panel, entityType, entityId, true);
+            } else {
+                const gallery = document.querySelector<HTMLElement>(".fanmade-list")?.parentElement;
+                if (gallery) {
+                    await displayFanMedia(gallery, entityType, entityId, true);
+                }
+            }
         }
     } catch (err: any) {
         Notify(err.message || "Failed to submit media", {

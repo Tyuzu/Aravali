@@ -22,7 +22,7 @@ export async function renderPostsTab(
         { 
             title: "Fanmade", 
             id: "artist-fanmade", 
-            render: (c: HTMLElement) => displayFanMedia(c, "fanmade", artistID, isLoggedIn) 
+            render: (c: HTMLElement) => displayFanMedia(c, "artist", artistID, isLoggedIn) 
         },
         { 
             title: "Artist", 
