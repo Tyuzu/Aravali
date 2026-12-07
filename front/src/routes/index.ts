@@ -232,37 +232,6 @@ export async function loadContent(
             restoreScroll(main, getCurrentAppLocation());
         });
 
-        if (main.childElementCount === 0 && parsed.path.startsWith("/baito/")) {
-            const baitoId = parsed.path.slice("/baito/".length);
-            const hasBaitoContent = Boolean(main.querySelector(".baito-detail-wrapper"));
-            const hasRouteLoading = Boolean(main.querySelector(".route-loading"));
-            if (baitoId && (!hasBaitoContent || hasRouteLoading)) {
-                try {
-                    const module = await import("../pages/baitos/displayBaito.js");
-                    if (typeof module.Baito === "function") {
-                        await module.Baito(Boolean(getState("token")), { id: baitoId }, main);
-                    }
-                } catch (error) {
-                    console.error("Baito fallback rendering failed:", error);
-                }
-            }
-        }
-
-        window.setTimeout(async () => {
-            if (!parsed.path.startsWith("/baito/")) return;
-            if (main.querySelector(".baito-detail-wrapper")) return;
-            const baitoId = parsed.path.slice("/baito/".length);
-            if (!baitoId) return;
-            try {
-                const module = await import("../pages/baitos/displayBaito.js");
-                if (typeof module.Baito === "function") {
-                    await module.Baito(Boolean(getState("token")), { id: baitoId }, main);
-                }
-            } catch (error) {
-                console.error("Delayed baito fallback failed:", error);
-            }
-        }, 150);
-
         return result;
     } finally {
         hidePageLoadingIndicator();

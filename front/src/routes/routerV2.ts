@@ -22,10 +22,30 @@ export type GuardResult = true | false | string;
 export type HookResult = GuardResult;
 export type LifecycleFn = (context: RouteContext) => Promise<void> | void;
 export type BeforeEnterFn = (context: RouteContext) => Promise<HookResult> | HookResult;
-export type RenderFunction = (auth: boolean, ...args: any[]) => Promise<void> | void;
+export type ParamRenderFunction = (
+  auth: boolean,
+  params: RouteParams,
+  container: HTMLElement,
+  context: RouteContext
+) => Promise<void> | void;
+
+export type ContainerRenderFunction = (
+  auth: boolean,
+  container: HTMLElement,
+  context: RouteContext
+) => Promise<void> | void;
+
+export type SimpleContainerRenderFunction = (
+  container: HTMLElement
+) => Promise<void> | void;
+
+export type RenderFunction =
+  | ParamRenderFunction
+  | ContainerRenderFunction
+  | SimpleContainerRenderFunction;
 export interface Route {
   path: string;
-  component: () => Promise<Record<string, any>>;
+  component: () => Promise<Record<string, unknown>>;
   functionName?: string;
   meta?: Record<string, unknown>;
   middleware?: MiddlewareFn[];
@@ -48,7 +68,7 @@ interface CachedRender {
   lastUsed: number;
 }
 interface CachedModule {
-  module: Record<string, any>;
+  module: Record<string, unknown>;
   lastUsed: number;
 }
 
@@ -127,10 +147,20 @@ function trimRouteCache(): void {
   if (oldest) routeCache.delete(oldest[0]);
 }
 
-function invokeRender(renderFn: RenderFunction, auth: boolean, params: RouteParams, container: HTMLElement, context: RouteContext): Promise<void> | void {
-  return Object.keys(params).length
-    ? renderFn(auth, params, container, context)
-    : renderFn(auth, container, context);
+function invokeRender(
+  renderFn: RenderFunction,
+  auth: boolean,
+  params: RouteParams,
+  container: HTMLElement,
+  context: RouteContext
+): Promise<void> | void {
+  if (Object.keys(params).length > 0) {
+    return (renderFn as ParamRenderFunction)(auth, params, container, context);
+  }
+  if (renderFn.length <= 1) {
+    return (renderFn as SimpleContainerRenderFunction)(container);
+  }
+  return (renderFn as ContainerRenderFunction)(auth, container, context);
 }
 
 function getRouteIdentity(route: Route, params: RouteParams, pathname: string): string {
@@ -241,7 +271,7 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
       await cached.render(auth, matched.params, staging, context);
     } else {
       let cachedModule = moduleCache.get(matched.route.path);
-      let module: Record<string, any>;
+      let module: Record<string, unknown>;
       if (cachedModule) {
         cachedModule.lastUsed = Date.now();
         module = cachedModule.module;
@@ -250,10 +280,11 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
         moduleCache.set(matched.route.path, { module, lastUsed: Date.now() });
       }
       const exportName = matched.route.functionName || "default";
-      const renderFn: RenderFunction = module[exportName] || module.default;
-      if (typeof renderFn !== "function") {
+      const candidateRenderFn: unknown = module[exportName] || module.default;
+      if (typeof candidateRenderFn !== "function") {
         throw new RouterError("MODULE_LOAD", `Export '${exportName}' not found in component module.`);
       }
+      const renderFn = candidateRenderFn as RenderFunction;
       await invokeRender(renderFn, auth, matched.params, staging, context);
       routeCache.set(cacheKey, {
         render: (freshAuth, freshParams, container, freshContext) =>
