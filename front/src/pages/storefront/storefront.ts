@@ -7,7 +7,7 @@ import { deleteFarmItem } from "../../services/products/productsAPI.js";
 import { deleteMerchItem } from "../../services/merch/merchAPI.js";
 import { addToCart } from "../../services/cart/addToCart.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
-import "../../css/subpages/storefront.css";
+import "../../../css/subpages/storefront.css";
 
 function formatPrice(value: number): string {
   return `₹${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;

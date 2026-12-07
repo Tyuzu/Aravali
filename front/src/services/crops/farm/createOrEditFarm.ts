@@ -19,7 +19,7 @@ export interface FieldOption {
 }
 
 export interface FieldConfig {
-  type: "text" | "textarea" | "select" | "availability" | "url" | "file";
+  type: "text" | "tel" | "textarea" | "select" | "availability" | "url" | "file";
   id: string;
   label: string;
   value?: unknown;
@@ -29,6 +29,7 @@ export interface FieldConfig {
   options?: FieldOption[];
   accept?: string;
   multiple?: boolean;
+  additionalProps?: Record<string, unknown>;
 }
 
 export type SubmitResult = boolean | { success: boolean; [key: string]: unknown } | void;
@@ -74,6 +75,11 @@ export function createForm(
 
   form.addEventListener("submit", async (e: Event) => {
     e.preventDefault();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
 
     const result = await onSubmit(form);
 
@@ -125,12 +131,13 @@ export function createFarmForm({
       required: true
     },
     {
-      type: "text",
+      type: "tel",
       id: "farm-contact",
       label: "Contact",
       value: farm.contact || "",
       placeholder: "Contact",
-      required: true
+      required: true,
+      additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" }
     },
     {
       type: "select",

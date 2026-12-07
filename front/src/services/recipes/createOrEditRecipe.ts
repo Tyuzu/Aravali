@@ -83,7 +83,7 @@ function renderRecipeForm(
     id: "servings",
     value: recipe?.servings !== undefined ? String(recipe.servings) : "",
     placeholder: "e.g. 4",
-    additionalProps: { min: 1 },
+    additionalProps: { min: 1, step: 1 },
   });
 
   const portionGroup = createFormGroup({
@@ -444,6 +444,12 @@ function renderRecipeForm(
 
   form.addEventListener("submit", async (e: SubmitEvent) => {
     e.preventDefault();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
     const formData = new FormData(form);
     const endpoint =
       mode === "edit" ? `/recipes/recipe/${recipe?.recipeid}` : "/recipes";

@@ -129,16 +129,16 @@ function buildForm(baito: BaitoData) {
     // Fields definition (Added 'name' tags matching your payload logic)
     const fields = [
         { label: "Job Title", type: "text", id: "baito-title", name: "baito-title", required: true, value: baito.title || "", placeholder: "Enter job title" },
-        { label: "Working Hours", type: "text", id: "baito-workinghours", name: "baito-workinghours", required: true, value: baito.workHours || "", placeholder: "e.g. 9:00-17:00" },
+        { label: "Working Hours", type: "text", id: "baito-workinghours", name: "baito-workinghours", required: true, value: baito.workHours || "", placeholder: "e.g. 9:00-17:00", additionalProps: { pattern: "(0?[0-9]|1[0-9]|2[0-3]):[0-5][0-9][ ]*-[ ]*(0?[0-9]|1[0-9]|2[0-3]):[0-5][0-9]" } },
         { label: "Application Deadline", type: "date", id: "baito-lastdate", name: "baito-lastdate", value: formatDateInputValue(baito.lastdate), placeholder: "Select deadline" },
         { label: "Job Duration", type: "text", id: "baito-duration", name: "baito-duration", value: baito.duration || "", placeholder: "e.g. 2 weeks or 1 month" },
         { label: "Description", type: "textarea", id: "baito-description", name: "baito-description", required: true, value: baito.description || "", placeholder: "Job description", additionalNodes: [descriptionCounter] },
         { label: "Requirements", type: "textarea", id: "baito-requirements", name: "baito-requirements", required: true, value: baito.requirements || "", placeholder: "Requirements", additionalNodes: [reqCounter] },
         { label: "Tags (comma separated)", type: "text", id: "baito-tags", name: "baito-tags", value: (baito.tags || []).join(", "), placeholder: "e.g. part-time, weekend" },
         { label: "Location", type: "text", id: "baito-location", name: "baito-location", required: true, value: baito.location || "", placeholder: "Enter location" },
-        { label: "Wage per Hour", type: "number", id: "baito-wage", name: "baito-wage", required: true, value: baito.wage || "", additionalProps: { min: 1 }, placeholder: "Wage Per Hour" },
+        { label: "Wage per Hour", type: "number", id: "baito-wage", name: "baito-wage", required: true, value: baito.wage || "", additionalProps: { min: 1, step: "0.01" }, placeholder: "Wage Per Hour" },
         { label: "Benefits", type: "text", id: "baito-benefits", name: "baito-benefits", value: baito.benefits || "", placeholder: "e.g. Free meals, transport allowance" },
-        { label: "Phone Number", type: "text", id: "baito-phone", name: "baito-phone", required: true, value: baito.phone || "", placeholder: "Enter phone number" },
+        { label: "Phone Number", type: "tel", id: "baito-phone", name: "baito-phone", required: true, value: baito.phone || "", placeholder: "Enter phone number", additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" } },
         { label: "Email", type: "email", id: "baito-email", name: "baito-email", value: baito.email || "", placeholder: "Enter email address" },
     ];
 
@@ -286,6 +286,12 @@ export async function createOrEditBaito({
 
     form.addEventListener("submit", async (e: Event) => {
         e.preventDefault();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
         submitBtn.disabled = true;
 
         const result = validateForm(form);

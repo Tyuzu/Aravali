@@ -72,9 +72,9 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
         { label: "Address", type: "text", id: "place-address", placeholder: "Address", required: true },
         { label: "City", type: "text", id: "place-city", placeholder: "City", required: true },
         { label: "Country", type: "text", id: "place-country", placeholder: "Country", required: true },
-        { label: "Zip Code", type: "text", id: "place-zipcode", placeholder: "Zip Code", required: true },
-        { label: "Capacity", type: "number", id: "capacity", placeholder: "Capacity", required: true, additionalProps: { min: 1 } },
-        { label: "Phone Number", type: "text", id: "phone", placeholder: "Phone Number" }
+        { label: "Zip Code", type: "text", id: "place-zipcode", placeholder: "e.g. 560001", required: true, additionalProps: { inputmode: "numeric", pattern: "[0-9A-Za-z -]{3,12}" } },
+        { label: "Capacity", type: "number", id: "capacity", placeholder: "Capacity", required: true, additionalProps: { min: 1, step: 1 } },
+        { label: "Phone Number", type: "tel", id: "phone", placeholder: "Phone Number", additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" } }
     ];
     fields.forEach(field => form.appendChild(createFormGroup(field)));
 
@@ -147,6 +147,11 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
     // Submit handler
     form.addEventListener('submit', async (e: SubmitEvent) => {
         e.preventDefault();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
 
         const formData = new FormData();
 

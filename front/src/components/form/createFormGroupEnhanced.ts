@@ -265,6 +265,17 @@ days.forEach(day => {
     }
   });
 
+  // Add useful mobile/semantic constraints without relying on page-specific code.
+  if (type === "number") {
+    inputElement.setAttribute("inputmode", "decimal");
+  } else if (type === "tel") {
+    inputElement.setAttribute("inputmode", "tel");
+  } else if (type === "email") {
+    inputElement.setAttribute("inputmode", "email");
+  } else if (type === "url") {
+    inputElement.setAttribute("inputmode", "url");
+  }
+
   // --- 3. Error Elements & States ---
   const errorElement = createElement("div", {
     class: "form-error",
@@ -277,10 +288,59 @@ days.forEach(day => {
   validationStateInput.value = "valid";
 
   const validateInput = (): boolean => {
-    if (!validator) return true;
+    let error: string | null = null;
 
-    const fieldValue = type === "file" ? inputElement : inputElement.value;
-    const error = validator(fieldValue);
+    if (validator) {
+      const fieldValue = type === "file" ? inputElement : inputElement.value;
+      const customError = validator(fieldValue);
+      if (customError) error = customError;
+    }
+
+    if (!error && (
+      inputElement instanceof HTMLInputElement
+      || inputElement instanceof HTMLTextAreaElement
+      || inputElement instanceof HTMLSelectElement
+    )) {
+      if (inputElement.validity.valueMissing) {
+        error = "This field is required.";
+      } else if (inputElement.validity.typeMismatch) {
+        error = type === "email"
+          ? "Enter a valid email address."
+          : type === "url"
+            ? "Enter a valid URL (including https://)."
+            : "Enter a valid value.";
+      } else if (inputElement.validity.rangeUnderflow) {
+        error = "Value is too low.";
+      } else if (inputElement.validity.rangeOverflow) {
+        error = "Value is too high.";
+      } else if (inputElement.validity.stepMismatch) {
+        error = "Enter a valid step value.";
+      } else if (inputElement.validity.badInput) {
+        error = "Enter a valid number.";
+      } else if (inputElement.validity.patternMismatch) {
+        error = "Enter a value in the correct format.";
+      }
+    }
+
+    if (type === "availability" && !error) {
+      const enabledRows = Array.from(group.querySelectorAll(".availability-row")).filter((row) => {
+        const checkbox = row.querySelector<HTMLInputElement>('input[type="checkbox"]');
+        return checkbox?.checked;
+      });
+      for (const row of enabledRows) {
+        const inputs = row.querySelectorAll<HTMLInputElement>('input[type="time"]');
+        const from = inputs[0]?.value;
+        const to = inputs[1]?.value;
+        if (!from || !to) {
+          error = "Choose both start and end times for enabled days.";
+          break;
+        }
+        if (to <= from) {
+          error = "End time must be later than start time.";
+          break;
+        }
+      }
+    }
 
     if (error) {
       errorElement.textContent = error;
@@ -294,33 +354,35 @@ days.forEach(day => {
       validationStateInput.value = "valid";
     }
 
-    if (onValidationChange) {
-      onValidationChange(!error);
-    }
-
+    if (onValidationChange) onValidationChange(!error);
     return !error;
   };
 
   // --- 4. Event Subscriptions & Debouncing ---
-  if (validator) {
-    let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
+  let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    const validateWithDebounce = () => {
+  const validateWithDebounce = () => {
+    if (debounceTimeout) clearTimeout(debounceTimeout);
+    debounceTimeout = setTimeout(validateInput, 300);
+  };
+
+  if (validationTrigger === "blur" || validationTrigger === "both") {
+    inputElement.addEventListener("blur", () => {
       if (debounceTimeout) clearTimeout(debounceTimeout);
-      debounceTimeout = setTimeout(validateInput, 300);
-    };
+      validateInput();
+    });
+  }
 
-    if (validationTrigger === "blur" || validationTrigger === "both") {
-      inputElement.addEventListener("blur", () => {
-        if (debounceTimeout) clearTimeout(debounceTimeout);
-        validateInput();
-      });
-    }
+  if (validationTrigger === "change" || validationTrigger === "both") {
+    inputElement.addEventListener("change", validateWithDebounce);
+    inputElement.addEventListener("input", validateWithDebounce);
+  }
 
-    if (validationTrigger === "change" || validationTrigger === "both") {
-      inputElement.addEventListener("change", validateWithDebounce);
-      inputElement.addEventListener("input", validateWithDebounce);
-    }
+  if (type === "availability") {
+    group.querySelectorAll("input").forEach((control) => {
+      control.addEventListener("change", validateWithDebounce);
+      control.addEventListener("input", validateWithDebounce);
+    });
   }
 
   // Bind utilities onto element API references (fixed with textContent || "")
@@ -338,6 +400,23 @@ days.forEach(day => {
   }
 
   return group;
+}
+
+export function validateFormControls(form: HTMLFormElement): boolean {
+  let isValid = true;
+
+  form.querySelectorAll<HTMLElement>(".form-group").forEach((group) => {
+    const control = group.querySelector<CustomInputElement>("input, select, textarea");
+    if (!control) return;
+
+    if (typeof control.validate === "function") {
+      if (!control.validate()) isValid = false;
+    } else if ("checkValidity" in control && !control.checkValidity()) {
+      isValid = false;
+    }
+  });
+
+  return isValid && form.checkValidity();
 }
 
 export function createFormGroup(config?: FormGroupConfig): HTMLDivElement {

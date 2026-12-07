@@ -231,6 +231,12 @@ function generateEventForm(
 
     form.addEventListener("submit", (e: Event) => {
         e.preventDefault();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
         submitEvent(form, isLoggedIn, eventData.eventid || null);
     });
 

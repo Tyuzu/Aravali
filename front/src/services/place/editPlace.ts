@@ -23,6 +23,7 @@ interface FormFieldConfig {
   value?: string | number;
   placeholder?: string;
   required?: boolean;
+  additionalProps?: Record<string, unknown>;
 }
 
 interface UpdatePlaceResponse {
@@ -134,6 +135,7 @@ async function editPlaceForm(
         value: place.capacity,
         placeholder: "Capacity",
         required: true,
+        additionalProps: { min: 1, step: 1 },
       },
     ];
     fields.forEach((field) => form.appendChild(createFormGroup(field)));

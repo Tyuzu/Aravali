@@ -13,7 +13,7 @@ import Notify from "../../../components/ui/Notify";
 
 interface FormFieldDefinition {
     label: string;
-    type: "text" | "number" | "email" | "textarea" | "select" | "file";
+    type: "text" | "tel" | "number" | "email" | "textarea" | "select" | "file";
     id: string;
     required?: boolean;
     placeholder?: string;
@@ -73,8 +73,8 @@ export async function displayCreateOrEditBaitoProfile(
 
     const fields: FormFieldDefinition[] = [
         { label: "Full Name", type: "text", id: "profile-name", required: true, placeholder: "e.g. Yuki Tanaka" },
-        { label: "Age", type: "number", id: "profile-age", required: true, placeholder: "e.g. 22", additionalProps: { min: 16 } },
-        { label: "Phone Number", type: "text", id: "profile-phone", required: true, placeholder: "e.g. 080-1234-5678" },
+        { label: "Age", type: "number", id: "profile-age", required: true, placeholder: "e.g. 22", additionalProps: { min: 16, max: 100, step: 1 } },
+        { label: "Phone Number", type: "tel", id: "profile-phone", required: true, placeholder: "e.g. 080-1234-5678", additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" } },
         { label: "Email", type: "email", id: "profile-email", placeholder: "e.g. yuki@example.com" },
         { label: "Location", type: "text", id: "profile-location", required: true, placeholder: "e.g. Shibuya, Tokyo" },
         { label: "Preferred Roles", type: "text", id: "profile-roles", required: true, placeholder: "e.g. Waiter, Cashier" },
@@ -82,7 +82,7 @@ export async function displayCreateOrEditBaitoProfile(
         { label: "Experience", type: "textarea", id: "profile-experience", placeholder: "Previous work experience" },
         { label: "Skills / Certifications", type: "text", id: "profile-skills", placeholder: "e.g. Japanese N2, Cashier Certified" },
         { label: "Availability", type: "text", id: "profile-availability", placeholder: "e.g. Weekends, Evenings" },
-        { label: "Expected Wage (Yen/hour)", type: "number", id: "profile-wage", placeholder: "e.g. 1200", additionalProps: { min: 1 } },
+        { label: "Expected Wage (Yen/hour)", type: "number", id: "profile-wage", placeholder: "e.g. 1200", additionalProps: { min: 1, step: 1 } },
         { label: "Languages Spoken", type: "text", id: "profile-languages", placeholder: "e.g. Japanese, English" },
         { label: "Bio", type: "textarea", id: "profile-bio", placeholder: "Brief intro...", additionalProps: { maxlength: 500 }, additionalNodes: [bioCounter] },
         { label: "Additional Documents / Certificates", type: "file", id: "profile-documents", accept: ".pdf,.jpg,.png", multiple: true }
@@ -167,6 +167,13 @@ export async function displayCreateOrEditBaitoProfile(
     // Submit logic
     form.addEventListener("submit", async (e: Event) => {
         e.preventDefault();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            submitBtn.disabled = false;
+            return;
+        }
+
         submitBtn.disabled = true;
 
         const formData = new FormData(form);
