@@ -1,4 +1,5 @@
 import { apiFetch } from "../../api/api.js";
+import { uploadFiles } from "../media/api/mediaApi.js";
 
 export interface MerchItem {
   merchid: string | number;
@@ -95,7 +96,25 @@ export async function addMerchandise(
 
   const file = formData.get("merch-image");
   if (file instanceof File && file.size > 0) {
-    payload.merch_pic = file;
+    const uploads = await uploadFiles([file], {
+      entityType: "merch",
+      entityId: "",
+      key: "thumb",
+    });
+
+    const upload = uploads[0];
+    if (!upload || "error" in upload) {
+      const uploadError = upload && "error" in upload && typeof upload.error === "string"
+        ? upload.error
+        : "Merch image upload failed.";
+      throw new Error(uploadError);
+    }
+
+    if (typeof upload.filename === "string" && upload.filename.trim()) {
+      payload.merch_pic = upload.filename.trim();
+    } else {
+      throw new Error("Merch image upload did not return a filename.");
+    }
   }
 
   return await createMerchItem(entityType, eventId, payload);
