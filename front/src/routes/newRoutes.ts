@@ -76,8 +76,8 @@ export interface Route {
 const coreRoutes: Route[] = [
   {
     path: "/",
-    component: () => import("../pages/home.js"),
-    functionName: "Home",
+    component: () => import("../pages/domainHome.js"),
+    functionName: "DomainHome",
     meta: {
       title: "Home"
     }
@@ -85,8 +85,8 @@ const coreRoutes: Route[] = [
 
   {
     path: "/home",
-    component: () => import("../pages/home.js"),
-    functionName: "Home",
+    component: () => import("../pages/domainHome.js"),
+    functionName: "DomainHome",
     meta: {
       title: "Home"
     }

@@ -100,6 +100,20 @@ export const DOMAIN_METADATA: Record<string, DomainMetadata> = {
   }
 };
 
+export const DOMAIN_PRIMARY_FEATURE_MAP: Record<string, FeatureKey | null> = {
+  "farms.netlify.app": "farms",
+  "places.netlify.app": "places",
+  "events.netlify.app": "events",
+  "baito.netlify.app": "baito",
+  "chats.netlify.app": "chats",
+  "social.netlify.app": "social",
+  "admin.netlify.app": "admin",
+  "localhost": null,
+  "127.0.0.1": null,
+  "indium.netlify.app": null,
+  "netlify.app": null
+};
+
 /** Gets the feature override parameter from URL if present (`?feature=events`). */
 function getUrlFeatureOverride(): string | null {
   if (typeof window === "undefined") return null;
@@ -155,4 +169,29 @@ export function getActiveDomainMetadata(): DomainMetadata {
     logo: "/logos/main.svg",
     favicon: "/favicon.ico"
   };
+}
+
+/** Returns the single service represented by this deployment, or null for the all-services hub. */
+export function getPrimaryFeature(): FeatureKey | null {
+  const buildVariant = getBuildVariant();
+  if (buildVariant) {
+    return buildVariant === "baitos" ? "baito" : buildVariant;
+  }
+
+  const featureOverride = getUrlFeatureOverride();
+  if (featureOverride) {
+    return ["core", "all"].includes(featureOverride) ? null : featureOverride;
+  }
+
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "localhost";
+  if (Object.prototype.hasOwnProperty.call(DOMAIN_PRIMARY_FEATURE_MAP, hostname)) {
+    return DOMAIN_PRIMARY_FEATURE_MAP[hostname];
+  }
+
+  const allowedFeatures = DOMAIN_FEATURE_MAP[hostname];
+  if (!allowedFeatures || allowedFeatures.includes("ALL") || allowedFeatures.length !== 1) {
+    return null;
+  }
+
+  return allowedFeatures[0] === "core" ? null : allowedFeatures[0];
 }
