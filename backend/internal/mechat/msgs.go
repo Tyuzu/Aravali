@@ -178,6 +178,31 @@ func MarkAsRead(app *infra.Deps) http.HandlerFunc {
 	}
 }
 
+// MarkChatAsRead marks all messages in a chat as read by the current user
+func MarkChatAsRead(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		user := getUser(r)
+		chatID := utils.GetParam(r, "chatid")
+
+		if chatID == "" || user == "" {
+			writeErr(w, http.StatusBadRequest, "invalid chat")
+			return
+		}
+
+		if err := dbEnsureChatAccess(ctx, app, chatID, user); err != nil {
+			writeErr(w, http.StatusForbidden, "not found or access denied")
+			return
+		}
+		if err := dbMarkChatAsRead(ctx, app, chatID, user); err != nil {
+			writeErr(w, http.StatusInternalServerError, "failed to mark chat as read")
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
 // GetUnreadCount aggregates unread counts per chat using MongoDB aggregation pipeline
 func GetUnreadCount(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

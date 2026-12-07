@@ -149,6 +149,63 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
   });
 }
 
-export function uploadAttachment(chatid: string, fileInput: HTMLElement) {
-  
+export async function uploadAttachment(chatid: string, fileInput: HTMLInputElement): Promise<void> {
+  const files = Array.from(fileInput.files || []);
+  if (files.length === 0) return;
+
+  const maxBytes = 10 * 1024 * 1024;
+  const validFiles = files.filter(file =>
+    file.type.startsWith("image/") && file.size <= maxBytes
+  );
+
+  if (validFiles.length === 0) {
+    alert("Please select an image file smaller than 10 MB.");
+    fileInput.value = "";
+    return;
+  }
+
+  if (validFiles.length !== files.length) {
+    alert("Some files were skipped. Only images up to 10 MB are supported.");
+  }
+
+  try {
+    const { uploadFiles } = await import("../media/api/mediaApi.js");
+    const uploaded = await uploadFiles(validFiles, {
+      entityType: "chat",
+      entityId: chatid,
+      concurrency: 3,
+      retry: 1,
+      key: "photo"
+    });
+
+    const { merechatFetch } = await import("./api.js");
+
+    for (let index = 0; index < uploaded.length; index++) {
+      const result: any = uploaded[index];
+      if (!result || result.error) continue;
+
+      const filename = String(result.filename || result.savedname || result.url || "").trim();
+      if (!filename) continue;
+
+      const sourceFile = validFiles[index];
+      const extension = String(result.extension || result.extn || filename.match(/\.[^.]+$/)?.[0] || "");
+      const form = new FormData();
+      form.append("mediaid", String(result.mediaid || result.id || filename));
+      form.append("savedname", filename);
+      form.append("extn", extension);
+      form.append("mimeType", sourceFile?.type || (filename.match(/\.png$/i) ? "image/png" : "image/jpeg"));
+      form.append("fileSize", String(sourceFile?.size || result.size || 0));
+
+      await merechatFetch(
+        `/merechats/chat/${encodeURIComponent(chatid)}/upload`,
+        "POST",
+        form
+      );
+    }
+
+    fileInput.value = "";
+  } catch (error) {
+    console.error("Chat image upload failed", error);
+    alert("Image upload failed.");
+  }
 }

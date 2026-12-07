@@ -54,7 +54,7 @@ func dbFindMessagesForChat(ctx context.Context, app *infra.Deps, chatID string, 
 	opts := db.FindManyOptions{
 		Limit: limit,
 		Skip:  skip,
-		Sort:  []bson.E{{Key: "createdAt", Value: -1}},
+		Sort:  []bson.E{{Key: "createdAt", Value: 1}},
 	}
 
 	var msgs []Message
@@ -299,7 +299,7 @@ func dbSearchMessages(ctx context.Context, app *infra.Deps, chatID, term string,
 	opts := db.FindManyOptions{
 		Limit: limit,
 		Skip:  skip,
-		Sort:  []bson.E{{Key: "createdAt", Value: -1}},
+		Sort:  []bson.E{{Key: "createdAt", Value: 1}},
 	}
 
 	var msgs []Message
@@ -312,4 +312,19 @@ func dbSearchMessages(ctx context.Context, app *infra.Deps, chatID, term string,
 	}
 
 	return msgs, nil
+}
+
+func dbMarkChatAsRead(ctx context.Context, app *infra.Deps, chatID, userID string) error {
+	_, err := app.DB.UpdateMany(
+		ctx,
+		MessagesCollection,
+		map[string]any{
+			"chatid":  chatID,
+			"userid":  map[string]any{"$ne": userID},
+			"deleted": map[string]any{"$ne": true},
+			"readBy":  map[string]any{"$ne": userID},
+		},
+		map[string]any{"$addToSet": map[string]any{"readBy": userID}},
+	)
+	return err
 }

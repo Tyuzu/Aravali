@@ -28,4 +28,5 @@ func AddMeChatRoutes(router *httprouter.Router, hub *Hub, app *infra.Deps, rateL
 	router.HandlerFunc(http.MethodGet, "/api/v1/merechats/chat/:chatid/search", authmidware(SearchMessages(app)))
 	router.HandlerFunc(http.MethodGet, "/api/v1/merechats/messages/unread-count", authmidware(GetUnreadCount(app)))
 	router.HandlerFunc(http.MethodPost, "/api/v1/merechats/messages/:messageid/read", authmidware(MarkAsRead(app)))
+	router.HandlerFunc(http.MethodPost, "/api/v1/merechats/chat/:chatid/read", authmidware(MarkChatAsRead(app)))
 }

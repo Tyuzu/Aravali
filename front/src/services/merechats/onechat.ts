@@ -14,9 +14,10 @@ import {
 } from "./chatSocket.js";
 import { throttle } from "../../utils/deutils.js";
 import { merechatFetch } from "./api.js";
-import { getState } from "../../state/state.js";
+import { getState, setState } from "../../state/state.js";
 import { t } from "./i18n.js";
 import { uploadAttachment } from "./uploadAttachment.js";
+import { fetchUnreadChatCounts, markChatAsRead } from "./merechatsAPI.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces                       */
@@ -261,7 +262,8 @@ export async function displayOneChat(
   const fileInput = createElement("input", {
     type: "file",
     style: "display:none",
-    accept: "image/*,video/*,application/pdf"
+    accept: "image/*",
+    multiple: "true"
   }) as HTMLInputElement;
 
   const uploadBtn = Button({
@@ -321,6 +323,7 @@ export async function displayOneChat(
   ChatState.setChatId(String(chatid));
   setMessageContainer(messages);
 
+  await syncUnreadBadgeAfterRead(chatid);
   await loadHistory(chatid, messages);
   connectWebSocket();
 }
@@ -331,4 +334,18 @@ export async function displayOneChat(
 
 export function closeSocket(): void {
   closeExistingSocket("manual");
+}
+
+async function syncUnreadBadgeAfterRead(chatid: string | number): Promise<void> {
+  try {
+    await markChatAsRead(chatid);
+    const counts = await fetchUnreadChatCounts();
+    const total = counts.reduce(
+      (sum, item) => sum + (Number(item.count) > 0 ? Number(item.count) : 0),
+      0
+    );
+    setState("unreadMessages", total, { persist: true });
+  } catch (error) {
+    console.warn("Could not synchronize unread chat count", error);
+  }
 }

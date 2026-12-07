@@ -43,3 +43,19 @@ export async function updateMessage(messageId: string | number, content: string)
 export async function deleteMessage(messageId: string | number): Promise<any> {
   return await merechatFetch(`/merechats/messages/${encodeURIComponent(String(messageId))}`, "DELETE");
 }
+
+export interface UnreadChatCount {
+  chatid: string;
+  count: number;
+}
+
+export async function fetchUnreadChatCounts(): Promise<UnreadChatCount[]> {
+  return await merechatFetch<UnreadChatCount[]>("/merechats/messages/unread-count");
+}
+
+export async function markChatAsRead(chatId: string | number): Promise<void> {
+  await merechatFetch(
+    `/merechats/chat/${encodeURIComponent(String(chatId))}/read`,
+    "POST"
+  );
+}

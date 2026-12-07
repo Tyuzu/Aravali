@@ -478,6 +478,17 @@ function handleWSMessage(rawData: WSPacket): void {
       const serverId = String(data.messageid);
       const rendered = ensureRenderedSet(chatid);
 
+      if (serverId && serverId !== "undefined") {
+        try {
+          const socket = ChatState.getSocket();
+          socket?.send(JSON.stringify({
+            type: "read",
+            chatid,
+            messageId: serverId
+          }));
+        } catch {}
+      }
+
       // Reconcile optimistic/pending elements matching this id
       if (data.clientId && pendingMap.has(data.clientId)) {
         reconcilePending(chatid, data.clientId, data);
