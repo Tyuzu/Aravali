@@ -22,7 +22,9 @@ async function displaySeatingMap(
 
     // Add the venue name
     const placeInfo = document.createElement("p");
-    placeInfo.innerHTML = `<strong>Venue:</strong> ${place}`;
+    const venueLabel = document.createElement("strong");
+    venueLabel.textContent = "Venue:";
+    placeInfo.append(venueLabel, document.createTextNode(` ${place}`));
     container.appendChild(placeInfo);
 
     // Create the canvas for the seating map

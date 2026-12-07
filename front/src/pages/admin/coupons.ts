@@ -12,7 +12,10 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
   contentContainer.innerHTML = "";
 
   if (!isLoggedIn) {
-    contentContainer.innerHTML = '<div class="empty-state">Please log in to manage coupons.</div>';
+    const notice = document.createElement("div");
+    notice.className = "empty-state";
+    notice.textContent = "Please log in to manage coupons.";
+    contentContainer.replaceChildren(notice);
     return;
   }
 
@@ -79,13 +82,16 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
   contentContainer.appendChild(panel);
 
   async function render(): Promise<void> {
-    list.innerHTML = "Loading...";
+    list.textContent = "Loading...";
     try {
       const coupons = await listCoupons();
       list.replaceChildren();
 
       if (!coupons.length) {
-        list.innerHTML = '<div class="empty-state">No coupons found.</div>';
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No coupons found.";
+        list.replaceChildren(empty);
         return;
       }
 
@@ -133,7 +139,10 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
         list.appendChild(card);
       });
     } catch (error) {
-      list.innerHTML = '<div class="empty-state">Failed to load coupons.</div>';
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "Failed to load coupons.";
+      list.replaceChildren(empty);
       Notify(error instanceof Error ? error.message : "Failed to load coupons", { type: "error", duration: 4000 });
     }
   }

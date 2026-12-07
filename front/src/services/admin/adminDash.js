@@ -74,7 +74,11 @@ export async function displayAdminDash(container, isLoggedIn) {
     cards.forEach((card) => {
       const item = document.createElement("div");
       item.className = "card";
-      item.innerHTML = `<strong>${card.label}</strong><div>${card.value}</div>`;
+      const label = document.createElement("strong");
+      label.textContent = card.label;
+      const value = document.createElement("div");
+      value.textContent = String(card.value);
+      item.replaceChildren(label, value);
       summary.appendChild(item);
     });
   } catch (error) {

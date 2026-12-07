@@ -13,6 +13,7 @@ import {
   skipBackSVG,
   skipForwardSVG,
 } from "../../../components/svgs/featherSVGs";
+import { sanitizeSvgMarkup } from "../../../utils/domSafety.js";
 
 
 export function appendElements(
@@ -62,7 +63,11 @@ export function createControls(
     svgMarkup: video.muted ? muteSVG : vol2SVG,
     onClick: () => {
       video.muted = !video.muted;
-      muteButton.innerHTML = video.muted ? muteSVG : vol2SVG;
+      const icon = sanitizeSvgMarkup(video.muted ? muteSVG : vol2SVG);
+      if (icon) {
+        const target = muteButton.querySelector(".icon-wrapper") || muteButton;
+        target.replaceChildren(icon);
+      }
       muteButton.setAttribute("aria-label", video.muted ? "Muted" : "Unmuted");
     },
     label: "",

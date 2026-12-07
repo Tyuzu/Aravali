@@ -106,7 +106,7 @@ export function createBreadcrumb(
       // Separator Chevron
       const separator = document.createElement("span");
       separator.className = "breadcrumb__separator";
-      separator.innerHTML = " &rsaquo; ";
+      separator.textContent = " › ";
       separator.setAttribute("aria-hidden", "true");
       li.appendChild(separator);
     }

@@ -48,32 +48,27 @@ export function showApplicationError(): void {
     textAlign: "center"
   } satisfies Partial<CSSStyleDeclaration>);
 
-  container.innerHTML = `
-    <main>
-      <h1>Scav couldn't start</h1>
-      <p>
-        Something went wrong while loading the application.
-        Please refresh the page or try again.
-      </p>
-      <button
-        type="button"
-        id="app-reload-button"
-        style="
-          padding:0.7rem 1.2rem;
-          border:0;
-          border-radius:6px;
-          cursor:pointer;
-        "
-      >
-        Refresh Scav
-      </button>
-    </main>
-  `;
+  const main = document.createElement("main");
+  const heading = document.createElement("h1");
+  heading.textContent = "Scav couldn't start";
+  const message = document.createElement("p");
+  message.textContent = "Something went wrong while loading the application. Please refresh the page or try again.";
+  const reloadButton = document.createElement("button");
+  reloadButton.type = "button";
+  reloadButton.id = "app-reload-button";
+  reloadButton.textContent = "Refresh Scav";
+  Object.assign(reloadButton.style, {
+    padding: "0.7rem 1.2rem",
+    border: "0",
+    borderRadius: "6px",
+    cursor: "pointer"
+  });
+  main.append(heading, message, reloadButton);
+  container.appendChild(main);
 
   document.body.replaceChildren(container);
 
-  const reloadButton = document.getElementById("app-reload-button");
-  reloadButton?.addEventListener("click", () => {
+  reloadButton.addEventListener("click", () => {
     window.location.reload();
   });
 }

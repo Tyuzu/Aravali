@@ -2,6 +2,7 @@ import "../../../css/ui/MiniAudio.css";
 import { pauseSVG, playSVG } from "../svgs/featherSVGs";
 import { createElement } from "../createElement.js";
 import Imagex from "../base/Imagex.js";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 export interface MiniAudioProps {
   audioUrl: string;
@@ -19,7 +20,8 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 
   // --- Left Section (Play Button & Poster) ---
   const playBtn = createElement("button", { class: "play-btn" }) as HTMLButtonElement;
-  playBtn.innerHTML = playSVG;
+  const playIcon = sanitizeSvgMarkup(playSVG);
+  if (playIcon) playBtn.replaceChildren(playIcon);
 
   const posterImg = Imagex({
     src: poster,
@@ -104,7 +106,8 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 
     audio.addEventListener("ended", () => {
       if (audio && !audio.loop) {
-        playBtn.innerHTML = playSVG;
+        const icon = sanitizeSvgMarkup(playSVG);
+        if (icon) playBtn.replaceChildren(icon);
       }
     });
   }
@@ -116,10 +119,12 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 
     if (audio.paused) {
       audio.play();
-      playBtn.innerHTML = pauseSVG;
+      const icon = sanitizeSvgMarkup(pauseSVG);
+      if (icon) playBtn.replaceChildren(icon);
     } else {
       audio.pause();
-      playBtn.innerHTML = playSVG;
+      const icon = sanitizeSvgMarkup(playSVG);
+      if (icon) playBtn.replaceChildren(icon);
     }
   });
 

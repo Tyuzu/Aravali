@@ -4,6 +4,7 @@ import { createIconButton } from "../../utils/svgIconButton.js";
 import { maximizeSVG, muteSVG, vol2SVG, playSVG, pauseSVG } from "../svgs/featherSVGs";
 import { setupSubtitles } from "./vidpopHelpers/subtitles.js";
 import { createElement } from "../../components/createElement.js";
+import { sanitizeSvgMarkup } from "../../utils/domSafety";
 
 // ---- Types & Interfaces ----
 
@@ -265,7 +266,8 @@ const VideoPlayer = (
   const updateIconButtonIcon = (button: HTMLElement | null, markup: string): void => {
     if (!button) return;
     const iconContainer = button.querySelector(".icon-svg-target") || button;
-    iconContainer.innerHTML = markup;
+    const svg = sanitizeSvgMarkup(markup);
+    iconContainer.replaceChildren(svg || document.createTextNode(""));
   };
 
   // --- Play / Pause Button ---

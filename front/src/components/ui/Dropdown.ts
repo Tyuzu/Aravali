@@ -1,5 +1,6 @@
 import "../../../css/ui/Dropdown.css";
 import { navigate } from "../../routes/navigate.js";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 export interface DropdownOption {
   label: string;
@@ -113,7 +114,8 @@ export function createDropdownMenu(
 
     if (icon) {
       const iconSpan = document.createElement("span");
-      iconSpan.innerHTML = icon;
+      const iconSvg = sanitizeSvgMarkup(icon);
+      if (iconSvg) iconSpan.replaceChildren(iconSvg);
       const label = document.createElement("span");
       label.textContent = text;
       itemEl.appendChild(iconSpan);

@@ -1,4 +1,5 @@
 import { createElement } from "../components/createElement.js";
+import { sanitizeSvgMarkup } from "./domSafety.js";
 
 // ---- Types & Interfaces ----
 
@@ -33,7 +34,8 @@ export function createIconButton({
   // Render SVG safely wrapped in an isolated layout element
   const iconSpan = createElement("span", { class: "icon-wrapper" }) as HTMLElement;
   if (svgMarkup) {
-    iconSpan.innerHTML = svgMarkup;
+    const svg = sanitizeSvgMarkup(svgMarkup);
+    if (svg) iconSpan.replaceChildren(svg);
   }
 
   // Create text label node if label exists

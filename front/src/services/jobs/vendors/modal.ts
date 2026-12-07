@@ -40,7 +40,7 @@ export function createModal({
             click: () => close()
         }
     }) as HTMLElement;
-    closeBtn.innerHTML = "&times;";
+    closeBtn.textContent = "×";
 
     const titleEl = createElement("h2", {}, title);
     const header = createElement("div", { class: "modal-header" }, [titleEl, closeBtn]) as HTMLElement;

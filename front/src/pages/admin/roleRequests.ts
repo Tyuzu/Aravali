@@ -8,7 +8,10 @@ export async function RoleRequestsPage(
   contentContainer.innerHTML = "";
 
   if (!isLoggedIn) {
-    contentContainer.innerHTML = `<div class="empty-state">Please log in to view role requests.</div>`;
+    const notice = document.createElement("div");
+    notice.className = "empty-state";
+    notice.textContent = "Please log in to view role requests.";
+    contentContainer.replaceChildren(notice);
     return;
   }
 
@@ -20,12 +23,12 @@ export async function RoleRequestsPage(
   wrapper.appendChild(heading);
 
   const statusFilter = document.createElement("select");
-  statusFilter.innerHTML = `
-    <option value="">All</option>
-    <option value="pending">Pending</option>
-    <option value="approved">Approved</option>
-    <option value="rejected">Rejected</option>
-  `;
+  for (const [value, label] of [["", "All"], ["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"]]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    statusFilter.appendChild(option);
+  }
 
   const listHost = document.createElement("div");
   listHost.className = "admin-list";
@@ -35,17 +38,20 @@ export async function RoleRequestsPage(
 
   async function render(status = "") {
     const selectedStatus = (status || statusFilter.value || "").trim().toLowerCase();
-    listHost.innerHTML = "Loading...";
+    listHost.textContent = "Loading...";
 
     try {
       const items = await listRoleRequests(selectedStatus);
 
       if (!items || items.length === 0) {
-        listHost.innerHTML = "<div class=\"empty-state\">No role requests found.</div>";
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No role requests found.";
+        listHost.replaceChildren(empty);
         return;
       }
 
-      listHost.innerHTML = "";
+      listHost.replaceChildren();
       items.forEach((item: RoleApplication) => {
         const card = document.createElement("div");
         card.className = "card";
@@ -90,7 +96,10 @@ export async function RoleRequestsPage(
       });
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Unable to load role requests.";
-      listHost.innerHTML = `<div class="empty-state">${msg}</div>`;
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = msg;
+      listHost.replaceChildren(empty);
     }
   }
 

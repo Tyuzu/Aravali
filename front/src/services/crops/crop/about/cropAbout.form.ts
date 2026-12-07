@@ -14,72 +14,40 @@ export function displayCropForm(
         { class: "crop-form" }
     ) as HTMLFormElement;
 
-    form.innerHTML = `
-        <input
-            name="id"
-            placeholder="Crop ID"
-            value="${crop?.id || ""}"
-            ${crop ? "disabled" : ""}
-        />
+    const fields: Array<[string, string, string, boolean]> = [
+        ["id", "text", "Crop ID", Boolean(crop)],
+        ["commonName", "text", "Common Name", false],
+        ["scientificName", "text", "Scientific Name", false],
+        ["image", "text", "Image URL", false],
+        ["imageAlt", "text", "Image Alt", false]
+    ];
 
-        <input
-            name="commonName"
-            placeholder="Common Name"
-            value="${crop?.commonName || ""}"
-        />
+    for (const [name, type, placeholder, disabled] of fields) {
+        form.appendChild(createElement("input", {
+            name,
+            type,
+            placeholder,
+            value: String((crop as unknown as Record<string, unknown> | null)?.[name] ?? ""),
+            disabled
+        }));
+    }
 
-        <input
-            name="scientificName"
-            placeholder="Scientific Name"
-            value="${crop?.scientificName || ""}"
-        />
+    const textareas: Array<[string, string, string]> = [
+        ["description", "Description", crop?.description || ""],
+        ["plantingHarvesting", "Planting & Harvesting", crop?.plantingHarvesting || ""],
+        ["usage", "Usage", crop?.usage || ""],
+        ["careTips", "One tip per line", (crop?.careTips || []).join("\n")],
+        ["varieties", "One variety per line", (crop?.varieties || []).join("\n")],
+        ["funFacts", "One fact per line", (crop?.funFacts || []).join("\n")]
+    ];
 
-        <input
-            name="image"
-            placeholder="Image URL"
-            value="${crop?.image || ""}"
-        />
+    for (const [name, placeholder, value] of textareas) {
+        const textarea = createElement("textarea", { name, placeholder });
+        textarea.value = value;
+        form.appendChild(textarea);
+    }
 
-        <input
-            name="imageAlt"
-            placeholder="Image Alt"
-            value="${crop?.imageAlt || ""}"
-        />
-
-        <textarea
-            name="description"
-            placeholder="Description"
-        >${crop?.description || ""}</textarea>
-
-        <textarea
-            name="plantingHarvesting"
-            placeholder="Planting & Harvesting"
-        >${crop?.plantingHarvesting || ""}</textarea>
-
-        <textarea
-            name="usage"
-            placeholder="Usage"
-        >${crop?.usage || ""}</textarea>
-
-        <textarea
-            name="careTips"
-            placeholder="One tip per line"
-        >${(crop?.careTips || []).join("\n")}</textarea>
-
-        <textarea
-            name="varieties"
-            placeholder="One variety per line"
-        >${(crop?.varieties || []).join("\n")}</textarea>
-
-        <textarea
-            name="funFacts"
-            placeholder="One fact per line"
-        >${(crop?.funFacts || []).join("\n")}</textarea>
-
-        <button type="submit">
-            ${crop ? "Update" : "Create"}
-        </button>
-    `;
+    form.appendChild(createElement("button", { type: "submit" }, [crop ? "Update" : "Create"]));
 
     form.addEventListener("submit", async (e: SubmitEvent): Promise<void> => {
         e.preventDefault();

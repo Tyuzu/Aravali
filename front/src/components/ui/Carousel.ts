@@ -1,6 +1,7 @@
 import "../../../css/ui/Carousel.css";
 import Imagex from "../base/Imagex.js";
 import { playSVG } from "../svgs/featherSVGs";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 export interface CarouselItem {
   src: string;
@@ -9,9 +10,7 @@ export interface CarouselItem {
 
 // Helper: convert SVG string -> DOM element
 function createSVG(svgString: string): Node {
-  const template = document.createElement("template");
-  template.innerHTML = svgString.trim();
-  return template.content.firstChild || document.createTextNode("");
+  return sanitizeSvgMarkup(svgString.trim()) || document.createTextNode("");
 }
 
 const Carousel = (imagesArray: CarouselItem[] = []): HTMLDivElement => {

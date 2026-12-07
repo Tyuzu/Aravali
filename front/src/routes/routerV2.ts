@@ -67,17 +67,12 @@ interface CachedRender {
   render: (auth: boolean, params: RouteParams, container: HTMLElement, context: RouteContext) => Promise<void> | void;
   lastUsed: number;
 }
-interface CachedModule {
-  module: Record<string, unknown>;
-  lastUsed: number;
-}
 
 const CACHE_LIMIT = 24;
 const MIDDLEWARE_TIMEOUT_MS = 5000;
 const routeCache = getState("routeCache") instanceof Map
   ? getState("routeCache") as Map<string, CachedRender>
   : new Map<string, CachedRender>();
-const moduleCache = new Map<string, CachedModule>();
 const routeMetaCache = new Map<string, Record<string, unknown>>();
 let previousRoute: Route | null = null;
 let activeRenderGeneration = 0;
@@ -141,10 +136,18 @@ function parseQuery(search: string): ParsedQuery {
   return query;
 }
 
+function trimOldestCache<T>(cache: Map<string, T>, getLastUsed: (value: T) => number): void {
+  if (cache.size <= CACHE_LIMIT) return;
+  const oldest = [...cache.entries()].sort((a, b) => getLastUsed(a[1]) - getLastUsed(b[1]))[0];
+  if (oldest) cache.delete(oldest[0]);
+}
+
 function trimRouteCache(): void {
-  if (routeCache.size <= CACHE_LIMIT) return;
-  const oldest = [...routeCache.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed)[0];
-  if (oldest) routeCache.delete(oldest[0]);
+  trimOldestCache(routeCache, (value) => value.lastUsed);
+}
+
+function trimRouteMetaCache(): void {
+  trimOldestCache(routeMetaCache, () => 0);
 }
 
 function invokeRender(
@@ -173,6 +176,7 @@ function getCachedRouteMeta(route: Route): Record<string, unknown> {
   if (cached) return cached;
   const meta = route.meta ? { ...route.meta } : {};
   routeMetaCache.set(route.path, meta);
+  trimRouteMetaCache();
   return meta;
 }
 
@@ -270,15 +274,7 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
       cached.lastUsed = Date.now();
       await cached.render(auth, matched.params, staging, context);
     } else {
-      let cachedModule = moduleCache.get(matched.route.path);
-      let module: Record<string, unknown>;
-      if (cachedModule) {
-        cachedModule.lastUsed = Date.now();
-        module = cachedModule.module;
-      } else {
-        module = await matched.route.component();
-        moduleCache.set(matched.route.path, { module, lastUsed: Date.now() });
-      }
+      const module = await matched.route.component();
       const exportName = matched.route.functionName || "default";
       const candidateRenderFn: unknown = module[exportName] || module.default;
       if (typeof candidateRenderFn !== "function") {

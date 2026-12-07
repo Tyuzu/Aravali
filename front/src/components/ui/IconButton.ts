@@ -1,4 +1,5 @@
 import { createElement } from "../createElement.js";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 export default function createIconButton(
   svg: string,
@@ -6,7 +7,8 @@ export default function createIconButton(
   onClick?: (e: MouseEvent) => void
 ): HTMLDivElement {
   const icon = createElement("span", { class: "icon" }, []);
-  icon.innerHTML = svg;
+  const sanitizedSvg = sanitizeSvgMarkup(svg);
+  if (sanitizedSvg) icon.replaceChildren(sanitizedSvg);
 
   const anchor = createElement("div", { class: "iconic-button" }, [icon]) as HTMLDivElement;
   if (href) {

@@ -179,7 +179,8 @@ export function createCommonCropForm({
     function populateCrops(category: string): void {
         if (!cropSelect) return;
         
-        cropSelect.innerHTML = '<option value="">Select Crop</option>';
+        cropSelect.replaceChildren();
+        cropSelect.appendChild(createElement("option", { value: "" }, ["Select Crop"]));
         const crops = cropCategoryMap[category as CropCategoryKey] as readonly string[] | undefined;
         if (!crops) {
             cropSelect.disabled = true;

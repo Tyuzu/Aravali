@@ -8,12 +8,6 @@
    - Remove obsolete .eslintrc.json; flat config is already active.
    - Make CI treat lint/type/build as required checks.
 
-2. **Fix project automation**
-   - Add test scripts for the existing Node test files.
-   - Add frontend CI: install, typecheck, lint, test, build.
-   - The current CI only validates the Go backend.
-   - Remove the stale `src/routes/index.ts.tmp`.
-
 
 ### Medium priority
 
@@ -26,12 +20,6 @@
 5. **Reduce DOM injection risks**
    - 137+ `innerHTML` usages exist.
    - Replace dynamic template injection with `createElement` where user/API data is rendered.
-   - Add sanitization for remaining SVG and rich-content rendering.
-
-6. **Memory and cache limits**
-   - `moduleCache` in routerV2.ts has no eviction limit.
-   - Bound module caching or rely on browser chunk caching.
-   - Consolidate route-level and layout-level caching.
 
 ### Security and dependencies
 

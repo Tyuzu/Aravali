@@ -6,6 +6,7 @@ import { navigate } from "../../routes/navigate.js";
 import { logout } from "../../services/auth/authService.js";
 import { profileSVG, shopBagSVG, cardSVG, settingsSVG, logoutSVG } from "../svgs/featherSVGs";
 import { createDropdownMenu, DropdownMenuItem } from "../ui/Dropdown.js";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 export interface UserState {
   id?: string;
@@ -83,7 +84,8 @@ export function createProfileSection(): HTMLDivElement {
 
   // add logout button to menu
   const logoutBtn = createElement("button", { class: "profile-menu-item logout" }, []);
-  logoutBtn.innerHTML = logoutSVG;
+  const logoutIcon = sanitizeSvgMarkup(logoutSVG);
+  if (logoutIcon) logoutBtn.replaceChildren(logoutIcon);
   logoutBtn.append(createElement("span", {}, ["Logout"]));
   logoutBtn.addEventListener("click", () => {
     if (menu) menu.classList.remove("open");
