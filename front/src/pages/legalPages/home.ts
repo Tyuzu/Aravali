@@ -41,7 +41,10 @@ export async function Faq(concon: RouteContainer): Promise<void> {
     createElement("div", {}, [
       createElement("h1", {}, "FAQ"),
       section("How do I use this service?", "Create an account and follow the onboarding steps."),
-      section("Can I cancel anytime?", "Yes, you can cancel at any time from your account settings."),
+      section(
+        "Can I cancel anytime?",
+        "Yes, you can cancel at any time from your account settings."
+      ),
       section("Do you offer support?", "Support is available via email."),
     ])
   );
@@ -55,10 +58,7 @@ export async function Terms(concon: RouteContainer): Promise<void> {
         "Usage",
         "By using this service, you agree to comply with applicable laws and our policies."
       ),
-      section(
-        "Limitations",
-        "We are not liable for damages resulting from misuse of the service."
-      ),
+      section("Limitations", "We are not liable for damages resulting from misuse of the service."),
     ])
   );
 }
@@ -87,10 +87,7 @@ export async function Refund(concon: RouteContainer): Promise<void> {
         "Eligibility",
         "Refunds are available within 14 days of purchase under valid conditions."
       ),
-      section(
-        "Process",
-        "Contact support with your order details to request a refund."
-      ),
+      section("Process", "Contact support with your order details to request a refund."),
     ])
   );
 }
@@ -99,14 +96,8 @@ export async function Shipping(concon: RouteContainer): Promise<void> {
   concon.append(
     createElement("div", {}, [
       createElement("h1", {}, "Shipping Policy"),
-      section(
-        "Delivery Time",
-        "Orders are processed within 2–5 business days."
-      ),
-      section(
-        "Tracking",
-        "Tracking details will be provided once shipped."
-      ),
+      section("Delivery Time", "Orders are processed within 2–5 business days."),
+      section("Tracking", "Tracking details will be provided once shipped."),
     ])
   );
 }
@@ -115,14 +106,8 @@ export async function Returns(concon: RouteContainer): Promise<void> {
   concon.append(
     createElement("div", {}, [
       createElement("h1", {}, "Returns"),
-      section(
-        "Return Window",
-        "Items can be returned within 30 days of delivery."
-      ),
-      section(
-        "Condition",
-        "Returned items must be unused and in original packaging."
-      ),
+      section("Return Window", "Items can be returned within 30 days of delivery."),
+      section("Condition", "Returned items must be unused and in original packaging."),
     ])
   );
 }
@@ -131,14 +116,8 @@ export async function Disclaimer(concon: RouteContainer): Promise<void> {
   concon.append(
     createElement("div", {}, [
       createElement("h1", {}, "Disclaimer"),
-      section(
-        "General",
-        "All information is provided without warranties of any kind."
-      ),
-      section(
-        "Liability",
-        "We are not responsible for any losses arising from use of this site."
-      ),
+      section("General", "All information is provided without warranties of any kind."),
+      section("Liability", "We are not responsible for any losses arising from use of this site."),
     ])
   );
 }
@@ -147,10 +126,7 @@ export async function Blog(concon: RouteContainer): Promise<void> {
   concon.append(
     createElement("div", {}, [
       createElement("h1", {}, "Blog"),
-      section(
-        "Latest Updates",
-        "Insights, updates, and technical articles will appear here."
-      ),
+      section("Latest Updates", "Insights, updates, and technical articles will appear here."),
     ])
   );
 }

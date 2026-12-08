@@ -68,7 +68,7 @@ export async function displayAdminDash(container, isLoggedIn) {
       { label: "Pending", value: pending },
       { label: "Approved", value: approved },
       { label: "Rejected", value: rejected },
-      { label: "Total", value: requests.length }
+      { label: "Total", value: requests.length },
     ];
 
     cards.forEach((card) => {

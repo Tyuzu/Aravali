@@ -5,9 +5,8 @@ export async function Merch(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).merchid)) || "";
+  const resolved =
+    typeof params === "string" ? params : (params && (params.id || (params as any).merchid)) || "";
   contentContainer.replaceChildren();
   displayMerch(contentContainer, String(resolved), isLoggedIn, "", "");
 }

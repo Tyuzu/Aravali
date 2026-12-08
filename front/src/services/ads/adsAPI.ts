@@ -34,7 +34,7 @@ export async function fetchAdPayload(params: AdQueryParams): Promise<RawAdPayloa
 
   const res = await fetch(url, {
     method: "GET",
-    headers: { Accept: "application/json" }
+    headers: { Accept: "application/json" },
   });
 
   if (!res.ok) {
@@ -61,12 +61,16 @@ function beaconOrFetch(path: string): void {
 }
 
 export function trackImpression(adId: string): void {
-  if (!adId) {return;}
+  if (!adId) {
+    return;
+  }
   beaconOrFetch(`/sda/track-impression?id=${encodeURIComponent(adId)}`);
 }
 
 export function trackClick(adId: string): void {
-  if (!adId) {return;}
+  if (!adId) {
+    return;
+  }
   beaconOrFetch(`/sda/track-click?id=${encodeURIComponent(adId)}`);
 }
 

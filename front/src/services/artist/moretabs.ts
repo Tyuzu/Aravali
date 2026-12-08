@@ -8,28 +8,28 @@ import { persistTabs } from "../../utils/persistTabs.js";
 // ---------------------------------
 
 interface TabItem {
-    title: string;
-    id: string;
-    render: (container: HTMLElement) => void | Promise<void>;
+  title: string;
+  id: string;
+  render: (container: HTMLElement) => void | Promise<void>;
 }
 
 export async function renderPostsTab(
-    container: HTMLElement,
-    artistID: string | number,
-    isLoggedIn: boolean
+  container: HTMLElement,
+  artistID: string | number,
+  isLoggedIn: boolean
 ): Promise<void> {
-    const tabs: TabItem[] = [
-        { 
-            title: "Fanmade", 
-            id: "artist-fanmade", 
-            render: (c: HTMLElement) => displayFanMedia(c, "artist", artistID, isLoggedIn) 
-        },
-        { 
-            title: "Artist", 
-            id: "artist-posts", 
-            render: (c: HTMLElement) => displayMedia(c, "artist", artistID, isLoggedIn) 
-        },
-    ];
- 
-    persistTabs(container, tabs, `media-tabs:${artistID}`);
+  const tabs: TabItem[] = [
+    {
+      title: "Fanmade",
+      id: "artist-fanmade",
+      render: (c: HTMLElement) => displayFanMedia(c, "artist", artistID, isLoggedIn),
+    },
+    {
+      title: "Artist",
+      id: "artist-posts",
+      render: (c: HTMLElement) => displayMedia(c, "artist", artistID, isLoggedIn),
+    },
+  ];
+
+  persistTabs(container, tabs, `media-tabs:${artistID}`);
 }

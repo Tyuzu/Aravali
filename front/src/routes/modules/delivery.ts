@@ -5,25 +5,25 @@ export const deliveryRoutes: AppRoute[] = [
     path: "/deliveries",
     component: () => import("../../pages/delivery/deliveries.js"),
     functionName: "Deliveries",
-    meta: { requiresAuth: true, title: "Deliveries" }
+    meta: { requiresAuth: true, title: "Deliveries" },
   },
   {
     path: "/delivery/create",
     component: () => import("../../pages/delivery/createDelivery.js"),
     functionName: "Createdelivery",
-    meta: { requiresAuth: true, title: "Create Delivery" }
+    meta: { requiresAuth: true, title: "Create Delivery" },
   },
   {
     path: "/delivery/track/:id",
     component: () => import("../../pages/delivery/trackDelivery.js"),
     functionName: "TrackDelivery",
-    meta: { requiresAuth: true, title: "Track Delivery" }
+    meta: { requiresAuth: true, title: "Track Delivery" },
   },
   {
     path: "/delivery/:id",
     component: () => import("../../pages/delivery/displayDelivery.js"),
     functionName: "Delivery",
-    meta: { requiresAuth: true, title: "Delivery" }
+    meta: { requiresAuth: true, title: "Delivery" },
   },
   {
     path: "/dash/driver",
@@ -33,7 +33,7 @@ export const deliveryRoutes: AppRoute[] = [
       requiresAuth: true,
       roles: ["driver", "admin"],
       roleMatchMode: "ANY",
-      title: "Driver Dashboard"
-    }
-  }
+      title: "Driver Dashboard",
+    },
+  },
 ];

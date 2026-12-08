@@ -42,7 +42,9 @@ export interface RenderAnalyticsPageParams {
  * Format system keys (e.g. "page_views" or "bounceRate") into human-friendly titles ("Page Views", "Bounce Rate")
  */
 function beautifyKey(key: string): string {
-  if (!key) {return "";}
+  if (!key) {
+    return "";
+  }
   return key
     .replace(/_/g, " ")
     .replace(/([A-Z])/g, " $1")
@@ -54,7 +56,9 @@ function beautifyKey(key: string): string {
 
 function formatMetricValue(value: number | string): string {
   if (typeof value === "number") {
-    if (Number.isInteger(value)) {return String(value);}
+    if (Number.isInteger(value)) {
+      return String(value);
+    }
     return value.toFixed(1);
   }
 
@@ -79,10 +83,12 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
   const maxTrendVal = Math.max(...numericTrend, 1);
 
   const headerChildren: (HTMLElement | null)[] = [
-    createElement("span", { class: "analytics-kicker" }, [data.type ? data.type.toUpperCase() : "ENTITY"]),
+    createElement("span", { class: "analytics-kicker" }, [
+      data.type ? data.type.toUpperCase() : "ENTITY",
+    ]),
     createElement("h2", {}, [`Analytics for ${data.name || "Unknown"}`]),
     createElement("p", {}, [`Entity Type: ${data.type || "N/A"}`]),
-    lastUpdated ? createElement("small", {}, ["Last Updated: ", String(lastUpdated)]) : null
+    lastUpdated ? createElement("small", {}, ["Last Updated: ", String(lastUpdated)]) : null,
   ];
 
   const header = createElement(
@@ -97,7 +103,7 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
     metricEntries.map(([key, value]) =>
       createElement("div", { class: "analytics-card" }, [
         createElement("span", { class: "analytics-card-label" }, [beautifyKey(key)]),
-        createElement("strong", { class: "analytics-card-value" }, [formatMetricValue(value)])
+        createElement("strong", { class: "analytics-card-value" }, [formatMetricValue(value)]),
       ])
     )
   );
@@ -112,16 +118,18 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
         createElement("span", {
           class: "analytics-trend-bar",
           style: { height: `${Math.max(12, heightPct)}%` },
-          title: `Value: ${val}`
+          title: `Value: ${val}`,
         }),
-        createElement("small", { class: "analytics-trend-label" }, [getTrendLabels()[index] || `D${index + 1}`])
+        createElement("small", { class: "analytics-trend-label" }, [
+          getTrendLabels()[index] || `D${index + 1}`,
+        ]),
       ]);
     })
   );
 
   const trendSection = createElement("div", { class: "analytics-panel analytics-trend-panel" }, [
     createElement("h3", {}, ["7-Day Trend"]),
-    trendBars
+    trendBars,
   ]);
 
   const engagementSection = Object.keys(engagement).length
@@ -133,10 +141,10 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
           Object.entries(engagement).map(([k, v]) =>
             createElement("div", { class: "analytics-stat" }, [
               createElement("span", { class: "analytics-stat-label" }, [beautifyKey(k)]),
-              createElement("strong", { class: "analytics-stat-value" }, [String(v)])
+              createElement("strong", { class: "analytics-stat-value" }, [String(v)]),
             ])
           )
-        )
+        ),
       ])
     : null;
 
@@ -149,10 +157,10 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
           Object.entries(insights).map(([k, v]) =>
             createElement("div", { class: "analytics-insight-item" }, [
               createElement("span", { class: "analytics-insight-kicker" }, [beautifyKey(k)]),
-              createElement("p", {}, [String(v)])
+              createElement("p", {}, [String(v)]),
             ])
           )
-        )
+        ),
       ])
     : null;
 
@@ -163,9 +171,11 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
           "div",
           { class: "analytics-location-list" },
           topLocations.map((loc, index) =>
-            createElement("div", { class: "analytics-location-chip" }, [`${index + 1}. ${String(loc)}`])
+            createElement("div", { class: "analytics-location-chip" }, [
+              `${index + 1}. ${String(loc)}`,
+            ])
           )
-        )
+        ),
       ])
     : null;
 
@@ -175,7 +185,7 @@ function renderAnalytics(data: AnalyticsData): HTMLElement {
     trendSection,
     engagementSection,
     insightsSection,
-    topLocationsSection
+    topLocationsSection,
   ];
 
   return createElement(
@@ -191,15 +201,21 @@ export async function renderAnalyticsPage({
   container,
   isLoggedIn,
   entityType = "events",
-  entityId = null
+  entityId = null,
 }: RenderAnalyticsPageParams): Promise<void> {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   // Clear previous DOM state safely
   container.replaceChildren();
 
   if (!isLoggedIn) {
-    Notify("Please log in to view analytics.", { type: "warning", duration: 3000, dismissible: true });
+    Notify("Please log in to view analytics.", {
+      type: "warning",
+      duration: 3000,
+      dismissible: true,
+    });
     return;
   }
 

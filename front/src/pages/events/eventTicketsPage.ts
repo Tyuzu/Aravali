@@ -1,4 +1,3 @@
-
 import { renderTicksPage } from "../../services/tickets/ticketsOnlyPage.js";
 
 export async function EventTickets(
@@ -6,8 +5,7 @@ export async function EventTickets(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).eventid)) || "";
+  const resolved =
+    typeof params === "string" ? params : (params && (params.id || (params as any).eventid)) || "";
   renderTicksPage(isLoggedIn, String(resolved), contentContainer);
 }

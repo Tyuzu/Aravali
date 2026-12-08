@@ -7,7 +7,7 @@ import {
   getRouteIdentity,
   matchRoutePattern,
   normalizeRoutePath,
-  parseRouteQuery
+  parseRouteQuery,
 } from "./routeCore.js";
 
 test("normalizes hash and history route paths", () => {
@@ -30,7 +30,7 @@ test("compiles route patterns with specificity scores", () => {
 test("parses repeated query keys without losing values", () => {
   assert.deepEqual(parseRouteQuery("?sort=price&tag=farm&tag=organic"), {
     sort: "price",
-    tag: "organic"
+    tag: "organic",
   });
 });
 

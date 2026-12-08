@@ -10,7 +10,7 @@ import {
   featureFlagGuard,
   unsavedChangesGuard,
   titleGuard,
-  analyticsGuard
+  analyticsGuard,
 } from "../middleware/middleware.js";
 
 /* =========================================================
@@ -84,20 +84,20 @@ const coreRoutes: Route[] = [
     path: "/",
     component: () => import("../pages/domainHome.js"),
     functionName: "DomainHome",
-    meta: { title: "Home" }
+    meta: { title: "Home" },
   },
   {
     path: "/home",
     component: () => import("../pages/domainHome.js"),
     functionName: "DomainHome",
-    meta: { title: "Home" }
+    meta: { title: "Home" },
   },
   {
     path: "/map",
     component: () => import("../pages/gtamap/mapgta.js"),
     functionName: "MapGTA",
-    meta: { title: "Map" }
-  }
+    meta: { title: "Map" },
+  },
 ];
 
 /* =========================================================
@@ -110,7 +110,7 @@ const coreModuleRoutes: Route[] = [
   ...deliveryRoutes,
   ...legalRoutes,
   ...docsRoutes,
-  ...errorRoutes
+  ...errorRoutes,
 ];
 
 /* =========================================================
@@ -158,25 +158,17 @@ function routeSpecificity(route: Route): number {
 function buildRoutes(): Route[] {
   const allowedFeatures: string[] = getCurrentAllowedFeatures();
 
-  const aggregatedRoutes: Route[] = [
-    ...coreRoutes,
-    ...coreModuleRoutes
-  ];
+  const aggregatedRoutes: Route[] = [...coreRoutes, ...coreModuleRoutes];
 
   Object.entries(featureModules).forEach(([featureKey, routesList]) => {
-    const enabled =
-      allowedFeatures.includes("ALL") ||
-      allowedFeatures.includes(featureKey);
+    const enabled = allowedFeatures.includes("ALL") || allowedFeatures.includes(featureKey);
 
     if (enabled && Array.isArray(routesList)) {
       aggregatedRoutes.push(...routesList);
     }
   });
 
-  if (
-    allowedFeatures.includes("ALL") ||
-    allowedFeatures.includes("admin")
-  ) {
+  if (allowedFeatures.includes("ALL") || allowedFeatures.includes("admin")) {
     aggregatedRoutes.push({
       path: "/admin/*path",
       component: () => import("../pages/admin/dashboard.js"),
@@ -184,8 +176,8 @@ function buildRoutes(): Route[] {
       meta: {
         requiresAuth: true,
         roles: ["admin"],
-        title: "Admin Portal"
-      }
+        title: "Admin Portal",
+      },
     });
   }
 
@@ -196,18 +188,13 @@ function buildRoutes(): Route[] {
    */
   const withMiddleware: Route[] = aggregatedRoutes.map((route) => ({
     ...route,
-    middleware: [
-      metaGuard,
-      ...(route.middleware || [])
-    ]
+    middleware: [metaGuard, ...(route.middleware || [])],
   }));
 
   /*
    * Sort by route specificity (more specific patterns match first).
    */
-  return withMiddleware.sort(
-    (a, b) => routeSpecificity(b) - routeSpecificity(a)
-  );
+  return withMiddleware.sort((a, b) => routeSpecificity(b) - routeSpecificity(a));
 }
 
 export const routes: Route[] = buildRoutes();
@@ -223,5 +210,5 @@ export {
   featureFlagGuard,
   unsavedChangesGuard,
   titleGuard,
-  analyticsGuard
+  analyticsGuard,
 };

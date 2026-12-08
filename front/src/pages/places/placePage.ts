@@ -7,9 +7,8 @@ export async function Place(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).placeid)) || "";
+  const resolved =
+    typeof params === "string" ? params : (params && (params.id || (params as any).placeid)) || "";
   contentContainer.replaceChildren();
   const content = document.createElement("div");
   content.className = "placepage";

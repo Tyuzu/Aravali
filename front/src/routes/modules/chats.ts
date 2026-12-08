@@ -7,28 +7,22 @@ export const chatsRoutes: AppRoute[] = [
 
   {
     path: "/merechats",
-    component: () =>
-      import(
-        "../../pages/merechats/merechats.js"
-      ),
+    component: () => import("../../pages/merechats/merechats.js"),
     functionName: "MeChats",
     meta: {
       requiresAuth: true,
-      title: "My Chats"
-    }
+      title: "My Chats",
+    },
   },
 
   {
     path: "/newchats",
-    component: () =>
-      import(
-        "../../pages/newchats/newchats.js"
-      ),
+    component: () => import("../../pages/newchats/newchats.js"),
     functionName: "NewChats",
     meta: {
       requiresAuth: true,
-      title: "New Chats"
-    }
+      title: "New Chats",
+    },
   },
 
   // {
@@ -50,28 +44,22 @@ export const chatsRoutes: AppRoute[] = [
 
   {
     path: "/merechats/:id",
-    component: () =>
-      import(
-        "../../pages/merechats/merePage.js"
-      ),
+    component: () => import("../../pages/merechats/merePage.js"),
     functionName: "OneChatPage",
     meta: {
       requiresAuth: true,
-      title: "Chat"
-    }
+      title: "Chat",
+    },
   },
 
   {
     path: "/newchat/:id",
-    component: () =>
-      import(
-        "../../pages/newchats/newChatPage.js"
-      ),
+    component: () => import("../../pages/newchats/newChatPage.js"),
     functionName: "NewChatPage",
     meta: {
       requiresAuth: true,
-      title: "Chat"
-    }
+      title: "Chat",
+    },
   },
 
   // {

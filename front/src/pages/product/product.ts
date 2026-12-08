@@ -17,13 +17,14 @@ export async function Product(
     // Called as (isLoggedIn, type, id, container)
     productType = productTypeOrParams;
     productId = typeof productIdOrContainer === "string" ? productIdOrContainer : "";
-    contentContainer = maybeContainer ?? (productIdOrContainer instanceof HTMLElement ? productIdOrContainer : null);
+    contentContainer =
+      maybeContainer ?? (productIdOrContainer instanceof HTMLElement ? productIdOrContainer : null);
   } else if (productTypeOrParams && typeof productTypeOrParams === "object") {
     // Called as (isLoggedIn, params, container)
     const params = productTypeOrParams as Record<string, any>;
     productType = params.type || params.t || "product";
     productId = params.id || params.productid || "";
-    contentContainer = (productIdOrContainer instanceof HTMLElement) ? productIdOrContainer : null;
+    contentContainer = productIdOrContainer instanceof HTMLElement ? productIdOrContainer : null;
   }
 
   if (!contentContainer) {

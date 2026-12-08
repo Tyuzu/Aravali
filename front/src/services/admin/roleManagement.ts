@@ -8,7 +8,9 @@ export interface RoleRequestPayload {
 
 export type { RoleApplication };
 
-export async function submitRoleRequest(payload: RoleRequestPayload): Promise<{ message: string; id: string; status: string }> {
+export async function submitRoleRequest(
+  payload: RoleRequestPayload
+): Promise<{ message: string; id: string; status: string }> {
   return await apiFetch("/admin/role/request", "POST", payload);
 }
 

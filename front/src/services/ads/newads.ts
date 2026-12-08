@@ -134,7 +134,7 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
     title: rawData.title || rawData.Title || "",
     description: rawData.description || rawData.Description || "",
     badge: rawData.badge || rawData.Badge || t("common.sponsored", {}, "Sponsored"),
-    cta: rawData.cta || rawData.CTA || t("common.learnMore", {}, "Learn More")
+    cta: rawData.cta || rawData.CTA || t("common.learnMore", {}, "Learn More"),
   };
 
   if (!adData.link || !adData.image) {
@@ -148,7 +148,7 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
     src: adData.image,
     alt: adData.title || "Advertisement",
     class: "ad-card-img",
-    loading: "lazy"
+    loading: "lazy",
   }) as HTMLImageElement;
 
   adImage.addEventListener("error", () => {
@@ -160,15 +160,17 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
   const children: HTMLElement[] = [
     createElement("div", { class: "ad-card-media" }, [
       adImage,
-      createElement("span", { class: "ad-badge" }, [adData.badge])
+      createElement("span", { class: "ad-badge" }, [adData.badge]),
     ]),
     createElement("div", { class: "ad-card-content" }, [
       createElement("strong", { class: "ad-card-title" }, [adData.title]),
-      ...(adData.description ? [createElement("p", { class: "ad-card-desc" }, [adData.description])] : []),
+      ...(adData.description
+        ? [createElement("p", { class: "ad-card-desc" }, [adData.description])]
+        : []),
       createElement("div", { class: "ad-card-footer" }, [
-        createElement("span", { class: "ad-card-cta" }, [adData.cta])
-      ])
-    ])
+        createElement("span", { class: "ad-card-cta" }, [adData.cta]),
+      ]),
+    ]),
   ];
 
   const anchor = createElement(
@@ -177,14 +179,16 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
       href: adData.link,
       target: "_blank",
       rel: "noopener noreferrer",
-      class: "ad-card-link"
+      class: "ad-card-link",
     },
     children
   ) as HTMLAnchorElement;
 
   // Click Tracking Listener
   anchor.addEventListener("click", () => {
-    if (adData.id) {trackClick(adData.id);}
+    if (adData.id) {
+      trackClick(adData.id);
+    }
   });
 
   slotEl.appendChild(anchor);
@@ -203,7 +207,9 @@ const sharedAdObserver: IntersectionObserver | null =
             const slotEl = entry.target as HTMLElement;
             const config = adConfigs.get(slotEl);
 
-            if (!config) {return;}
+            if (!config) {
+              return;
+            }
 
             if (entry.isIntersecting) {
               if (slotEl.getAttribute("data-ad-state") === "waiting") {
@@ -234,7 +240,9 @@ async function triggerAdInitialization(slotEl: HTMLElement, config: AdConfig): P
   }
 
   if (Array.isArray(fallbackNetworks)) {
-    networksToTry.push(...fallbackNetworks.filter((fn): fn is AdFetcher => typeof fn === "function"));
+    networksToTry.push(
+      ...fallbackNetworks.filter((fn): fn is AdFetcher => typeof fn === "function")
+    );
   }
 
   let initialized = false;
@@ -242,7 +250,9 @@ async function triggerAdInitialization(slotEl: HTMLElement, config: AdConfig): P
   for (let i = 0; i < networksToTry.length; i++) {
     const netFn = networksToTry[i];
     try {
-      if (debug) {console.warn(`[Ad System] Trying provider ${i + 1} for ${slotEl.id}`);}
+      if (debug) {
+        console.warn(`[Ad System] Trying provider ${i + 1} for ${slotEl.id}`);
+      }
       await Promise.resolve(netFn(slotEl));
 
       slotEl.setAttribute("data-ad-state", "loaded");
@@ -266,12 +276,16 @@ async function triggerAdInitialization(slotEl: HTMLElement, config: AdConfig): P
 
 function startRefreshTimer(slotEl: HTMLElement, config: AdConfig): void {
   stopRefreshTimer(slotEl);
-  if (!config.refreshInterval) {return;}
+  if (!config.refreshInterval) {
+    return;
+  }
 
   const interval = Math.max(config.refreshInterval, 10000);
 
   const timerId = setInterval(() => {
-    if (document.hidden) {return;}
+    if (document.hidden) {
+      return;
+    }
 
     if (config.debug) {
       console.warn(`[Ad System] Auto-refreshing slot: ${slotEl.id}`);
@@ -295,7 +309,9 @@ function stopRefreshTimer(slotEl: HTMLElement): void {
  * Clean up memory references, refresh timers, and observers for an ad element.
  */
 export function destroyAdSlot(slotEl: HTMLElement | null): void {
-  if (!slotEl) {return;}
+  if (!slotEl) {
+    return;
+  }
   stopRefreshTimer(slotEl);
   sharedAdObserver?.unobserve(slotEl);
   impressionObserver?.unobserve(slotEl);
@@ -305,7 +321,11 @@ export function destroyAdSlot(slotEl: HTMLElement | null): void {
 /**
  * Creates an ad slot element and registers lazy-loading observer.
  */
-export function advertEmbed(page?: string, position = "", options: AdEmbedOptions = {}): HTMLElement {
+export function advertEmbed(
+  page?: string,
+  position = "",
+  options: AdEmbedOptions = {}
+): HTMLElement {
   adCounter++;
 
   const resolvedPage = resolvePageContext(page);
@@ -319,7 +339,7 @@ export function advertEmbed(page?: string, position = "", options: AdEmbedOption
     fallbackNetworks = [],
     refreshInterval = 0,
     height = "auto",
-    debug = false
+    debug = false,
   } = options;
 
   const slotId = `ad-slot-${resolvedPage}-${position || "default"}-${adCounter}`;
@@ -327,9 +347,9 @@ export function advertEmbed(page?: string, position = "", options: AdEmbedOption
     horizontal: 180,
     vertical: 240,
     banner: 96,
-    compact: 90
+    compact: 90,
   };
-  const resolvedHeight = height === "auto" ? layoutDefaultHeights[layout] ?? 180 : height;
+  const resolvedHeight = height === "auto" ? (layoutDefaultHeights[layout] ?? 180) : height;
   const styleMinH = typeof resolvedHeight === "number" ? `${resolvedHeight}px` : resolvedHeight;
 
   const slotEl = createElement(
@@ -342,17 +362,17 @@ export function advertEmbed(page?: string, position = "", options: AdEmbedOption
       "data-category": category,
       "data-ad-layout": layout,
       "data-ad-state": "waiting",
-      style: { minHeight: styleMinH, contain: "layout paint" }
+      style: { minHeight: styleMinH, contain: "layout paint" },
     },
     [
       createElement("div", { class: "ad-skeleton" }, [
         createElement("div", { class: "ad-skeleton-img" }),
         createElement("div", { class: "ad-skeleton-lines" }, [
           createElement("div", { class: "ad-skeleton-line short" }),
-          createElement("div", { class: "ad-skeleton-line medium" })
-        ])
+          createElement("div", { class: "ad-skeleton-line medium" }),
+        ]),
       ]),
-      createElement("span", { class: "ad-fallback-text" }, [fallbackText])
+      createElement("span", { class: "ad-fallback-text" }, [fallbackText]),
     ]
   );
 
@@ -383,7 +403,7 @@ export function adspace(position = "", page?: string, options: AdEmbedOptions = 
     "section",
     {
       class: `advert advert-${sanitizePos}`.trim(),
-      "aria-label": t("common.advertisement", {}, "Advertisement")
+      "aria-label": t("common.advertisement", {}, "Advertisement"),
     },
     [advertEmbed(resolvedPage, position, options)]
   );

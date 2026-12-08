@@ -1,7 +1,5 @@
 import { AppRoute } from "./routeTypes.js";
 
-
-
 export const baitoRoutes: AppRoute[] = [
   /* =======================================================
      BAITO
@@ -9,99 +7,78 @@ export const baitoRoutes: AppRoute[] = [
 
   {
     path: "/baitos",
-    component: () =>
-      import(
-        "../../pages/baitos/baitos.js"
-      ),
+    component: () => import("../../pages/baitos/baitos.js"),
     functionName: "Baitos",
     meta: {
-      title: "Baitos"
-    }
+      title: "Baitos",
+    },
   },
 
   {
     path: "/baitos/dash",
-    component: () =>
-      import(
-        "../../pages/baitos/baitoDash.js"
-      ),
+    component: () => import("../../pages/baitos/baitoDash.js"),
     functionName: "BaitoDash",
     meta: {
       requiresAuth: true,
       roles: ["worker", "admin"],
       roleMatchMode: "ANY",
-      title: "Baito Dashboard"
-    }
+      title: "Baito Dashboard",
+    },
   },
 
   {
     path: "/baitos/dash/employer",
-    component: () =>
-      import(
-        "../../pages/baitos/baitoDash.js"
-      ),
+    component: () => import("../../pages/baitos/baitoDash.js"),
     functionName: "BaitoEmployerDash",
     meta: {
       requiresAuth: true,
       roles: ["worker", "admin"],
       roleMatchMode: "ANY",
-      title: "Employer Baito Dashboard"
-    }
+      title: "Employer Baito Dashboard",
+    },
   },
 
   {
     path: "/baitos/dash/applicant",
-    component: () =>
-      import(
-        "../../pages/baitos/baitoDash.js"
-      ),
+    component: () => import("../../pages/baitos/baitoDash.js"),
     functionName: "BaitoApplicantDash",
     meta: {
       requiresAuth: true,
       roles: ["worker", "admin"],
       roleMatchMode: "ANY",
-      title: "Applicant Baito Dashboard"
-    }
+      title: "Applicant Baito Dashboard",
+    },
   },
 
   {
     path: "/hire",
-    component: () =>
-      import(
-        "../../pages/baitos/hireWorkers.js"
-      ),
+    component: () => import("../../pages/baitos/hireWorkers.js"),
     functionName: "HireWorkers",
     meta: {
-      title: "Hire Workers"
-    }
+      title: "Hire Workers",
+    },
   },
 
   {
     path: "/baitos/create-profile",
-    component: () =>
-      import(
-        "../../pages/baitos/createProfile.js"
-      ),
+    component: () => import("../../pages/baitos/createProfile.js"),
     functionName: "CreateBaitoProfile",
     meta: {
       requiresAuth: true,
-      roles: ["user","worker", "admin"],
+      roles: ["user", "worker", "admin"],
       roleMatchMode: "ANY",
-      title: "Create Baito Profile"
-    }
+      title: "Create Baito Profile",
+    },
   },
 
   {
     path: "/create-baito",
-    component: () =>
-      import(
-        "../../pages/baitos/createNewBaito.js"
-      ),
+    component: () => import("../../pages/baitos/createNewBaito.js"),
     functionName: "CreateBaito",
     meta: {
       requiresAuth: true,
-      title: "Create Baito"
-    }
+      title: "Create Baito",
+    },
   },
 
   /* =======================================================
@@ -110,14 +87,11 @@ export const baitoRoutes: AppRoute[] = [
 
   {
     path: "/booking",
-    component: () =>
-      import(
-        "../../pages/booking/booking.js"
-      ),
+    component: () => import("../../pages/booking/booking.js"),
     functionName: "Booking",
     meta: {
-      title: "Booking"
-    }
+      title: "Booking",
+    },
   },
 
   /* =======================================================
@@ -126,26 +100,20 @@ export const baitoRoutes: AppRoute[] = [
 
   {
     path: "/baito/:id",
-    component: () =>
-      import(
-        "../../pages/baitos/displayBaito.js"
-      ),
+    component: () => import("../../pages/baitos/displayBaito.js"),
     functionName: "Baito",
     meta: {
-      title: "Baito"
-    }
+      title: "Baito",
+    },
   },
 
   {
     path: "/hire/worker/:id",
-    component: () =>
-      import(
-        "../../pages/baitos/displayBaitoWorker.js"
-      ),
+    component: () => import("../../pages/baitos/displayBaitoWorker.js"),
     functionName: "Worker",
     meta: {
       requiresAuth: true,
-      title: "Worker"
-    }
-  }
+      title: "Worker",
+    },
+  },
 ];

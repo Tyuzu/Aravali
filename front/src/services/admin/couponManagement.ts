@@ -29,8 +29,15 @@ export async function createCoupon(payload: CouponPayload): Promise<Coupon> {
   return await apiFetch<Coupon>("/admin/coupons", "POST", payload);
 }
 
-export async function updateCoupon(id: string, payload: Partial<CouponPayload>): Promise<{ message: string }> {
-  return await apiFetch<{ message: string }>(`/admin/coupons/${encodeURIComponent(id)}`, "PUT", payload);
+export async function updateCoupon(
+  id: string,
+  payload: Partial<CouponPayload>
+): Promise<{ message: string }> {
+  return await apiFetch<{ message: string }>(
+    `/admin/coupons/${encodeURIComponent(id)}`,
+    "PUT",
+    payload
+  );
 }
 
 export async function deleteCoupon(id: string): Promise<{ message: string }> {

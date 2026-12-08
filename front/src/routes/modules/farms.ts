@@ -7,17 +7,14 @@ export const farmsRoutes: AppRoute[] = [
 
   {
     path: "/dash",
-    component: () =>
-      import(
-        "../../pages/dash/dash.js"
-      ),
+    component: () => import("../../pages/dash/dash.js"),
     functionName: "Dash",
     meta: {
       requiresAuth: true,
       roles: ["farmer", "admin"],
       roleMatchMode: "ANY",
-      title: "Dashboard"
-    }
+      title: "Dashboard",
+    },
   },
 
   /* =======================================================
@@ -26,27 +23,21 @@ export const farmsRoutes: AppRoute[] = [
 
   {
     path: "/farms",
-    component: () =>
-      import(
-        "../../pages/farm/farms.js"
-      ),
+    component: () => import("../../pages/farm/farms.js"),
     functionName: "Farms",
     meta: {
-      title: "Farms"
-    }
+      title: "Farms",
+    },
   },
 
   {
     path: "/create-farm",
-    component: () =>
-      import(
-        "../../pages/farm/createNewFarm.js"
-      ),
+    component: () => import("../../pages/farm/createNewFarm.js"),
     functionName: "CreateFarm",
     meta: {
       requiresAuth: true,
-      title: "Create Farm"
-    }
+      title: "Create Farm",
+    },
   },
 
   /* =======================================================
@@ -55,87 +46,66 @@ export const farmsRoutes: AppRoute[] = [
 
   {
     path: "/tools",
-    component: () =>
-      import(
-        "../../pages/farm/tools.js"
-      ),
+    component: () => import("../../pages/farm/tools.js"),
     functionName: "Tools",
     meta: {
-      title: "Tools"
-    }
+      title: "Tools",
+    },
   },
 
   {
     path: "/products",
-    component: () =>
-      import(
-        "../../pages/farm/products.js"
-      ),
+    component: () => import("../../pages/farm/products.js"),
     functionName: "Products",
     meta: {
-      title: "Products"
-    }
+      title: "Products",
+    },
   },
 
   {
     path: "/crops",
-    component: () =>
-      import(
-        "../../pages/crop/crops.js"
-      ),
+    component: () => import("../../pages/crop/crops.js"),
     functionName: "Crops",
     meta: {
-      title: "Crops"
-    }
+      title: "Crops",
+    },
   },
 
   {
     path: "/bazarbhav",
-    component: () =>
-      import(
-        "../../pages/crop/bazaar.js"
-      ),
+    component: () => import("../../pages/crop/bazaar.js"),
     functionName: "BazaarBhav",
     meta: {
-      title: "Bazaar Bhav"
-    }
+      title: "Bazaar Bhav",
+    },
   },
 
   {
     path: "/grocery",
-    component: () =>
-      import(
-        "../../pages/crop/crops.js"
-      ),
+    component: () => import("../../pages/crop/crops.js"),
     functionName: "Crops",
     meta: {
-      title: "Grocery"
-    }
+      title: "Grocery",
+    },
   },
 
   {
     path: "/recipes",
-    component: () =>
-      import(
-        "../../pages/recipe/recipes.js"
-      ),
+    component: () => import("../../pages/recipe/recipes.js"),
     functionName: "Recipes",
     meta: {
-      title: "Recipes"
-    }
+      title: "Recipes",
+    },
   },
 
   {
     path: "/create-recipe",
-    component: () =>
-      import(
-        "../../pages/recipe/createNewRecipe.js"
-      ),
+    component: () => import("../../pages/recipe/createNewRecipe.js"),
     functionName: "CreateRecipe",
     meta: {
       requiresAuth: true,
-      title: "Create Recipe"
-    }
+      title: "Create Recipe",
+    },
   },
 
   /* =======================================================
@@ -144,74 +114,56 @@ export const farmsRoutes: AppRoute[] = [
 
   {
     path: "/products/:type/:id",
-    component: () =>
-      import(
-        "../../pages/product/product.js"
-      ),
+    component: () => import("../../pages/product/product.js"),
     functionName: "Product",
     meta: {
-      title: "Product"
-    }
+      title: "Product",
+    },
   },
 
   {
     path: "/crop/:id",
-    component: () =>
-      import(
-        "../../pages/crop/cropPage.js"
-      ),
+    component: () => import("../../pages/crop/cropPage.js"),
     functionName: "Crop",
     meta: {
-      title: "Crop"
-    }
+      title: "Crop",
+    },
   },
 
   {
     path: "/aboutcrop/:id",
-    component: () =>
-      import(
-        "../../pages/crop/aboutCropPage.js"
-      ),
+    component: () => import("../../pages/crop/aboutCropPage.js"),
     functionName: "AboutCrop",
     meta: {
-      title: "About Crop"
-    }
+      title: "About Crop",
+    },
   },
 
   {
     path: "/farm/:id",
-    component: () =>
-      import(
-        "../../pages/crop/displayFarm.js"
-      ),
+    component: () => import("../../pages/crop/displayFarm.js"),
     functionName: "Farm",
     meta: {
-      title: "Farm"
-    }
+      title: "Farm",
+    },
   },
 
   {
     path: "/recipe/:id",
-    component: () =>
-      import(
-        "../../pages/recipe/recipePage.js"
-      ),
+    component: () => import("../../pages/recipe/recipePage.js"),
     functionName: "Recipe",
     meta: {
-      title: "Recipe"
-    }
+      title: "Recipe",
+    },
   },
 
   {
     path: "/recipe/:id/edit",
-    component: () =>
-      import(
-        "../../pages/recipe/editRecipe.js"
-      ),
+    component: () => import("../../pages/recipe/editRecipe.js"),
     functionName: "EditRecipe",
     meta: {
       requiresAuth: true,
-      title: "Edit Recipe"
-    }
-  }
+      title: "Edit Recipe",
+    },
+  },
 ];

@@ -7,27 +7,21 @@ export const socialRoutes: AppRoute[] = [
 
   {
     path: "/posts",
-    component: () =>
-      import(
-        "../../pages/posts/posts.js"
-      ),
+    component: () => import("../../pages/posts/posts.js"),
     functionName: "Posts",
     meta: {
-      title: "Posts"
-    }
+      title: "Posts",
+    },
   },
 
   {
     path: "/create-post",
-    component: () =>
-      import(
-        "../../pages/posts/createNewPost.js"
-      ),
+    component: () => import("../../pages/posts/createNewPost.js"),
     functionName: "CreatePost",
     meta: {
       requiresAuth: true,
-      title: "Create Post"
-    }
+      title: "Create Post",
+    },
   },
 
   /* =======================================================
@@ -36,25 +30,19 @@ export const socialRoutes: AppRoute[] = [
 
   {
     path: "/post/:id",
-    component: () =>
-      import(
-        "../../pages/posts/displayPost.js"
-      ),
+    component: () => import("../../pages/posts/displayPost.js"),
     functionName: "Post",
     meta: {
-      title: "Post"
-    }
+      title: "Post",
+    },
   },
 
   {
     path: "/hashtag/:tag",
-    component: () =>
-      import(
-        "../../pages/hashtag/hashtagPage.js"
-      ),
+    component: () => import("../../pages/hashtag/hashtagPage.js"),
     functionName: "Hashtag",
     meta: {
-      title: "Hashtag"
-    }
-  }
+      title: "Hashtag",
+    },
+  },
 ];

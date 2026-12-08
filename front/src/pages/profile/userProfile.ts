@@ -4,10 +4,7 @@ import { displayProfile } from "../../services/profile/displayMyProfile.js";
 import { displayUserProfile } from "../../services/profile/otherUserProfileService.js";
 import { getState } from "../../state/state.js";
 
-export async function MyProfile(
-  isLoggedIn: boolean,
-  contentContainer: HTMLElement
-): Promise<void> {
+export async function MyProfile(isLoggedIn: boolean, contentContainer: HTMLElement): Promise<void> {
   contentContainer.replaceChildren();
   const content = document.createElement("div");
   content.className = "profilepage";

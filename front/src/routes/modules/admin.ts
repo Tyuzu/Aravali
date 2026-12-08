@@ -14,58 +14,46 @@ export const adminRoutes: AdminRoute[] = [
 
   {
     path: "/admin",
-    component: () =>
-      import(
-        "../../pages/admin/admin.js"
-      ),
+    component: () => import("../../pages/admin/admin.js"),
     functionName: "Admin",
     meta: {
       requiresAuth: true,
       roles: ["admin"],
-      title: "Admin"
-    }
+      title: "Admin",
+    },
   },
 
   {
     path: "/admin/role-requests",
-    component: () =>
-      import(
-        "../../pages/admin/roleRequests.js"
-      ),
+    component: () => import("../../pages/admin/roleRequests.js"),
     functionName: "RoleRequestsPage",
     meta: {
       requiresAuth: true,
       roles: ["admin"],
-      title: "Role Requests"
-    }
+      title: "Role Requests",
+    },
   },
 
   {
     path: "/admin/moderator-applications",
-    component: () =>
-      import(
-        "../../pages/admin/moderatorApplications.js"
-      ),
+    component: () => import("../../pages/admin/moderatorApplications.js"),
     functionName: "ModeratorApplicationsPage",
     meta: {
       requiresAuth: true,
       roles: ["admin"],
-      title: "Moderator Applications"
-    }
+      title: "Moderator Applications",
+    },
   },
 
   {
     path: "/admin/coupons",
-    component: () =>
-      import(
-        "../../pages/admin/coupons.js"
-      ),
+    component: () => import("../../pages/admin/coupons.js"),
     functionName: "CouponsPage",
     meta: {
       requiresAuth: true,
       roles: ["admin"],
-      title: "Coupons"
-    }
+      title: "Coupons",
+    },
   },
 
   /* =======================================================
@@ -74,14 +62,11 @@ export const adminRoutes: AdminRoute[] = [
 
   {
     path: "/dash",
-    component: () =>
-      import(
-        "../../pages/dash/dash.js"
-      ),
+    component: () => import("../../pages/dash/dash.js"),
     functionName: "Dash",
     meta: {
       requiresAuth: true,
-      title: "Dashboard"
-    }
-  }
+      title: "Dashboard",
+    },
+  },
 ];

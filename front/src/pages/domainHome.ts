@@ -12,10 +12,7 @@ import { Admin } from "./admin/admin.js";
  * Renders the homepage for a domain-specific deployment.
  * The ordinary all-services deployment continues to use YoHome.
  */
-export async function DomainHome(
-  isLoggedIn: boolean,
-  container: HTMLElement
-): Promise<void> {
+export async function DomainHome(isLoggedIn: boolean, container: HTMLElement): Promise<void> {
   switch (getPrimaryFeature()) {
     case "farms":
       await Farms(isLoggedIn, container);

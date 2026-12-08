@@ -14,9 +14,10 @@ export async function EditRecipe(
     return;
   }
 
-  const recipeId = typeof recipeidOrParams === "object" && recipeidOrParams !== null
-    ? recipeidOrParams.id
-    : String(recipeidOrParams);
+  const recipeId =
+    typeof recipeidOrParams === "object" && recipeidOrParams !== null
+      ? recipeidOrParams.id
+      : String(recipeidOrParams);
 
   if (!recipeId) {
     Notify("Recipe not found.", { type: "error" });

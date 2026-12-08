@@ -7,9 +7,8 @@ export async function OneChatPage(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).chatid)) || "";
+  const resolved =
+    typeof params === "string" ? params : (params && (params.id || (params as any).chatid)) || "";
   contentContainer.replaceChildren();
   displayOneChat(contentContainer, String(resolved));
 }

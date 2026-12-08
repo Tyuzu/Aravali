@@ -6,9 +6,8 @@ export async function Hashtag(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).hashtag)) || "";
+  const resolved =
+    typeof params === "string" ? params : (params && (params.id || (params as any).hashtag)) || "";
   contentContainer.replaceChildren();
   displayHashtag(contentContainer, String(resolved), isLoggedIn);
 }

@@ -7,27 +7,21 @@ export const eventsRoutes: AppRoute[] = [
 
   {
     path: "/events",
-    component: () =>
-      import(
-        "../../pages/events/events.js"
-      ),
+    component: () => import("../../pages/events/events.js"),
     functionName: "Events",
     meta: {
-      title: "Events"
-    }
+      title: "Events",
+    },
   },
 
   {
     path: "/create-event",
-    component: () =>
-      import(
-        "../../pages/events/createEvent.js"
-      ),
+    component: () => import("../../pages/events/createEvent.js"),
     functionName: "CreateEvent",
     meta: {
       requiresAuth: true,
-      title: "Create Event"
-    }
+      title: "Create Event",
+    },
   },
 
   /* =======================================================
@@ -36,27 +30,21 @@ export const eventsRoutes: AppRoute[] = [
 
   {
     path: "/artists",
-    component: () =>
-      import(
-        "../../pages/artist/artists.js"
-      ),
+    component: () => import("../../pages/artist/artists.js"),
     functionName: "Artists",
     meta: {
-      title: "Artists"
-    }
+      title: "Artists",
+    },
   },
 
   {
     path: "/create-artist",
-    component: () =>
-      import(
-        "../../pages/artist/createArtist.js"
-      ),
+    component: () => import("../../pages/artist/createArtist.js"),
     functionName: "CreateArtist",
     meta: {
       requiresAuth: true,
-      title: "Create Artist"
-    }
+      title: "Create Artist",
+    },
   },
 
   /* =======================================================
@@ -65,26 +53,20 @@ export const eventsRoutes: AppRoute[] = [
 
   {
     path: "/vendors",
-    component: () =>
-      import(
-        "../../pages/vendors/vendors.js"
-      ),
+    component: () => import("../../pages/vendors/vendors.js"),
     functionName: "Vendors",
     meta: {
-      title: "Vendors"
-    }
+      title: "Vendors",
+    },
   },
 
   {
     path: "/music",
-    component: () =>
-      import(
-        "../../pages/music/musiv.js"
-      ),
+    component: () => import("../../pages/music/musiv.js"),
     functionName: "Music",
     meta: {
-      title: "Music"
-    }
+      title: "Music",
+    },
   },
 
   /* =======================================================
@@ -93,51 +75,39 @@ export const eventsRoutes: AppRoute[] = [
 
   {
     path: "/event/:id/tickets",
-    component: () =>
-      import(
-        "../../pages/events/eventTicketsPage.js"
-      ),
+    component: () => import("../../pages/events/eventTicketsPage.js"),
     functionName: "EventTickets",
     meta: {
       requiresAuth: true,
-      title: "Event Tickets"
-    }
+      title: "Event Tickets",
+    },
   },
 
   {
     path: "/event/:id",
-    component: () =>
-      import(
-        "../../pages/events/eventPage.js"
-      ),
+    component: () => import("../../pages/events/eventPage.js"),
     functionName: "Event",
     meta: {
-      title: "Event"
-    }
+      title: "Event",
+    },
   },
 
   {
     path: "/artist/:id",
-    component: () =>
-      import(
-        "../../pages/artist/artistPage.js"
-      ),
+    component: () => import("../../pages/artist/artistPage.js"),
     functionName: "Artist",
     meta: {
-      title: "Artist"
-    }
+      title: "Artist",
+    },
   },
 
   {
     path: "/vendors/dashboard",
-    component: () =>
-      import(
-        "../../pages/vendors/vendorDashboard.js"
-      ),
+    component: () => import("../../pages/vendors/vendorDashboard.js"),
     functionName: "VendorDashboard",
     meta: {
       requiresAuth: true,
-      title: "Vendor Dashboard"
-    }
-  }
+      title: "Vendor Dashboard",
+    },
+  },
 ];

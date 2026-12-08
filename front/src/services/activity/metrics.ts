@@ -74,27 +74,28 @@ const userid: string = (() => {
 function getStorageQueue(): EnqueuedEvent[] {
   try {
     const item = localStorage.getItem(STORAGE_KEY);
-    if (!item) {return [];}
+    if (!item) {
+      return [];
+    }
 
     const parsed = JSON.parse(item);
-    if (!Array.isArray(parsed)) {return [];}
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
 
     const normalized = parsed
-      .filter((item): item is Record<string, unknown> =>
-        typeof item === "object" && item !== null
-      )
+      .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
       .map((item) => {
-        const ts = typeof item.ts === "number" && Number.isFinite(item.ts)
-          ? item.ts
-          : Date.now();
+        const ts = typeof item.ts === "number" && Number.isFinite(item.ts) ? item.ts : Date.now();
         return {
           ...item,
           id: typeof item.id === "string" && item.id.length > 0 ? item.id : generateUUID(),
           ts,
           type: typeof item.type === "string" ? item.type : "unknown",
-          data: typeof item.data === "object" && item.data !== null && !Array.isArray(item.data)
-            ? item.data as Record<string, unknown>
-            : {},
+          data:
+            typeof item.data === "object" && item.data !== null && !Array.isArray(item.data)
+              ? (item.data as Record<string, unknown>)
+              : {},
         } as EnqueuedEvent;
       });
 
@@ -130,7 +131,9 @@ let retryTimer: ReturnType<typeof setTimeout> | null = null;
 function getBatchMetadata(): BatchMetadata {
   return {
     lang: navigator.language,
-    platform: (navigator as { userAgentData?: { platform: string }; platform?: string }).platform || "unknown",
+    platform:
+      (navigator as { userAgentData?: { platform: string }; platform?: string }).platform ||
+      "unknown",
     referrer: document.referrer || "Direct",
     url: window.location.href,
     ua: navigator.userAgent,
@@ -201,11 +204,15 @@ async function flush(isUnloading = false): Promise<void> {
     }
   } catch {
     isSyncing = false;
-    if (!navigator.onLine) {return;}
+    if (!navigator.onLine) {
+      return;
+    }
 
     retryDelay = Math.min(retryDelay * RETRY_MULTIPLIER, MAX_RETRY_DELAY);
     retryTimer = setTimeout(() => {
-      if (navigator.onLine) {void flush();}
+      if (navigator.onLine) {
+        void flush();
+      }
     }, retryDelay);
   }
 }
@@ -218,7 +225,9 @@ function track(type: EventType, data: Record<string, unknown> = {}): void {
 // Bounded Deduplicated tracking
 const seenEvents = new Set<string>();
 function dedupTrack(key: string, type: EventType, data: Record<string, unknown> = {}): void {
-  if (seenEvents.has(key)) {return;}
+  if (seenEvents.has(key)) {
+    return;
+  }
 
   if (seenEvents.size >= MAX_DEDUP_SIZE) {
     const firstKey = seenEvents.values().next().value;
@@ -232,7 +241,10 @@ function dedupTrack(key: string, type: EventType, data: Record<string, unknown> 
 }
 
 // Throttle helper
-function throttle<T extends (...args: unknown[]) => void>(fn: T, delay: number): (...args: Parameters<T>) => void {
+function throttle<T extends (...args: unknown[]) => void>(
+  fn: T,
+  delay: number
+): (...args: Parameters<T>) => void {
   let last = 0;
   return (...args: Parameters<T>) => {
     const now = Date.now();
@@ -248,10 +260,14 @@ track("pageview");
 
 document.addEventListener("click", (e: MouseEvent) => {
   const target = e.target as Element | null;
-  if (!target) {return;}
+  if (!target) {
+    return;
+  }
 
   const el = target.closest<HTMLAnchorElement | HTMLButtonElement>("a, button");
-  if (!el) {return;}
+  if (!el) {
+    return;
+  }
 
   const tag = el.tagName.toLowerCase();
   const label = el.getAttribute("aria-label") || el.getAttribute("data-analytics-label") || "";
@@ -271,7 +287,9 @@ document.addEventListener(
 
 document.addEventListener("focusin", (e: FocusEvent) => {
   const el = e.target as HTMLInputElement | HTMLTextAreaElement | null;
-  if (!el || !el.tagName) {return;}
+  if (!el || !el.tagName) {
+    return;
+  }
 
   if ((el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.type !== "password") {
     track("input_focus", { name: el.name || el.id || "unnamed", type: el.type || "text" });
@@ -302,7 +320,9 @@ setInterval(() => void flush(), INTERVAL_MS);
 
 // --- Public API ---
 export const trackPageView = (): void => track("pageview");
-export const trackButtonClick = (buttonName: string): void => track("button_click", { button: buttonName });
-export const trackPurchase = (itemId: string | number, price: number): void => track("purchase", { itemId, price });
+export const trackButtonClick = (buttonName: string): void =>
+  track("button_click", { button: buttonName });
+export const trackPurchase = (itemId: string | number, price: number): void =>
+  track("purchase", { itemId, price });
 
 export { track, dedupTrack, flush };

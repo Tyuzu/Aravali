@@ -90,7 +90,9 @@ let clsScore = 0;
 let lcpMetric: number | null = null;
 
 function monitorWebVitalsAndLatency(): void {
-  if (typeof PerformanceObserver === "undefined") {return;}
+  if (typeof PerformanceObserver === "undefined") {
+    return;
+  }
 
   // Track INP / Event Timing
   try {
@@ -104,7 +106,11 @@ function monitorWebVitalsAndLatency(): void {
       }
     });
     // Record interactions over 40ms
-    eventObserver.observe({ type: "event", durationThreshold: 40, buffered: true } as PerformanceObserverInit);
+    eventObserver.observe({
+      type: "event",
+      durationThreshold: 40,
+      buffered: true,
+    } as PerformanceObserverInit);
   } catch {
     // Event timing metrics are unsupported or unavailable in this browser.
   }
@@ -140,7 +146,9 @@ function monitorWebVitalsAndLatency(): void {
 
 // --- 3. Memory Monitoring (Safe) ---
 function getMemoryStats(): MemoryStats | null {
-  const perf = (typeof performance !== "undefined" ? performance : null) as ExtendedPerformance | null;
+  const perf = (
+    typeof performance !== "undefined" ? performance : null
+  ) as ExtendedPerformance | null;
   if (perf?.memory) {
     const { usedJSHeapSize, totalJSHeapSize } = perf.memory;
     return {
@@ -198,7 +206,9 @@ function flushPerformanceMetrics(): void {
 let perfIntervalId: ReturnType<typeof setInterval> | null = null;
 
 function startPerfMonitoring(): void {
-  if (isMonitoring) {return;}
+  if (isMonitoring) {
+    return;
+  }
   isMonitoring = true;
 
   lastFrameTime = performance.now();
@@ -220,8 +230,12 @@ function startPerfMonitoring(): void {
 
 function stopPerfMonitoring(): void {
   isMonitoring = false;
-  if (animationFrameId !== null) {cancelAnimationFrame(animationFrameId);}
-  if (perfIntervalId !== null) {clearInterval(perfIntervalId);}
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+  }
+  if (perfIntervalId !== null) {
+    clearInterval(perfIntervalId);
+  }
 }
 
 export { startPerfMonitoring, stopPerfMonitoring, flushPerformanceMetrics };
