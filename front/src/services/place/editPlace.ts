@@ -44,7 +44,7 @@ async function editPlaceForm(
 
   try {
     const place = await getPlaceById(placeId);
-    content.innerHTML = "";
+    content.replaceChildren();
 
     const detectedMainCategory =
       Object.entries(categoryMap).find(([_, subs]) =>

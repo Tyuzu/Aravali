@@ -17,8 +17,6 @@ import type { GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } fr
 import { createMapStructure } from "./gtamap.dom.js";
 
 export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean, entity: string = "ls"): Promise<void> {
-    container.innerHTML = "";
-
     const urlParams = new URLSearchParams(window.location.search);
     const initialMarker = urlParams.get("marker");
     const initialX = urlParams.get("x") ? parseFloat(urlParams.get("x")!) : null;

@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/profilexx.css";
 import "../../../css/inistyles/udata.css";
 import { displayProfile } from "../../services/profile/displayMyProfile.js";
@@ -9,7 +8,7 @@ export async function MyProfile(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const content = document.createElement("div");
   content.className = "profilepage";
   contentContainer.appendChild(content);
@@ -25,7 +24,7 @@ export async function UserProfile(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const content = document.createElement("div");
   content.className = "profilepage";
   contentContainer.appendChild(content);

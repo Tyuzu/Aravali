@@ -24,7 +24,7 @@ export async function CreateDelivery(
     return;
   }
 
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren(); // Clear existing content
 
   // Dynamic form submit handler
   const handleSubmit = async (e: Event) => {

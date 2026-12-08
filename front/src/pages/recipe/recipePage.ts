@@ -1,4 +1,3 @@
-
 import "../../../css/farmstyles/recipepage.css";
 import { displayRecipe } from "../../services/recipes/recipePage.js";
 
@@ -8,7 +7,7 @@ export async function Recipe(
   recipeidOrParams: string | number | Record<string, string | undefined>,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   // If router provided an object of params, extract `id` key
   let recipeid: string | number | undefined;
   if (typeof recipeidOrParams === "object" && recipeidOrParams !== null) {

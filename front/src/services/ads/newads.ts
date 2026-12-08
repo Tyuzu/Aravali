@@ -141,7 +141,6 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
     throw new Error("Invalid ad payload received");
   }
 
-  slotEl.innerHTML = "";
   slotEl.setAttribute("data-ad-id", adData.id);
   slotEl.setAttribute("data-impression-tracked", "false");
 

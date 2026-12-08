@@ -9,7 +9,7 @@ import {
 } from "../../services/admin/couponManagement.js";
 
 export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLElement): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
 
   if (!isLoggedIn) {
     const notice = document.createElement("div");

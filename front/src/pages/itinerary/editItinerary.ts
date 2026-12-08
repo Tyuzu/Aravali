@@ -6,7 +6,7 @@ export async function EditItinerary(
   params: Record<string, string | undefined> | number | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   let resolvedNumber = NaN;
   if (typeof params === "number") {
     resolvedNumber = params;

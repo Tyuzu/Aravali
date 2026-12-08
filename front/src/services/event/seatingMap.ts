@@ -14,7 +14,7 @@ async function displaySeatingMap(
     _eventid: string | number, 
     isLoggedIn: boolean
 ): Promise<void> {
-    venueList.innerHTML = ''; // Clear existing content
+    venueList.replaceChildren(); // Clear existing content
 
     // Create a container for the venue
     const container = document.createElement("div");

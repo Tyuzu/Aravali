@@ -20,7 +20,7 @@ async function displayEventFAQs(
     eventId: string | number, 
     faques: FAQItemData[]
 ): Promise<void> {
-    faqContainer.innerHTML = "";
+    faqContainer.replaceChildren();
     faqContainer.appendChild(createElement("h2", {}, ["FAQs"]));
 
     if (isCreator) {

@@ -5,6 +5,6 @@ export async function Places(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayPlaces(isLoggedIn, contentContainer);
 }

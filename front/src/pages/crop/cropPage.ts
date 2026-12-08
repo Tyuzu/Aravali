@@ -8,7 +8,7 @@ export async function Crop(
   cropID: string | Record<string, string | undefined>,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const resolvedId = resolveRouteParam(cropID, "cropid");
   await displayCrop(contentContainer, resolvedId, isLoggedIn);
 }

@@ -4,7 +4,7 @@ async function CreateArtist(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   createArtist(isLoggedIn, contentContainer);
 }
 

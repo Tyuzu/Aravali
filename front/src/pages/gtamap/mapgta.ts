@@ -6,7 +6,7 @@ export async function MapGTA(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const mapcon = createElement("div", { class: "mapcon" });
   contentContainer.appendChild(mapcon);
   displayGtaMap(mapcon, isLoggedIn);

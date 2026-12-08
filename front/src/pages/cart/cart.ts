@@ -7,6 +7,6 @@ export async function Cart(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayCart(contentContainer, isLoggedIn);
 }

@@ -12,7 +12,7 @@ async function Artist(
   contentContainer: HTMLElement
 ): Promise<void> {
   const resolved = resolveRouteParam(params, "artistID");
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayArtist(contentContainer, resolved, isLoggedIn);
 }
 

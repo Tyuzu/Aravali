@@ -7,7 +7,7 @@ export async function AboutCrop(
   cropID: string,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const resolvedId = typeof (cropID as any) === "string"
     ? (cropID as string)
     : (cropID as any && typeof cropID === "object")

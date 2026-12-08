@@ -5,6 +5,6 @@ export async function Itinerary(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayItinerary(isLoggedIn, contentContainer);
 }

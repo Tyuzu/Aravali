@@ -8,6 +8,6 @@ export async function Merch(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).merchid)) || "";
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayMerch(contentContainer, String(resolved), isLoggedIn, "", "");
 }

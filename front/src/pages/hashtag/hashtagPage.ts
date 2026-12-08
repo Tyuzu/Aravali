@@ -9,6 +9,6 @@ export async function Hashtag(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).hashtag)) || "";
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayHashtag(contentContainer, String(resolved), isLoggedIn);
 }

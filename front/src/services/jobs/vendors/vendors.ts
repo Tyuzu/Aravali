@@ -75,7 +75,7 @@ export async function hireVendors(
     };
 
     const renderUI = async (): Promise<HTMLElement> => {
-        anacon.innerHTML = "";
+        anacon.replaceChildren();
 
         const wrapper = createElement("div", {
             id: "vendors-wrapper",

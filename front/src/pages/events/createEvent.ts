@@ -4,6 +4,6 @@ export async function CreateEvent(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   createEvent(isLoggedIn, contentContainer);
 }

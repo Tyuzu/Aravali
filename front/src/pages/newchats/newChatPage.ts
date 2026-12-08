@@ -11,7 +11,7 @@ export async function NewChatPage(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).chatid)) || "";
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const user = (getState("user") as { userid: string }).userid;
   displayNewChat(contentContainer, String(resolved), isLoggedIn, user);
 }

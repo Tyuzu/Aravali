@@ -5,6 +5,6 @@ export async function BazaarBhav(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayBazarBhav(contentContainer);
 }

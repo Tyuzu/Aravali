@@ -27,7 +27,7 @@ if (targetContainer) {
     existingChild._cleanupDrag();
   }
   
-  targetContainer.innerHTML = "";
+  targetContainer.replaceChildren();
 
   // Create and append the draggable secondary navigation
   const secondaryNavElement = secnav(navItems) as HTMLElement;

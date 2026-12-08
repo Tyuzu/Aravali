@@ -636,7 +636,7 @@ export async function displayBaito(
 
     contentContainer.appendChild(section);
   } catch (error) {
-    contentContainer.innerHTML = "";
+    contentContainer.replaceChildren();
     console.error("Failed to display baito", error);
     contentContainer.appendChild(
       createElement("p", { class: "error-message" }, ["Failed to load job details. Please try again later."])

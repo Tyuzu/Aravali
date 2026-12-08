@@ -4,6 +4,6 @@ export async function CreateRecipe(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   createRecipe(contentContainer);
 }

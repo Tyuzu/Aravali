@@ -43,7 +43,7 @@ interface AdInstance {
     container.classList.add("fade-out");
 
     setTimeout(() => {
-      container.innerHTML = ""; // Safe container sweep
+      container.replaceChildren(); // Safe container sweep
 
       const adCard = document.createElement("div");
       adCard.className = "ad-card";

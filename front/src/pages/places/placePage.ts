@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/placepage.css";
 import "../../../css/subpages/nearby.css";
 import { displayPlace } from "../../services/place/placeService.js";
@@ -11,7 +10,7 @@ export async function Place(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).placeid)) || "";
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   const content = document.createElement("div");
   content.className = "placepage";
   contentContainer.appendChild(content);

@@ -5,6 +5,6 @@ export async function MyOrders(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayMyOrders(contentContainer, isLoggedIn);
 }

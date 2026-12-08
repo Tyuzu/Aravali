@@ -5,7 +5,7 @@ export async function RoleRequestsPage(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
 
   if (!isLoggedIn) {
     const notice = document.createElement("div");

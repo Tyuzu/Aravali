@@ -8,7 +8,7 @@ export function createMapStructure(container: HTMLElement, _state: GtaMapState, 
     toggleFullscreen: () => void;
     onMeasureToggle: () => void;
 }) {
-    container.innerHTML = "";
+    container.replaceChildren();
 
     const mapWrapper = createElement("div", { class: "gta-map-wrapper" });
     const entitySelector = createElement("select", {

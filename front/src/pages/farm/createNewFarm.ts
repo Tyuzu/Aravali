@@ -4,6 +4,6 @@ export async function CreateFarm(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   createFarm(isLoggedIn, contentContainer);
 }

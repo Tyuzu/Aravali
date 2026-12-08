@@ -5,6 +5,6 @@ export async function AdminDash(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayAdminDash(contentContainer, isLoggedIn);
 }

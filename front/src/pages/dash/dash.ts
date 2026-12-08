@@ -7,6 +7,6 @@ export async function Dash(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayDash(contentContainer, isLoggedIn);
 }

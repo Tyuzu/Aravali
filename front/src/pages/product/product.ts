@@ -1,4 +1,3 @@
-
 import "../../../css/farmstyles/productpage.css";
 import "../../../css/subpages/product.css";
 import { displayProduct } from "../../services/products/productPage.js";
@@ -31,6 +30,6 @@ export async function Product(
     throw new Error("Product page received invalid container");
   }
 
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayProduct(Boolean(isLoggedIn), productType, productId, contentContainer);
 }

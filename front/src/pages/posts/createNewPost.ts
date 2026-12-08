@@ -4,6 +4,6 @@ export async function CreatePost(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   createPost(isLoggedIn, contentContainer);
 }

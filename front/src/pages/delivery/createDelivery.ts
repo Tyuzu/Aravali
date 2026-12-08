@@ -4,6 +4,6 @@ export async function Createdelivery(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   CreateDelivery(contentContainer, isLoggedIn);
 }

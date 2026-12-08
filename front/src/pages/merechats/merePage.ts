@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/mecaht.css";
 import "../../../css/inistyles/onechat.css";
 import { displayOneChat } from "../../services/merechats/onechat.js";
@@ -11,6 +10,6 @@ export async function OneChatPage(
   const resolved = typeof params === "string"
     ? params
     : (params && (params.id || (params as any).chatid)) || "";
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   displayOneChat(contentContainer, String(resolved));
 }

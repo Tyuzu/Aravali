@@ -82,8 +82,7 @@ export function renderSummaryChips(container: HTMLElement, items: SummaryChip[] 
     );
   });
 
-  container.innerHTML = "";
-  container.appendChild(row);
+  container.replaceChildren(row);
 }
 
 export function renderEmptyState(container: HTMLElement, message: string): void {

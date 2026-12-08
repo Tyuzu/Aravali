@@ -5,7 +5,7 @@ export async function Products(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayItems("product", contentContainer, isLoggedIn);
 }
 
@@ -13,6 +13,6 @@ export async function Tools(
   isLoggedIn: boolean,
   contentContainer: HTMLElement
 ): Promise<void> {
-  contentContainer.innerHTML = "";
+  contentContainer.replaceChildren();
   await displayItems("tool", contentContainer, isLoggedIn);
 }
