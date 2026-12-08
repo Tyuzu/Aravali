@@ -24,6 +24,11 @@ import { baitoRoutes } from "./modules/baito.js";
 import { socialRoutes } from "./modules/social.js";
 import { chatsRoutes } from "./modules/chats.js";
 import { placesRoutes } from "./modules/places.js";
+import { accountRoutes } from "./modules/account.js";
+import { commerceRoutes } from "./modules/commerce.js";
+import { deliveryRoutes } from "./modules/delivery.js";
+import { legalRoutes } from "./modules/legal.js";
+import { errorRoutes } from "./modules/errors.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -78,306 +83,32 @@ const coreRoutes: Route[] = [
     path: "/",
     component: () => import("../pages/domainHome.js"),
     functionName: "DomainHome",
-    meta: {
-      title: "Home"
-    }
+    meta: { title: "Home" }
   },
-
   {
     path: "/home",
     component: () => import("../pages/domainHome.js"),
     functionName: "DomainHome",
-    meta: {
-      title: "Home"
-    }
+    meta: { title: "Home" }
   },
-
-  {
-    path: "/login",
-    component: () => import("../pages/auth/auth.js"),
-    functionName: "Auth",
-    meta: {
-      guestOnly: true,
-      title: "Login"
-    }
-  },
-
-  {
-    path: "/profile",
-    component: () => import("../pages/profile/userProfile.js"),
-    functionName: "MyProfile",
-    meta: {
-      requiresAuth: true,
-      title: "My Profile"
-    }
-  },
-
-  {
-    path: "/user/:id",
-    component: () => import("../pages/profile/userProfile.js"),
-    functionName: "UserProfile",
-    meta: {
-      title: "User Profile"
-    }
-  },
-
-  {
-    path: "/settings",
-    component: () => import("../pages/profile/settings.js"),
-    functionName: "Settings",
-    meta: {
-      requiresAuth: true,
-      title: "Account Settings"
-    }
-  },
-
   {
     path: "/map",
     component: () => import("../pages/gtamap/mapgta.js"),
     functionName: "MapGTA",
-    meta: {
-      title: "Map"
-    }
-  },
-
-  {
-    path: "/cart",
-    component: () => import("../pages/cart/cart.js"),
-    functionName: "Cart",
-    meta: {
-      requiresAuth: true,
-      title: "Shopping Cart"
-    }
-  },
-
-  {
-    path: "/my-orders",
-    component: () => import("../pages/cart/myorders.js"),
-    functionName: "MyOrders",
-    meta: {
-      requiresAuth: true,
-      title: "My Orders"
-    }
-  },
-
-  {
-    path: "/deliveries",
-    component: () => import("../pages/delivery/deliveries.js"),
-    functionName: "Deliveries",
-    meta: {
-      requiresAuth: true,
-      title: "Deliveries"
-    }
-  },
-
-  {
-    path: "/delivery/create",
-    component: () => import("../pages/delivery/createDelivery.js"),
-    functionName: "Createdelivery",
-    meta: {
-      requiresAuth: true,
-      title: "Create Delivery"
-    }
-  },
-
-  {
-    path: "/delivery/track/:id",
-    component: () => import("../pages/delivery/trackDelivery.js"),
-    functionName: "TrackDelivery",
-    meta: {
-      requiresAuth: true,
-      title: "Track Delivery"
-    }
-  },
-
-  {
-    path: "/delivery/:id",
-    component: () => import("../pages/delivery/displayDelivery.js"),
-    functionName: "Delivery",
-    meta: {
-      requiresAuth: true,
-      title: "Delivery"
-    }
-  },
-
-  {
-    path: "/dash/driver",
-    component: () => import("../pages/delivery/driverDash.js"),
-    functionName: "DriverDash",
-    meta: {
-      requiresAuth: true,
-      roles: ["driver", "admin"],
-      roleMatchMode: "ANY",
-      title: "Driver Dashboard"
-    }
-  },
-
-  {
-    path: "/wallet",
-    component: () => import("../pages/wallet/wallet.js"),
-    functionName: "Wallet",
-    meta: {
-      requiresAuth: true,
-      title: "Wallet"
-    }
-  },
-
-  {
-    path: "/storefront",
-    component: () => import("../pages/storefront/storefront.js"),
-    functionName: "Storefront",
-    meta: {
-      requiresAuth: true,
-      title: "My Storefront"
-    }
-  },
-
-  {
-    path: "/storefront/u/:id",
-    component: () => import("../pages/storefront/storefront.js"),
-    functionName: "Storefront",
-    meta: {
-      title: "Storefront"
-    }
+    meta: { title: "Map" }
   }
 ];
 
 /* =========================================================
-   LEGAL ROUTES
+   LEGACY CORE MODULE ROUTES
 ========================================================= */
 
-const legalRoutes: Route[] = [
-  {
-    path: "/about",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "About",
-    meta: {
-      title: "About Us"
-    }
-  },
-
-  {
-    path: "/contact",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Contact",
-    meta: {
-      title: "Contact Us"
-    }
-  },
-
-  {
-    path: "/faq",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Faq",
-    meta: {
-      title: "FAQ"
-    }
-  },
-
-  {
-    path: "/terms",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Terms",
-    meta: {
-      title: "Terms of Service"
-    }
-  },
-
-  {
-    path: "/privacy",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Privacy",
-    meta: {
-      title: "Privacy Policy"
-    }
-  },
-
-  {
-    path: "/refund",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Refund",
-    meta: {
-      title: "Refund Policy"
-    }
-  },
-
-  {
-    path: "/shipping",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Shipping",
-    meta: {
-      title: "Shipping Information"
-    }
-  },
-
-  {
-    path: "/returns",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Returns",
-    meta: {
-      title: "Returns Policy"
-    }
-  },
-
-  {
-    path: "/disclaimer",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Disclaimer",
-    meta: {
-      title: "Disclaimer"
-    }
-  },
-
-  {
-    path: "/blog",
-    component: () => import("../pages/legalPages/home.js"),
-    functionName: "Blog",
-    meta: {
-      title: "Blog"
-    }
-  }
-];
-
-/* =========================================================
-   ERROR ROUTES
-========================================================= */
-
-const errorRoutes: Route[] = [
-  {
-    path: "/404",
-    component: () => import("../pages/errors/error.js"),
-    functionName: "NotFound",
-    meta: {
-      title: "Page Not Found"
-    }
-  },
-
-  {
-    path: "/error/404",
-    component: () => import("../pages/errors/error.js"),
-    functionName: "NotFound",
-    meta: {
-      title: "Page Not Found"
-    }
-  },
-
-  {
-    path: "/403",
-    component: () => import("../pages/errors/error.js"),
-    functionName: "Forbidden",
-    meta: {
-      title: "Access Denied"
-    }
-  },
-
-  {
-    path: "/error/403",
-    component: () => import("../pages/errors/error.js"),
-    functionName: "Forbidden",
-    meta: {
-      title: "Access Denied"
-    }
-  }
+const coreModuleRoutes: Route[] = [
+  ...accountRoutes,
+  ...commerceRoutes,
+  ...deliveryRoutes,
+  ...legalRoutes,
+  ...errorRoutes
 ];
 
 /* =========================================================
@@ -427,8 +158,7 @@ function buildRoutes(): Route[] {
 
   const aggregatedRoutes: Route[] = [
     ...coreRoutes,
-    ...legalRoutes,
-    ...errorRoutes
+    ...coreModuleRoutes
   ];
 
   Object.entries(featureModules).forEach(([featureKey, routesList]) => {
