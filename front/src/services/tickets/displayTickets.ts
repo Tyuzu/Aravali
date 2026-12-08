@@ -315,7 +315,7 @@ export async function displayTickets(
   }
 
   ticketContainer.replaceChildren(createElement("h2", {}, ["Tickets"]));
-  const actionsCon = createElement("div", { class: "hvflex" });
+  const actionsCon = createElement("div", { class: "ticket-actions" });
 
   if (!isCreator && tickets.length > 0) {
     actionsCon.append(
@@ -347,7 +347,7 @@ export async function displayTickets(
     );
   }
 
-  const ticketListDiv = createElement("div", { class: "hvflex gap20", id: "ticket-list" });
+  const ticketListDiv = createElement("div", { class: "ticket-list-grid", id: "ticket-list" });
 
   if (isCreator) {
     ticketContainer.append(

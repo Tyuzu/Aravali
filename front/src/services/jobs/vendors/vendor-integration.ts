@@ -533,6 +533,8 @@ export async function openEditVendorProfile(
 
         const vendorId = getVendorId(vendorData);
 
+        document.querySelectorAll(".vendor-edit-modal").forEach((existingModal) => existingModal.remove());
+
         const { modal, body } = createModal({
             title: "Edit Vendor Profile",
             className: "vendor-edit-modal"

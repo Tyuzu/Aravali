@@ -126,5 +126,18 @@ export const eventsRoutes: AppRoute[] = [
     meta: {
       title: "Artist"
     }
+  },
+
+  {
+    path: "/vendors/dashboard",
+    component: () =>
+      import(
+        "../../pages/vendors/vendorDashboard.js"
+      ),
+    functionName: "VendorDashboard",
+    meta: {
+      requiresAuth: true,
+      title: "Vendor Dashboard"
+    }
   }
 ];

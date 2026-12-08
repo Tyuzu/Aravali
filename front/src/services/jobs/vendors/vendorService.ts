@@ -26,12 +26,12 @@ export async function createVendor(payload: Record<string, any>): Promise<any> {
 
 export async function updateVendor(vendorId: string, payload: Record<string, any>): Promise<any> {
     requireId(vendorId, "Vendor ID");
-    return apiFetch(`/vendors/${vendorId}`, "PATCH", payload);
+    return apiFetch(`/vendors/vendor/${vendorId}`, "PATCH", payload);
 }
 
 export async function deleteVendor(vendorId: string): Promise<any> {
     requireId(vendorId, "Vendor ID");
-    return apiFetch(`/vendors/${vendorId}`, "DELETE");
+    return apiFetch(`/vendors/vendor/${vendorId}`, "DELETE");
 }
 
 export async function hireEventVendor(eventId: string, vendorId: string): Promise<any> {
@@ -50,7 +50,7 @@ export async function removeEventVendor(eventId: string, vendorId: string): Prom
 
 export async function fetchAvailability(vendorId: string): Promise<any> {
     requireId(vendorId, "Vendor ID");
-    return apiFetch(`/vendors/${vendorId}/availability`, "GET");
+    return apiFetch(`/vendors/vendor/${vendorId}/availability`, "GET");
 }
 
 export async function getMyVendorRequests(): Promise<any> {
@@ -67,11 +67,15 @@ export async function updateVendorHiringStatus(hiringId: string, status: string)
 
 export async function createAvailability(vendorId: string, slot: Record<string, any>): Promise<any> {
     requireId(vendorId, "Vendor ID");
-    return apiFetch(`/vendors/${vendorId}/availability`, "POST", slot);
+    return apiFetch(`/vendors/vendor/${vendorId}/availability`, "POST", slot);
 }
 
 export async function deleteAvailability(vendorId: string, slotId: string): Promise<any> {
     requireId(vendorId, "Vendor ID");
     requireId(slotId, "Slot ID");
-    return apiFetch(`/vendors/${vendorId}/availability/${slotId}`, "DELETE");
+    return apiFetch(`/vendors/vendor/${vendorId}/availability/${slotId}`, "DELETE");
+}
+
+export async function fetchMyVendor(): Promise<any> {
+    return apiFetch("/vendors/me", "GET");
 }

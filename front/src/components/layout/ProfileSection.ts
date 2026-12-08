@@ -71,6 +71,7 @@ export function createProfileSection(): HTMLDivElement {
   const links: DropdownMenuItem[] = [
     { href: "/profile", text: username, icon: profileSVG },
     { href: "/my-orders", text: "My Orders", icon: shopBagSVG },
+    ...(user.is_vendor ? [{ href: "/vendors/dashboard", text: "Vendor Dashboard", icon: shopBagSVG }] : []),
     // { href: "/wallet", text: "Wallet", icon: cardSVG },
     { href: "/settings", text: "Settings", icon: settingsSVG }
   ];

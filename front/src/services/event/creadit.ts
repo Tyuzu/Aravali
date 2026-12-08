@@ -22,6 +22,9 @@ async function editEvent(
     }
 
     try {
+        if (!container) {
+            throw new Error("Edit form container was not found.");
+        }
         const eventData: EventFormInputData = await fetchEventById(eventId);
         generateEventForm(isLoggedIn, container, eventData);
     } catch (error: unknown) {

@@ -77,10 +77,10 @@ const TicketCard = ({
 
   // Action button (Buy / Sold Out)
   if (!creator && isl) {
-    const button = Button({ 
-      title: quantity > 0 ? "Buy Ticket" : "Sold Out", 
-      id: "", 
-      styles: "buttonx primary" 
+    const button = Button({
+      title: quantity > 0 ? "Buy Ticket" : "Sold Out",
+      id: "",
+      classes: "buttonx primary ticket-buy-button"
     }) as HTMLButtonElement;
 
     if (quantity > 0) {

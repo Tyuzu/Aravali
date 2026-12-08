@@ -4,6 +4,7 @@ import { toggleAction } from "../../beats/toggleFollows.js";
 import { meChat } from "../../mechat/plugnplay.js";
 import { reportEntity } from "../../reporting/reporting.js";
 import { logout } from "../../auth/authService.js";
+import { navigate } from "../../../routes/navigate.js";
 
 import type { UserProfile } from "../profileGenHelpers.js";
 
@@ -43,6 +44,21 @@ export function createProfileActions(profile: UserProfile, isLoggedIn: boolean):
         };
         const editButton = Button(editOptions);
         profileActions.appendChild(editButton);
+
+        const authUser = getState("user") as Record<string, unknown> | string | null;
+        const isVendor = profile.is_vendor === true
+            || profile.vendor_profile != null
+            || (typeof authUser === "object" && authUser !== null && authUser.is_vendor === true);
+
+        if (isVendor) {
+            const dashboardButton = Button({
+                title: "Vendor Dashboard",
+                id: "vendor-dashboard-btn",
+                classes: "btn vendor-dashboard-btn buttonx",
+                events: { click: () => void navigate("/vendors/dashboard") }
+            });
+            profileActions.appendChild(dashboardButton);
+        }
     }
 
     if (isLoggedIn && profile.userid !== undefined && String(profile.userid) !== String(currentUser)) {

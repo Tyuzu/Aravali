@@ -32,14 +32,25 @@
   position: relative;
   width: 100%;
   max-width: none;
-  min-height: 210px;
+  min-height: 190px;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
-  border: 1px solid var(--color-border-light, #e5e7eb);
-  border-radius: 12px;
+  border: 1px solid var(--color-border, #e0e4e8);
+  border-radius: 14px;
   background: var(--color-surface, #fff);
-  box-shadow: 0 6px 18px rgb(15 23 42 / 7%);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+  overflow: hidden;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.ticket-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-primary, #0078d4) 24%, var(--color-border, #e0e4e8));
+  box-shadow: 0 12px 28px rgb(15 23 42 / 12%);
 }
 
 .ticket-card .stripe-container {
@@ -66,7 +77,9 @@
   grid-row: 1;
   min-width: 0;
   gap: 8px;
-  padding: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
 }
 
 .ticket-card .ticket-title {
@@ -76,6 +89,7 @@
   font-size: 1.15rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
+  font-weight: 700;
 }
 
 .ticket-card .ticket-seats {
@@ -83,6 +97,7 @@
   color: var(--color-fg-muted, #64748b);
   font-size: 0.875rem;
   font-weight: 600;
+  margin-top: 4px;
 }
 
 .ticket-card .tickinfo {
@@ -93,11 +108,15 @@
   padding-top: 10px;
   border-top: 1px solid var(--color-border-light, #edf0f3);
   font-size: 0.875rem;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 12px;
 }
 
 .ticket-card .ticket-price {
   color: var(--color-fg, #242424);
   font-size: 1rem;
+  font-weight: 700;
 }
 
 .ticket-card .ticket-available {
@@ -109,6 +128,18 @@
   color: var(--color-fg-muted, #64748b);
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.ticket-card .ticket-buy-button {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 14px;
+  border-radius: 8px;
+}
+
+.ticket-card .ticket-buy-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
 }
 
 .ticket-card > .hflex-sb {
@@ -128,6 +159,34 @@
   border-radius: 8px;
 }
 
+/* Ticket tab toolbar */
+#panel-tickets-tab > .ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+#panel-tickets-tab > .ticket-actions .action-btn {
+  width: auto;
+  max-width: none;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border, #dfe3e8);
+  border-radius: 8px;
+  background: var(--color-surface, #fff);
+  color: var(--color-fg, #242424);
+  box-shadow: 0 2px 5px rgb(15 23 42 / 6%);
+  font-size: 0.875rem;
+}
+
+#panel-tickets-tab > .ticket-actions .action-btn:hover {
+  border-color: var(--color-primary, #0078d4);
+  background: color-mix(in srgb, var(--color-primary, #0078d4) 6%, var(--color-surface, #fff));
+  color: var(--color-primary, #0078d4);
+}
+
 @media (max-width: 640px) {
   #ticket-list {
     grid-template-columns: minmax(0, 1fr);
@@ -135,5 +194,17 @@
 
   #add-ticket-btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  #panel-tickets-tab > .ticket-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #panel-tickets-tab > .ticket-actions .action-btn {
+    width: 100%;
+    white-space: normal;
   }
 }

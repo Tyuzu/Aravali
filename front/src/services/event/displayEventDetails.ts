@@ -196,10 +196,10 @@ function createInfoSection(eventData: EventDetailData, isCreator: boolean, isLog
 
     const actions: ActionItem[] = [];
     const evanacon = createElement("div", {}, []) as HTMLElement;
+    const editPlaceholder = createEditPlaceholder();
 
     if (isLoggedIn && isCreator) {
-        const editeventElement = document.getElementById("editevent") as HTMLElement;
-        actions.push({ text: '✏ Edit Event', onClick: () => editEvent(isLoggedIn, eventData.eventid, editeventElement), classes: ['edit-btn', "buttonx"] });
+        actions.push({ text: '✏ Edit Event', onClick: () => editEvent(isLoggedIn, eventData.eventid, editPlaceholder), classes: ['edit-btn', "buttonx"] });
         actions.push({ text: '🗑 Delete Event', onClick: () => deleteEvent(isLoggedIn, eventData.eventid), classes: ['delete-btn', 'buttonx'] });
 
         let analyticsOpen = false;
@@ -263,7 +263,7 @@ function createInfoSection(eventData: EventDetailData, isCreator: boolean, isLog
         ...(eventData.custom_fields ? [createCustomFields(eventData.custom_fields) as HTMLElement] : []),
         ...(eventData.placename && eventData.placeid ? [createPlaceLink(eventData.placename, eventData.placeid)] : []),
         actionButtonsContainer,
-        createEditPlaceholder()
+        editPlaceholder
     );
 
     eventInfo.appendChild(evanacon);

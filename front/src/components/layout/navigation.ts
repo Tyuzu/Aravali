@@ -124,6 +124,7 @@ const createNav = (): HTMLDivElement => {
     { href: "/places", label: t("nav.places", {}, "Places"), feature: "places" },
     { href: "/itinerary", label: t("nav.itineraries", {}, "Itinerary"), feature: "places" },
     { href: "/events", label: t("nav.events", {}, "Events"), feature: "events" },
+    { href: "/vendors", label: t("nav.vendors", {}, "Vendors"), feature: "events" },
     { href: "/products", label: t("nav.products", {}, "Products"), feature: "farms" },
     { href: "/tools", label: t("nav.tools", {}, "Tools"), feature: "farms" },
     { href: "/baitos", label: t("nav.baitos", {}, "Baitos"), feature: "baito" },
