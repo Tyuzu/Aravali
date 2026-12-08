@@ -40,7 +40,9 @@ const getCurrentUserRoles = (): string[] => {
 
 const isActiveNavPath = (href: string, currentPath: string): boolean => {
   const normalizedHref = normalizeNavPath(href);
-  if (normalizedHref === "/") {return currentPath === "/";}
+  if (normalizedHref === "/") {
+    return currentPath === "/";
+  }
   return currentPath === normalizedHref || currentPath.startsWith(`${normalizedHref}/`);
 };
 
@@ -97,7 +99,9 @@ const getPermittedNavItems = (allNavItems: NavItemConfig[]): NavItemConfig[] => 
   return allNavItems.filter((item) => {
     if (item.roles && item.roles.length > 0) {
       const hasRoleAccess = item.roles.some((role) => userRoles.includes(role.toLowerCase()));
-      if (!hasRoleAccess) {return false;}
+      if (!hasRoleAccess) {
+        return false;
+      }
     }
 
     // Domain-level feature gate
@@ -106,7 +110,9 @@ const getPermittedNavItems = (allNavItems: NavItemConfig[]): NavItemConfig[] => 
     }
 
     // Shared core items without a feature key are always shown
-    if (!item.feature) {return true;}
+    if (!item.feature) {
+      return true;
+    }
     return allowed.includes(item.feature);
   });
 };
@@ -116,7 +122,12 @@ const createNav = (): HTMLDivElement => {
   // 1. Master list of navigation items mapped to feature keys
   const allNavItems: NavItemConfig[] = [
     { href: "/", label: t("nav.home", {}, "Home") },
-    { href: "/dash", label: t("nav.dash", {}, "Dash"), feature: "farms", roles: ["farmer", "admin"] },
+    {
+      href: "/dash",
+      label: t("nav.dash", {}, "Dash"),
+      feature: "farms",
+      roles: ["farmer", "admin"],
+    },
     { href: "/farms", label: t("nav.farms", {}, "Farms"), feature: "farms" },
     { href: "/grocery", label: t("nav.grocery", {}, "Grocery"), feature: "farms" },
     { href: "/storefront", label: t("nav.storefront", {}, "Storefront"), feature: "farms" },

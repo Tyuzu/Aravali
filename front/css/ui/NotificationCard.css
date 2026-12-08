@@ -1,20 +1,7 @@
+.notification-card:hover {
+  background-color: #3c3f44;
+}
 
-  
-  .notification-card:hover {
-    background-color: #3c3f44;
-  }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  .notification-action:hover {
-    background-color: #5b6eae;
-  }
-  
+.notification-action:hover {
+  background-color: #5b6eae;
+}

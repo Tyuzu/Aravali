@@ -47,9 +47,11 @@ export interface RefreshLockData {
 const REFRESH_BUFFER_MS = 2 * 60 * 1000;
 const REFRESH_LOCK_TTL = 10_000;
 const REFRESH_WAIT_TIMEOUT = 12_000;
-const TAB_ID = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : generateUUID();
+const TAB_ID =
+  typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : generateUUID();
 const REFRESH_LOCK_KEY = "__refresh_lock__";
-const AUTH_CHANNEL = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("auth_channel") : null;
+const AUTH_CHANNEL =
+  typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("auth_channel") : null;
 
 /* =========================================================
    NAVIGATION REQUEST CANCELLATION
@@ -59,20 +61,26 @@ let navigationRequestScope: AbortController | null = null;
 let generalApiAbortController = new AbortController();
 
 export function beginNavigationRequestScope(): AbortController {
-  if (navigationRequestScope) {navigationRequestScope.abort();}
+  if (navigationRequestScope) {
+    navigationRequestScope.abort();
+  }
   navigationRequestScope = new AbortController();
   navigationAbortController = navigationRequestScope;
   return navigationRequestScope;
 }
 
 export function getNavigationRequestScope(): AbortController {
-  if (!navigationRequestScope) {navigationRequestScope = beginNavigationRequestScope();}
+  if (!navigationRequestScope) {
+    navigationRequestScope = beginNavigationRequestScope();
+  }
   return navigationRequestScope;
 }
 
 export function endNavigationRequestScope(controller?: AbortController): void {
   if (!controller || controller === navigationRequestScope) {
-    if (navigationRequestScope) {navigationRequestScope = null;}
+    if (navigationRequestScope) {
+      navigationRequestScope = null;
+    }
   }
 }
 
@@ -102,7 +110,10 @@ export function parseJwt(token: string | null | undefined): JwtPayload | null {
   }
 }
 
-export function isTokenNearExpiry(token: string | null | undefined, bufferMs: number = REFRESH_BUFFER_MS): boolean {
+export function isTokenNearExpiry(
+  token: string | null | undefined,
+  bufferMs: number = REFRESH_BUFFER_MS
+): boolean {
   const payload = parseJwt(token);
   if (!payload?.exp) {
     return false;
@@ -125,7 +136,11 @@ async function withRefreshLock<T>(taskCallback: () => Promise<T>): Promise<T | L
     const raw = localStorage.getItem(REFRESH_LOCK_KEY);
     if (raw) {
       let lock: RefreshLockData | null = null;
-      try { lock = JSON.parse(raw) as RefreshLockData; } catch { lock = null; }
+      try {
+        lock = JSON.parse(raw) as RefreshLockData;
+      } catch {
+        lock = null;
+      }
       const age = lock?.ts ? now - lock.ts : REFRESH_LOCK_TTL + 1;
       if (lock?.owner && age >= 0 && age < REFRESH_LOCK_TTL && lock.owner !== TAB_ID) {
         return { lockedByOtherTab: true };
@@ -160,10 +175,18 @@ async function withRefreshLock<T>(taskCallback: () => Promise<T>): Promise<T | L
    NORMALIZE ROLES AND PERMISSIONS
 ========================================================= */
 export function normalizeRoles(value: unknown): string[] {
-  const values = Array.isArray(value) ? value : typeof value === "string" && value.trim() ? [value] : [];
-  return [...new Set(values
-    .filter((item): item is string => typeof item === "string" && item.trim() !== "")
-    .map((item) => item.trim()))];
+  const values = Array.isArray(value)
+    ? value
+    : typeof value === "string" && value.trim()
+      ? [value]
+      : [];
+  return [
+    ...new Set(
+      values
+        .filter((item): item is string => typeof item === "string" && item.trim() !== "")
+        .map((item) => item.trim())
+    ),
+  ];
 }
 
 export function normalizePermissions(value: unknown): string[] {
@@ -184,19 +207,20 @@ export function extractJwtClaims(token: string): {
     return { userId: "", username: "", roles: [], permissions: [] };
   }
 
-  const userId = typeof payload.userid === "string"
-    ? payload.userid
-    : typeof payload.userID === "string"
-      ? payload.userID
-      : typeof payload.sub === "string"
-        ? payload.sub
-        : "";
+  const userId =
+    typeof payload.userid === "string"
+      ? payload.userid
+      : typeof payload.userID === "string"
+        ? payload.userID
+        : typeof payload.sub === "string"
+          ? payload.sub
+          : "";
 
   return {
     userId,
     username: typeof payload.username === "string" ? payload.username : "",
     roles: normalizeRoles(payload.roles ?? payload.role),
-    permissions: normalizePermissions(payload.permissions)
+    permissions: normalizePermissions(payload.permissions),
   };
 }
 
@@ -210,12 +234,17 @@ export function cancelScheduledRefresh(): void {
   }
 }
 
-function waitForTokenChange(previousToken: string | null, timeoutMs: number = REFRESH_WAIT_TIMEOUT): Promise<boolean> {
+function waitForTokenChange(
+  previousToken: string | null,
+  timeoutMs: number = REFRESH_WAIT_TIMEOUT
+): Promise<boolean> {
   return new Promise((resolve) => {
     let settled = false;
 
     const finish = (changed: boolean): void => {
-      if (settled) {return;}
+      if (settled) {
+        return;
+      }
       settled = true;
       clearTimeout(timeoutId);
       AUTH_CHANNEL?.removeEventListener("message", onMessage);
@@ -244,7 +273,9 @@ export async function refreshToken(): Promise<boolean> {
     clearTimeout(refreshTimer);
     refreshTimer = null;
   }
-  if (refreshPromise) {return refreshPromise;}
+  if (refreshPromise) {
+    return refreshPromise;
+  }
 
   const previousToken = getState("token");
   setState({ auth: { loading: true, status: "refreshing" } });
@@ -269,9 +300,9 @@ export async function refreshToken(): Promise<boolean> {
             credentials: "include",
             headers: {
               "Content-Type": "application/json",
-              "X-Refresh-Intent": "1"
+              "X-Refresh-Intent": "1",
             },
-            signal: controller.signal
+            signal: controller.signal,
           });
 
           if (!response.ok) {
@@ -279,9 +310,11 @@ export async function refreshToken(): Promise<boolean> {
             return;
           }
 
-          const data = await response.json().catch(() => null) as
-            | { data?: { token?: string; Token?: string }; token?: string; Token?: string }
-            | null;
+          const data = (await response.json().catch(() => null)) as {
+            data?: { token?: string; Token?: string };
+            token?: string;
+            Token?: string;
+          } | null;
           const token = data?.data?.token || data?.data?.Token || data?.token || data?.Token;
 
           if (!token) {
@@ -295,7 +328,9 @@ export async function refreshToken(): Promise<boolean> {
             return;
           }
 
-          const refreshedUser = claims.userId ? { userid: claims.userId, id: claims.userId, username: claims.username } : null;
+          const refreshedUser = claims.userId
+            ? { userid: claims.userId, id: claims.userId, username: claims.username }
+            : null;
           const authPayload: AuthPayload = {
             token,
             user: refreshedUser,
@@ -308,30 +343,37 @@ export async function refreshToken(): Promise<boolean> {
               accessToken: token,
               user: refreshedUser,
               roles: claims.roles,
-              permissions: claims.permissions
-            }
+              permissions: claims.permissions,
+            },
           };
 
-          setState({
-            token,
-            user: claims.userId ? { userid: claims.userId, id: claims.userId, username: claims.username } : null,
-            userid: claims.userId || null,
-            username: claims.username,
-            roles: claims.roles,
-            permissions: claims.permissions,
-            auth: {
-              isAuthenticated: true,
-              accessToken: token,
-              user: claims.userId ? { userid: claims.userId, id: claims.userId, username: claims.username } : null,
+          setState(
+            {
+              token,
+              user: claims.userId
+                ? { userid: claims.userId, id: claims.userId, username: claims.username }
+                : null,
+              userid: claims.userId || null,
+              username: claims.username,
               roles: claims.roles,
               permissions: claims.permissions,
-              loading: false,
-              status: "authenticated"
-            }
-          }, { persist: true });
+              auth: {
+                isAuthenticated: true,
+                accessToken: token,
+                user: claims.userId
+                  ? { userid: claims.userId, id: claims.userId, username: claims.username }
+                  : null,
+                roles: claims.roles,
+                permissions: claims.permissions,
+                loading: false,
+                status: "authenticated",
+              },
+            },
+            { persist: true }
+          );
           AUTH_CHANNEL?.postMessage({
             type: "TOKEN_REFRESHED",
-            payload: authPayload
+            payload: authPayload,
           });
           success = true;
         } finally {
@@ -409,17 +451,34 @@ export function scheduleBackgroundRefresh(): void {
    AUTH CHANNEL
 ========================================================= */
 AUTH_CHANNEL?.addEventListener("message", (event: MessageEvent) => {
-  if (!event.data || typeof event.data !== "object") {return;}
+  if (!event.data || typeof event.data !== "object") {
+    return;
+  }
   if (event.data.type === "TOKEN_REFRESHED") {
     const payload = event.data.payload;
-    if (!payload || typeof payload !== "object" || typeof payload.token !== "string") {return;}
-    if (!parseJwt(payload.token)) {return;}
+    if (!payload || typeof payload !== "object" || typeof payload.token !== "string") {
+      return;
+    }
+    if (!parseJwt(payload.token)) {
+      return;
+    }
     setState(payload, { persist: true });
     scheduleBackgroundRefresh();
   }
   if (event.data.type === "LOGOUT") {
     cancelScheduledRefresh();
-    setState({ auth: { isAuthenticated: false, accessToken: null, user: null, loading: false, status: "unauthenticated" } }, { persist: true });
+    setState(
+      {
+        auth: {
+          isAuthenticated: false,
+          accessToken: null,
+          user: null,
+          loading: false,
+          status: "unauthenticated",
+        },
+      },
+      { persist: true }
+    );
   }
 });
 
@@ -432,7 +491,7 @@ if (typeof window !== "undefined") {
       return;
     }
     AUTH_CHANNEL?.postMessage({
-      type: "LOGOUT"
+      type: "LOGOUT",
     });
   });
 }

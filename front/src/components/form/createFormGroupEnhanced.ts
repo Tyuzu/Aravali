@@ -1,12 +1,7 @@
 import "../../../css/form.css";
 import "../../../css/form.css";
 import { createElement } from "../createElement.js";
-import {
-  FormGroupConfig,
-  AvailabilityValue,
-  DayState,
-  CustomInputElement
-} from "./formTypes.js";
+import { FormGroupConfig, AvailabilityValue, DayState, CustomInputElement } from "./formTypes.js";
 
 export function createFormGroupWithValidation({
   type = "text",
@@ -46,7 +41,7 @@ export function createFormGroupWithValidation({
       const textarea = createElement("textarea", {
         id: id || undefined,
         name: inputName || undefined,
-        placeholder: placeholder || ""
+        placeholder: placeholder || "",
       });
       if (value !== undefined && value !== null) {
         textarea.value = String(value);
@@ -59,7 +54,7 @@ export function createFormGroupWithValidation({
     case "multiselect": {
       const select = createElement("select", {
         id: id || undefined,
-        name: inputName || undefined
+        name: inputName || undefined,
       });
       if (type === "multiselect" || multiple) {
         select.multiple = true;
@@ -67,28 +62,32 @@ export function createFormGroupWithValidation({
 
       if (placeholder) {
         select.appendChild(
-          createElement("option", {
-            value: "",
-            disabled: true,
-            selected: !value
-          }, [placeholder])
+          createElement(
+            "option",
+            {
+              value: "",
+              disabled: true,
+              selected: !value,
+            },
+            [placeholder]
+          )
         );
       }
 
       const targetValues = new Set(
         Array.isArray(value)
-          ? value.map(v => String(v).toLowerCase())
+          ? value.map((v) => String(v).toLowerCase())
           : [String(value).toLowerCase()]
       );
 
-      options.forEach(opt => {
+      options.forEach((opt) => {
         const { value: optValue, label: optLabel } =
           typeof opt === "string" ? { value: opt, label: opt } : opt;
 
         const optionAttrs: Record<string, unknown> = { value: optValue };
         if (optValue === "" && !placeholder) {
           // Fixed with bracket notation 👇
-          optionAttrs['disabled'] = true;
+          optionAttrs["disabled"] = true;
         }
 
         const option = createElement("option", optionAttrs, [optLabel]);
@@ -109,7 +108,7 @@ export function createFormGroupWithValidation({
         id: id || "",
         name: inputName || "",
         placeholder: placeholder || "",
-        value: (value !== null && value !== undefined && value !== "") ? Number(value) : ""
+        value: value !== null && value !== undefined && value !== "" ? Number(value) : "",
       });
       break;
     }
@@ -119,35 +118,29 @@ export function createFormGroupWithValidation({
         type: "file",
         id: id || undefined,
         name: inputName || undefined,
-        accept: accept || undefined
+        accept: accept || undefined,
       });
-      if (multiple) {fileInput.multiple = true;}
+      if (multiple) {
+        fileInput.multiple = true;
+      }
       inputElement = fileInput;
       break;
     }
 
     case "availability": {
-      const days = [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday"
-      ];
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
       const availability =
         typeof value === "object" && value !== null ? (value as AvailabilityValue) : {};
 
       const wrapper = createElement("div", {
-        class: "availability-picker"
+        class: "availability-picker",
       });
 
       const hiddenInput = createElement("input", {
         type: "hidden",
         id: id || undefined,
-        name: inputName || undefined
+        name: inputName || undefined,
       });
 
       const state: Record<string, DayState> = {};
@@ -156,40 +149,44 @@ export function createFormGroupWithValidation({
         hiddenInput.value = JSON.stringify(state);
         hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
       };
-days.forEach(day => {
+      days.forEach((day) => {
         const key = day.toLowerCase();
 
         // 1. Ensure a default object exists first to satisfy TypeScript
         state[key] = {
           enabled: availability[key]?.enabled || false,
           from: availability[key]?.from || "09:00",
-          to: availability[key]?.to || "17:00"
+          to: availability[key]?.to || "17:00",
         };
 
         // 2. Grab a safe local reference so TypeScript knows it's defined
         const dayState = state[key]!;
 
         const row = createElement("div", {
-          class: "availability-row"
+          class: "availability-row",
         });
 
         const checkbox = createElement("input", {
-          type: "checkbox"
+          type: "checkbox",
         });
         checkbox.checked = dayState.enabled;
 
-        const dayLabel = createElement("span", {
-          class: "availability-day"
-        }, [day]);
+        const dayLabel = createElement(
+          "span",
+          {
+            class: "availability-day",
+          },
+          [day]
+        );
 
         const fromInput = createElement("input", {
           type: "time",
-          value: dayState.from
+          value: dayState.from,
         });
 
         const toInput = createElement("input", {
           type: "time",
-          value: dayState.to
+          value: dayState.to,
         });
 
         fromInput.disabled = !checkbox.checked;
@@ -214,13 +211,7 @@ days.forEach(day => {
           updateValue();
         });
 
-        row.append(
-          checkbox,
-          dayLabel,
-          fromInput,
-          createElement("span", {}, ["–"]),
-          toInput
-        );
+        row.append(checkbox, dayLabel, fromInput, createElement("span", {}, ["–"]), toInput);
 
         wrapper.appendChild(row);
       });
@@ -241,16 +232,22 @@ days.forEach(day => {
         id: id || undefined,
         name: inputName || undefined,
         placeholder: placeholder || "",
-        value: (value !== null && value !== undefined) ? String(value) : ""
+        value: value !== null && value !== undefined ? String(value) : "",
       });
-      if (accept) {defaultInput.accept = accept;}
-      if (type === "file" && multiple) {defaultInput.multiple = true;}
+      if (accept) {
+        defaultInput.accept = accept;
+      }
+      if (type === "file" && multiple) {
+        defaultInput.multiple = true;
+      }
       inputElement = defaultInput;
       break;
     }
   }
 
-  if (required) {inputElement.required = true;}
+  if (required) {
+    inputElement.required = true;
+  }
 
   // Apply extra dynamic attribute updates safely
   Object.entries(additionalProps).forEach(([key, val]) => {
@@ -279,7 +276,7 @@ days.forEach(day => {
   // --- 3. Error Elements & States ---
   const errorElement = createElement("div", {
     class: "form-error",
-    style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.25rem;"
+    style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.25rem;",
   });
 
   const validationStateInput = document.createElement("input");
@@ -293,22 +290,26 @@ days.forEach(day => {
     if (validator) {
       const fieldValue = type === "file" ? inputElement : inputElement.value;
       const customError = validator(fieldValue);
-      if (customError) {error = customError;}
+      if (customError) {
+        error = customError;
+      }
     }
 
-    if (!error && (
-      inputElement instanceof HTMLInputElement
-      || inputElement instanceof HTMLTextAreaElement
-      || inputElement instanceof HTMLSelectElement
-    )) {
+    if (
+      !error &&
+      (inputElement instanceof HTMLInputElement ||
+        inputElement instanceof HTMLTextAreaElement ||
+        inputElement instanceof HTMLSelectElement)
+    ) {
       if (inputElement.validity.valueMissing) {
         error = "This field is required.";
       } else if (inputElement.validity.typeMismatch) {
-        error = type === "email"
-          ? "Enter a valid email address."
-          : type === "url"
-            ? "Enter a valid URL (including https://)."
-            : "Enter a valid value.";
+        error =
+          type === "email"
+            ? "Enter a valid email address."
+            : type === "url"
+              ? "Enter a valid URL (including https://)."
+              : "Enter a valid value.";
       } else if (inputElement.validity.rangeUnderflow) {
         error = "Value is too low.";
       } else if (inputElement.validity.rangeOverflow) {
@@ -354,7 +355,9 @@ days.forEach(day => {
       validationStateInput.value = "valid";
     }
 
-    if (onValidationChange) {onValidationChange(!error);}
+    if (onValidationChange) {
+      onValidationChange(!error);
+    }
     return !error;
   };
 
@@ -362,13 +365,17 @@ days.forEach(day => {
   let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 
   const validateWithDebounce = () => {
-    if (debounceTimeout) {clearTimeout(debounceTimeout);}
+    if (debounceTimeout) {
+      clearTimeout(debounceTimeout);
+    }
     debounceTimeout = setTimeout(validateInput, 300);
   };
 
   if (validationTrigger === "blur" || validationTrigger === "both") {
     inputElement.addEventListener("blur", () => {
-      if (debounceTimeout) {clearTimeout(debounceTimeout);}
+      if (debounceTimeout) {
+        clearTimeout(debounceTimeout);
+      }
       validateInput();
     });
   }
@@ -396,7 +403,7 @@ days.forEach(day => {
   group.appendChild(validationStateInput);
 
   if (Array.isArray(additionalNodes)) {
-    additionalNodes.forEach(node => group.appendChild(node));
+    additionalNodes.forEach((node) => group.appendChild(node));
   }
 
   return group;
@@ -407,10 +414,14 @@ export function validateFormControls(form: HTMLFormElement): boolean {
 
   form.querySelectorAll<HTMLElement>(".form-group").forEach((group) => {
     const control = group.querySelector<CustomInputElement>("input, select, textarea");
-    if (!control) {return;}
+    if (!control) {
+      return;
+    }
 
     if (typeof control.validate === "function") {
-      if (!control.validate()) {isValid = false;}
+      if (!control.validate()) {
+        isValid = false;
+      }
     } else if ("checkValidity" in control && !control.checkValidity()) {
       isValid = false;
     }

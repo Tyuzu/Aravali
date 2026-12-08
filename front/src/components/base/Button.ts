@@ -20,12 +20,31 @@ const Button = (...args: any[]): HTMLButtonElement => {
   let opts: ButtonOptions = {};
 
   const eventKeys = new Set([
-    "click", "dblclick", "submit", "input", "change", "keydown", "keyup", "keypress",
-    "focus", "blur", "mouseover", "mouseout", "mouseenter", "mouseleave",
-    "touchstart", "touchend", "dragstart", "drop", "contextmenu", "scroll"
+    "click",
+    "dblclick",
+    "submit",
+    "input",
+    "change",
+    "keydown",
+    "keyup",
+    "keypress",
+    "focus",
+    "blur",
+    "mouseover",
+    "mouseout",
+    "mouseenter",
+    "mouseleave",
+    "touchstart",
+    "touchend",
+    "dragstart",
+    "drop",
+    "contextmenu",
+    "scroll",
   ]);
 
-  const normalizeEventHandlers = (source: Record<string, unknown>): Record<string, EventListenerOrEventListenerObject> => {
+  const normalizeEventHandlers = (
+    source: Record<string, unknown>
+  ): Record<string, EventListenerOrEventListenerObject> => {
     const events: Record<string, EventListenerOrEventListenerObject> = {};
 
     if (source.events && typeof source.events === "object") {
@@ -48,18 +67,22 @@ const Button = (...args: any[]): HTMLButtonElement => {
   } else {
     // positional args
     opts.title = typeof args[0] === "string" ? args[0] : "Click Me";
-    if (typeof args[1] === "string") {opts.id = args[1];}
+    if (typeof args[1] === "string") {
+      opts.id = args[1];
+    }
     if (typeof args[2] === "object" && args[2] !== null) {
       // the old third arg was often an options object
       const third = args[2] as Record<string, unknown>;
 
-      if (third['events']) {
-        opts.events = third['events'] as Record<string, (e: Event) => void>;
+      if (third["events"]) {
+        opts.events = third["events"] as Record<string, (e: Event) => void>;
       }
 
       Object.assign(opts, third);
     }
-    if (typeof args[3] === "string") {opts.classes = args[3];}
+    if (typeof args[3] === "string") {
+      opts.classes = args[3];
+    }
   }
 
   const normalizedEvents = normalizeEventHandlers(opts as Record<string, unknown>);
@@ -83,7 +106,7 @@ const Button = (...args: any[]): HTMLButtonElement => {
       class: `${classes}`.trim(),
       style: styles,
       events: events as Record<string, EventListenerOrEventListenerObject>,
-      ...rest
+      ...rest,
     },
     title
   );

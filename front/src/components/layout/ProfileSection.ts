@@ -27,23 +27,28 @@ export function getCurrentUserState(): Partial<UserState> {
   const profileUser = (getState("userProfile") || {}) as Partial<UserState>;
   return {
     ...profileUser,
-    ...authUser
+    ...authUser,
   };
 }
 
 export function getUserAvatarSrc(user: Partial<UserState> = {}): string {
   const mergedUser = {
     ...getCurrentUserState(),
-    ...user
+    ...user,
   };
 
   const avatar =
-    typeof mergedUser.avatar === "string" ? mergedUser.avatar :
-    typeof mergedUser.profilepicture === "string" ? mergedUser.profilepicture :
-    typeof mergedUser.profileImage === "string" ? mergedUser.profileImage :
-    typeof mergedUser.image === "string" ? mergedUser.image :
-    typeof mergedUser.picture === "string" ? mergedUser.picture :
-    "";
+    typeof mergedUser.avatar === "string"
+      ? mergedUser.avatar
+      : typeof mergedUser.profilepicture === "string"
+        ? mergedUser.profilepicture
+        : typeof mergedUser.profileImage === "string"
+          ? mergedUser.profileImage
+          : typeof mergedUser.image === "string"
+            ? mergedUser.image
+            : typeof mergedUser.picture === "string"
+              ? mergedUser.picture
+              : "";
 
   if (avatar) {
     if (/^https?:\/\//i.test(avatar) || avatar.startsWith("/")) {
@@ -63,7 +68,7 @@ export function createProfileSection(): HTMLDivElement {
   const img = Imagex({
     src: getUserAvatarSrc(user),
     alt: username,
-    classes: "profile-pic"
+    classes: "profile-pic",
   });
 
   const toggle = createElement("div", { class: "profile-toggle", tabIndex: 0 }, [img]);
@@ -71,9 +76,11 @@ export function createProfileSection(): HTMLDivElement {
   const links: DropdownMenuItem[] = [
     { href: "/profile", text: username, icon: profileSVG },
     { href: "/my-orders", text: "My Orders", icon: shopBagSVG },
-    ...(user.is_vendor ? [{ href: "/vendors/dashboard", text: "Vendor Dashboard", icon: shopBagSVG }] : []),
+    ...(user.is_vendor
+      ? [{ href: "/vendors/dashboard", text: "Vendor Dashboard", icon: shopBagSVG }]
+      : []),
     // { href: "/wallet", text: "Wallet", icon: cardSVG },
-    { href: "/settings", text: "Settings", icon: settingsSVG }
+    { href: "/settings", text: "Settings", icon: settingsSVG },
   ];
 
   const container = createDropdownMenu("profile-menu", username, links, toggle);
@@ -81,25 +88,35 @@ export function createProfileSection(): HTMLDivElement {
   // adjust classes to match previous structure
   container.className = "dropdown";
   const menu = container.querySelector(".menu-content") as HTMLDivElement;
-  if (menu) {menu.className = "profile-menu";}
+  if (menu) {
+    menu.className = "profile-menu";
+  }
 
   // add logout button to menu
   const logoutBtn = createElement("button", { class: "profile-menu-item logout" }, []);
   const logoutIcon = sanitizeSvgMarkup(logoutSVG);
-  if (logoutIcon) {logoutBtn.replaceChildren(logoutIcon);}
+  if (logoutIcon) {
+    logoutBtn.replaceChildren(logoutIcon);
+  }
   logoutBtn.append(createElement("span", {}, ["Logout"]));
   logoutBtn.addEventListener("click", () => {
-    if (menu) {menu.classList.remove("open");}
+    if (menu) {
+      menu.classList.remove("open");
+    }
     logout();
   });
-  if (menu) {menu.appendChild(logoutBtn as unknown as Node);}
+  if (menu) {
+    menu.appendChild(logoutBtn as unknown as Node);
+  }
 
   // keyboard handling for toggle (kept from previous behavior)
   toggle.addEventListener("keydown", (e: Event) => {
     const keyboardEvent = e as KeyboardEvent;
     if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
       keyboardEvent.preventDefault();
-      if (menu) {menu.classList.toggle("open");}
+      if (menu) {
+        menu.classList.toggle("open");
+      }
     }
   });
 

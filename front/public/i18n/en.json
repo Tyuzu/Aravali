@@ -24,7 +24,7 @@
     "open": "Open",
     "advertisement": "Advertisement",
     "sponsored": "Sponsored",
-    "learnMore":"Learn More"
+    "learnMore": "Learn More"
   },
   "nav": {
     "dash": "Dash",
@@ -117,12 +117,12 @@
     "email": "Email",
     "password": "Password",
     "logout": "Logout",
-    "login.signUpLink":"",
-    "login.noAccount":"",
-    "login.button":"",
-    "login.title":"",
-    "login.usernamePlaceholder":"",
-    "login.passwordPlaceholder":""
+    "login.signUpLink": "",
+    "login.noAccount": "",
+    "login.button": "",
+    "login.title": "",
+    "login.usernamePlaceholder": "",
+    "login.passwordPlaceholder": ""
   },
   "feed": {
     "unknownPostType": "Unknown post type",

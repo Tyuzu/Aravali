@@ -42,11 +42,7 @@ export interface ValidatableElement {
   getError: () => string | null;
 }
 
-export type CustomInputElement = (
-  | HTMLInputElement
-  | HTMLSelectElement
-  | HTMLTextAreaElement
-) &
+export type CustomInputElement = (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) &
   ValidatableElement;
 
 export interface FormGroupConfig {

@@ -12,15 +12,15 @@ export default tseslint.config(
       "**/.vite/**",
       "**/coverage/**",
       "**/*.log",
-      "**/.git/**"
-    ]
+      "**/.git/**",
+    ],
   },
 
   js.configs.recommended,
 
   ...tseslint.configs.recommended.map((config) => ({
     ...config,
-    files: ["**/*.ts", "**/*.tsx"]
+    files: ["**/*.ts", "**/*.tsx"],
   })),
 
   {
@@ -28,25 +28,25 @@ export default tseslint.config(
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      globals: globals.browser
+      globals: globals.browser,
     },
     rules: {
       "no-console": "off",
       "no-debugger": "off",
       "prefer-const": "off",
       "no-var": "error",
-      "eqeqeq": "off",
-      "curly": "off",
+      eqeqeq: "off",
+      curly: "off",
       "no-else-return": "off",
       "no-eval": "error",
-      "no-new-func": "error"
-    }
+      "no-new-func": "error",
+    },
   },
 
   {
     files: ["**/*.ts", "**/*.tsx"],
     plugins: {
-      "@typescript-eslint": tseslint.plugin
+      "@typescript-eslint": tseslint.plugin,
     },
     languageOptions: {
       ecmaVersion: "latest",
@@ -54,13 +54,13 @@ export default tseslint.config(
       parser: tseslint.parser,
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: import.meta.dirname
+        tsconfigRootDir: import.meta.dirname,
       },
       globals: {
         ...globals.browser,
         __DEV__: "readonly",
-        __PROD__: "readonly"
-      }
+        __PROD__: "readonly",
+      },
     },
     rules: {
       "no-unused-vars": "off",
@@ -70,12 +70,12 @@ export default tseslint.config(
       "no-debugger": "off",
       "prefer-const": "off",
       "no-var": "error",
-      "eqeqeq": "off",
-      "curly": "off",
+      eqeqeq: "off",
+      curly: "off",
       "no-else-return": "off",
       "no-eval": "error",
-      "no-new-func": "error"
-    }
+      "no-new-func": "error",
+    },
   },
 
   {
@@ -83,14 +83,14 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         ...globals.browser,
-        ...globals.node
+        ...globals.node,
       },
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["vite.config.ts"]
+          allowDefaultProject: ["vite.config.ts"],
         },
-        tsconfigRootDir: import.meta.dirname
-      }
-    }
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
   }
 );

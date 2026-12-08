@@ -8,8 +8,12 @@ const outputDir = path.resolve("public");
 const assetDir = path.join(outputDir, "assets");
 const manifestPath = path.join(outputDir, "manifest.json");
 
-if (!existsSync(outputDir)) {mkdirSync(outputDir, { recursive: true });}
-if (!existsSync(assetDir)) {mkdirSync(assetDir, { recursive: true });}
+if (!existsSync(outputDir)) {
+  mkdirSync(outputDir, { recursive: true });
+}
+if (!existsSync(assetDir)) {
+  mkdirSync(assetDir, { recursive: true });
+}
 
 const sizeSet = [72, 96, 128, 192, 512];
 const sourceCandidates = [
@@ -31,7 +35,9 @@ if (sourceIcon) {
   }
   console.log("✅ generated PWA icons from:", sourceIcon);
 } else {
-  console.warn("⚠️ no source icon found for PWA generation; manifest will be written without generated icons");
+  console.warn(
+    "⚠️ no source icon found for PWA generation; manifest will be written without generated icons"
+  );
 }
 
 const icons = sizeSet
@@ -46,7 +52,8 @@ const manifest = {
   id: "/",
   name: "Scav",
   short_name: "Scav",
-  description: "Scav is a mobile-friendly community app for discovery, buying, selling, and managing everyday experiences.",
+  description:
+    "Scav is a mobile-friendly community app for discovery, buying, selling, and managing everyday experiences.",
   start_url: "/?source=homescreen",
   scope: "/",
   display: "standalone",
@@ -71,9 +78,7 @@ const manifest = {
       icons: [{ src: "/assets/icon-96.png", sizes: "96x96", type: "image/png" }],
     },
   ],
-  related_applications: [
-    { platform: "webapp", url: `${domain}/manifest.json` },
-  ],
+  related_applications: [{ platform: "webapp", url: `${domain}/manifest.json` }],
   prefer_related_applications: false,
   url_handlers: [{ origin: new URL(domain).origin }],
 };

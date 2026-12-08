@@ -1,7 +1,4 @@
-
-  
-  .snackbar.hide {
-    opacity: 0;
-    bottom: 10px;
-  }
-  
+.snackbar.hide {
+  opacity: 0;
+  bottom: 10px;
+}

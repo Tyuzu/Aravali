@@ -19,10 +19,7 @@ export interface SecondaryNavElement extends HTMLElement {
 
 type OnSelectHandler = (selectedLi: HTMLLIElement, selectedLink: HTMLAnchorElement) => void;
 
-function createMenuItem(
-  itemConfig: NavItemConfig,
-  onSelect: OnSelectHandler
-): MenuItemResult {
+function createMenuItem(itemConfig: NavItemConfig, onSelect: OnSelectHandler): MenuItemResult {
   const { label, callback, href, active } = itemConfig;
 
   const link = createElement(
@@ -30,16 +27,14 @@ function createMenuItem(
     {
       class: "nav-link",
       href: href || "#",
-      "aria-current": active ? "page" : "false"
+      "aria-current": active ? "page" : "false",
     },
     [label]
   ) as HTMLAnchorElement;
 
-  const li = createElement(
-    "li",
-    { class: active ? "nav-item active" : "nav-item" },
-    [link]
-  ) as HTMLLIElement;
+  const li = createElement("li", { class: active ? "nav-item active" : "nav-item" }, [
+    link,
+  ]) as HTMLLIElement;
 
   link.addEventListener("click", (e: MouseEvent) => {
     e.preventDefault();
@@ -81,7 +76,7 @@ export function createSecondaryNav(items: NavItemConfig[] = []): SecondaryNavEle
     const isMatchingPath = Boolean(item.href && item.href === currentPath);
     const config: NavItemConfig = {
       ...item,
-      active: item.active ?? isMatchingPath
+      active: item.active ?? isMatchingPath,
     };
 
     const { element, isActive } = createMenuItem(config, handleActive);
@@ -92,7 +87,9 @@ export function createSecondaryNav(items: NavItemConfig[] = []): SecondaryNavEle
   });
 
   const menuList = createElement("ul", { class: "menu-list" }, menuItems);
-  const nav = createElement("nav", { class: "secnav-nav", "aria-label": "Secondary navigation" }, [menuList]);
+  const nav = createElement("nav", { class: "secnav-nav", "aria-label": "Secondary navigation" }, [
+    menuList,
+  ]);
   const container = createElement("section", { class: "secnav" }, [nav]) as SecondaryNavElement;
 
   // Attach drag-to-scroll to the scrollable container

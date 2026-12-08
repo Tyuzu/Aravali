@@ -1,7 +1,7 @@
-import http from 'node:http';
+import http from "node:http";
 
-const backendUrl = process.env.VITE_BACKEND_URL || 'http://localhost:4000';
-const target = `${backendUrl.replace(/\/$/, '')}/ready`;
+const backendUrl = process.env.VITE_BACKEND_URL || "http://localhost:4000";
+const target = `${backendUrl.replace(/\/$/, "")}/ready`;
 
 const req = http.get(target, (res) => {
   const status = res.statusCode || 0;
@@ -14,7 +14,7 @@ const req = http.get(target, (res) => {
   process.exit(1);
 });
 
-req.on('error', (err) => {
+req.on("error", (err) => {
   console.error(`Backend health check failed: ${target}`);
   console.error(err.message);
   process.exit(1);

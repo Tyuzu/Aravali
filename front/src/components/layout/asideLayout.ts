@@ -36,7 +36,9 @@ export interface AsideContentOptions {
  * Normalizes mixed inputs into a flat array of valid DOM Nodes.
  */
 const normalizeContent = (content: NestedContent): Node[] => {
-  if (content == null || content === false) {return [];}
+  if (content == null || content === false) {
+    return [];
+  }
 
   const stack: unknown[] = [content];
   const flatItems: PrimitiveContent[] = [];
@@ -61,8 +63,12 @@ const normalizeContent = (content: NestedContent): Node[] => {
  * Creates structured sections or elements inside an aside layout.
  */
 function renderSection(section: SectionType): HTMLElement | Node | null {
-  if (!section) {return null;}
-  if (section instanceof Node) {return section;}
+  if (!section) {
+    return null;
+  }
+  if (section instanceof Node) {
+    return section;
+  }
 
   const children: Node[] = [];
   if (section.title) {
@@ -89,7 +95,7 @@ export function createAsideContent({
   adPosition = "aside",
   adPlacement = "top",
   adOptions = {},
-  asContainer = false
+  asContainer = false,
 }: AsideContentOptions = {}): HTMLElement | Node[] {
   // 1. Resolve optional ad node
   const adNode: Node | null = showAd ? adspace(adPosition, page, adOptions) : null;
@@ -98,9 +104,10 @@ export function createAsideContent({
   const titleNode = title ? createElement("h2", { class: "aside-title" }, [title]) : null;
 
   const normalizedActions = normalizeContent(actions);
-  const actionsContainer = normalizedActions.length > 0
-    ? createElement("div", { class: "aside-actions" }, normalizedActions)
-    : null;
+  const actionsContainer =
+    normalizedActions.length > 0
+      ? createElement("div", { class: "aside-actions" }, normalizedActions)
+      : null;
 
   // 3. Process sections & children
   const renderedSections = sections.map(renderSection).filter((sec): sec is Node => sec !== null);
@@ -114,7 +121,7 @@ export function createAsideContent({
     adPlacement === "middle" ? adNode : null,
     ...renderedSections,
     ...normalizedChildren,
-    adPlacement === "bottom" ? adNode : null
+    adPlacement === "bottom" ? adNode : null,
   ].filter((item): item is Node => item !== null);
 
   // 5. Return container element or array of nodes

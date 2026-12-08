@@ -218,11 +218,23 @@
   font-weight: 700;
 }
 
-.status-pending { background: #fff7ed; color: #c2410c; }
+.status-pending {
+  background: #fff7ed;
+  color: #c2410c;
+}
 .status-accepted,
-.status-hired { background: #ecfdf5; color: #15803d; }
-.status-rejected { background: #fef2f2; color: #b91c1c; }
-.status-completed { background: #eff6ff; color: #1d4ed8; }
+.status-hired {
+  background: #ecfdf5;
+  color: #15803d;
+}
+.status-rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.status-completed {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
 
 .vendor-booking-actions {
   grid-column: 1 / -1;

@@ -10,7 +10,6 @@
   box-shadow: 0 4px 10px rgb(0 0 0 / 30%);
 }
 
-
 /* Subtitle Container */
 .subtitle-container {
   display: none;
@@ -54,7 +53,7 @@
   display: none;
 }
 
-.dropup-menu>* {
+.dropup-menu > * {
   cursor: pointer;
 }
 
@@ -68,7 +67,9 @@
   color: #fff;
   opacity: 0;
   transform: translateY(100%);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
 /* Show Controls on Hover */
@@ -105,7 +106,6 @@
   border-radius: 3px;
   transition: width 0.2s ease;
 }
-
 
 /* Buttons Section */
 .buttons {
@@ -160,14 +160,9 @@
 
 /* Playback Speed and Subtitle Selector */
 .playback-speed,
-
-
 .playback-speed {
   width: 80px;
 }
-
-
-
 
 .sightbox.fade-out {
   opacity: 0;

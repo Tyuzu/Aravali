@@ -23,10 +23,7 @@ export interface ElementAttributes {
 /**
  * Recursively normalizes variant children layouts into a single flat array
  */
-function flattenChildren(
-  items: ChildInput,
-  targetArray: FlatChild[] = []
-): FlatChild[] {
+function flattenChildren(items: ChildInput, targetArray: FlatChild[] = []): FlatChild[] {
   if (items === null || items === undefined || typeof items === "boolean") {
     return targetArray;
   }
@@ -64,7 +61,13 @@ export function createElement(
   children: ChildInput = []
 ): HTMLElement {
   // Allow shorthand calls where attributes may be passed as an empty string
-  if (attributes !== null && (typeof attributes === 'string' || typeof attributes === 'number' || attributes instanceof Node || Array.isArray(attributes))) {
+  if (
+    attributes !== null &&
+    (typeof attributes === "string" ||
+      typeof attributes === "number" ||
+      attributes instanceof Node ||
+      Array.isArray(attributes))
+  ) {
     children = attributes as unknown as ChildInput;
     attributes = {};
   }
@@ -73,15 +76,21 @@ export function createElement(
   const safeAttributes = attributes || {};
 
   for (const key in safeAttributes) {
-    if (!Object.prototype.hasOwnProperty.call(safeAttributes, key)) {continue;}
+    if (!Object.prototype.hasOwnProperty.call(safeAttributes, key)) {
+      continue;
+    }
     const value = safeAttributes[key];
-    if (value === undefined || value === null) {continue;}
+    if (value === undefined || value === null) {
+      continue;
+    }
 
     // 1. Event Subscriptions (Fixed)
     if (key === "events" && typeof value === "object" && value !== null) {
       const eventsObj = value as Record<string, EventListenerOrEventListenerObject | undefined>;
       for (const eventName in eventsObj) {
-        if (!Object.prototype.hasOwnProperty.call(eventsObj, eventName)) {continue;}
+        if (!Object.prototype.hasOwnProperty.call(eventsObj, eventName)) {
+          continue;
+        }
         const listener = eventsObj[eventName];
         if (listener) {
           element.addEventListener(eventName, listener);
@@ -90,7 +99,12 @@ export function createElement(
       continue;
     }
 
-    if (typeof value === "function" && /^(click|dblclick|submit|input|change|keydown|keyup|keypress|focus|blur|mouseover|mouseout|mouseenter|mouseleave|touchstart|touchend|dragstart|drop|contextmenu|scroll)$/i.test(key)) {
+    if (
+      typeof value === "function" &&
+      /^(click|dblclick|submit|input|change|keydown|keyup|keypress|focus|blur|mouseover|mouseout|mouseenter|mouseleave|touchstart|touchend|dragstart|drop|contextmenu|scroll)$/i.test(
+        key
+      )
+    ) {
       element.addEventListener(key.toLowerCase(), value as EventListener);
       continue;
     }

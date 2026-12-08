@@ -43,4 +43,7 @@
   z-index: 10;
 }
 
-.multiview-close-btn { top: 10px; right: 10px; }
+.multiview-close-btn {
+  top: 10px;
+  right: 10px;
+}

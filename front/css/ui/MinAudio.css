@@ -8,12 +8,6 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
 }
 
-
-
-
-
-
-
 .seek-bar {
   width: 100%;
   margin: 8px 0;
@@ -46,7 +40,8 @@
   color: #00e676;
 }
 
-.volume-slider, .speed-select {
+.volume-slider,
+.speed-select {
   flex: 1;
 }
 

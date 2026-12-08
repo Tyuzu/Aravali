@@ -1,30 +1,30 @@
-import fs from 'node:fs';
+import fs from "node:fs";
 
 const files = [
-  'public/i18n/en.json',
-  'public/i18n/es.json',
-  'public/i18n/fr.json',
-  'public/i18n/hi.json',
-  'public/i18n/ar.json',
-  'public/i18n/jp.json'
+  "public/i18n/en.json",
+  "public/i18n/es.json",
+  "public/i18n/fr.json",
+  "public/i18n/hi.json",
+  "public/i18n/ar.json",
+  "public/i18n/jp.json",
 ];
 
 const checks = [
-  'nav.baitos',
-  'nav.more',
-  'footer.copyright',
-  'footer.lang.en',
-  'nav.dash',
-  'nav.tools'
+  "nav.baitos",
+  "nav.more",
+  "footer.copyright",
+  "footer.lang.en",
+  "nav.dash",
+  "nav.tools",
 ];
 
 let failed = false;
 
 for (const file of files) {
-  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
 
   for (const key of checks) {
-    const segments = key.split('.');
+    const segments = key.split(".");
     let value = data;
 
     for (let index = 0; index < segments.length; index += 1) {
@@ -35,7 +35,7 @@ for (const file of files) {
         break;
       }
 
-      if (typeof value !== 'object') {
+      if (typeof value !== "object") {
         value = undefined;
         break;
       }
@@ -48,7 +48,7 @@ for (const file of files) {
         continue;
       }
 
-      const remainder = segments.slice(index).join('.');
+      const remainder = segments.slice(index).join(".");
       if (Object.prototype.hasOwnProperty.call(record, remainder)) {
         value = record[remainder];
         break;
@@ -58,16 +58,16 @@ for (const file of files) {
       break;
     }
 
-    if (typeof value !== 'string') {
-      console.log('MISSING', file, key);
+    if (typeof value !== "string") {
+      console.log("MISSING", file, key);
       failed = true;
     }
   }
 }
 
 if (failed) {
-  console.log('MISSING_KEYS');
+  console.log("MISSING_KEYS");
   process.exit(1);
 }
 
-console.log('ALL_KEYS_PRESENT');
+console.log("ALL_KEYS_PRESENT");

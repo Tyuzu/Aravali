@@ -89,33 +89,33 @@
    Buttons
 ========================================== */
 
-.hire-btn{
-    cursor: pointer;
-    border: none;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
+.hire-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .hire-btn:hover {
-    transform: translateY(-1px);
+  transform: translateY(-1px);
 }
 
 .hire-btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.65;
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .hire-btn {
-    width: 100%;
-    padding: 0.8rem 1rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
 }
 
 .hire-btn.hired {
-    opacity: 0.75;
+  opacity: 0.75;
 }
 
 /* ==========================================
@@ -133,8 +133,11 @@
   padding: 20px;
   border: 1px solid var(--color-border-light);
   border-radius: 14px;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 5%, var(--color-surface, #fff)), var(--color-surface, #fff));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary) 5%, var(--color-surface, #fff)),
+    var(--color-surface, #fff)
+  );
   box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
 }
 
@@ -185,7 +188,10 @@
   color: var(--color-fg);
   padding: 10px 12px;
   font-size: 0.875rem;
-  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
 }
 
 .vendor-registration-form textarea.form-input {
@@ -274,28 +280,28 @@
 }
 
 @media (width <= 768px) {
-    .vendor-grid {
-        grid-template-columns: 1fr;
-    }
+  .vendor-grid {
+    grid-template-columns: 1fr;
+  }
 
-    .profile-field {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+  .profile-field {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-    .modal-content {
-        max-width: 100%;
-        border-radius: 0;
-        max-height: 100vh;
-    }
+  .modal-content {
+    max-width: 100%;
+    border-radius: 0;
+    max-height: 100vh;
+  }
 
-    .modal-body {
-        padding: 1rem;
-    }
+  .modal-body {
+    padding: 1rem;
+  }
 
-    .vendors-title {
-        font-size: 1.5rem;
-    }
+  .vendors-title {
+    font-size: 1.5rem;
+  }
 }
 
 .modal.vendor-edit-modal {

@@ -25,8 +25,7 @@ const THEME_MOOD: Record<Theme, RetroMood> = {
 const STORAGE_KEY = "theme";
 const DOMAIN_CLASS_PREFIX = "theme-";
 
-const isTheme = (value: string): value is Theme =>
-  (themes as readonly string[]).includes(value);
+const isTheme = (value: string): value is Theme => (themes as readonly string[]).includes(value);
 
 const getDefaultRetroTheme = (prefersDark: boolean): Theme =>
   prefersDark ? "vaporwave" : "memphis";
@@ -52,7 +51,9 @@ const createThemeController = () => {
   let currentIndex = 0;
 
   const applyTheme = (theme: Theme, save: boolean = true): void => {
-    if (!isTheme(theme)) {return;}
+    if (!isTheme(theme)) {
+      return;
+    }
 
     const root = document.documentElement;
     root.dataset["theme"] = theme;

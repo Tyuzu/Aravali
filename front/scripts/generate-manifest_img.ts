@@ -20,9 +20,13 @@ const outputDir = path.resolve("public", "assets");
 const manifestPath = path.join(path.resolve("public"), "manifest.json");
 const sizes = [72, 96, 128, 192, 512];
 
-if (!existsSync(outputDir)) {mkdirSync(outputDir, { recursive: true });}
+if (!existsSync(outputDir)) {
+  mkdirSync(outputDir, { recursive: true });
+}
 const manifestDir = path.dirname(manifestPath);
-if (!existsSync(manifestDir)) {mkdirSync(manifestDir, { recursive: true });}
+if (!existsSync(manifestDir)) {
+  mkdirSync(manifestDir, { recursive: true });
+}
 
 const baseIcon = baseIconCandidates.find((candidate) => existsSync(candidate));
 let icons: IconEntry[] = [];
@@ -49,7 +53,8 @@ const manifest = {
   id: "/",
   name: "Scav",
   short_name: "Scav",
-  description: "Scav is a mobile-friendly community app for discovery, buying, selling, and managing everyday experiences.",
+  description:
+    "Scav is a mobile-friendly community app for discovery, buying, selling, and managing everyday experiences.",
   start_url: "/?source=homescreen",
   scope: "/",
   display: "standalone",

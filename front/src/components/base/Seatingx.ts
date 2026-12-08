@@ -21,10 +21,12 @@ export function Seatingx({
   bannerentitytype = "",
   stateentitykey = "",
   bannerentityid = "",
-  bannerPicType = ""
+  bannerPicType = "",
 }: SeatingxProps = {}): HTMLElement {
   // --- Container ---
-  const bannerSection = createElement("div", { class: `${stateentitykey}-${bannerPicType}` }) as HTMLElement;
+  const bannerSection = createElement("div", {
+    class: `${stateentitykey}-${bannerPicType}`,
+  }) as HTMLElement;
 
   // --- Image ---
   const bannerSrc = resolveImagePath(bannerentitytype, bannerPicType as PictureType, bannerkey);
@@ -35,7 +37,7 @@ export function Seatingx({
     src: bannerSrc,
     alt: altText,
     loading: "lazy",
-    classes: `${stateentitykey}-${bannerPicType}`
+    classes: `${stateentitykey}-${bannerPicType}`,
   });
 
   if (bannerImage instanceof Node) {
@@ -47,7 +49,9 @@ export function Seatingx({
 
   // --- Edit Button (if creator) ---
   if (isCreator === true) {
-    const bannerEditButton = createElement("button", { class: "edit-banner-pic" }, [`Edit ${bannerPicType}`]) as HTMLElement;
+    const bannerEditButton = createElement("button", { class: "edit-banner-pic" }, [
+      `Edit ${bannerPicType}`,
+    ]) as HTMLElement;
 
     bannerEditButton.addEventListener("click", () => {
       updateImageWithCrop({
@@ -57,7 +61,7 @@ export function Seatingx({
         stateEntityKey: stateentitykey,
         previewElementId: `${stateentitykey}-${bannerPicType}-img`,
         pictureType: bannerPicType as PictureType,
-        entityId: bannerentityid
+        entityId: bannerentityid,
       });
     });
 
@@ -65,7 +69,7 @@ export function Seatingx({
   }
 
   return bannerSection;
-};
+}
 
 export default Seatingx;
 export { Seatingx as SeatingxComponent };

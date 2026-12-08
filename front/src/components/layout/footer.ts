@@ -27,7 +27,7 @@ const footerLocaleLabels: Record<string, Record<string, string>> = {
     languageFr: "Français",
     languageHi: "हिन्दी",
     languageAr: "العربية",
-    languageJp: "日本語"
+    languageJp: "日本語",
   },
   es: {
     aboutUs: "Sobre nosotros",
@@ -46,7 +46,7 @@ const footerLocaleLabels: Record<string, Record<string, string>> = {
     languageFr: "Français",
     languageHi: "हिन्दी",
     languageAr: "العربية",
-    languageJp: "日本語"
+    languageJp: "日本語",
   },
   fr: {
     aboutUs: "À propos",
@@ -65,7 +65,7 @@ const footerLocaleLabels: Record<string, Record<string, string>> = {
     languageFr: "Français",
     languageHi: "हिन्दी",
     languageAr: "العربية",
-    languageJp: "日本語"
+    languageJp: "日本語",
   },
   hi: {
     aboutUs: "हमारे बारे में",
@@ -84,7 +84,7 @@ const footerLocaleLabels: Record<string, Record<string, string>> = {
     languageFr: "Français",
     languageHi: "हिन्दी",
     languageAr: "العربية",
-    languageJp: "日本語"
+    languageJp: "日本語",
   },
   ar: {
     aboutUs: "معلومات عنا",
@@ -103,7 +103,7 @@ const footerLocaleLabels: Record<string, Record<string, string>> = {
     languageFr: "Français",
     languageHi: "हिन्दी",
     languageAr: "العربية",
-    languageJp: "日本語"
+    languageJp: "日本語",
   },
   jp: {
     aboutUs: "会社概要",
@@ -122,15 +122,15 @@ const footerLocaleLabels: Record<string, Record<string, string>> = {
     languageFr: "Français",
     languageHi: "हिन्दी",
     languageAr: "العربية",
-    languageJp: "日本語"
-  }
+    languageJp: "日本語",
+  },
 };
 
 function getFooterLocale(lang: string): Record<string, string> {
   const normalizedLang = (lang || "en").toLowerCase();
   const aliasMap: Record<string, string> = {
     ja: "jp",
-    jp: "jp"
+    jp: "jp",
   };
   const safeLang = aliasMap[normalizedLang] || normalizedLang;
   return footerLocaleLabels[safeLang] || footerLocaleLabels.en;
@@ -167,7 +167,7 @@ const Footer = (): HTMLElement => {
     { href: "/shipping", label: locale.shipping || t("footer.shipping", {}, "Shipping Policy") },
     { href: "/returns", label: locale.returns || t("footer.returns", {}, "Return Policy") },
     { href: "/disclaimer", label: locale.disclaimer || t("footer.disclaimer", {}, "Disclaimer") },
-    { href: "/blog", label: locale.blog || t("footer.blog", {}, "Blog") }
+    { href: "/blog", label: locale.blog || t("footer.blog", {}, "Blog") },
   ];
 
   const navLinks = pages.map(({ href, label }) => {
@@ -177,8 +177,8 @@ const Footer = (): HTMLElement => {
         href,
         class: "footer-link",
         events: {
-          click: ((e: MouseEvent) => handleNavigation(e, href)) as EventListener
-        }
+          click: ((e: MouseEvent) => handleNavigation(e, href)) as EventListener,
+        },
       },
       [label]
     );
@@ -199,16 +199,28 @@ const Footer = (): HTMLElement => {
           if (lang) {
             await setLanguage(lang);
           }
-        }) as EventListener
-      }
+        }) as EventListener,
+      },
     },
     [
-      createElement("option", { value: "en" }, [locale.languageEn || t("footer.lang.en", {}, "English")]),
-      createElement("option", { value: "es" }, [locale.languageEs || t("footer.lang.es", {}, "Español")]),
-      createElement("option", { value: "fr" }, [locale.languageFr || t("footer.lang.fr", {}, "Français")]),
-      createElement("option", { value: "hi" }, [locale.languageHi || t("footer.lang.hi", {}, "हिन्दी")]),
-      createElement("option", { value: "ar" }, [locale.languageAr || t("footer.lang.ar", {}, "العربية")]),
-      createElement("option", { value: "jp" }, [locale.languageJp || t("footer.lang.jp", {}, "日本語")])
+      createElement("option", { value: "en" }, [
+        locale.languageEn || t("footer.lang.en", {}, "English"),
+      ]),
+      createElement("option", { value: "es" }, [
+        locale.languageEs || t("footer.lang.es", {}, "Español"),
+      ]),
+      createElement("option", { value: "fr" }, [
+        locale.languageFr || t("footer.lang.fr", {}, "Français"),
+      ]),
+      createElement("option", { value: "hi" }, [
+        locale.languageHi || t("footer.lang.hi", {}, "हिन्दी"),
+      ]),
+      createElement("option", { value: "ar" }, [
+        locale.languageAr || t("footer.lang.ar", {}, "العربية"),
+      ]),
+      createElement("option", { value: "jp" }, [
+        locale.languageJp || t("footer.lang.jp", {}, "日本語"),
+      ]),
     ]
   ) as HTMLSelectElement;
 
@@ -217,14 +229,15 @@ const Footer = (): HTMLElement => {
   const footerBottom = createElement("div", { class: "footer-bottom" }, [
     langSelect,
     createElement("p", {}, [
-      t("footer.copyright", { year: new Date().getFullYear(), site: webSiteName }, `© ${new Date().getFullYear()} ${webSiteName}. All rights reserved.`)
-    ])
+      t(
+        "footer.copyright",
+        { year: new Date().getFullYear(), site: webSiteName },
+        `© ${new Date().getFullYear()} ${webSiteName}. All rights reserved.`
+      ),
+    ]),
   ]);
 
-  return createElement("div", { class: "footer-container" }, [
-    nav,
-    footerBottom
-  ]);
+  return createElement("div", { class: "footer-container" }, [nav, footerBottom]);
 };
 
 export { Footer };

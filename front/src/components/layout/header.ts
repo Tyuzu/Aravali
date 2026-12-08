@@ -3,7 +3,14 @@ import { getState, subscribe } from "../../state/state.js";
 import { webSiteName } from "../../config/envConfig.js";
 import { navigate } from "../../routes/navigate.js";
 import { logout } from "../../services/auth/authService.js";
-import { settingsSVG, moonSVG, profileSVG, shopBagSVG, logoutSVG, cardSVG } from "../svgs/featherSVGs";
+import {
+  settingsSVG,
+  moonSVG,
+  profileSVG,
+  shopBagSVG,
+  logoutSVG,
+  cardSVG,
+} from "../svgs/featherSVGs";
 import { createElement } from "../createElement.js";
 import { createDropdownMenu } from "../ui/Dropdown.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
@@ -42,17 +49,22 @@ function renderUserSection(): HTMLDivElement {
 
   function update(): void {
     container.replaceChildren();
-    const isLoggedIn = getState("isLoggedIn") ?? Boolean(getState("user")?.id || getState("user")?.userid);
+    const isLoggedIn =
+      getState("isLoggedIn") ?? Boolean(getState("user")?.id || getState("user")?.userid);
 
     if (isLoggedIn) {
       container.append(createProfileSection());
     } else {
       const loginBtn = Button({
-        title: "Login", id: "login-button", events: {
+        title: "Login",
+        id: "login-button",
+        events: {
           click: () => {
             navigate("/login");
-          }
-        }, classes: "login-btn", styles: { border: "none", cursor: "pointer" }
+          },
+        },
+        classes: "login-btn",
+        styles: { border: "none", cursor: "pointer" },
       });
 
       container.append(loginBtn);
@@ -68,20 +80,18 @@ function renderUserSection(): HTMLDivElement {
 
 function buildNav(): HTMLDivElement {
   const nav = createElement("div", { class: "header-content" }, []) as HTMLDivElement;
-  const isLoggedIn = getState("isLoggedIn") ?? Boolean(getState("user")?.id || getState("user")?.userid);
+  const isLoggedIn =
+    getState("isLoggedIn") ?? Boolean(getState("user")?.id || getState("user")?.userid);
 
   if (isLoggedIn) {
     const createLinks: DropdownMenuItem[] = [
       { href: "/create-farm", text: "Farm" },
-      { href: "/create-recipe", text: "Recipe" }
+      { href: "/create-recipe", text: "Recipe" },
     ];
     nav.append(createDropdownMenu("create-menu", "Create", createLinks));
   }
 
-  nav.append(
-    createIconButton(moonSVG, null, toggleTheme),
-    renderUserSection()
-  );
+  nav.append(createIconButton(moonSVG, null, toggleTheme), renderUserSection());
 
   return nav;
 }
@@ -96,7 +106,9 @@ function enableNavAutoUpdate(initialNavRef: HTMLDivElement): void {
   let navRef: HTMLDivElement = navEl;
 
   function updateNav(): void {
-    if (!navRef || !navRef.parentNode) {return;}
+    if (!navRef || !navRef.parentNode) {
+      return;
+    }
     const newNav = buildNav();
     navRef.replaceWith(newNav);
     navRef = newNav;
@@ -116,7 +128,7 @@ function renderHeaderContents(): void {
   header.replaceChildren();
 
   const logo = createElement("div", { class: "logo" }, [
-    createElement("a", { href: "/home", class: "logo-link" }, [webSiteName])
+    createElement("a", { href: "/home", class: "logo-link" }, [webSiteName]),
   ]);
 
   const user = getCurrentUserState() as UserState;
@@ -127,8 +139,8 @@ function renderHeaderContents(): void {
       imglink: Imagex({
         src: getUserAvatarSrc(user),
         alt: "Profile",
-        classes: "profile-pic"
-      })
+        classes: "profile-pic",
+      }),
     })
   );
 
@@ -138,7 +150,9 @@ function renderHeaderContents(): void {
 }
 
 function bindHeaderAuthRefresh(): void {
-  const header = document.getElementById("pageheader") as HTMLElement & { __headerAuthBound?: boolean } | null;
+  const header = document.getElementById("pageheader") as
+    | (HTMLElement & { __headerAuthBound?: boolean })
+    | null;
   if (!header || header.__headerAuthBound) {
     return;
   }

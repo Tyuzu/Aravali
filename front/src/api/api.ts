@@ -7,14 +7,14 @@ import {
   MERE_URL,
   STRIPE_URL,
   MUSIC_URL,
-  getState
+  getState,
 } from "../state/state.js";
 import Notify from "../components/ui/Notify.js";
 import {
   isTokenNearExpiry,
   refreshToken,
   getNavigationRequestScope,
-  getGeneralApiAbortSignal
+  getGeneralApiAbortSignal,
 } from "./apiAuth.js";
 
 /* =========================================================
@@ -49,12 +49,22 @@ function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
 }
 
-function combineAbortSignals(signals: Array<AbortSignal | null | undefined>): AbortSignal | undefined {
-  const uniqueSignals = [...new Set(signals.filter((signal): signal is AbortSignal => Boolean(signal)))];
+function combineAbortSignals(
+  signals: Array<AbortSignal | null | undefined>
+): AbortSignal | undefined {
+  const uniqueSignals = [
+    ...new Set(signals.filter((signal): signal is AbortSignal => Boolean(signal))),
+  ];
 
-  if (uniqueSignals.length === 0) {return undefined;}
-  if (typeof AbortSignal.any === "function") {return AbortSignal.any(uniqueSignals);}
-  if (uniqueSignals.length === 1) {return uniqueSignals[0];}
+  if (uniqueSignals.length === 0) {
+    return undefined;
+  }
+  if (typeof AbortSignal.any === "function") {
+    return AbortSignal.any(uniqueSignals);
+  }
+  if (uniqueSignals.length === 1) {
+    return uniqueSignals[0];
+  }
 
   const controller = new AbortController();
   const abort = (event: Event): void => {
@@ -71,21 +81,24 @@ function combineAbortSignals(signals: Array<AbortSignal | null | undefined>): Ab
   return controller.signal;
 }
 
-async function parseResponse<T>(response: Response, responseType?: ApiFetchOptions["responseType"]): Promise<T> {
+async function parseResponse<T>(
+  response: Response,
+  responseType?: ApiFetchOptions["responseType"]
+): Promise<T> {
   if (response.status === 204 || response.status === 205) {
     return undefined as T;
   }
 
   if (responseType === "text") {
-    return await response.text() as T;
+    return (await response.text()) as T;
   }
 
   if (responseType === "blob") {
-    return await response.blob() as T;
+    return (await response.blob()) as T;
   }
 
   if (responseType === "arrayBuffer") {
-    return await response.arrayBuffer() as T;
+    return (await response.arrayBuffer()) as T;
   }
 
   const contentType = response.headers.get("content-type")?.toLowerCase() || "";
@@ -118,9 +131,8 @@ async function apixFetch<TData = unknown>(
 ): Promise<TData> {
   const timeoutMs = options.timeoutMs ?? 30_000;
   const timeoutController = new AbortController();
-  const timeoutId = timeoutMs > 0
-    ? window.setTimeout(() => timeoutController.abort(), timeoutMs)
-    : undefined;
+  const timeoutId =
+    timeoutMs > 0 ? window.setTimeout(() => timeoutController.abort(), timeoutMs) : undefined;
 
   try {
     const token = getState("token");
@@ -128,21 +140,23 @@ async function apixFetch<TData = unknown>(
 
     if (options.auth !== false && nearExpiry && !retry) {
       const refreshed = await refreshToken();
-      if (!refreshed) {throw new ApiError("Unauthorized", 401, undefined, "http");}
+      if (!refreshed) {
+        throw new ApiError("Unauthorized", 401, undefined, "http");
+      }
     }
 
     const signal = combineAbortSignals([
       options.signal,
       timeoutController.signal,
       getNavigationRequestScope().signal,
-      getGeneralApiAbortSignal()
+      getGeneralApiAbortSignal(),
     ]);
 
     const fetchOptions: RequestInit & { headers: Record<string, string> } = {
       method,
       credentials: options.credentials ?? "include",
       headers: { ...(options.headers || {}) },
-      signal
+      signal,
     };
 
     const currentToken = getState("token");
@@ -173,29 +187,33 @@ async function apixFetch<TData = unknown>(
 
     if (response.status === 401 && !retry && options.auth !== false) {
       const refreshed = await refreshToken();
-      if (refreshed) {return apixFetch<TData>(endpoint, method, body, options, true);}
+      if (refreshed) {
+        return apixFetch<TData>(endpoint, method, body, options, true);
+      }
       throw new ApiError("Unauthorized", 401, undefined, "http");
     }
 
     const data = await parseResponse<TData>(response, options.responseType);
 
     if (!response.ok) {
-      const errorData = data && typeof data === "object"
-        ? data as Record<string, unknown>
-        : undefined;
-      const message = typeof data === "string" && data.trim()
-        ? data.trim()
-        : typeof errorData?.error === "string"
-          ? errorData.error
-          : typeof errorData?.message === "string"
-            ? errorData.message
-            : `HTTP ${response.status}`;
+      const errorData =
+        data && typeof data === "object" ? (data as Record<string, unknown>) : undefined;
+      const message =
+        typeof data === "string" && data.trim()
+          ? data.trim()
+          : typeof errorData?.error === "string"
+            ? errorData.error
+            : typeof errorData?.message === "string"
+              ? errorData.message
+              : `HTTP ${response.status}`;
       throw new ApiError<TData>(message, response.status, data, "http");
     }
 
     return data;
   } finally {
-    if (timeoutId !== undefined) {window.clearTimeout(timeoutId);}
+    if (timeoutId !== undefined) {
+      window.clearTimeout(timeoutId);
+    }
   }
 }
 
@@ -218,7 +236,7 @@ export async function apiFetch<TData = unknown>(
     ...options,
     auth: config.auth ?? options.auth,
     notify: config.notify ?? options.notify,
-    timeoutMs: config.timeoutMs ?? options.timeoutMs
+    timeoutMs: config.timeoutMs ?? options.timeoutMs,
   };
 
   try {
@@ -250,28 +268,52 @@ export const api = {
   patch: <T = unknown>(endpoint: string, body?: unknown, options: ApiFetchOptions = {}) =>
     apiFetch<T>(endpoint, "PATCH", body, options),
   delete: <T = unknown>(endpoint: string, options: ApiFetchOptions = {}) =>
-    apiFetch<T>(endpoint, "DELETE", null, options)
+    apiFetch<T>(endpoint, "DELETE", null, options),
 };
 
 /* =========================================================
    DOMAIN ENDPOINTS
 ========================================================= */
-export const liveFetch = <T = unknown>(endpoint: string, method: HttpMethod, body?: unknown, options?: ApiFetchOptions) =>
-  apiFetch<T>(endpoint, method, body, options, { baseUrl: LIVE_URL });
+export const liveFetch = <T = unknown>(
+  endpoint: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: ApiFetchOptions
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: LIVE_URL });
 
-export const bannerFetch = <T = unknown>(endpoint: string, method: HttpMethod, body?: unknown, options?: ApiFetchOptions) =>
-  apiFetch<T>(endpoint, method, body, options, { baseUrl: BANNERDROP_URL });
+export const bannerFetch = <T = unknown>(
+  endpoint: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: ApiFetchOptions
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: BANNERDROP_URL });
 
-export const chatFetch = <T = unknown>(endpoint: string, method: HttpMethod, body?: unknown, options?: ApiFetchOptions) =>
-  apiFetch<T>(endpoint, method, body, options, { baseUrl: CHAT_URL });
+export const chatFetch = <T = unknown>(
+  endpoint: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: ApiFetchOptions
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: CHAT_URL });
 
-export const mereFetch = <T = unknown>(endpoint: string, method: HttpMethod, body?: unknown, options?: ApiFetchOptions) =>
-  apiFetch<T>(endpoint, method, body, options, { baseUrl: MERE_URL });
+export const mereFetch = <T = unknown>(
+  endpoint: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: ApiFetchOptions
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: MERE_URL });
 
-export const stripeFetch = <T = unknown>(endpoint: string, method: HttpMethod, body?: unknown, options?: ApiFetchOptions) =>
-  apiFetch<T>(endpoint, method, body, options, { baseUrl: STRIPE_URL, auth: false });
+export const stripeFetch = <T = unknown>(
+  endpoint: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: ApiFetchOptions
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: STRIPE_URL, auth: false });
 
-export const musicFetch = <T = unknown>(endpoint: string, method: HttpMethod, body?: unknown, options?: ApiFetchOptions) =>
-  apiFetch<T>(endpoint, method, body, options, { baseUrl: MUSIC_URL });
+export const musicFetch = <T = unknown>(
+  endpoint: string,
+  method: HttpMethod,
+  body?: unknown,
+  options?: ApiFetchOptions
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: MUSIC_URL });
 
 export { apixFetch, API_URL, SRC_URL };

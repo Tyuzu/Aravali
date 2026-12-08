@@ -1,6 +1,9 @@
 import { createElement } from "../createElement.js";
 
-export interface ImagexAttributes extends Omit<Partial<HTMLImageElement>, "events" | "loading" | "decoding"> {
+export interface ImagexAttributes extends Omit<
+  Partial<HTMLImageElement>,
+  "events" | "loading" | "decoding"
+> {
   fallback?: string;
   decodeAsync?: boolean;
   classes?: string;
@@ -36,22 +39,22 @@ const Imagex = (attributes: ImagexAttributes = {}, _children?: any[]): HTMLEleme
   // 1. Normalize class strings using bracket notation for index signature safety
   const mergedClass = [className, classes].filter(Boolean).join(" ").trim();
   if (mergedClass) {
-    rest['class'] = mergedClass;
+    rest["class"] = mergedClass;
   }
 
   // 2. Set loading, fetch priority, and decoding attributes using bracket notation
-  rest['loading'] = loading;
+  rest["loading"] = loading;
   if (fetchPriority) {
-    rest['fetchPriority'] = fetchPriority;
+    rest["fetchPriority"] = fetchPriority;
   }
   if (decodeAsync) {
-    rest['decoding'] = "async";
+    rest["decoding"] = "async";
   }
 
   let triedFallback = false;
 
   // 3. Inject error-handling lifecycle using bracket notation
-  rest['events'] = {
+  rest["events"] = {
     ...events,
     error: (event: Event) => {
       const img = event.currentTarget as HTMLImageElement | null;
@@ -74,7 +77,7 @@ const Imagex = (attributes: ImagexAttributes = {}, _children?: any[]): HTMLEleme
       if (typeof events.error === "function") {
         events.error(event);
       }
-    }
+    },
   };
 
   // Cast rest as Record<string, any> to satisfy createElement's ElementAttributes parameter check

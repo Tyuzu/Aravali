@@ -53,9 +53,15 @@
 }
 
 /* Sizes */
-.modal--small .modal-dialog { width: 300px; }
-.modal--medium .modal-dialog { width: 500px; }
-.modal--large .modal-dialog { width: 800px; }
+.modal--small .modal-dialog {
+  width: 300px;
+}
+.modal--medium .modal-dialog {
+  width: 500px;
+}
+.modal--large .modal-dialog {
+  width: 800px;
+}
 
 /* Header */
 .modal-header {
@@ -105,5 +111,7 @@
 
 /* Responsive */
 @media (width <= 600px) {
-  .modal-dialog { width: 90%; }
+  .modal-dialog {
+    width: 90%;
+  }
 }

@@ -1,6 +1,5 @@
 /* Timeline Container */
 
-
 /* Timeline Item */
 .timeline-item {
   display: flex;
@@ -22,10 +21,9 @@
 
 /* Description Styling */
 
-
 /* Circle Indicator */
 .timeline-item::before {
-  content: '';
+  content: "";
   position: absolute;
   left: -10px;
   top: 50%;
@@ -39,26 +37,26 @@
 
 /* Hover Effect */
 .timeline-item:hover {
-  background: var(--color-btn-bg)10;
+  background: var(--color-btn-bg) 10;
 }
 
 /* Responsive Design */
 @media (width <= 600px) {
   .timeline-item {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 5px;
-      padding-left: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding-left: 20px;
   }
-  
+
   .timeline-time {
-      text-align: left;
-      min-width: auto;
+    text-align: left;
+    min-width: auto;
   }
-  
+
   .timeline-item::before {
-      left: -6px;
-      width: 10px;
-      height: 10px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
   }
 }

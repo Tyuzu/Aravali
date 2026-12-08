@@ -6,7 +6,7 @@
   --spinner-primary: var(--color-primary, #3b82f6);
   --spinner-secondary: var(--color-primary-hover, #2563eb);
   --spinner-muted: var(--color-border, #2f3642);
-  
+
   position: relative;
   width: var(--spinner-size);
   height: var(--spinner-size);
@@ -25,8 +25,9 @@
   border-right-color: color-mix(in srgb, var(--spinner-primary) 40%, transparent);
   border-radius: 50%;
   will-change: transform;
-  animation: loading-spinner-rotate var(--spinner-speed) linear infinite,
-             calc(var(--spinner-speed) * 2) ease-in-out infinite alternate loading-spinner-breathe;
+  animation:
+    loading-spinner-rotate var(--spinner-speed) linear infinite,
+    calc(var(--spinner-speed) * 2) ease-in-out infinite alternate loading-spinner-breathe;
 }
 
 .loading-spinner__dot {
@@ -38,34 +39,62 @@
   box-shadow: 0 0 6px color-mix(in srgb, var(--spinner-primary) 70%, transparent);
 }
 
-.loading-spinner__dot:nth-child(1) { top: -2px; left: 50%; transform: translateX(-50%); }
-.loading-spinner__dot:nth-child(2) { right: -2px; top: 50%; transform: translateY(-50%); }
-.loading-spinner__dot:nth-child(3) { bottom: 0px; left: 2px; }
+.loading-spinner__dot:nth-child(1) {
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.loading-spinner__dot:nth-child(2) {
+  right: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.loading-spinner__dot:nth-child(3) {
+  bottom: 0px;
+  left: 2px;
+}
 
 .loading-spinner__core {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--spinner-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--spinner-primary) 12%, transparent),
-              0 0 12px color-mix(in srgb, var(--spinner-primary) 50%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--spinner-primary) 12%, transparent),
+    0 0 12px color-mix(in srgb, var(--spinner-primary) 50%, transparent);
   will-change: transform, opacity;
   animation: loading-spinner-pulse calc(var(--spinner-speed) * 1.4) ease-in-out infinite;
 }
 
 @keyframes loading-spinner-rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes loading-spinner-breathe {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes loading-spinner-pulse {
-  0%, 100% { transform: scale(0.65); opacity: 0.5; }
-  50% { transform: scale(1.05); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(0.65);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
 }
 
 /* --- Page Navigation / Global Loader Overlay --- */
@@ -83,13 +112,16 @@
   border: 1px solid color-mix(in srgb, var(--color-primary, #3b82f6) 25%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-fg, #0f172a) 85%, transparent);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22),
-              0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 9999;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .page-navigation-loader::after {

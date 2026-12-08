@@ -7,7 +7,9 @@ export function makeDraggableScroll(container: HTMLElement): () => void {
 
   const onMouseDown = (e: MouseEvent): void => {
     // Ignore right-clicks or secondary buttons
-    if (e.button !== 0) {return;}
+    if (e.button !== 0) {
+      return;
+    }
 
     isDown = true;
     dragged = false;
@@ -23,13 +25,17 @@ export function makeDraggableScroll(container: HTMLElement): () => void {
   };
 
   const onMouseMove = (e: MouseEvent): void => {
-    if (!isDown) {return;}
+    if (!isDown) {
+      return;
+    }
 
     const x = e.pageX - container.offsetLeft;
     const walk = x - startX;
 
     // Throttle scroll updates to match the display refresh rate
-    if (rafId !== null) {cancelAnimationFrame(rafId);}
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+    }
     rafId = requestAnimationFrame(() => {
       // Threshold check to avoid treating tiny micro-movements as drags
       if (Math.abs(walk) > 5) {
@@ -40,10 +46,14 @@ export function makeDraggableScroll(container: HTMLElement): () => void {
   };
 
   const onMouseUp = (): void => {
-    if (!isDown) {return;}
+    if (!isDown) {
+      return;
+    }
     isDown = false;
 
-    if (rafId !== null) {cancelAnimationFrame(rafId);}
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+    }
 
     container.style.userSelect = "";
     container.style.cursor = "";
@@ -71,6 +81,8 @@ export function makeDraggableScroll(container: HTMLElement): () => void {
     container.removeEventListener("click", onClickCapture, true);
     window.removeEventListener("mousemove", onMouseMove);
     window.removeEventListener("mouseup", onMouseUp);
-    if (rafId !== null) {cancelAnimationFrame(rafId);}
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+    }
   };
 }

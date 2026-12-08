@@ -17,12 +17,13 @@ export interface HeadOptions {
 }
 
 /** Default fallback metadata */
-const DEFAULT_META: Required<Pick<DomainMetadata, "title" | "description" | "image" | "favicon">> = {
-  title: "App",
-  description: "Dynamic feature-based community hub",
-  image: "/assets/og-default.jpg",
-  favicon: "/favicon.ico"
-};
+const DEFAULT_META: Required<Pick<DomainMetadata, "title" | "description" | "image" | "favicon">> =
+  {
+    title: "App",
+    description: "Dynamic feature-based community hub",
+    image: "/assets/og-default.jpg",
+    favicon: "/favicon.ico",
+  };
 
 /**
  * Gets active domain-specific branding/metadata defaults
@@ -32,7 +33,7 @@ function getDomainMetadata(): DomainMetadata {
 }
 
 /**
- * Resolves any image path or fallback asset into a fully qualified absolute URL 
+ * Resolves any image path or fallback asset into a fully qualified absolute URL
  * required by Open Graph crawlers.
  */
 export function resolveAbsoluteOgImage(
@@ -94,67 +95,67 @@ export function updateHead({ title, description, image, url }: HeadOptions = {})
 
   // 2. Meta Description
   const metaDescription = description || domainMeta.description || DEFAULT_META.description;
-  ensureHeadElement<HTMLMetaElement>('meta[name="description"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[name="description"]', "meta", {
     name: "description",
-    content: metaDescription
+    content: metaDescription,
   });
 
   // 3. OpenGraph & Twitter Cards
   const absoluteOgImage = resolveAbsoluteOgImage(image, domainMeta.logo || DEFAULT_META.image);
   const currentUrl = url || window.location.href;
 
-  ensureHeadElement<HTMLMetaElement>('meta[property="og:title"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[property="og:title"]', "meta", {
     property: "og:title",
-    content: pageTitle
+    content: pageTitle,
   });
 
-  ensureHeadElement<HTMLMetaElement>('meta[property="og:description"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[property="og:description"]', "meta", {
     property: "og:description",
-    content: metaDescription
+    content: metaDescription,
   });
 
-  ensureHeadElement<HTMLMetaElement>('meta[property="og:image"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[property="og:image"]', "meta", {
     property: "og:image",
-    content: absoluteOgImage
+    content: absoluteOgImage,
   });
 
-  ensureHeadElement<HTMLMetaElement>('meta[property="og:url"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[property="og:url"]', "meta", {
     property: "og:url",
-    content: currentUrl
+    content: currentUrl,
   });
 
   // Twitter Card fallback tags
-  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:card"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:card"]', "meta", {
     name: "twitter:card",
-    content: "summary_large_image"
+    content: "summary_large_image",
   });
 
-  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:title"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:title"]', "meta", {
     name: "twitter:title",
-    content: pageTitle
+    content: pageTitle,
   });
 
-  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:description"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:description"]', "meta", {
     name: "twitter:description",
-    content: metaDescription
+    content: metaDescription,
   });
 
-  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:image"]', 'meta', {
+  ensureHeadElement<HTMLMetaElement>('meta[name="twitter:image"]', "meta", {
     name: "twitter:image",
-    content: absoluteOgImage
+    content: absoluteOgImage,
   });
 
   // 4. Canonical Link
-  ensureHeadElement<HTMLLinkElement>('link[rel="canonical"]', 'link', {
+  ensureHeadElement<HTMLLinkElement>('link[rel="canonical"]', "link", {
     rel: "canonical",
-    href: currentUrl
+    href: currentUrl,
   });
 
   // 5. Dynamic Favicon based on Domain
   const favicon = domainMeta.favicon || DEFAULT_META.favicon;
-  ensureHeadElement<HTMLLinkElement>('link[rel="icon"]', 'link', {
+  ensureHeadElement<HTMLLinkElement>('link[rel="icon"]', "link", {
     rel: "icon",
-    href: favicon
+    href: favicon,
   });
 }
 

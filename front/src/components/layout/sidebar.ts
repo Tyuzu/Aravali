@@ -49,7 +49,7 @@ const LINKS: NavLinkConfig[] = [
   { href: "/grocery", label: "Grocery" },
   { href: "/recipes", label: "Recipes" },
   { href: "/farms", label: "Farms" },
-  { href: "/dash", label: "Dash" }
+  { href: "/dash", label: "Dash" },
 ];
 
 /* ---------------------------------- */
@@ -76,7 +76,7 @@ function buildPersonalHub(): HTMLDivElement {
   const avatarImage = Imagex({
     src: getUserAvatarSrc(user),
     alt: displayName,
-    classes: "chat-message-avatar"
+    classes: "chat-message-avatar",
   });
 
   const avatarContainer = createElement(
@@ -87,7 +87,9 @@ function buildPersonalHub(): HTMLDivElement {
 
   const profileText = createElement("div", { class: "cc-profile-info" }, [
     createElement("div", { class: "cc-profile-name" }, [displayName]),
-    createElement("div", { class: "cc-profile-caption" }, [isLoggedIn ? "Signed in" : "Browse without an account"])
+    createElement("div", { class: "cc-profile-caption" }, [
+      isLoggedIn ? "Signed in" : "Browse without an account",
+    ]),
   ]);
 
   const actions = createElement("div", { class: "cc-btn-row" }, [
@@ -96,26 +98,31 @@ function buildPersonalHub(): HTMLDivElement {
       { class: "cc-small-btn", type: "button", "data-nav": isLoggedIn ? "/profile" : "/login" },
       [isLoggedIn ? "Edit Profile" : "Sign In"]
     ),
-    ...(!isLoggedIn ? [] : [createElement(
-      "button",
-      { class: "cc-small-btn cc-small-btn--quiet", type: "button", "data-action": "logout" },
-      ["Logout"]
-    )])
+    ...(!isLoggedIn
+      ? []
+      : [
+          createElement(
+            "button",
+            { class: "cc-small-btn cc-small-btn--quiet", type: "button", "data-action": "logout" },
+            ["Logout"]
+          ),
+        ]),
   ]);
 
   return createElement("div", { class: "cc-personal-hub" }, [
     avatarContainer,
     profileText,
-    actions
+    actions,
   ]) as HTMLDivElement;
 }
 
 function buildTiles(): HTMLDivElement {
   const value = createElement("div", { class: "cc-tile-value" }, ["Loading..."]);
-  const weatherTile = createElement("div", { class: "cc-live-tile", role: "region", "aria-label": "Weather" }, [
-    createElement("div", { class: "cc-tile-label" }, ["Weather"]),
-    value
-  ]);
+  const weatherTile = createElement(
+    "div",
+    { class: "cc-live-tile", role: "region", "aria-label": "Weather" },
+    [createElement("div", { class: "cc-tile-label" }, ["Weather"]), value]
+  );
 
   fetchWeather()
     .then((data: unknown) => {
@@ -124,7 +131,8 @@ function buildTiles(): HTMLDivElement {
         icon?: string;
         location?: string;
       };
-      const temperature = typeof weather.airTemp === "number" ? `${weather.airTemp}°C` : "Unavailable";
+      const temperature =
+        typeof weather.airTemp === "number" ? `${weather.airTemp}°C` : "Unavailable";
       value.textContent = weather.location
         ? `${weather.icon || ""} ${temperature} · ${weather.location}`.trim()
         : `${weather.icon || ""} ${temperature}`.trim();
@@ -137,19 +145,23 @@ function buildTiles(): HTMLDivElement {
 }
 
 function buildNavGrid(): HTMLDivElement {
-  const buttons = LINKS.map(link =>
+  const buttons = LINKS.map((link) =>
     createElement(
       "button",
       {
         class: "cc-nav-link",
         type: "button",
-        "data-nav": link.href
+        "data-nav": link.href,
       },
       [link.label]
     )
   );
 
-  return createElement("div", { class: "cc-nav-grid", role: "navigation" }, buttons) as HTMLDivElement;
+  return createElement(
+    "div",
+    { class: "cc-nav-grid", role: "navigation" },
+    buttons
+  ) as HTMLDivElement;
 }
 
 function buildControlCenterContent(): HTMLDivElement {
@@ -162,7 +174,7 @@ function buildControlCenterContent(): HTMLDivElement {
     handle,
     personalHub,
     liveTiles,
-    navGrid
+    navGrid,
   ]) as HTMLDivElement;
 }
 
@@ -177,19 +189,21 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
   // Delegate click navigation & custom actions
   dialog.addEventListener("click", (e: MouseEvent) => {
     const target = e.target as HTMLElement | null;
-    if (!target) {return;}
+    if (!target) {
+      return;
+    }
 
     const navTarget = target.closest<HTMLElement>("[data-nav]");
     // Use bracket notation here 👇
-    if (navTarget && navTarget.dataset['nav']) {
-      navigate(navTarget.dataset['nav']);
+    if (navTarget && navTarget.dataset["nav"]) {
+      navigate(navTarget.dataset["nav"]);
       closeFn();
       return;
     }
 
     const actionTarget = target.closest<HTMLElement>("[data-action]");
     // Use bracket notation here 👇
-    if (actionTarget?.dataset['action'] === "logout") {
+    if (actionTarget?.dataset["action"] === "logout") {
       handleLogout();
       closeFn();
       return;
@@ -203,14 +217,18 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
 
   const onPointerDown = (e: PointerEvent): void => {
     const target = e.target as HTMLElement | null;
-    if (!target) {return;}
+    if (!target) {
+      return;
+    }
 
     // Avoid initiating drag on interactive elements or if inner area is scrolled down
     const isInteractive = target.closest("button, a, input, select, textarea");
     const scrollContainer = dialog.querySelector<HTMLElement>(".cc-scroll");
     const isScrolled = Boolean(scrollContainer && scrollContainer.scrollTop > 0);
 
-    if (isInteractive || isScrolled) {return;}
+    if (isInteractive || isScrolled) {
+      return;
+    }
 
     isDragging = true;
     startY = e.clientY;
@@ -224,7 +242,9 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
   };
 
   const onPointerMove = (e: PointerEvent): void => {
-    if (!isDragging) {return;}
+    if (!isDragging) {
+      return;
+    }
 
     currentY = e.clientY;
     const diff = Math.max(0, currentY - startY);
@@ -235,7 +255,9 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
   };
 
   const endDrag = (e: PointerEvent): void => {
-    if (!isDragging) {return;}
+    if (!isDragging) {
+      return;
+    }
     isDragging = false;
 
     if (dialog.releasePointerCapture && e.pointerId) {
@@ -287,7 +309,7 @@ export function toggleControlCenter(): void {
         dialog.style.transition = "";
       }
       activeControlCenter = null;
-    }
+    },
   });
 
   activeControlCenter = { dialog, close };

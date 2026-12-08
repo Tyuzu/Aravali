@@ -9,7 +9,9 @@
 .accordion-section {
   border-radius: 10px;
   overflow: hidden;
-  transition: box-shadow 0.3s ease-in-out, transform 0.2s ease-in-out;
+  transition:
+    box-shadow 0.3s ease-in-out,
+    transform 0.2s ease-in-out;
   border: 1px solid;
   border-bottom: 2px solid;
 }
@@ -52,7 +54,9 @@
   border-top: 1px solid;
 
   /* color: #fff; */
-  transition: opacity 0.4s ease-in-out, max-height 0.4s ease-in-out;
+  transition:
+    opacity 0.4s ease-in-out,
+    max-height 0.4s ease-in-out;
 }
 
 /* Open state */
