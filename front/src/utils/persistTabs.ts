@@ -45,7 +45,7 @@ export function persistTabs(
   tabs: TabItem[],
   storageKey: string | null = null
 ): void {
-  if (!container) return;
+  if (!container) {return;}
   try {
     const resolvedKey = storageKey || "default-tabs";
     const activeTabId = localStorage.getItem(resolvedKey);

@@ -84,7 +84,7 @@ export function zoomOut(cropper: CropperCompatInstance | null, amount = 0.1): vo
 }
 
 export function resizeCropper(cropper: CropperCompatInstance | null): void {
-  if (!cropper) return;
+  if (!cropper) {return;}
 
   try {
     cropper.reset?.();
@@ -98,7 +98,7 @@ export function getCroppedCanvas(
   width: number,
   height: number
 ): HTMLCanvasElement | null {
-  if (!cropper) return null;
+  if (!cropper) {return null;}
 
   return cropper.getCroppedCanvas?.({
     width,
@@ -113,10 +113,10 @@ export function centerCropBox(
   cropTargetW: number,
   cropTargetH: number
 ): void {
-  if (!cropper) return;
+  if (!cropper) {return;}
 
   const container = cropper.getContainerData?.();
-  if (!container) return;
+  if (!container) {return;}
 
   const fitScale = Math.min(
     1,

@@ -63,8 +63,8 @@ export default defineConfig(({ mode, command }) => {
             const normalizedId = id.replace(/\\/g, '/').toLowerCase();
 
             if (normalizedId.includes('node_modules')) {
-              if (normalizedId.includes('cropperjs')) return 'vendor-cropper';
-              if (normalizedId.includes('uuid')) return 'vendor-uuid';
+              if (normalizedId.includes('cropperjs')) {return 'vendor-cropper';}
+              if (normalizedId.includes('uuid')) {return 'vendor-uuid';}
               return 'vendor-core';
             }
 

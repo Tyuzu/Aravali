@@ -63,7 +63,7 @@ export interface DeliveryRecord {
 // --- DELIVERIES ---
 export async function fetchAllDeliveries(params: Record<string, string | number | boolean> = {}): Promise<DeliveryRecord[]> {
   const queryParams = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) queryParams.set(key, String(value));
+  for (const [key, value] of Object.entries(params)) {queryParams.set(key, String(value));}
   const query = queryParams.toString();
   return await apiFetch<DeliveryRecord[]>(`${BASE_URL}${query ? `?${query}` : ""}`, "GET");
 }
@@ -86,7 +86,7 @@ export async function updateDeliveryLifecycle(
   action: string,
   body: unknown = null
 ): Promise<DeliveryRecord> {
-  if (action === "cancel") return await cancelDelivery(deliveryId);
+  if (action === "cancel") {return await cancelDelivery(deliveryId);}
   return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}/${action}`, "POST", body);
 }
 

@@ -17,7 +17,7 @@ export async function displayCart(
   isLoggedIn: boolean,
   options: CartPageOptions = {}
 ): Promise<void> {
-  if (!content) return;
+  if (!content) {return;}
 
   const container = createElement("div", {
     class: options.mode === "modal" ? "cartpage cart-modal" : "cartpage"

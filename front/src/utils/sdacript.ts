@@ -38,7 +38,7 @@ interface AdInstance {
    */
   function renderAd(container: HTMLElement, ads: Advertisement[], index: number): void {
     const ad = ads[index % ads.length];
-    if (!ad) return;
+    if (!ad) {return;}
 
     container.classList.add("fade-out");
 
@@ -101,7 +101,7 @@ interface AdInstance {
       if (!adCache[category]) {
         adCache[category] = fetch(`${AD_URL}?category=${category}`)
           .then((res) => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!res.ok) {throw new Error(`HTTP ${res.status}`);}
             return res.json() as Promise<Advertisement[]>;
           })
           .catch((err) => {
@@ -147,7 +147,7 @@ interface AdInstance {
 
     // Core loop execution worker
     const cycleRotation = (): void => {
-      if (instance.isPaused) return;
+      if (instance.isPaused) {return;}
       instance.currentIndex = (instance.currentIndex + 1) % instance.ads.length;
       renderAd(container, instance.ads, instance.currentIndex);
     };
@@ -165,14 +165,14 @@ interface AdInstance {
       }
 
       const progress = container.querySelector<HTMLElement>(".ad-progress");
-      if (progress) progress.style.animationPlayState = "paused";
+      if (progress) {progress.style.animationPlayState = "paused";}
     });
 
     container.addEventListener("mouseleave", () => {
       instance.isPaused = false;
 
       const progress = container.querySelector<HTMLElement>(".ad-progress");
-      if (progress) progress.style.animationPlayState = "running";
+      if (progress) {progress.style.animationPlayState = "running";}
 
       // Restart structural rotation framework loop safely without stacking bindings
       if (instance.intervalId === null) {

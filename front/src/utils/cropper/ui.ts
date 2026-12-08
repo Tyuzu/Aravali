@@ -135,7 +135,7 @@ export function buildUI({ file, type = "avatar", controlsPanel }: BuildUIOptions
   stage.appendChild(image);
   wrapper.appendChild(stage);
 
-  if (controlsPanel) wrapper.appendChild(controlsPanel);
+  if (controlsPanel) {wrapper.appendChild(controlsPanel);}
   overlay.appendChild(wrapper);
 
   return {

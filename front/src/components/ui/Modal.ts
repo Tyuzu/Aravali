@@ -32,7 +32,7 @@ function makeHeader(
   instanceId: number,
   showCloseButton: boolean
 ): HeaderResult | null {
-  if (!title && !showCloseButton) return null;
+  if (!title && !showCloseButton) {return null;}
 
   const heading = title
     ? (createElement("h3", { id: `modal-title-${instanceId}` }, [title]) as HTMLElement)
@@ -92,11 +92,11 @@ function makeBody(content: ModalContent, instanceId: number): BodyResult {
 function simpleDurationMs(el: HTMLElement): number {
   const cs = window.getComputedStyle(el);
   const toMs = (v: string): number => {
-    if (!v) return 0;
+    if (!v) {return 0;}
     // Added optional chaining and fallback
     const valueStr = v.split(",")[0]?.trim() ?? ""; 
-    if (valueStr.endsWith("ms")) return parseFloat(valueStr) || 0;
-    if (valueStr.endsWith("s")) return (parseFloat(valueStr) || 0) * 1000;
+    if (valueStr.endsWith("ms")) {return parseFloat(valueStr) || 0;}
+    if (valueStr.endsWith("s")) {return (parseFloat(valueStr) || 0) * 1000;}
     return parseFloat(valueStr) || 0;
   };
   return Math.max(
@@ -187,7 +187,7 @@ export default function Modal<T = unknown>({
   let isClosing = false;
 
   const cleanup = (data?: T): void => {
-    if (isClosing) return;
+    if (isClosing) {return;}
     isClosing = true;
 
     onBeforeClose?.();
@@ -219,7 +219,7 @@ export default function Modal<T = unknown>({
   };
 
   const wrappedClose = (data?: T): void => {
-    if (force || isClosing) return;
+    if (force || isClosing) {return;}
     cleanup(data);
   };
 
@@ -315,7 +315,7 @@ export default function Modal<T = unknown>({
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
 
-      if (!first || !last) return;
+      if (!first || !last) {return;}
 
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();

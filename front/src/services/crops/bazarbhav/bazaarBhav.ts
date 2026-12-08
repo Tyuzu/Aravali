@@ -250,7 +250,7 @@ function createHeaderComponent(): HTMLElement {
             events: {
                 click: () => {
                     state.search = crop;
-                    if (searchInputRef) searchInputRef.value = crop;
+                    if (searchInputRef) {searchInputRef.value = crop;}
                     renderGrid();
                 }
             }
@@ -372,10 +372,10 @@ function createEmptyState(): HTMLElement {
                 state.search = "";
                 state.category = "All";
                 state.sortBy = "default";
-                if (searchInputRef) searchInputRef.value = "";
+                if (searchInputRef) {searchInputRef.value = "";}
                 const firstFilterBtn = document.querySelector(".mp-filter-btn");
                 document.querySelectorAll(".mp-filter-btn").forEach(b => b.classList.remove("active"));
-                if (firstFilterBtn) firstFilterBtn.classList.add("active");
+                if (firstFilterBtn) {firstFilterBtn.classList.add("active");}
                 renderGrid();
             }
         }
@@ -383,7 +383,7 @@ function createEmptyState(): HTMLElement {
 }
 
 function renderGrid(): void {
-    if (!gridContainer) return;
+    if (!gridContainer) {return;}
     
     gridContainer.className = `mp-grid-container layout-${state.view}`;
     gridContainer.replaceChildren();
@@ -401,7 +401,7 @@ function renderGrid(): void {
 }
 
 export function displayBazarBhav(rootContainer: HTMLElement | null): void {
-    if (!rootContainer) return;
+    if (!rootContainer) {return;}
     appContainer = rootContainer;
     appContainer.replaceChildren();
     

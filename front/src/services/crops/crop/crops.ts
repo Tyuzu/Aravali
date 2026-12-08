@@ -220,7 +220,7 @@ export function renderCropInterface(
   };
 
   const setViewMode = (mode: ViewMode) => {
-    if (state.viewMode === mode) return;
+    if (state.viewMode === mode) {return;}
     state.viewMode = mode;
 
     gridViewBtn.classList.toggle("active", mode === "grid");
@@ -285,7 +285,7 @@ export function renderCropInterface(
 
 function updateAllTabs(state: InterfaceState): void {
   const { categories, currentTab, tabButtons, tabs, viewMode } = state;
-  if (!currentTab) return;
+  if (!currentTab) {return;}
 
   categories.forEach(cat => {
     const pane = tabs[cat];
@@ -315,7 +315,7 @@ function updateTab(category: string, state: InterfaceState): void {
   const { cropData, tabs, searchBox, sortSelect, activeTags, viewMode } = state;
   const container = tabs[category];
 
-  if (!container) return;
+  if (!container) {return;}
   container.replaceChildren();
 
   const filtered = filterAndSortCrops(cropData[category], {
@@ -361,7 +361,7 @@ export async function displayCrops(content: HTMLElement): Promise<void> {
     highlights = highlightsResponse || {};
 
     cropsResponse.cropTypes.forEach((raw: RawCropType) => {
-      if (!raw.Name) return;
+      if (!raw.Name) {return;}
 
       const crop: Crop = {
         name: raw.Name,

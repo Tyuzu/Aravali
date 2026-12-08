@@ -18,7 +18,7 @@ async function displayUserProfile(
   content: HTMLElement | null,
   username: string
 ): Promise<void> {
-  if (!content) return;
+  if (!content) {return;}
 
   // Clear existing content and display loading state
   content.replaceChildren();

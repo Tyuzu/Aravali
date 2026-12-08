@@ -36,7 +36,7 @@ export function sanitizeSvgMarkup(markup: string): SVGElement | null {
   const template = document.createElement("template");
   template.innerHTML = markup;
   const svg = template.content.querySelector("svg");
-  if (!svg) return null;
+  if (!svg) {return null;}
 
   for (const element of [svg, ...svg.querySelectorAll("*")]) {
     if (!SVG_ALLOWED_TAGS.has(element.tagName)) {

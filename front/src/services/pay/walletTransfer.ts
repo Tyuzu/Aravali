@@ -25,7 +25,7 @@ export interface WalletTransferResponse {
 
 function parseAmountToPaise(value: string): Paise {
   const amount = Number(value);
-  if (Number.isNaN(amount) || amount <= 0) return 0 as Paise;
+  if (Number.isNaN(amount) || amount <= 0) {return 0 as Paise;}
   // Defends against precision truncation flaws on base-10 systems
   return toPaise(amount);
 }

@@ -8,7 +8,7 @@ export function loadScript(src: string = JS_SRC): Promise<HTMLScriptElement> {
   if (window.Cropper) {
     return Promise.resolve(document.createElement("script"));
   }
-  if (scriptPromise) return scriptPromise;
+  if (scriptPromise) {return scriptPromise;}
 
   scriptPromise = new Promise<HTMLScriptElement>((resolve, reject) => {
     const script = createElement("script", { src }) as HTMLScriptElement;
@@ -27,7 +27,7 @@ export function loadScript(src: string = JS_SRC): Promise<HTMLScriptElement> {
 }
 
 export function loadCss(href: string = CSS_HREF): Promise<HTMLLinkElement> {
-  if (cssPromise) return cssPromise;
+  if (cssPromise) {return cssPromise;}
 
   cssPromise = new Promise<HTMLLinkElement>((resolve, reject) => {
     const link = createElement("link", { rel: "stylesheet", href }) as HTMLLinkElement;

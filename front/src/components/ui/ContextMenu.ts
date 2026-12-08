@@ -47,7 +47,7 @@ const ContextMenu = (() => {
   };
 
   const positionMenu = (x: number, y: number): void => {
-    if (!menu) return;
+    if (!menu) {return;}
 
     const { offsetWidth, offsetHeight } = menu;
     const { innerWidth, innerHeight, scrollX, scrollY } = window;
@@ -60,19 +60,19 @@ const ContextMenu = (() => {
   };
 
   const setupEventListeners = (): void => {
-    if (!menu) return;
+    if (!menu) {return;}
 
     // 1. Element-bound listeners (Automatically garbage collected when menu is removed)
     menu.addEventListener("click", (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const item = target?.closest<ActionMenuItem>(".ctx-item:not(.disabled)");
-      if (!item) return;
+      if (!item) {return;}
       item._action?.();
       removeMenu();
     });
 
     menu.addEventListener("keydown", (e: KeyboardEvent) => {
-      if (!menu) return;
+      if (!menu) {return;}
 
       const items = Array.from(
         menu.querySelectorAll<ActionMenuItem>(".ctx-item:not(.disabled)")
@@ -86,11 +86,11 @@ const ContextMenu = (() => {
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         const nextItem = items[(idx + 1) % items.length];
-        if (nextItem) nextItem.focus();
+        if (nextItem) {nextItem.focus();}
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         const prevItem = items[(idx - 1 + items.length) % items.length];
-        if (prevItem) prevItem.focus();
+        if (prevItem) {prevItem.focus();}
       } else if (e.key === "Enter" && current?._action) {
         e.preventDefault();
         current._action();
@@ -116,7 +116,7 @@ const ContextMenu = (() => {
   };
 
   const focusFirstItem = (): void => {
-    if (!menu) return;
+    if (!menu) {return;}
     const first = menu.querySelector<ActionMenuItem>(".ctx-item:not(.disabled)");
     first?.focus();
   };

@@ -14,7 +14,7 @@ export interface InputValidationRule<T = unknown> {
  * Optimized to avoid DOM generation/memory thrashing.
  */
 function escapeHTML(str: unknown): string {
-  if (typeof str !== "string") return "";
+  if (typeof str !== "string") {return "";}
   return str.replace(/[&<>"']/g, (match: string) => {
     switch (match) {
       case "&": return "&amp;";
@@ -32,7 +32,7 @@ function escapeHTML(str: unknown): string {
  * Returns a newline-separated string of errors, or null if all pass.
  */
 function validateInputs(inputs: InputValidationRule[]): string | null {
-  if (!Array.isArray(inputs)) return null;
+  if (!Array.isArray(inputs)) {return null;}
 
   const errors: string[] = [];
 

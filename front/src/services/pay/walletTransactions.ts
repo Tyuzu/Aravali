@@ -115,7 +115,7 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
             classes: "btn-refund",
             events: {
               click: async () => {
-                if (!confirm("Confirm transaction reversion protocol?")) return;
+                if (!confirm("Confirm transaction reversion protocol?")) {return;}
 
                 refundBtn.disabled = true;
                 try {
@@ -124,7 +124,7 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
                   if (refundRes?.success) {
                     Notify("Reversion payload complete.", { type: "success" });
                     delete refundIdempotencyKeys[txn.id]; // Purge old signature map key
-                    if (onBalanceChange) onBalanceChange();
+                    if (onBalanceChange) {onBalanceChange();}
                     skip = 0;
                     await loadTransactions();
                   } else {

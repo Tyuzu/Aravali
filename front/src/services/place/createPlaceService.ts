@@ -169,7 +169,7 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
 
         for (const [id, key] of Object.entries(fieldMap)) {
             const input = form.querySelector(`#${id}`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
-            if (!input) continue;
+            if (!input) {continue;}
 
             formData.append(key, input.value.trim());
         }

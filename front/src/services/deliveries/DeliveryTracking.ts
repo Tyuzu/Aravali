@@ -253,7 +253,7 @@ export async function DeliveryTracking(
     }
 
     pageWrapper.append(stepper, summaryPanel, mapSection, historySection);
-    if (proofSection) pageWrapper.append(proofSection);
+    if (proofSection) {pageWrapper.append(proofSection);}
 
   } catch (err: unknown) {
     pageWrapper.replaceChildren(

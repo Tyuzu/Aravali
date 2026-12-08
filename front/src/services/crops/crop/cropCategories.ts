@@ -66,7 +66,7 @@ for (const [category, itemArray] of Object.entries(cropCategoryMap)) {
  * @returns Category key or "others" if unmapped.
  */
 export function getCategoryByCrop(cropName?: string | null): CropCategory {
-    if (!cropName) return "others";
+    if (!cropName) {return "others";}
     const normalized = String(cropName).toLowerCase().trim();
     return reverseLookupIndex.get(normalized) || "others";
 }
@@ -78,11 +78,11 @@ export function getCategoryByCrop(cropName?: string | null): CropCategory {
  * @param categoryKey - Category identifier.
  */
 export function isCropInCategory(cropName?: string | null, categoryKey?: string | null): boolean {
-    if (!cropName || !categoryKey) return false;
+    if (!cropName || !categoryKey) {return false;}
     
     const key = categoryKey.toLowerCase().trim() as CropCategory;
     const targetCategory = cropCategoryMap[key];
-    if (!targetCategory) return false;
+    if (!targetCategory) {return false;}
 
     const normalizedCrop = String(cropName).toLowerCase().trim();
     return (targetCategory as readonly string[]).includes(normalizedCrop);

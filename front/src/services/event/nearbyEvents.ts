@@ -99,7 +99,7 @@ if (navigator.geolocation && container) {
         (err: GeolocationPositionError) => {
             console.error("Geolocation failed:", err);
             
-            if (!container) return;
+            if (!container) {return;}
 
             // fallback: use static coordinates
             const fallbackLat = 37.7749;

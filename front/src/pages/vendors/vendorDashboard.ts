@@ -47,7 +47,7 @@ function statusLabel(status?: string): string {
 }
 
 function formatDate(value?: string): string {
-  if (!value) return "Not scheduled";
+  if (!value) {return "Not scheduled";}
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value
@@ -257,10 +257,10 @@ async function updateBooking(
   vendor: VendorProfile,
   vendorId: string
 ): Promise<void> {
-  if (!booking.hiringid) return;
+  if (!booking.hiringid) {return;}
   try {
     const response: any = await updateVendorHiringStatus(booking.hiringid, status);
-    if (response?.success === false) throw new Error(response.error || "Could not update booking.");
+    if (response?.success === false) {throw new Error(response.error || "Could not update booking.");}
     Notify(`Booking ${status} successfully.`, { type: "success", duration: 3000 });
     const requests: any = await getMyVendorRequests();
     const availability: any = await fetchAvailability(vendorId);
@@ -290,7 +290,7 @@ function renderAvailability(container: HTMLElement, vendorId: string, slots: Ava
     const data = new FormData(form);
     const startDate = String(data.get("start_date") || "");
     const endDate = String(data.get("end_date") || "");
-    if (!startDate || !endDate) return;
+    if (!startDate || !endDate) {return;}
     try {
       await createAvailability(vendorId, { start_date: startDate, end_date: endDate, notes: String(data.get("notes") || "") });
       const response: any = await fetchAvailability(vendorId);
@@ -317,7 +317,7 @@ function renderAvailability(container: HTMLElement, vendorId: string, slots: Ava
         class: "btn-link",
         events: {
           click: async () => {
-            if (!slot.slotid) return;
+            if (!slot.slotid) {return;}
             try {
               await deleteAvailability(vendorId, slot.slotid);
               const response: any = await fetchAvailability(vendorId);

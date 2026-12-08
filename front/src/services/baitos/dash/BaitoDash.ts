@@ -389,13 +389,13 @@ export function displayBaitoDash(
     applicantTab.addEventListener("click", () => activateTab("applicant"));
 
     const handleTabKeys = (event: KeyboardEvent): void => {
-        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {return;}
         event.preventDefault();
 
-        if (event.key === "Home") activateTab("employer");
-        else if (event.key === "End") activateTab("applicant");
-        else if (employerTab.getAttribute("aria-selected") === "true") activateTab("applicant");
-        else activateTab("employer");
+        if (event.key === "Home") {activateTab("employer");}
+        else if (event.key === "End") {activateTab("applicant");}
+        else if (employerTab.getAttribute("aria-selected") === "true") {activateTab("applicant");}
+        else {activateTab("employer");}
 
         (employerTab.getAttribute("aria-selected") === "true" ? employerTab : applicantTab).focus();
     };

@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars */
+ 
 import { createElement } from "../../components/createElement.js";
 import Button from "../../components/base/Button.js";
 import { fetchPostById } from "./api.js";
@@ -310,7 +310,7 @@ function renderBody(post: Post): HTMLElement {
   });
 
   const flushImages = (): void => {
-    if (!imageBuffer.length) return;
+    if (!imageBuffer.length) {return;}
 
     fragment.append(renderImageGroup(imageBuffer, imageOffset, allMediaItems));
     imageOffset += imageBuffer.length;
@@ -320,7 +320,7 @@ function renderBody(post: Post): HTMLElement {
   blocks.forEach((block) => {
     switch (block.type) {
       case "image":
-        if (block.url) imageBuffer.push(block);
+        if (block.url) {imageBuffer.push(block);}
         break;
       case "text":
         flushImages();
@@ -374,10 +374,10 @@ function renderImageGroup(
 
   group.addEventListener("click", (event: MouseEvent) => {
     const img = (event.target as HTMLElement | null)?.closest<HTMLElement>(".post-image");
-    if (!img) return;
+    if (!img) {return;}
 
     const index = Number.parseInt(img.dataset.index || "", 10);
-    if (!Number.isNaN(index)) ZoomBox(mediaItems, index);
+    if (!Number.isNaN(index)) {ZoomBox(mediaItems, index);}
   });
 
   return group;

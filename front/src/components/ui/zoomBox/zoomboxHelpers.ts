@@ -17,7 +17,7 @@ export const updateCursor = (
   img: HTMLElement | null,
   state: ZoomBoxState | null
 ): void => {
-  if (!img || !state) return;
+  if (!img || !state) {return;}
   if (state.zoomLevel > 1) {
     img.style.cursor = state.isDragging ? "grabbing" : "grab";
   } else {
@@ -29,7 +29,7 @@ export const updateTransform = (
   img: HTMLElement | null,
   state: ZoomBoxState | null
 ): void => {
-  if (!img || !state) return;
+  if (!img || !state) {return;}
   img.style.transformOrigin = "50% 50%";
 
   const transforms = [
@@ -51,7 +51,7 @@ export const showZoomIndicator = (
   container: HTMLElement | null,
   zoomLevel: number
 ): void => {
-  if (!container) return;
+  if (!container) {return;}
   let indicator = container.querySelector<HTMLElement>(".zoombox-zoom-indicator");
   if (!indicator) {
     indicator = createElement("div", { class: "zoombox-zoom-indicator" });
@@ -62,7 +62,7 @@ export const showZoomIndicator = (
 
   clearTimeout(zoomIndicatorTimeout);
   zoomIndicatorTimeout = setTimeout(() => {
-    if (indicator) indicator.style.opacity = "0";
+    if (indicator) {indicator.style.opacity = "0";}
   }, 1000);
 };
 
@@ -70,10 +70,10 @@ export const showZoomLimitFeedback = (
   container: HTMLElement | null,
   limitType: "min" | "max"
 ): void => {
-  if (!container) return;
+  if (!container) {return;}
 
   const existing = container.querySelector(".zoombox-zoom-limit-feedback");
-  if (existing) existing.remove();
+  if (existing) {existing.remove();}
 
   const text = limitType === "min" ? "Minimum Zoom Reached" : "Maximum Zoom Reached";
 
@@ -109,8 +109,8 @@ export const smoothZoom = (
   state: ZoomBoxState | null,
   container: HTMLElement | null
 ): void => {
-  if (!img || !state) return;
-  if (event.preventDefault) event.preventDefault();
+  if (!img || !state) {return;}
+  if (event.preventDefault) {event.preventDefault();}
 
   const naturalW = img.naturalWidth || img.width || 800;
   const naturalH = img.naturalHeight || img.height || 600;
@@ -174,7 +174,7 @@ export const createImageElement = (
   img.addEventListener(
     "touchstart",
     (e: TouchEvent) => {
-      if (img._stateRef) handleTouchStart(e, img._stateRef, img);
+      if (img._stateRef) {handleTouchStart(e, img._stateRef, img);}
     },
     { passive: false }
   );
@@ -182,13 +182,13 @@ export const createImageElement = (
   img.addEventListener(
     "touchmove",
     (e: TouchEvent) => {
-      if (img._stateRef) handleTouchMove(e, img._stateRef, img);
+      if (img._stateRef) {handleTouchMove(e, img._stateRef, img);}
     },
     { passive: false }
   );
 
   img.addEventListener("touchend", (e: TouchEvent) => {
-    if (img._stateRef) handleTouchEnd(e, img._stateRef);
+    if (img._stateRef) {handleTouchEnd(e, img._stateRef);}
   });
 
   return img;
@@ -199,7 +199,7 @@ export function handleMouseDown(
   state: ZoomBoxState | null,
   img: HTMLElement
 ): void {
-  if (!state || (state.zoomLevel || 1) <= 1) return;
+  if (!state || (state.zoomLevel || 1) <= 1) {return;}
   e.preventDefault();
 
   state.isDragging = true;
@@ -213,7 +213,7 @@ export function handleMouseDown(
   let lastY = e.clientY;
 
   const onMove = (moveEvent: MouseEvent) => {
-    if (!state.isDragging) return;
+    if (!state.isDragging) {return;}
     moveEvent.preventDefault();
 
     state.velocityX = moveEvent.clientX - lastX;
@@ -268,7 +268,7 @@ export function handleTouchStart(
   state: ZoomBoxState | null,
   img: HTMLElement
 ): void {
-  if (!state) return;
+  if (!state) {return;}
   if (e.touches.length === 2) {
     const t0 = e.touches[0];
     const t1 = e.touches[1];
@@ -281,7 +281,7 @@ export function handleTouchStart(
     }
   } else if (e.touches.length === 1) {
     const t0 = e.touches[0];
-    if (!t0) return;
+    if (!t0) {return;}
 
     const now = Date.now();
     const tapLength = now - (state.lastTap || 0);
@@ -305,13 +305,13 @@ export function handleTouchMove(
   state: ZoomBoxState | null,
   img: HTMLElement | null
 ): void {
-  if (!state || !img) return;
+  if (!state || !img) {return;}
   const container = img.closest(".gta-map-viewport") || img.parentElement;
 
   if (e.touches.length === 2 && state.initialPinchDistance) {
     const t0 = e.touches[0];
     const t1 = e.touches[1];
-    if (!t0 || !t1) return;
+    if (!t0 || !t1) {return;}
 
     const newDistance = Math.hypot(
       t0.clientX - t1.clientX,
@@ -335,7 +335,7 @@ export function handleTouchMove(
 }
 
 export function handleTouchEnd(e: TouchEvent, state: ZoomBoxState | null): void {
-  if (!state) return;
+  if (!state) {return;}
   if (e.touches.length < 2) {
     state.initialPinchDistance = null;
   }
@@ -349,7 +349,7 @@ export function handleTouchEnd(e: TouchEvent, state: ZoomBoxState | null): void 
    ========================= */
 
 export const resetTransformState = (state: ZoomBoxState | null): void => {
-  if (!state) return;
+  if (!state) {return;}
   state.zoomLevel = 1;
   state.panX = 0;
   state.panY = 0;
@@ -406,7 +406,7 @@ export const createZoomButtons = (
   state: ZoomBoxState,
   container: HTMLElement | null
 ): HTMLElement => {
-  if (img) img._stateRef = state;
+  if (img) {img._stateRef = state;}
 
   const zoomInBtn = createElement(
     "button",
@@ -483,18 +483,18 @@ export const handleKeyboard = (
   closeFn?: () => void,
   renderMedia?: (index: number) => void
 ): void => {
-  if (!state) return;
+  if (!state) {return;}
 
   switch (e.key) {
     case "ArrowRight":
       state.currentIndex = (state.currentIndex + 1) % images.length;
       resetTransformState(state);
-      if (typeof renderMedia === "function") renderMedia(state.currentIndex);
+      if (typeof renderMedia === "function") {renderMedia(state.currentIndex);}
       break;
     case "ArrowLeft":
       state.currentIndex = (state.currentIndex - 1 + images.length) % images.length;
       resetTransformState(state);
-      if (typeof renderMedia === "function") renderMedia(state.currentIndex);
+      if (typeof renderMedia === "function") {renderMedia(state.currentIndex);}
       break;
     case "+":
     case "=":
@@ -535,7 +535,7 @@ export const handleKeyboard = (
       dispatchZoomBoxEvent("flip", { flip: state.flip });
       break;
     case "Escape":
-      if (typeof closeFn === "function") closeFn();
+      if (typeof closeFn === "function") {closeFn();}
       break;
   }
 };

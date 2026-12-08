@@ -53,7 +53,7 @@ export function createFilterForm(options: FilterFormOptions = {}): HTMLFormEleme
   // Handle Form Submission
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (!onApply) return;
+    if (!onApply) {return;}
 
     const formData = new FormData(form);
     const readString = (key: string): string => {

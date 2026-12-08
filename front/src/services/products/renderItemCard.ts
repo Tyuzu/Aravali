@@ -67,7 +67,7 @@ export function renderItemCard(
     events: {
       click: (e: Event) => {
         e.stopPropagation();
-        if (isAddingToCart) return;
+        if (isAddingToCart) {return;}
         if (quantity > 1) {
           quantity -= 1;
           quantityDisplay.textContent = String(quantity);
@@ -82,7 +82,7 @@ export function renderItemCard(
     events: {
       click: (e: Event) => {
         e.stopPropagation();
-        if (isAddingToCart) return;
+        if (isAddingToCart) {return;}
         if (quantity < maxStock) {
           quantity += 1;
           quantityDisplay.textContent = String(quantity);
@@ -103,7 +103,7 @@ export function renderItemCard(
 
   const handleAdd = async (e: Event): Promise<void> => {
     e.stopPropagation();
-    if (isAddingToCart || maxStock <= 0) return;
+    if (isAddingToCart || maxStock <= 0) {return;}
 
     if (!isValidCartQuantity(quantity)) {
       console.error("Invalid cart quantity:", quantity);
@@ -136,7 +136,7 @@ export function renderItemCard(
         }
       });
 
-      if (!success) return;
+      if (!success) {return;}
     } catch (error) {
       console.error("Failed to add item to cart:", error);
     } finally {

@@ -68,7 +68,7 @@ function renderSeatingChart(
     isLoggedIn: boolean
 ): void {
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {return;}
 
     const seatSize = 40; // Size of each seat
     const padding = 10;  // Space between seats

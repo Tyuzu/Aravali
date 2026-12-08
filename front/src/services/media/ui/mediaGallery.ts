@@ -50,12 +50,12 @@ function getFileType(media: MediaItem): MediaType {
   const ext = (media?.extn || "").toLowerCase();
 
   // Check type property
-  if (typeStr.startsWith("image")) return "image";
-  if (typeStr.startsWith("video")) return "video";
+  if (typeStr.startsWith("image")) {return "image";}
+  if (typeStr.startsWith("video")) {return "video";}
 
   // Check mimeType property
-  if (mimeStr.startsWith("image/")) return "image";
-  if (mimeStr.startsWith("video/")) return "video";
+  if (mimeStr.startsWith("image/")) {return "image";}
+  if (mimeStr.startsWith("video/")) {return "video";}
 
   // Check extensions
   if (/\.(mp4|webm|ogg)$/i.test(urlStr) || [".mp4", ".webm", ".ogg"].includes(ext)) {
@@ -86,7 +86,7 @@ function buildMediaFragment(
     const wrapper = createElement("div", { class: `${prefix}-group` });
 
     group.forEach((media, i) => {
-      if (!media.url && !media.mediaid) return;
+      if (!media.url && !media.mediaid) {return;}
 
       const mediaType = getFileType(media);
       const figure = createElement("figure", {
@@ -210,7 +210,7 @@ function buildMediaElement(
    TRANSLATION TOGGLE BUILDER
 ------------------------------------------------------ */
 function buildTranslationSection(captionText: string): [HTMLElement, HTMLElement] | null {
-  if (!captionText) return null;
+  if (!captionText) {return null;}
 
   const translationBox = createElement("div", {
     class: "translation-container",

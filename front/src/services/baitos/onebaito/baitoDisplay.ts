@@ -225,14 +225,14 @@ function renderOwnerControls(baito: Baito, container: HTMLElement, isLoggedIn: b
 }
 
 function hasValidDeadline(value: any): boolean {
-  if (!value) return false;
+  if (!value) {return false;}
   const date = value instanceof Date ? value : new Date(value);
   return !Number.isNaN(date.getTime()) && date.getUTCFullYear() > 1;
 }
 
 function isBaitoExpired(baito: Baito): boolean {
-  if (baito.status === "closed") return true;
-  if (!hasValidDeadline(baito?.lastdate)) return false;
+  if (baito.status === "closed") {return true;}
+  if (!hasValidDeadline(baito?.lastdate)) {return false;}
   const deadline = baito.lastdate instanceof Date ? baito.lastdate : new Date(baito.lastdate ?? Date.now());
   return deadline < new Date();
 }
@@ -453,7 +453,7 @@ function createMetaSection(baito: Baito): HTMLElement {
 
 /** Tags section */
 function createTagsSection(tags: string[] | undefined): HTMLElement | null {
-  if (!Array.isArray(tags) || !tags.length) return null;
+  if (!Array.isArray(tags) || !tags.length) {return null;}
   return createElement(
     "div",
     { class: "baito-tags" },
@@ -463,7 +463,7 @@ function createTagsSection(tags: string[] | undefined): HTMLElement | null {
 
 /** Requirements section */
 function createRequirementsSection(requirements: string | string[] | undefined): HTMLElement | null {
-  if (!requirements || (Array.isArray(requirements) && !requirements.length)) return null;
+  if (!requirements || (Array.isArray(requirements) && !requirements.length)) {return null;}
   const reqs = Array.isArray(requirements) ? requirements : [requirements];
   return createElement("div", { class: "baito-reqs" }, [
     createElement("strong", { class: "reqs-title" }, ["📌 Requirements"]),
@@ -490,7 +490,7 @@ function createBaitoBannerSection(baito: Baito, isCreator: boolean): HTMLElement
 /** Similar jobs section */
 async function getSimilarJobsElement(category: string, excludeId: string | number): Promise<HTMLElement | null> {
   const similarJobs = await fetchSimilarJobs(category, excludeId);
-  if (!similarJobs.length) return null;
+  if (!similarJobs.length) {return null;}
 
   const details = createElement("details", { class: "baito-related-details" }, [
     createElement("summary", {}, ["🔎 Similar Jobs"])
@@ -544,7 +544,7 @@ export async function displayBaito(
     } catch (apiError) {
       try {
         const response = await fetch(`/api/v1/baitos/baito/${encodeURIComponent(String(baitoid))}`, { credentials: "include" });
-        if (response.ok) baito = (await response.json()) as Baito;
+        if (response.ok) {baito = (await response.json()) as Baito;}
       } catch {
         console.warn("Fallback baito fetch failed", apiError);
       }

@@ -112,7 +112,7 @@ export async function displayPosts(
   toggleBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextView: ViewMode = btn.textContent?.includes("List") ? "list" : "grid";
-      if (currentView === nextView) return;
+      if (currentView === nextView) {return;}
       currentView = nextView;
       list.classList.remove("grid", "list");
       list.classList.add(currentView);

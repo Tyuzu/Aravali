@@ -59,20 +59,20 @@ let navigationRequestScope: AbortController | null = null;
 let generalApiAbortController = new AbortController();
 
 export function beginNavigationRequestScope(): AbortController {
-  if (navigationRequestScope) navigationRequestScope.abort();
+  if (navigationRequestScope) {navigationRequestScope.abort();}
   navigationRequestScope = new AbortController();
   navigationAbortController = navigationRequestScope;
   return navigationRequestScope;
 }
 
 export function getNavigationRequestScope(): AbortController {
-  if (!navigationRequestScope) navigationRequestScope = beginNavigationRequestScope();
+  if (!navigationRequestScope) {navigationRequestScope = beginNavigationRequestScope();}
   return navigationRequestScope;
 }
 
 export function endNavigationRequestScope(controller?: AbortController): void {
   if (!controller || controller === navigationRequestScope) {
-    if (navigationRequestScope) navigationRequestScope = null;
+    if (navigationRequestScope) {navigationRequestScope = null;}
   }
 }
 
@@ -215,7 +215,7 @@ function waitForTokenChange(previousToken: string | null, timeoutMs: number = RE
     let settled = false;
 
     const finish = (changed: boolean): void => {
-      if (settled) return;
+      if (settled) {return;}
       settled = true;
       clearTimeout(timeoutId);
       AUTH_CHANNEL?.removeEventListener("message", onMessage);
@@ -244,7 +244,7 @@ export async function refreshToken(): Promise<boolean> {
     clearTimeout(refreshTimer);
     refreshTimer = null;
   }
-  if (refreshPromise) return refreshPromise;
+  if (refreshPromise) {return refreshPromise;}
 
   const previousToken = getState("token");
   setState({ auth: { loading: true, status: "refreshing" } });
@@ -409,11 +409,11 @@ export function scheduleBackgroundRefresh(): void {
    AUTH CHANNEL
 ========================================================= */
 AUTH_CHANNEL?.addEventListener("message", (event: MessageEvent) => {
-  if (!event.data || typeof event.data !== "object") return;
+  if (!event.data || typeof event.data !== "object") {return;}
   if (event.data.type === "TOKEN_REFRESHED") {
     const payload = event.data.payload;
-    if (!payload || typeof payload !== "object" || typeof payload.token !== "string") return;
-    if (!parseJwt(payload.token)) return;
+    if (!payload || typeof payload !== "object" || typeof payload.token !== "string") {return;}
+    if (!parseJwt(payload.token)) {return;}
     setState(payload, { persist: true });
     scheduleBackgroundRefresh();
   }

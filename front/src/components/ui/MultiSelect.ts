@@ -71,7 +71,7 @@ function MultiSelect({
   const refreshDropdown = (): void => {
     dropdown.replaceChildren();
 
-    if (!open) return;
+    if (!open) {return;}
 
     const query = input.value.trim().toLowerCase();
     const filtered = options.filter(opt =>

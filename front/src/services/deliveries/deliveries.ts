@@ -326,8 +326,8 @@ export async function displayDeliveries(
 
     // Sorting
     filteredDeliveries.sort((a, b) => {
-      if (sortBy === "payout") return Number(b.payout || 0) - Number(a.payout || 0);
-      if (sortBy === "expiry") return new Date(a.expires_at || Date.now()).getTime() - new Date(b.expires_at || Date.now()).getTime();
+      if (sortBy === "payout") {return Number(b.payout || 0) - Number(a.payout || 0);}
+      if (sortBy === "expiry") {return new Date(a.expires_at || Date.now()).getTime() - new Date(b.expires_at || Date.now()).getTime();}
       return new Date(b.created_at || Date.now()).getTime() - new Date(a.created_at || Date.now()).getTime();
     });
 
@@ -477,7 +477,7 @@ function createDeliveryCard(
             await cancelDelivery(deliveryId);
             Notify("Delivery request cancelled.", { type: "info" });
             item.status = "CANCELLED";
-            if (onRenderList) onRenderList();
+            if (onRenderList) {onRenderList();}
           } catch (err: unknown) {
             Notify(err instanceof Error ? err.message : "Failed to cancel order.", { type: "error" });
           }
@@ -567,7 +567,7 @@ function startCountdown(targetTimestamp: number, element: HTMLElement) {
 
 // Distance helper calculation (Haversine Formula)
 function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): number {
-  if (!locA?.lat || !locB?.lat) return 4.5;
+  if (!locA?.lat || !locB?.lat) {return 4.5;}
   const R = 6371;
   const dLat = (locB.lat - locA.lat) * (Math.PI / 180);
   const dLng = (locB.lng! - locA.lng!) * (Math.PI / 180);

@@ -75,7 +75,7 @@ export function createMapStructure(container: HTMLElement, _state: GtaMapState, 
     const radarCanvas = createElement("canvas", { class: "gta-radar-canvas", width: "150", height: "150" }) as HTMLCanvasElement;
     radarContainer.appendChild(radarCanvas);
 
-    let mapImage = Imagex({
+    const mapImage = Imagex({
         src: "",
         fallback: "/assets/maps/loc/fallback_map.png",
         class: "gta-map-image",

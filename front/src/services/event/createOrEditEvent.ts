@@ -43,7 +43,7 @@ function addAutoConListeners(eventPlaceInput: HTMLInputElement): void {
         const query = eventPlaceInput.value.trim();
         const autocompleteList = document.getElementById("ac-list") as HTMLElement | null;
 
-        if (!autocompleteList) return;
+        if (!autocompleteList) {return;}
 
         if (!query) {
             autocompleteList.replaceChildren();
@@ -78,7 +78,7 @@ function addAutoConListeners(eventPlaceInput: HTMLInputElement): void {
 
     eventPlaceInput.addEventListener("keydown", (e: KeyboardEvent) => {
         const autocompleteList = document.getElementById("ac-list") as HTMLElement | null;
-        if (!autocompleteList) return;
+        if (!autocompleteList) {return;}
 
         const items = Array.from(autocompleteList.querySelectorAll(".ac-item")) as HTMLElement[];
         if (!items.length) {

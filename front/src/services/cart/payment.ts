@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+ 
 import { createElement } from "../../components/createElement.js";
 import { showPaymentModal } from "../pay/pay.js";
 import Notify from "../../components/ui/Notify.js";
@@ -239,7 +239,7 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
   container.append(confirmBtn);
 
   async function handleConfirm() {
-    if (confirmBtn.hasAttribute("disabled") || (confirmBtn as HTMLButtonElement).disabled) return;
+    if (confirmBtn.hasAttribute("disabled") || (confirmBtn as HTMLButtonElement).disabled) {return;}
     
     (confirmBtn as HTMLButtonElement).disabled = true;
     confirmBtn.textContent = "Processing…";

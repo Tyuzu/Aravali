@@ -10,7 +10,7 @@ function setupVideoUtilityFunctions(
   video: HTMLVideoElement | null,
   videoid?: string
 ): VideoUtilityController | null {
-  if (!video) return null;
+  if (!video) {return null;}
 
   const container: HTMLElement = video.parentElement || document.body;
 
@@ -86,14 +86,14 @@ function setupVideoUtilityFunctions(
 
   // === Unified Drag / Pointer Interactions ===
   const handleDragStart = (clientX: number, clientY: number): void => {
-    if (zoomLevel <= 1) return;
+    if (zoomLevel <= 1) {return;}
     isDragging = true;
     startX = clientX - panX;
     startY = clientY - panY;
   };
 
   const handleDragMove = (clientX: number, clientY: number): void => {
-    if (!isDragging) return;
+    if (!isDragging) {return;}
     panX = clientX - startX;
     panY = clientY - startY;
     constrainPan();
@@ -101,7 +101,7 @@ function setupVideoUtilityFunctions(
   };
 
   const onMouseDown = (event: MouseEvent): void => {
-    if (zoomLevel <= 1) return;
+    if (zoomLevel <= 1) {return;}
     event.preventDefault();
     handleDragStart(event.clientX, event.clientY);
   };
@@ -141,13 +141,13 @@ function setupVideoUtilityFunctions(
       event.preventDefault();
       const t0 = event.touches[0];
       const t1 = event.touches[1];
-      if (!t0 || !t1) return;
+      if (!t0 || !t1) {return;}
 
       const currentDistance: number = Math.hypot(
         t0.clientX - t1.clientX,
         t0.clientY - t1.clientY
       );
-      if (initialPinchDistance === 0) return;
+      if (initialPinchDistance === 0) {return;}
 
       const scaleFactor: number = currentDistance / initialPinchDistance;
       zoomLevel = Math.max(
@@ -181,7 +181,7 @@ function setupVideoUtilityFunctions(
 
   // === Safe Keyboard Layout Interception Engine ===
   const isInputField = (element: EventTarget | null): boolean => {
-    if (!(element instanceof HTMLElement)) return false;
+    if (!(element instanceof HTMLElement)) {return false;}
     return (
       ["INPUT", "TEXTAREA"].includes(element.tagName) ||
       element.isContentEditable
@@ -189,7 +189,7 @@ function setupVideoUtilityFunctions(
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (isInputField(e.target)) return;
+    if (isInputField(e.target)) {return;}
 
     const actions: Record<string, () => void> = {
       h: flipVideo,
@@ -262,7 +262,7 @@ function setupVideoUtilityFunctions(
 
     onLoadedMetadata = () => {
       const savedTime = localStorage.getItem(`videoProgress-${postId}`);
-      if (savedTime) video.currentTime = parseFloat(savedTime);
+      if (savedTime) {video.currentTime = parseFloat(savedTime);}
     };
 
     onEnded = () => {
@@ -286,7 +286,7 @@ function setupVideoUtilityFunctions(
   // Fixed: Expose teardown hook to eliminate background memory leaks
   return {
     destroy: (): void => {
-      if (saveIntervalId) clearInterval(saveIntervalId);
+      if (saveIntervalId) {clearInterval(saveIntervalId);}
       window.removeEventListener("keydown", onKeyDown);
       video.removeEventListener("wheel", onWheel);
       video.removeEventListener("mousedown", onMouseDown);

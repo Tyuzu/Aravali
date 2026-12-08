@@ -133,7 +133,7 @@ export function displayPlacesMap(options: PlacesMapOptions = {}): HTMLElement {
 }
 
 export function displayGenericMap(container: HTMLElement, config: GenericMapConfig): void {
-  if (!container) return;
+  if (!container) {return;}
   const el = createElement("div", { class: "generic-map" }, [
     createElement("p", {}, ["Generic map placeholder"])
   ]) as HTMLElement;

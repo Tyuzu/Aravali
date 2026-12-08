@@ -119,7 +119,7 @@ export async function displayItems(
 
   const gridListToggle = buildListViewToggle((mode) => {
     const listEl = container.querySelector(".items-grid") as HTMLElement | null;
-    if (!listEl) return;
+    if (!listEl) {return;}
     listEl.classList.remove("grid", "list");
     listEl.classList.add(mode);
   });

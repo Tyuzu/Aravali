@@ -15,7 +15,7 @@ function formatPrice(value: number): string {
 
 function priceAfterDiscount(item: StorefrontItem): number {
   const discount = Number(item.discount || 0);
-  if (discount <= 0) return item.price;
+  if (discount <= 0) {return item.price;}
   const percent = discount > 100 ? discount / 100 : discount;
   return item.price * (1 - Math.min(percent, 100) / 100);
 }
@@ -96,7 +96,7 @@ export async function Storefront(
   tabs.append(tab("All", "all"), tab("Merchandise", "merch"), tab("Products", "product"), tab("Tools", "tool"));
 
   search.addEventListener("input", () => {
-    if (searchTimer) window.clearTimeout(searchTimer);
+    if (searchTimer) {window.clearTimeout(searchTimer);}
     searchTimer = window.setTimeout(() => void load(), 300);
   });
   sort.addEventListener("change", () => void load());
@@ -141,7 +141,7 @@ export async function Storefront(
     const actions = createElement("div", { class: "storefront-card-actions" });
     if (isOwner) {
       const edit = createElement("button", { class: "storefront-action", events: { click: () => {
-        if (item.source === "product") openItemFormModal("edit", item as unknown as never, item.kind === "tool" ? "tool" : "product", () => void load());
+        if (item.source === "product") {openItemFormModal("edit", item as unknown as never, item.kind === "tool" ? "tool" : "product", () => void load());}
       } } }, ["Edit"]);
       const deleteButton = createElement("button", { class: "storefront-action", events: { click: async () => {
         const confirmed = confirm("Are you sure you want to delete this item?");

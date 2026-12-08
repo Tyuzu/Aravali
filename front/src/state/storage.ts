@@ -181,7 +181,7 @@ export function clearRouteState(): void {
 }
 
 export function saveScroll(container: HTMLElement | null, location: any): void {
-    if (!container) return;
+    if (!container) {return;}
     scrollPositions.set(location, {
         top: container.scrollTop || window.scrollY || 0,
         left: container.scrollLeft || window.scrollX || 0
@@ -189,7 +189,7 @@ export function saveScroll(container: HTMLElement | null, location: any): void {
 }
 
 export function restoreScroll(container: HTMLElement | null, location: any): void {
-    if (!container) return;
+    if (!container) {return;}
     const pos = scrollPositions.get(location);
     if (pos) {
         if (container === document.body || container === document.documentElement) {
@@ -225,9 +225,9 @@ export type StorageKind = "local" | "session";
 export function readJSON<T>(kind: StorageKind, key: string, fallback: T): T {
     try {
         const storage = kind === "session" ? sessionStorage : localStorage;
-        if (typeof storage?.getItem !== "function") return fallback;
+        if (typeof storage?.getItem !== "function") {return fallback;}
         const raw = storage.getItem(key);
-        if (raw === null) return fallback;
+        if (raw === null) {return fallback;}
         return JSON.parse(raw) as T;
     } catch {
         return fallback;
@@ -237,7 +237,7 @@ export function readJSON<T>(kind: StorageKind, key: string, fallback: T): T {
 export function writeJSON<T>(kind: StorageKind, key: string, value: T): boolean {
     try {
         const storage = kind === "session" ? sessionStorage : localStorage;
-        if (typeof storage?.setItem !== "function") return false;
+        if (typeof storage?.setItem !== "function") {return false;}
         storage.setItem(key, JSON.stringify({ version: STORAGE_SCHEMA_VERSION, value }));
         return true;
     } catch {

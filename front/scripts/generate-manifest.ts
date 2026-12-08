@@ -8,8 +8,8 @@ const outputDir = path.resolve("public");
 const assetDir = path.join(outputDir, "assets");
 const manifestPath = path.join(outputDir, "manifest.json");
 
-if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
-if (!existsSync(assetDir)) mkdirSync(assetDir, { recursive: true });
+if (!existsSync(outputDir)) {mkdirSync(outputDir, { recursive: true });}
+if (!existsSync(assetDir)) {mkdirSync(assetDir, { recursive: true });}
 
 const sizeSet = [72, 96, 128, 192, 512];
 const sourceCandidates = [

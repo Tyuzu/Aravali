@@ -25,7 +25,7 @@ export interface MainLayoutConfig {
  * Normalizes mixed inputs into a flat array of valid DOM Nodes.
  */
 const normalizeContent = (content: ContentInput): Node[] => {
-  if (content == null || content === false) return [];
+  if (content == null || content === false) {return [];}
 
   const rawArray = Array.isArray(content) ? content : [content];
 

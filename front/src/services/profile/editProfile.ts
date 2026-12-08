@@ -15,7 +15,7 @@ async function editProfile(
   content: HTMLElement | null,
   onDelete?: () => void
 ): Promise<void> {
-  if (!content) return;
+  if (!content) {return;}
   content.replaceChildren(); // Clear existing content
 
   const profile = getState("userProfile") as UserProfile | undefined;

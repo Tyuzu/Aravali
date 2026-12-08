@@ -42,7 +42,7 @@ export interface RenderAnalyticsPageParams {
  * Format system keys (e.g. "page_views" or "bounceRate") into human-friendly titles ("Page Views", "Bounce Rate")
  */
 function beautifyKey(key: string): string {
-  if (!key) return "";
+  if (!key) {return "";}
   return key
     .replace(/_/g, " ")
     .replace(/([A-Z])/g, " $1")
@@ -54,7 +54,7 @@ function beautifyKey(key: string): string {
 
 function formatMetricValue(value: number | string): string {
   if (typeof value === "number") {
-    if (Number.isInteger(value)) return String(value);
+    if (Number.isInteger(value)) {return String(value);}
     return value.toFixed(1);
   }
 
@@ -193,7 +193,7 @@ export async function renderAnalyticsPage({
   entityType = "events",
   entityId = null
 }: RenderAnalyticsPageParams): Promise<void> {
-  if (!container) return;
+  if (!container) {return;}
 
   // Clear previous DOM state safely
   container.replaceChildren();

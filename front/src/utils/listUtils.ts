@@ -201,11 +201,11 @@ export function filterItems<T extends FilterableItem>(
   const cleanKeyword = keyword.trim().toLowerCase();
 
   return items.filter(item => {
-    if (category && item.category !== category) return false;
+    if (category && item.category !== category) {return false;}
 
     if (cleanKeyword) {
       const matchText = (item.name || item.title || "").toLowerCase();
-      if (!matchText.includes(cleanKeyword)) return false;
+      if (!matchText.includes(cleanKeyword)) {return false;}
     }
 
     return extraFilters.every(f => f(item));
@@ -256,7 +256,7 @@ function filterEvents<T extends FilterableItem>(
     category,
     extraFilters: [
       (ev: T) => {
-        if (!cleanKeyword) return true;
+        if (!cleanKeyword) {return true;}
         const titleMatch = (ev.title || ev.name || "").toLowerCase().includes(cleanKeyword);
         const placeMatch = (ev.placename || "").toLowerCase().includes(cleanKeyword);
         return titleMatch || placeMatch;
@@ -286,7 +286,7 @@ function filterRecipes<T extends FilterableItem>(
     category,
     extraFilters: [
       (r: T) => {
-        if (!cleanKeyword) return true;
+        if (!cleanKeyword) {return true;}
         const baseMatch = (r.title || r.name || "").toLowerCase().includes(cleanKeyword);
         const ingredientMatch = Array.isArray(r.ingredients) && r.ingredients.some(i => {
           const ingName = typeof i === "object" && i !== null && "name" in i ? i.name : i;
@@ -305,7 +305,7 @@ export function applyFiltersAndSort<T extends FilterableItem>(
   items: T[],
   { keyword = "", category = null, sortBy = null, type = "generic" }: ApplyFilterAndSortOptions = {}
 ): T[] {
-  if (!Array.isArray(items)) return [];
+  if (!Array.isArray(items)) {return [];}
 
   let filtered: T[];
   switch (type) {
@@ -336,7 +336,7 @@ export function attachInfiniteScroll(
   callback: () => void,
   options: IntersectionObserverInit = { threshold: 1.0 }
 ): IntersectionObserver | null {
-  if (!target) return null;
+  if (!target) {return null;}
   const observer = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
       callback();

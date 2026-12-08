@@ -167,7 +167,7 @@ export function bookingApi(
         } catch (err) {
             if (isNetworkError(err)) {
                 const tier = storage.localGetTiers().find(t => t.id === tierId);
-                if (!tier) return [];
+                if (!tier) {return [];}
                 return storage.localGenerateSlotsFromTier(tier, { startDate, endDate });
             }
             throw err;
@@ -201,8 +201,8 @@ export function bookingApi(
 
             // Local fallback validation rules
             const all = JSON.parse(localStorage.getItem(storage.BOOKING_KEY) || "{}");
-            if (!all[entityType]) all[entityType] = {};
-            if (!all[entityType][entityId]) all[entityType][entityId] = [];
+            if (!all[entityType]) {all[entityType] = {};}
+            if (!all[entityType][entityId]) {all[entityType][entityId] = [];}
 
             const bookings: BookingItem[] = all[entityType][entityId];
             const rawSeats = payload.seats;
@@ -222,7 +222,7 @@ export function bookingApi(
             if (payload.slotId) {
                 const slots = storage.localGetSlots();
                 const slot = slots.find(s => s.id === payload.slotId);
-                if (!slot) return { ok: false, reason: "slot-missing" };
+                if (!slot) {return { ok: false, reason: "slot-missing" };}
 
                 const bookedSeats = bookings
                     .filter(b => b.slotId === slot.id && b.status !== "cancelled")
@@ -235,10 +235,10 @@ export function bookingApi(
                 const userAlready = bookings.some(
                     b => b.userid === payload.userid && b.slotId === slot.id && b.status !== "cancelled"
                 );
-                if (userAlready) return { ok: false, reason: "already-slot" };
+                if (userAlready) {return { ok: false, reason: "already-slot" };}
             } else if (payload.tierId) {
                 const tier = storage.localGetTiers().find(t => t.id === payload.tierId);
-                if (!tier) return { ok: false, reason: "tier-missing" };
+                if (!tier) {return { ok: false, reason: "tier-missing" };}
 
                 const bookedTierSeats = bookings
                     .filter(b => b.tierId === tier.id && b.date === payload.date && b.status !== "cancelled")
@@ -387,7 +387,7 @@ export function bookingStorage(entityType: string, entityId: string): BookingSto
         const existingGenerated = localGetSlots().filter(slot => slot.tierId === tier.id && slot.generated);
         const limit = Math.max(1, tier.slotCount || 1);
         const remaining = Math.max(0, limit - existingGenerated.length);
-        if (remaining === 0) return slots;
+        if (remaining === 0) {return slots;}
 
         const start = new Date(startDate);
         const end = new Date(endDate);
@@ -403,7 +403,7 @@ export function bookingStorage(entityType: string, entityId: string): BookingSto
             const startTime = `${String(startH).padStart(2, "0")}:${String(startM).padStart(2, "0")}`;
             const endTime = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
             const duplicate = existingGenerated.some(slot => slot.date === dateStr && slot.start === startTime && slot.end === endTime);
-            if (duplicate) continue;
+            if (duplicate) {continue;}
 
             const slot: BookingSlot = {
                 id: genId(),

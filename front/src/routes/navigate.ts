@@ -59,7 +59,7 @@ export function toBrowserTarget(target?: string, mode: "hash" | "history" = "his
 
 export async function navigate(path: string, options: NavigateOptions = {}): Promise<void> {
     const { storeRedirect = false, replace = false } = options;
-    if (!path) return;
+    if (!path) {return;}
 
     const target = String(path).trim();
     const current = getCurrentAppLocation();
@@ -72,11 +72,11 @@ export async function navigate(path: string, options: NavigateOptions = {}): Pro
 
     const navigationId = ++navigationGeneration;
 
-    if (activeRequestScope) activeRequestScope.abort();
+    if (activeRequestScope) {activeRequestScope.abort();}
     activeRequestScope = beginNavigationRequestScope();
 
     const main = document.getElementById("content");
-    if (main) saveScroll(main, current);
+    if (main) {saveScroll(main, current);}
 
     if (
         storeRedirect &&
@@ -116,14 +116,14 @@ export async function navigate(path: string, options: NavigateOptions = {}): Pro
 
 export function prepareExternalNavigation(): number {
     const navigationId = ++navigationGeneration;
-    if (activeRequestScope) activeRequestScope.abort();
+    if (activeRequestScope) {activeRequestScope.abort();}
     activeRequestScope = beginNavigationRequestScope();
     return navigationId;
 }
 
 export function finishNavigation(navigationId: number): void {
     if (navigationId === navigationGeneration) {
-        if (activeRequestScope) endNavigationRequestScope(activeRequestScope);
+        if (activeRequestScope) {endNavigationRequestScope(activeRequestScope);}
         activeRequestScope = null;
     }
 }

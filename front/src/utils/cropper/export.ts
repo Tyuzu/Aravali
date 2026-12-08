@@ -20,8 +20,8 @@ export function toBlobAsync(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Canvas toBlob failed"));
+        if (blob) {resolve(blob);}
+        else {reject(new Error("Canvas toBlob failed"));}
       },
       mimeType,
       quality
@@ -38,7 +38,7 @@ export function exportWithFilters(
   canvas.height = croppedCanvas.height;
 
   const ctx = canvas.getContext("2d");
-  if (!ctx) return croppedCanvas;
+  if (!ctx) {return croppedCanvas;}
 
   ctx.save();
   if (filterManager && "filter" in ctx) {

@@ -113,7 +113,7 @@ function addMerchForm(
 
   form.addEventListener("submit", async (event: SubmitEvent) => {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting) {return;}
 
     submitting = true;
     addBtn.disabled = true;
@@ -240,7 +240,7 @@ async function displayMerchandise(
                   classes: "buttonx primary",
                   events: {
                     click: async () => {
-                      if (adding) return;
+                      if (adding) {return;}
 
                       const quantity = parseQuantity(quantityInput.value, maxQuantity);
                       if (quantity === null) {

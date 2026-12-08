@@ -30,13 +30,13 @@ const autocompleteCache = new Map<string, string[]>();
 
 
 function formatDate(dateString?: string): string {
-  if (!dateString) return "Unknown";
+  if (!dateString) {return "Unknown";}
   const d = new Date(dateString);
   return Number.isNaN(d.getTime()) ? "Unknown" : d.toLocaleDateString();
 }
 
 function capitalize(str: string): string {
-  if (!str) return "";
+  if (!str) {return "";}
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
@@ -110,7 +110,7 @@ export async function displaySearchForm(container: HTMLElement): Promise<void> {
     tabsData.map(tab => ({
       ...tab,
       render: async (tabContainer: HTMLElement) => {
-        if (!searchQuery) return;
+        if (!searchQuery) {return;}
         await fetchResults(tab.id, searchQuery, tabContainer);
       }
     })),
@@ -174,10 +174,10 @@ async function handleAutocomplete(event: Event): Promise<void> {
   const query = target.value.trim();
   const list = document.getElementById("autocomplete-list");
 
-  if (!list) return;
+  if (!list) {return;}
   list.textContent = "";
 
-  if (!query) return;
+  if (!query) {return;}
 
   if (autocompleteCache.has(query)) {
     renderSuggestions(autocompleteCache.get(query)!, list);
@@ -202,7 +202,7 @@ async function handleAutocomplete(event: Event): Promise<void> {
 function renderSuggestions(suggestions: string[], list: HTMLElement): void {
   list.textContent = "";
 
-  if (!suggestions.length) return;
+  if (!suggestions.length) {return;}
 
   const fragment = document.createDocumentFragment();
 
@@ -234,10 +234,10 @@ function renderSuggestions(suggestions: string[], list: HTMLElement): void {
 
 function handleKeyboardNavigation(event: KeyboardEvent): void {
   const list = document.getElementById("autocomplete-list");
-  if (!list) return;
+  if (!list) {return;}
 
   const items = list.querySelectorAll<HTMLElement>(".autocomplete-item");
-  if (!items.length) return;
+  if (!items.length) {return;}
 
   let index = Array.from(items).findIndex(i => i.classList.contains("selected"));
 
@@ -354,7 +354,7 @@ function createCard(entityType: string, item: SearchItem): HTMLElement {
   }
 
   card.append(header, details);
-  if (footer.children.length) card.appendChild(footer);
+  if (footer.children.length) {card.appendChild(footer);}
 
   return card;
 }

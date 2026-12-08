@@ -176,7 +176,7 @@ function buildExpandableOrderRows(
               button.setAttribute("aria-expanded", isExpanded ? "true" : "false");
               button.setAttribute("aria-label", isExpanded ? "Collapse order details" : "Expand order details");
 
-              if (!summaryRow) return;
+              if (!summaryRow) {return;}
 
               const existingDetail = summaryRow.nextElementSibling;
               if (existingDetail?.classList.contains("order-detail-row")) {
@@ -356,7 +356,7 @@ function buildPaginationControls(
         },
       },
     });
-    if (isDisabled) btn.setAttribute("disabled", "true");
+    if (isDisabled) {btn.setAttribute("disabled", "true");}
     return btn;
   };
 

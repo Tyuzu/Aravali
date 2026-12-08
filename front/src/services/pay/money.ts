@@ -26,7 +26,7 @@ export function formatCurrency(paise?: Paise | number | null): string {
 }
 
 export function normalizeAmountInput(value: number | string | null | undefined): number {
-  if (value === null || value === undefined || value === "") return 0;
+  if (value === null || value === undefined || value === "") {return 0;}
   const parsed = typeof value === "string" ? Number(value.trim()) : Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 }
@@ -37,7 +37,7 @@ export function normalizeAmountInput(value: number | string | null | undefined):
  */
 export function toPaise(rupees: number): Paise {
   const amount = normalizeAmountInput(rupees);
-  if (amount <= 0 || !Number.isFinite(amount)) return 0 as Paise;
+  if (amount <= 0 || !Number.isFinite(amount)) {return 0 as Paise;}
   return Math.round(amount * 100) as Paise;
 }
 
@@ -46,7 +46,7 @@ export function toPaise(rupees: number): Paise {
  * Example: toRupees(5000 as Paise) => 50
  */
 export function toRupees(paise: Paise | number): number {
-  if (isNaN(paise) || !isFinite(paise)) return 0;
+  if (isNaN(paise) || !isFinite(paise)) {return 0;}
   return paise / 100;
 }
 
@@ -66,7 +66,7 @@ export const ApiValidation = {
    * Validates standard RFC 5322 email syntax.
    */
   isValidEmail(email: string): boolean {
-    if (!email) return false;
+    if (!email) {return false;}
     return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email.trim());
   },
 
@@ -74,7 +74,7 @@ export const ApiValidation = {
    * Validates 10-digit Indian mobile numbers (with optional +91 or 0 prefix).
    */
   isValidIndianPhone(phone: string): boolean {
-    if (!phone) return false;
+    if (!phone) {return false;}
     const digits = phone.replace(/\D/g, "").replace(/^(91|0)/, "");
     return /^[6-9]\d{9}$/.test(digits);
   },
@@ -90,7 +90,7 @@ export const ApiValidation = {
    * Validates canonical v1-v5 UUID string formats.
    */
   isValidUUID(uuid: string): boolean {
-    if (!uuid) return false;
+    if (!uuid) {return false;}
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
       uuid.trim()
     );

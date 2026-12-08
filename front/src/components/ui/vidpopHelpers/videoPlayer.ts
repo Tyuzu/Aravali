@@ -84,7 +84,7 @@ async function generateVideoPlayer(
   video.addEventListener("timeupdate", updateProgressBar);
 
   function seekVideo(event: MouseEvent): void {
-    if (!progressBar || !progress) return;
+    if (!progressBar || !progress) {return;}
     const rect = progressBar.getBoundingClientRect();
     const fraction = Math.min(
       Math.max((event.clientX - rect.left) / rect.width, 0),

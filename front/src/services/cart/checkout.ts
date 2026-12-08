@@ -64,14 +64,14 @@ const calculateSubtotal = (items: CheckoutItem[] = []): number =>
   );
 
 async function validateCouponPreview({ code, subtotal, items = [] }: { code: string; subtotal: number; items?: CheckoutItem[] }): Promise<{ valid: boolean | null; discount: number; message: string }> {
-  if (!code?.trim()) return { valid: null, discount: 0, message: "" };
+  if (!code?.trim()) {return { valid: null, discount: 0, message: "" };}
 
   try {
     const entityTypes = [...new Set(items.map(item => {
       const category = String(item.category || "").trim().toLowerCase();
-      if (category.includes("crop") || category.includes("farm")) return "crop";
-      if (category.includes("merch") || category.includes("merchandise") || category.includes("event")) return "merch";
-      if (category.includes("menu") || category.includes("food") || category.includes("place")) return "general";
+      if (category.includes("crop") || category.includes("farm")) {return "crop";}
+      if (category.includes("merch") || category.includes("merchandise") || category.includes("event")) {return "merch";}
+      if (category.includes("menu") || category.includes("food") || category.includes("place")) {return "general";}
       return "product";
     }))];
 
@@ -159,7 +159,7 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
 
     try {
       const result = await validateCouponPreview({ code, subtotal, items });
-      if (currentRequest !== requestId) return;
+      if (currentRequest !== requestId) {return;}
 
       couponState.valid = result.valid;
       couponState.discount = result.discount;
@@ -180,7 +180,7 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
   couponInput.addEventListener("input", () => {
     const code = couponInput.value.trim();
     couponState.code = code;
-    if (debounceTimer) clearTimeout(debounceTimer);
+    if (debounceTimer) {clearTimeout(debounceTimer);}
 
     if (!code) {
       couponState.valid = null;
@@ -198,7 +198,7 @@ function renderAddressForm(container: HTMLElement, { items, onSubmit }: { items:
     event.preventDefault();
 
     if (isValidating) {
-      if (debounceTimer) clearTimeout(debounceTimer);
+      if (debounceTimer) {clearTimeout(debounceTimer);}
       await executeValidation(couponState.code);
     }
 
@@ -260,7 +260,7 @@ function renderSummary(container: HTMLElement, { items, address, couponCode }: S
 /* ────────────────────── Checkout Handler ────────────────────── */
 
 async function handleCheckout({ container, button, items, address, couponCode }: CheckoutHandlerProps): Promise<void> {
-  if (button.disabled) return;
+  if (button.disabled) {return;}
   button.disabled = true;
   button.textContent = "Processing…";
 
@@ -284,10 +284,10 @@ function groupByCategory(items: CheckoutItem[] | Record<string, CheckoutItem[]> 
   const grouped: Record<string, Array<Partial<CartItem> & { itemId: string | number; quantity: number }>> = {};
 
   for (const item of flattenCartItems(items) as CheckoutItem[]) {
-    if (!item) continue;
+    if (!item) {continue;}
     const category = item.category || "products";
     const itemId = item.itemId || item.id;
-    if (!itemId) continue;
+    if (!itemId) {continue;}
 
     if (!grouped[category]) {
       grouped[category] = [];
@@ -308,7 +308,7 @@ export async function displayCheckout(
   container: HTMLElement | null,
   passedItems: CheckoutItem[] | Record<string, CheckoutItem[]> | null = null
 ): Promise<void> {
-  if (!container) return;
+  if (!container) {return;}
 
   container.replaceChildren(createElement("p", { class: "loading", role: "status" }, ["Loading Details..."]));
 

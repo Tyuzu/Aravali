@@ -81,25 +81,25 @@ export function createProfileSection(): HTMLDivElement {
   // adjust classes to match previous structure
   container.className = "dropdown";
   const menu = container.querySelector(".menu-content") as HTMLDivElement;
-  if (menu) menu.className = "profile-menu";
+  if (menu) {menu.className = "profile-menu";}
 
   // add logout button to menu
   const logoutBtn = createElement("button", { class: "profile-menu-item logout" }, []);
   const logoutIcon = sanitizeSvgMarkup(logoutSVG);
-  if (logoutIcon) logoutBtn.replaceChildren(logoutIcon);
+  if (logoutIcon) {logoutBtn.replaceChildren(logoutIcon);}
   logoutBtn.append(createElement("span", {}, ["Logout"]));
   logoutBtn.addEventListener("click", () => {
-    if (menu) menu.classList.remove("open");
+    if (menu) {menu.classList.remove("open");}
     logout();
   });
-  if (menu) menu.appendChild(logoutBtn as unknown as Node);
+  if (menu) {menu.appendChild(logoutBtn as unknown as Node);}
 
   // keyboard handling for toggle (kept from previous behavior)
   toggle.addEventListener("keydown", (e: Event) => {
     const keyboardEvent = e as KeyboardEvent;
     if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
       keyboardEvent.preventDefault();
-      if (menu) menu.classList.toggle("open");
+      if (menu) {menu.classList.toggle("open");}
     }
   });
 

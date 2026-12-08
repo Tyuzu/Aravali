@@ -177,7 +177,7 @@ export function createCommonCropForm({
     const cropSelect = cropGroup.querySelector<HTMLSelectElement>("select");
 
     function populateCrops(category: string): void {
-        if (!cropSelect) return;
+        if (!cropSelect) {return;}
         
         cropSelect.replaceChildren();
         cropSelect.appendChild(createElement("option", { value: "" }, ["Select Crop"]));

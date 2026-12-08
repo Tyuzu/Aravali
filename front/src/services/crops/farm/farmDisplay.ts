@@ -71,7 +71,7 @@ export async function displayFarm(
   farmId: string | number,
   content: HTMLElement | null
 ): Promise<void> {
-  if (!content) return;
+  if (!content) {return;}
 
   const container = createElement("div", { class: "farmpage" }) as HTMLElement;
   content.replaceChildren(container);

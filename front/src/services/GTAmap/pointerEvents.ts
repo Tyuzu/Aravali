@@ -27,7 +27,7 @@ export interface ZoomBoxState extends SharedZoomBoxState {
  * @param img - Target image element
  */
 export function handlePointerMove(e: PointerEvent, state: ZoomBoxState, img: HTMLElement): void {
-    if (!state || !state.isDragging || state.zoomLevel <= 1 || !img) return;
+    if (!state || !state.isDragging || state.zoomLevel <= 1 || !img) {return;}
     
     e.preventDefault();
 
@@ -70,7 +70,7 @@ export function handlePointerMove(e: PointerEvent, state: ZoomBoxState, img: HTM
  * @param img - Target image element
  */
 export function handlePointerUp(e: PointerEvent, state: ZoomBoxState, img: HTMLElement): void {
-    if (!state || !state.isDragging || !img) return;
+    if (!state || !state.isDragging || !img) {return;}
 
     // Release pointer capture if active target holds it
     const target = e.target as HTMLElement | null;
@@ -88,7 +88,7 @@ export function handlePointerUp(e: PointerEvent, state: ZoomBoxState, img: HTMLE
     // Inertia physics loop
     const animateInertia = () => {
         // Stop animating if user starts dragging again or resets state
-        if (state.isDragging) return;
+        if (state.isDragging) {return;}
 
         const viewWidth = window.innerWidth;
         const viewHeight = window.innerHeight;
@@ -132,7 +132,7 @@ export function handlePointerUp(e: PointerEvent, state: ZoomBoxState, img: HTMLE
  * @param img - Target image element
  */
 export function handlePointerDown(e: PointerEvent, state: ZoomBoxState, img: HTMLElement): void {
-    if (!state || state.zoomLevel <= 1 || !img) return;
+    if (!state || state.zoomLevel <= 1 || !img) {return;}
 
     // Prevent native drag behaviors
     e.preventDefault();

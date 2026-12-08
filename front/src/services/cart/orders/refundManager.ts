@@ -39,7 +39,7 @@ function renderRefundCard(
   refund: RefundRequest | null,
   onStateMutated?: StateMutatedCallback
 ): HTMLElement | null {
-  if (!refund) return null;
+  if (!refund) {return null;}
 
   const currentStatus = String(refund.status || "pending").toLowerCase();
   const statusClass = `status-${currentStatus}`;
@@ -157,7 +157,7 @@ export function renderOrderRefundSection(
   order: Order | null,
   onRefundClick: (e: MouseEvent) => void
 ): HTMLElement | null {
-  if (!order) return null;
+  if (!order) {return null;}
 
   const canRefund = canRefundOrder(order);
   const currentStatus = order.refundStatus || "";
@@ -206,7 +206,7 @@ async function handleApproveRefund(
   onStateMutated?: StateMutatedCallback
 ): Promise<void> {
   const notes = prompt("Enter approval notes (optional):");
-  if (notes === null) return;
+  if (notes === null) {return;}
 
   try {
     await approveRefundRequestApi(refundId, notes);
@@ -287,8 +287,8 @@ export async function fetchAdminRefunds(
       limit: String(limit),
     });
 
-    if (status) params.append("status", status);
-    if (orderType) params.append("order_type", orderType);
+    if (status) {params.append("status", status);}
+    if (orderType) {params.append("order_type", orderType);}
 
     return (await getAdminRefunds(status, orderType, skip, limit)) as RefundRequest[];
   } catch (err) {
@@ -305,7 +305,7 @@ export function renderRefundRequestForm(
   onClose: (e: MouseEvent) => void,
   onSubmit: (reason: string) => Promise<void>
 ): HTMLElement {
-  if (!order) return createElement("div", {}, ["Missing order details."]);
+  if (!order) {return createElement("div", {}, ["Missing order details."]);}
 
   const textareaEl = createElement("textarea", {
     class: "form-input",
@@ -436,7 +436,7 @@ export function renderRefundStatus(order: Order | null): HTMLElement | null {
 }
 
 export function canRefundOrder(order: Order | null): boolean {
-  if (!order) return false;
+  if (!order) {return false;}
 
   const isCompleted = ["completed", "delivered"].includes((order.status || "").toLowerCase());
   const hasNoPriorRefundRequests = !order.refundStatus || order.refundStatus === "none";

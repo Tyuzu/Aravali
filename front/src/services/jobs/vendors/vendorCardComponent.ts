@@ -59,8 +59,8 @@ export function renderVendorCard(vendor: Record<string, any>, context: VendorCar
     // Shared Details
     if (vendor?.["phone"] || vendor?.["email"]) {
         const parts: string[] = [];
-        if (vendor["phone"]) parts.push(`📞 ${vendor["phone"]}`);
-        if (vendor["email"]) parts.push(`📧 ${vendor["email"]}`);
+        if (vendor["phone"]) {parts.push(`📞 ${vendor["phone"]}`);}
+        if (vendor["email"]) {parts.push(`📧 ${vendor["email"]}`);}
         vendorCard.appendChild(createElement("div", { class: "vendor-contact" }, parts.join(" | ")));
     }
 

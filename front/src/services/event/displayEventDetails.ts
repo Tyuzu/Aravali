@@ -83,14 +83,14 @@ const createDetailItems = (config: FieldConfigItem[], data: EventDetailData): HT
 };
 
 const createTags = (tags?: string[]): HTMLElement | null => {
-    if (!tags?.length) return null;
+    if (!tags?.length) {return null;}
     const container = createElement("div", { class: "event-tags" }) as HTMLElement;
     tags.forEach(tag => container.appendChild(createElement("span", { class: 'event-tag' }, [`#${tag}`])));
     return container;
 };
 
 const createSocialLinks = (links?: Record<string, string>): HTMLElement | null => {
-    if (!links || Object.keys(links).length === 0) return null;
+    if (!links || Object.keys(links).length === 0) {return null;}
     const container = createElement("div", { class: "event-social-links" }) as HTMLElement;
     Object.entries(links).forEach(([platform, url]) => {
         container.appendChild(createElement("a", { href: url, class: "social-link", target: "_blank", rel: "noopener" }, [platform]));
@@ -99,7 +99,7 @@ const createSocialLinks = (links?: Record<string, string>): HTMLElement | null =
 };
 
 const createCustomFields = (fields?: Record<string, string | number>): HTMLElement | null => {
-    if (!fields || Object.keys(fields).length === 0) return null;
+    if (!fields || Object.keys(fields).length === 0) {return null;}
     const container = createElement("div", { class: "event-custom-fields" }) as HTMLElement;
     Object.entries(fields).forEach(([field, value]) => {
         container.appendChild(createElement('p', { class: 'custom-field' }, [`${field}: ${value}`]));
@@ -303,6 +303,6 @@ export async function displayEventDetails(
 
 // Delete Event
 async function deleteEvent(isLoggedIn: boolean, eventId: string | number): Promise<void> {
-    if (!isLoggedIn) return;
+    if (!isLoggedIn) {return;}
     void eventId;
 }

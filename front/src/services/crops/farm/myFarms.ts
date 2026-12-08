@@ -30,7 +30,7 @@ export interface MyFarmApiResponse {
  * @param container - Root DOM element to mount the view onto.
  */
 export async function displayMyFarm(container: HTMLElement | null): Promise<void> {
-  if (!container) return;
+  if (!container) {return;}
 
   container.replaceChildren();
 

@@ -36,7 +36,7 @@ export interface AsideContentOptions {
  * Normalizes mixed inputs into a flat array of valid DOM Nodes.
  */
 const normalizeContent = (content: NestedContent): Node[] => {
-  if (content == null || content === false) return [];
+  if (content == null || content === false) {return [];}
 
   const stack: unknown[] = [content];
   const flatItems: PrimitiveContent[] = [];
@@ -61,8 +61,8 @@ const normalizeContent = (content: NestedContent): Node[] => {
  * Creates structured sections or elements inside an aside layout.
  */
 function renderSection(section: SectionType): HTMLElement | Node | null {
-  if (!section) return null;
-  if (section instanceof Node) return section;
+  if (!section) {return null;}
+  if (section instanceof Node) {return section;}
 
   const children: Node[] = [];
   if (section.title) {

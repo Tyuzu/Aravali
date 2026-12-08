@@ -40,7 +40,7 @@ const getCurrentUserRoles = (): string[] => {
 
 const isActiveNavPath = (href: string, currentPath: string): boolean => {
   const normalizedHref = normalizeNavPath(href);
-  if (normalizedHref === "/") return currentPath === "/";
+  if (normalizedHref === "/") {return currentPath === "/";}
   return currentPath === normalizedHref || currentPath.startsWith(`${normalizedHref}/`);
 };
 
@@ -97,7 +97,7 @@ const getPermittedNavItems = (allNavItems: NavItemConfig[]): NavItemConfig[] => 
   return allNavItems.filter((item) => {
     if (item.roles && item.roles.length > 0) {
       const hasRoleAccess = item.roles.some((role) => userRoles.includes(role.toLowerCase()));
-      if (!hasRoleAccess) return false;
+      if (!hasRoleAccess) {return false;}
     }
 
     // Domain-level feature gate
@@ -106,7 +106,7 @@ const getPermittedNavItems = (allNavItems: NavItemConfig[]): NavItemConfig[] => 
     }
 
     // Shared core items without a feature key are always shown
-    if (!item.feature) return true;
+    if (!item.feature) {return true;}
     return allowed.includes(item.feature);
   });
 };

@@ -10,17 +10,17 @@ export interface CompiledRoutePattern {
 
 export function normalizeRoutePath(path?: string | null): string {
   let value = String(path || "/").trim();
-  if (!value) return "/";
-  if (value.startsWith("#/")) value = value.slice(1);
-  if (!value.startsWith("/")) value = `/${value}`;
+  if (!value) {return "/";}
+  if (value.startsWith("#/")) {value = value.slice(1);}
+  if (!value.startsWith("/")) {value = `/${value}`;}
 
   const hashIndex = value.indexOf("#");
-  if (hashIndex >= 0) value = value.slice(0, hashIndex);
+  if (hashIndex >= 0) {value = value.slice(0, hashIndex);}
   const queryIndex = value.indexOf("?");
-  if (queryIndex >= 0) value = value.slice(0, queryIndex);
+  if (queryIndex >= 0) {value = value.slice(0, queryIndex);}
 
   value = value.replace(/\/+/g, "/") || "/";
-  if (value.length > 1) value = value.replace(/\/+$/, "");
+  if (value.length > 1) {value = value.replace(/\/+$/, "");}
   return value || "/";
 }
 
@@ -57,7 +57,7 @@ export function compileRoutePattern(routePath: string): CompiledRoutePattern {
 export function matchRoutePattern(routePath: string, currentPath: string): RouteParams | null {
   const { regex, paramNames } = compileRoutePattern(routePath);
   const match = normalizeRoutePath(currentPath).match(regex);
-  if (!match) return null;
+  if (!match) {return null;}
 
   const params: RouteParams = {};
   paramNames.forEach((name, index) => {
@@ -77,9 +77,9 @@ export function matchRoutePattern(routePath: string, currentPath: string): Route
 
 export function parseRouteQuery(search: string): ParsedQuery {
   const query: ParsedQuery = {};
-  if (!search) return query;
+  if (!search) {return query;}
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  for (const [key, value] of params.entries()) query[key] = value;
+  for (const [key, value] of params.entries()) {query[key] = value;}
   return query;
 }
 
@@ -87,8 +87,8 @@ export function classifyGuardResult(result: GuardResult):
   | { type: "allow" }
   | { type: "abort" }
   | { type: "redirect"; target: string } {
-  if (result === false) return { type: "abort" };
-  if (typeof result === "string") return { type: "redirect", target: result };
+  if (result === false) {return { type: "abort" };}
+  if (typeof result === "string") {return { type: "redirect", target: result };}
   return { type: "allow" };
 }
 

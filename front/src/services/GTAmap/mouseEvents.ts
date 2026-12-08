@@ -45,7 +45,7 @@ export interface MouseZoomBoxState extends ZoomBoxState {
  * @param img - Target image element
  */
 export function handleMouseMove(e: MouseEvent, state: MouseZoomBoxState, img: HTMLElement): void {
-    if (!state || !state.isDragging || state.zoomLevel <= 1 || !img) return;
+    if (!state || !state.isDragging || state.zoomLevel <= 1 || !img) {return;}
     
     e.preventDefault();
 
@@ -88,7 +88,7 @@ export function handleMouseMove(e: MouseEvent, state: MouseZoomBoxState, img: HT
  * @param img - Target image element
  */
 export function handleMouseUp(e: MouseEvent, state: MouseZoomBoxState, img: HTMLElement): void {
-    if (!state || !state.isDragging || !img) return;
+    if (!state || !state.isDragging || !img) {return;}
 
     state.isDragging = false;
     img.style.cursor = state.zoomLevel > 1 ? "grab" : "auto";
@@ -100,7 +100,7 @@ export function handleMouseUp(e: MouseEvent, state: MouseZoomBoxState, img: HTML
     // Inertia physics loop
     const animateInertia = () => {
         // Stop animating if user starts dragging again or resets state
-        if (state.isDragging) return;
+        if (state.isDragging) {return;}
 
         const viewWidth = window.innerWidth;
         const viewHeight = window.innerHeight;
@@ -144,7 +144,7 @@ export function handleMouseUp(e: MouseEvent, state: MouseZoomBoxState, img: HTML
  * @param img - Target image element
  */
 export function handleMouseDown(e: MouseEvent, state: MouseZoomBoxState, img: HTMLElement): void {
-    if (!state || state.zoomLevel <= 1 || !img) return;
+    if (!state || state.zoomLevel <= 1 || !img) {return;}
 
     // Prevent native image drag behavior
     e.preventDefault();

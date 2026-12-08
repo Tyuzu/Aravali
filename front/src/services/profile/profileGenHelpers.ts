@@ -58,7 +58,7 @@ function appendChildren(parent: HTMLElement, ...children: (Node | null | undefin
  * Formats a date string into a Datex component instance or formatted string
  */
 export function formatDateUtil(dateString?: string | Date | null): HTMLElement | string | null {
-    if (!dateString) return null;
+    if (!dateString) {return null;}
     try {
         const safe = dateString instanceof Date ? dateString.toISOString() : (dateString as string);
         return formatDate(safe);
@@ -72,7 +72,7 @@ export function formatDateUtil(dateString?: string | Date | null): HTMLElement |
  * Capitalizes the first letter of a string
  */
 export function capitalize(string: string = ""): string {
-    if (!string) return "";
+    if (!string) {return "";}
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
@@ -122,7 +122,7 @@ export function previewAvatar(event: Event, previewId: string = "profile-picture
     const file = target?.files?.[0];
     const preview = document.getElementById(previewId) as HTMLImageElement | null;
 
-    if (!preview) return;
+    if (!preview) {return;}
 
     if (file) {
         // Revoke previous Object URL to prevent memory leaks if re-uploading

@@ -36,7 +36,7 @@ export async function updateAvatar(): Promise<boolean> {
       entityId: profile.userid
     });
 
-    if (!response) return false;
+    if (!response) {return false;}
 
     const attachments: ImageAttachment[] = Array.isArray(response)
       ? response

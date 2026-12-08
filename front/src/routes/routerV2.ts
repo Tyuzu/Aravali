@@ -116,11 +116,11 @@ const compiledRoutes: CompiledRoute[] = (routes as Route[])
 function matchCompiledRoute(path: string): { route: Route; params: RouteParams } | null {
   for (const compiled of compiledRoutes) {
     const match = path.match(compiled.regex);
-    if (!match) continue;
+    if (!match) {continue;}
     const params: RouteParams = {};
     compiled.paramNames.forEach((name, index) => {
       const raw = match[index + 1];
-      if (raw === undefined) return;
+      if (raw === undefined) {return;}
       try { params[name] = decodeURIComponent(raw); } catch { params[name] = raw; }
     });
     return { route: compiled.route, params };
@@ -130,16 +130,16 @@ function matchCompiledRoute(path: string): { route: Route; params: RouteParams }
 
 function parseQuery(search: string): ParsedQuery {
   const query: ParsedQuery = {};
-  if (!search) return query;
+  if (!search) {return query;}
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  for (const [key, value] of params.entries()) query[key] = value;
+  for (const [key, value] of params.entries()) {query[key] = value;}
   return query;
 }
 
 function trimOldestCache<T>(cache: Map<string, T>, getLastUsed: (value: T) => number): void {
-  if (cache.size <= CACHE_LIMIT) return;
+  if (cache.size <= CACHE_LIMIT) {return;}
   const oldest = [...cache.entries()].sort((a, b) => getLastUsed(a[1]) - getLastUsed(b[1]))[0];
-  if (oldest) cache.delete(oldest[0]);
+  if (oldest) {cache.delete(oldest[0]);}
 }
 
 function trimRouteCache(): void {
@@ -173,7 +173,7 @@ function getRouteIdentity(route: Route, params: RouteParams, pathname: string): 
 
 function getCachedRouteMeta(route: Route): Record<string, unknown> {
   const cached = routeMetaCache.get(route.path);
-  if (cached) return cached;
+  if (cached) {return cached;}
   const meta = route.meta ? { ...route.meta } : {};
   routeMetaCache.set(route.path, meta);
   trimRouteMetaCache();
@@ -190,7 +190,7 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
       })
     ]);
   } finally {
-    if (timer !== undefined) window.clearTimeout(timer);
+    if (timer !== undefined) {window.clearTimeout(timer);}
   }
 }
 
@@ -202,9 +202,9 @@ async function runMiddleware(route: Route, context: RouteContext): Promise<Middl
     } catch (error) {
       throw error instanceof RouterError ? error : new RouterError("RENDER", "Middleware execution failed", error);
     }
-    if (result === false) return { type: "abort" };
-    if (typeof result === "string") return { type: "redirect", target: result };
-    if (context.signal.aborted) return { type: "abort" };
+    if (result === false) {return { type: "abort" };}
+    if (typeof result === "string") {return { type: "redirect", target: result };}
+    if (context.signal.aborted) {return { type: "abort" };}
   }
   return { type: "allow" };
 }
@@ -214,7 +214,7 @@ function renderError(container: HTMLElement, message: string): void {
 }
 
 export async function render(rawPath: string, contentContainer: HTMLElement | null): Promise<RenderResult> {
-  if (!contentContainer) throw new RouterError("RENDER", "Router received no content container.");
+  if (!contentContainer) {throw new RouterError("RENDER", "Router received no content container.");}
 
   let location;
   try { location = parseAppLocation(rawPath); }
@@ -243,22 +243,22 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
   if (previousRoute && previousRoute !== matched.route) {
     if (typeof previousRoute.beforeLeave === "function") {
       const leaveResult = await previousRoute.beforeLeave(context);
-      if (leaveResult === false) return { status: "aborted", path: location.path };
-      if (typeof leaveResult === "string") return { status: "redirect", redirect: leaveResult };
+      if (leaveResult === false) {return { status: "aborted", path: location.path };}
+      if (typeof leaveResult === "string") {return { status: "redirect", redirect: leaveResult };}
     }
   }
 
   const renderGeneration = ++activeRenderGeneration;
   const middlewareResult = await runMiddleware(matched.route, context);
-  if (context.signal.aborted || renderGeneration !== activeRenderGeneration) return { status: "aborted", path: location.path };
-  if (middlewareResult.type === "abort") return { status: "aborted", path: location.path };
-  if (middlewareResult.type === "redirect") return { status: "redirect", redirect: middlewareResult.target };
+  if (context.signal.aborted || renderGeneration !== activeRenderGeneration) {return { status: "aborted", path: location.path };}
+  if (middlewareResult.type === "abort") {return { status: "aborted", path: location.path };}
+  if (middlewareResult.type === "redirect") {return { status: "redirect", redirect: middlewareResult.target };}
 
   if (typeof matched.route.beforeEnter === "function") {
     const hookResult = await matched.route.beforeEnter(context);
-    if (context.signal.aborted || renderGeneration !== activeRenderGeneration) return { status: "aborted", path: location.path };
-    if (hookResult === false) return { status: "aborted", path: location.path };
-    if (typeof hookResult === "string") return { status: "redirect", redirect: hookResult };
+    if (context.signal.aborted || renderGeneration !== activeRenderGeneration) {return { status: "aborted", path: location.path };}
+    if (hookResult === false) {return { status: "aborted", path: location.path };}
+    if (typeof hookResult === "string") {return { status: "redirect", redirect: hookResult };}
   }
 
   const staging = document.createElement("div");
@@ -269,7 +269,7 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
 
   try {
     const cacheKey = getRouteIdentity(matched.route, matched.params, location.path);
-    let cached = routeCache.get(cacheKey);
+    const cached = routeCache.get(cacheKey);
     if (cached) {
       cached.lastUsed = Date.now();
       await cached.render(auth, matched.params, staging, context);
@@ -301,7 +301,7 @@ export async function render(rawPath: string, contentContainer: HTMLElement | nu
     previousRoute = matched.route;
 
     track("route_render_time", { path: location.path, duration_ms: Math.round(performance.now() - startTime) });
-    if (typeof matched.route.afterEnter === "function") await matched.route.afterEnter(context);
+    if (typeof matched.route.afterEnter === "function") {await matched.route.afterEnter(context);}
     return { status: "rendered", path: location.path, params: matched.params, query: context.query, search: location.search, route: matched.route };
   } catch (error) {
     const routerError = error instanceof RouterError ? error : new RouterError("RENDER", "Route execution failed", error);

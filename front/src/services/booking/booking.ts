@@ -42,7 +42,7 @@ const activeSeatCount = (bookings: BookingItem[], predicate: (booking: BookingIt
 
 function parseSeatCount(value: unknown, maximum: number): number {
     const parsed = typeof value === "number" ? value : parseInt(String(value || "1"), 10);
-    if (!Number.isFinite(parsed) || parsed < 1) return 1;
+    if (!Number.isFinite(parsed) || parsed < 1) {return 1;}
     return Math.min(Math.floor(parsed), Math.max(1, maximum));
 }
 
@@ -476,7 +476,7 @@ function renderAdminUi(
             tierSelect.querySelector("select") as HTMLSelectElement,
             manualTierSelect.querySelector("select") as HTMLSelectElement
         ];
-        if (selects.some(select => !select)) return;
+        if (selects.some(select => !select)) {return;}
 
         const tiers = await api.apiListTiers();
         selects.forEach(select => {
@@ -540,7 +540,7 @@ function renderUserUi(
                 events: {
                     submit: withRefresh(async (e: SubmitEvent) => {
                         e.preventDefault();
-                        if (rem <= 0) return false;
+                        if (rem <= 0) {return false;}
 
                         const formEl = e.currentTarget as HTMLFormElement;
                         const dateValue = (formEl.querySelector(`#tier-date-${tier.id}`) as HTMLInputElement).value;
@@ -552,7 +552,7 @@ function renderUserUi(
                         const bookedForDate = activeSeatCount(bookings,
                             b => b.tierId === tier.id && b.date === dateValue);
                         const remainingForDate = Math.max(0, (tier.capacity || 0) - bookedForDate);
-                        if (remainingForDate <= 0) return false;
+                        if (remainingForDate <= 0) {return false;}
 
                         const seatsToBook = parseSeatCount(
                             (formEl.querySelector(`#tier-seats-${tier.id}`) as HTMLInputElement).value,
@@ -636,7 +636,7 @@ function renderUserUi(
                     events: {
                         submit: withRefresh(async (e: SubmitEvent) => {
                             e.preventDefault();
-                            if (rem <= 0) return false;
+                            if (rem <= 0) {return false;}
                             const formEl = e.currentTarget as HTMLFormElement;
                             const seatsToBook = parseSeatCount(
                                 (formEl.querySelector(`#seats-${slot.id}`) as HTMLInputElement).value,

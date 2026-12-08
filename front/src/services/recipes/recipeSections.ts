@@ -100,7 +100,7 @@ export function renderIngredients(
         events: {
           click: (e?: Event) => {
             e?.stopPropagation();
-            if (!confirm(`Remove "${name}" from ingredients?`)) return;
+            if (!confirm(`Remove "${name}" from ingredients?`)) {return;}
             li.remove();
             ingredients.splice(index, 1);
           }
@@ -126,7 +126,7 @@ function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number |
     events: {
       click: async (e?: Event) => {
         e?.stopPropagation();
-        if (isAdding) return;
+        if (isAdding) {return;}
 
         const itemId = getIngredientItemId(ingredient);
         if (!itemId) {
@@ -279,7 +279,7 @@ export function renderSteps(
         events: {
           click: (e?: Event) => {
             e?.stopPropagation();
-            if (!confirm(`Delete step ${index + 1}?`)) return;
+            if (!confirm(`Delete step ${index + 1}?`)) {return;}
 
             li.remove();
             safeSteps.splice(index, 1);
@@ -287,8 +287,8 @@ export function renderSteps(
             // Reindex completed steps
             const reindexed = new Set<number>();
             completedSteps.forEach((idx) => {
-              if (idx < index) reindexed.add(idx);
-              if (idx > index) reindexed.add(idx - 1);
+              if (idx < index) {reindexed.add(idx);}
+              if (idx > index) {reindexed.add(idx - 1);}
             });
             completedSteps = reindexed;
 
@@ -337,7 +337,7 @@ export function renderComments(recipe: Recipe): HTMLElement {
       return;
     }
 
-    if (isLoading) return;
+    if (isLoading) {return;}
     isLoading = true;
     toggle.disabled = true;
     toggle.textContent = "Loading comments...";
@@ -346,7 +346,7 @@ export function renderComments(recipe: Recipe): HTMLElement {
       const user = getState("user") as User | undefined;
       commentsEl = await createCommentsSection("recipe", recipe.recipeid, user?.userid);
       
-      if (!commentsEl) throw new Error("Comments container unavailable.");
+      if (!commentsEl) {throw new Error("Comments container unavailable.");}
 
       wrapper.appendChild(commentsEl);
       isVisible = true;

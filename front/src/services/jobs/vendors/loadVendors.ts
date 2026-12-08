@@ -81,7 +81,7 @@ export async function loadVendors(eventId?: string, isLoggedIn: boolean = true, 
     const categorySet = new Set<string>();
     vendors.forEach((vendor) => {
         const category = String(vendor?.category || "Other").trim();
-        if (category) categorySet.add(category);
+        if (category) {categorySet.add(category);}
     });
     [...categorySet].sort((a, b) => a.localeCompare(b)).forEach((category) => {
         categorySelect.appendChild(createElement("option", { value: category }, category) as HTMLOptionElement);
@@ -99,8 +99,8 @@ export async function loadVendors(eventId?: string, isLoggedIn: boolean = true, 
                 .map((value) => String(value || "").toLowerCase())
                 .join(" ");
 
-            if (category && vendorCategory !== category) return;
-            if (search && !searchable.includes(search)) return;
+            if (category && vendorCategory !== category) {return;}
+            if (search && !searchable.includes(search)) {return;}
 
             visibleCount += 1;
             const vendorId = getVendorId(vendor);

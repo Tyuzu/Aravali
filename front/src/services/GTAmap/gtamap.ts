@@ -245,7 +245,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
     }
 
     function applyPermalinkFocus(permalink: any): void {
-        if (!permalink) return;
+        if (!permalink) {return;}
 
         if (permalink.floorLevel !== undefined && permalink.floorLevel !== null) {
             switchFloor(permalink.floorLevel);
@@ -293,7 +293,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
                             state.activeCategories.delete("all");
                             if (state.activeCategories.has(cat.id)) {
                                 state.activeCategories.delete(cat.id);
-                                if (state.activeCategories.size === 0) state.activeCategories.add("all");
+                                if (state.activeCategories.size === 0) {state.activeCategories.add("all");}
                             } else {
                                 state.activeCategories.add(cat.id);
                             }
@@ -314,7 +314,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
 
     function updateRadarView(): void {
         const ctx = radarCanvas.getContext("2d");
-        if (!ctx) return;
+        if (!ctx) {return;}
 
         const w = radarCanvas.width;
         const h = radarCanvas.height;
@@ -357,7 +357,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
         }
 
         (state.locations || []).forEach((loc) => {
-            if (state.currentFloor !== null && loc.floorLevel !== state.currentFloor) return;
+            if (state.currentFloor !== null && loc.floorLevel !== state.currentFloor) {return;}
 
             const mapDrawWidth = w * mapScale;
             const mapDrawHeight = h * mapScale;
@@ -374,7 +374,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
         });
 
         state.liveEntities.forEach((entity) => {
-            if (entity === primaryPlayer) return;
+            if (entity === primaryPlayer) {return;}
 
             const ex = entity.position ? entity.position.x : 50;
             const ey = entity.position ? entity.position.y : 50;
@@ -429,12 +429,12 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
 
     async function renderMeasurementLayer(): Promise<void> {
         svgMeasureLayer.replaceChildren();
-        if (!state.isMeasuring || state.measurePoints.length === 0) return;
+        if (!state.isMeasuring || state.measurePoints.length === 0) {return;}
 
         const p1 = state.measurePoints[0];
         const p2 = state.measurePoints[1];
 
-        if (!p1) return;
+        if (!p1) {return;}
 
         const circle1 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle1.setAttribute("cx", String(p1.x));
@@ -537,10 +537,10 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
 
     mapViewport.addEventListener("pointerdown", (e: PointerEvent) => {
         const target = e.target as HTMLElement;
-        if (target.closest(".gta-marker") || target.closest(".gta-locked-area")) return;
+        if (target.closest(".gta-marker") || target.closest(".gta-locked-area")) {return;}
 
         if (state.isMeasuring) {
-            if (state.measurePoints.length >= 2) state.measurePoints = [];
+            if (state.measurePoints.length >= 2) {state.measurePoints = [];}
             state.measurePoints.push({ ...state.cursorCoords });
             renderMeasurementLayer();
             return;
@@ -576,7 +576,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
 
     mapViewport.addEventListener("dblclick", (e: MouseEvent) => {
         const target = e.target as HTMLElement;
-        if (target.closest(".gta-marker") || state.isMeasuring) return;
+        if (target.closest(".gta-marker") || state.isMeasuring) {return;}
         state.customWaypoint = { x: state.cursorCoords.x, y: state.cursorCoords.y };
         renderAllMarkers();
         renderRoutePaths();
@@ -590,19 +590,19 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
         markersOverlay.innerHTML = "";
         const filteredLocations = (state.locations || []).filter((loc) => {
             if (state.currentFloor !== null) {
-                if (loc.floorLevel !== state.currentFloor) return false;
+                if (loc.floorLevel !== state.currentFloor) {return false;}
             } else {
-                if (loc.floorLevel !== undefined && loc.floorLevel !== null) return false;
+                if (loc.floorLevel !== undefined && loc.floorLevel !== null) {return false;}
             }
-            if (state.activeCategories.has("all")) return true;
+            if (state.activeCategories.has("all")) {return true;}
             return state.activeCategories.has(loc.category);
         });
 
         filteredLocations.forEach(renderSingleMarker);
 
         state.liveEntities.forEach((entity) => {
-            if (state.currentFloor !== null && entity.floor !== state.currentFloor) return;
-            if (state.currentFloor === null && entity.floor && entity.floor !== 0) return;
+            if (state.currentFloor !== null && entity.floor !== state.currentFloor) {return;}
+            if (state.currentFloor === null && entity.floor && entity.floor !== 0) {return;}
             const entityIcon = entity.type === "vehicle" ? "🚗" : "👤";
             const liveMarker = createElement("div", {
                 class: `gta-marker gta-marker-live gta-marker-${entity.type || "player"}`,
@@ -664,7 +664,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
 
     function renderRoutePaths(): void {
         svgRouteLayer.innerHTML = "";
-        if (!state.activeMission) return;
+        if (!state.activeMission) {return;}
         const { from, to } = state.activeMission;
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         const d = `M ${from.x} ${from.y} Q ${(from.x + to.x) / 2} ${(from.y + to.y) / 2 - 10}, ${to.x} ${to.y}`;

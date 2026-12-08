@@ -21,7 +21,7 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
   // --- Left Section (Play Button & Poster) ---
   const playBtn = createElement("button", { class: "play-btn" }) as HTMLButtonElement;
   const playIcon = sanitizeSvgMarkup(playSVG);
-  if (playIcon) playBtn.replaceChildren(playIcon);
+  if (playIcon) {playBtn.replaceChildren(playIcon);}
 
   const posterImg = Imagex({
     src: poster,
@@ -68,7 +68,7 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
   const speedControl = createElement("select", { class: "speed-select" }) as HTMLSelectElement;
   [0.5, 1, 1.5, 2].forEach((rate) => {
     const opt = createElement("option", { value: rate.toString() }, [`${rate}x`]) as HTMLOptionElement;
-    if (rate === 1) opt.selected = true;
+    if (rate === 1) {opt.selected = true;}
     speedControl.appendChild(opt);
   });
 
@@ -80,7 +80,7 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 
   // --- Audio Engine Initialization (Lazy Loaded) ---
   function initAudio(): void {
-    if (isLoaded) return;
+    if (isLoaded) {return;}
     
     audio = new Audio(audioUrl);
     audio.preload = "metadata";
@@ -99,7 +99,7 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
     });
 
     audio.addEventListener("timeupdate", () => {
-      if (!audio || !audio.duration) return;
+      if (!audio || !audio.duration) {return;}
       seekBar.value = ((audio.currentTime / audio.duration) * 100).toString();
       currentTimeDisplay.textContent = formatTime(audio.currentTime);
     });
@@ -107,24 +107,24 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
     audio.addEventListener("ended", () => {
       if (audio && !audio.loop) {
         const icon = sanitizeSvgMarkup(playSVG);
-        if (icon) playBtn.replaceChildren(icon);
+        if (icon) {playBtn.replaceChildren(icon);}
       }
     });
   }
 
   // --- UI Interaction Event Listeners ---
   playBtn.addEventListener("click", () => {
-    if (!isLoaded) initAudio();
-    if (!audio) return;
+    if (!isLoaded) {initAudio();}
+    if (!audio) {return;}
 
     if (audio.paused) {
       audio.play();
       const icon = sanitizeSvgMarkup(pauseSVG);
-      if (icon) playBtn.replaceChildren(icon);
+      if (icon) {playBtn.replaceChildren(icon);}
     } else {
       audio.pause();
       const icon = sanitizeSvgMarkup(playSVG);
-      if (icon) playBtn.replaceChildren(icon);
+      if (icon) {playBtn.replaceChildren(icon);}
     }
   });
 
@@ -140,8 +140,8 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
   });
 
   muteBtn.addEventListener("click", () => {
-    if (!isLoaded) initAudio();
-    if (!audio) return;
+    if (!isLoaded) {initAudio();}
+    if (!audio) {return;}
     
     audio.muted = !audio.muted;
     muteBtn.textContent = audio.muted ? "🔇" : "🔊";
@@ -175,7 +175,7 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 }
 
 function formatTime(seconds: number): string {
-  if (isNaN(seconds)) return "00:00";
+  if (isNaN(seconds)) {return "00:00";}
   const m = Math.floor(seconds / 60).toString().padStart(2, "0");
   const s = Math.floor(seconds % 60).toString().padStart(2, "0");
   return `${m}:${s}`;

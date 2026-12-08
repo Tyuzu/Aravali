@@ -184,7 +184,7 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
 
   // Click Tracking Listener
   anchor.addEventListener("click", () => {
-    if (adData.id) trackClick(adData.id);
+    if (adData.id) {trackClick(adData.id);}
   });
 
   slotEl.appendChild(anchor);
@@ -203,7 +203,7 @@ const sharedAdObserver: IntersectionObserver | null =
             const slotEl = entry.target as HTMLElement;
             const config = adConfigs.get(slotEl);
 
-            if (!config) return;
+            if (!config) {return;}
 
             if (entry.isIntersecting) {
               if (slotEl.getAttribute("data-ad-state") === "waiting") {
@@ -242,7 +242,7 @@ async function triggerAdInitialization(slotEl: HTMLElement, config: AdConfig): P
   for (let i = 0; i < networksToTry.length; i++) {
     const netFn = networksToTry[i];
     try {
-      if (debug) console.warn(`[Ad System] Trying provider ${i + 1} for ${slotEl.id}`);
+      if (debug) {console.warn(`[Ad System] Trying provider ${i + 1} for ${slotEl.id}`);}
       await Promise.resolve(netFn(slotEl));
 
       slotEl.setAttribute("data-ad-state", "loaded");
@@ -266,12 +266,12 @@ async function triggerAdInitialization(slotEl: HTMLElement, config: AdConfig): P
 
 function startRefreshTimer(slotEl: HTMLElement, config: AdConfig): void {
   stopRefreshTimer(slotEl);
-  if (!config.refreshInterval) return;
+  if (!config.refreshInterval) {return;}
 
   const interval = Math.max(config.refreshInterval, 10000);
 
   const timerId = setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden) {return;}
 
     if (config.debug) {
       console.warn(`[Ad System] Auto-refreshing slot: ${slotEl.id}`);
@@ -295,7 +295,7 @@ function stopRefreshTimer(slotEl: HTMLElement): void {
  * Clean up memory references, refresh timers, and observers for an ad element.
  */
 export function destroyAdSlot(slotEl: HTMLElement | null): void {
-  if (!slotEl) return;
+  if (!slotEl) {return;}
   stopRefreshTimer(slotEl);
   sharedAdObserver?.unobserve(slotEl);
   impressionObserver?.unobserve(slotEl);

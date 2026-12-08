@@ -46,7 +46,7 @@ const ALL_QUALITIES: number[] = [1440, 1080, 720, 480, 360, 240, 144];
  * Strips video file extensions (.mp4, .webm, etc.) from a source URL.
  */
 const getBaseSrc = (src: string = ""): string => {
-  if (typeof src !== "string") return "";
+  if (typeof src !== "string") {return "";}
   return src.replace(/\.(mp4|webm|mkv|mov)(\?.*)?$/i, "");
 };
 
@@ -264,7 +264,7 @@ const VideoPlayer = (
 
   // Helper to update button inner markup reliably
   const updateIconButtonIcon = (button: HTMLElement | null, markup: string): void => {
-    if (!button) return;
+    if (!button) {return;}
     const iconContainer = button.querySelector(".icon-svg-target") || button;
     const svg = sanitizeSvgMarkup(markup);
     iconContainer.replaceChildren(svg || document.createTextNode(""));

@@ -16,7 +16,7 @@ async function displayFollowSuggestions(
   userid: string | number,
   suggestionsSection: HTMLElement | null
 ): Promise<void> {
-  if (!suggestionsSection) return;
+  if (!suggestionsSection) {return;}
 
   suggestionsSection.replaceChildren(); // Clear previous content
 

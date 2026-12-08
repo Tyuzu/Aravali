@@ -68,7 +68,7 @@ const ZoomBox = (mediaItems: string[], initialIndex: number = 0): void => {
   // --- Close logic ---
   const closeZoomBox = (): void => {
     const box = document.getElementById("zoombox");
-    if (!box) return;
+    if (!box) {return;}
 
     const transitionDuration =
       parseFloat(getComputedStyle(box).transitionDuration || "0.3") * 1000;

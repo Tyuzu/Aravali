@@ -109,7 +109,7 @@ export function renderFarmDetails(
         events: {
           click: async () => {
             const ok = window.confirm?.(`Delete farm "${farm.name}"?`);
-            if (!ok) return;
+            if (!ok) {return;}
 
             const res = await apiFetch<{ success: boolean }>(`/farms/farm/${farm.farmid}`, "DELETE");
             if (res?.success) {
@@ -438,7 +438,7 @@ function createCreatorControls(
       events: {
         click: async () => {
           const ok = window.confirm?.(`Delete crop "${crop.name}"?`);
-          if (!ok) return;
+          if (!ok) {return;}
 
           const res = await apiFetch<{ success: boolean }>(
             `/farms/farm/${farmId}/crops/${crop.cropid}`,
@@ -490,7 +490,7 @@ export function createUserControls(
     events: {
       click: (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) return;
+        if (isAddingToCart) {return;}
 
         if (quantity < maxQty) {
           quantity += 1;
@@ -506,7 +506,7 @@ export function createUserControls(
     events: {
       click: (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) return;
+        if (isAddingToCart) {return;}
         if (quantity > 1) {
           quantity -= 1;
           updateUI();
@@ -522,8 +522,8 @@ export function createUserControls(
     events: {
       click: async (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) return;
-        if (maxQty < 1) return;
+        if (isAddingToCart) {return;}
+        if (maxQty < 1) {return;}
 
         if (!isValidCartQuantity(quantity)) {
           console.error("Invalid cart quantity:", quantity);
@@ -550,7 +550,7 @@ export function createUserControls(
             }
           });
 
-          if (!success) return;
+          if (!success) {return;}
         } catch (error) {
           console.error("Failed to add crop to cart:", error);
         } finally {

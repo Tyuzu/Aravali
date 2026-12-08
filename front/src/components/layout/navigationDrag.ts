@@ -22,10 +22,10 @@ export const enableDragDrop = (ul: HTMLUListElement, toggle: HTMLInputElement): 
   toggle.addEventListener("change", updateDraggableState);
 
   const onDragStart = (e: DragEvent): void => {
-    if (!toggle.checked) return;
+    if (!toggle.checked) {return;}
     const target = e.target as HTMLElement | null;
     draggingEl = target?.closest<HTMLLIElement>("li") || null;
-    if (!draggingEl) return;
+    if (!draggingEl) {return;}
 
     draggingEl.classList.add("dragging");
     if (e.dataTransfer) {
@@ -52,11 +52,11 @@ export const enableDragDrop = (ul: HTMLUListElement, toggle: HTMLInputElement): 
   };
 
   const onDragOver = (e: DragEvent): void => {
-    if (!toggle.checked) return;
+    if (!toggle.checked) {return;}
     e.preventDefault();
 
     const target = (e.target as HTMLElement | null)?.closest<HTMLLIElement>("li");
-    if (!target || target === draggingEl || target === placeholder) return;
+    if (!target || target === draggingEl || target === placeholder) {return;}
 
     const rect = target.getBoundingClientRect();
     const next = (e.clientX - rect.left) / rect.width > 0.5;
@@ -65,7 +65,7 @@ export const enableDragDrop = (ul: HTMLUListElement, toggle: HTMLInputElement): 
 
   const onDrop = (e: DragEvent): void => {
     e.preventDefault();
-    if (!toggle.checked) return;
+    if (!toggle.checked) {return;}
     if (placeholder.parentNode && draggingEl) {
       ul.insertBefore(draggingEl, placeholder);
     }

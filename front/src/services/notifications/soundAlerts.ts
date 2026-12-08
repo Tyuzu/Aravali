@@ -28,7 +28,7 @@ if (typeof window !== "undefined") {
   const unlockAudio = () => {
     if (!audioContext) {
       const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtor) audioContext = new AudioCtor();
+      if (AudioCtor) {audioContext = new AudioCtor();}
     }
     if (audioContext && audioContext.state === "suspended") {
       audioContext.resume();
@@ -71,7 +71,7 @@ export function setSoundSettings(partial: Partial<SoundSettings> = {}): SoundSet
 }
 
 export function setChatSoundPreference(chatId: string, preferences: Record<string, unknown> = {}): Record<string, unknown> {
-  if (!chatId) return {};
+  if (!chatId) {return {};}
   const allChatSettings = getItem<Record<string, Record<string, unknown>>>(CHAT_SOUND_KEY, {});
   allChatSettings[chatId] = { ...allChatSettings[chatId], ...preferences };
   setItem(CHAT_SOUND_KEY, allChatSettings);

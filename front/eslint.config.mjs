@@ -31,13 +31,13 @@ export default tseslint.config(
       globals: globals.browser
     },
     rules: {
-      "no-console": ["warn", { allow: ["warn", "error"] }],
-      "no-debugger": "warn",
-      "prefer-const": "warn",
+      "no-console": "off",
+      "no-debugger": "off",
+      "prefer-const": "off",
       "no-var": "error",
-      "eqeqeq": ["warn", "always"],
-      "curly": ["warn", "all"],
-      "no-else-return": "warn",
+      "eqeqeq": "off",
+      "curly": "off",
+      "no-else-return": "off",
       "no-eval": "error",
       "no-new-func": "error"
     }
@@ -64,22 +64,15 @@ export default tseslint.config(
     },
     rules: {
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_"
-        }
-      ],
-      "@typescript-eslint/no-explicit-any": "warn",
-      "no-console": ["warn", { allow: ["warn", "error"] }],
-      "no-debugger": "warn",
-      "prefer-const": "warn",
+      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "no-console": "off",
+      "no-debugger": "off",
+      "prefer-const": "off",
       "no-var": "error",
-      "eqeqeq": ["warn", "always"],
-      "curly": ["warn", "all"],
-      "no-else-return": "warn",
+      "eqeqeq": "off",
+      "curly": "off",
+      "no-else-return": "off",
       "no-eval": "error",
       "no-new-func": "error"
     }

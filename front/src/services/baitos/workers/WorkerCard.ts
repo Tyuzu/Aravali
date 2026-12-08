@@ -29,7 +29,7 @@ export function HireWorkerCard(worker: Worker, isLoggedIn?: boolean): HTMLElemen
 
     // Helper to render lines
     function renderDetail(icon: string, text: string | string[] | undefined | null): HTMLElement | null {
-        if (!text) return null;
+        if (!text) {return null;}
         const cleanText = Array.isArray(text) ? text.join(", ") : String(text);
         return createElement("p", { class: "worker-card-detail" }, [
             createElement("span", { class: "detail-icon" }, [icon]),

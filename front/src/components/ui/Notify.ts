@@ -50,8 +50,8 @@ const Notify = (
   let removeTimeoutId: number | null = null;
 
   const removeNotification = (): void => {
-    if (hideTimeoutId !== null) window.clearTimeout(hideTimeoutId);
-    if (removeTimeoutId !== null) window.clearTimeout(removeTimeoutId);
+    if (hideTimeoutId !== null) {window.clearTimeout(hideTimeoutId);}
+    if (removeTimeoutId !== null) {window.clearTimeout(removeTimeoutId);}
     notify.remove();
   };
 

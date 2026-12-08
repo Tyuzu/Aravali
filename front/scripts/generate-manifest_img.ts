@@ -20,9 +20,9 @@ const outputDir = path.resolve("public", "assets");
 const manifestPath = path.join(path.resolve("public"), "manifest.json");
 const sizes = [72, 96, 128, 192, 512];
 
-if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
+if (!existsSync(outputDir)) {mkdirSync(outputDir, { recursive: true });}
 const manifestDir = path.dirname(manifestPath);
-if (!existsSync(manifestDir)) mkdirSync(manifestDir, { recursive: true });
+if (!existsSync(manifestDir)) {mkdirSync(manifestDir, { recursive: true });}
 
 const baseIcon = baseIconCandidates.find((candidate) => existsSync(candidate));
 let icons: IconEntry[] = [];

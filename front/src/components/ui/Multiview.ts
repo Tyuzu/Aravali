@@ -8,7 +8,7 @@ export interface MultiViewResult {
 }
 
 const MultiView = (images: string[]): MultiViewResult | null => {
-  if (!images || images.length < 2) return null;
+  if (!images || images.length < 2) {return null;}
 
   let isSliderDragging: boolean = false;
   let currentPercentage: number = 50;
@@ -108,14 +108,14 @@ const MultiView = (images: string[]): MultiViewResult | null => {
 
   const handleMove = (clientX: number): void => {
     const containerRect = multiContainer.getBoundingClientRect();
-    if (containerRect.width === 0) return;
+    if (containerRect.width === 0) {return;}
     const percentage = ((clientX - containerRect.left) / containerRect.width) * 100;
     updateSplitPosition(percentage);
   };
 
   // Event listeners
   const onMouseMove = (e: MouseEvent): void => { 
-    if (isSliderDragging) handleMove(e.clientX); 
+    if (isSliderDragging) {handleMove(e.clientX);} 
   };
   
   const onMouseUp = (): void => { 
@@ -127,9 +127,9 @@ const MultiView = (images: string[]): MultiViewResult | null => {
   };
 
   const onTouchMove = (e: TouchEvent): void => {
-    if (!isSliderDragging) return;
+    if (!isSliderDragging) {return;}
     e.preventDefault(); 
-    if (e.touches.length > 0) handleMove(e.touches[0].clientX);
+    if (e.touches.length > 0) {handleMove(e.touches[0].clientX);}
   };
 
   const onSliderKeyDown = (e: KeyboardEvent): void => {

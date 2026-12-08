@@ -297,7 +297,7 @@ export async function displayOneChat(
   );
 
   const handleSend = (e?: Event): void => {
-    if (e) e.preventDefault(); // Handles both button taps and form submits
+    if (e) {e.preventDefault();} // Handles both button taps and form submits
     const txt = input.value.trim();
     if (txt) {
       sendMessage(chatid, txt, messages);

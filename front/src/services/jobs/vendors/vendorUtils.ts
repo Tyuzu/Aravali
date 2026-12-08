@@ -64,7 +64,7 @@ export function isValidEmail(email?: string): boolean {
 }
 
 export function formatRequestStatus(status?: string): string {
-    if (!status) return "Pending";
+    if (!status) {return "Pending";}
     switch (String(status).toLowerCase()) {
         case "pending": return "Request Pending";
         case "accepted":

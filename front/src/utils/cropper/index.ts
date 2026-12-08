@@ -56,7 +56,7 @@ export function openCropperWithCropperJSBoundedFixedBox({
             unlockBodyScroll(previousOverflow);
             destroyCropper(cropper);
 
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            if (objectUrl) {URL.revokeObjectURL(objectUrl);}
             overlay.parentNode?.removeChild(overlay);
         }
 
@@ -119,7 +119,7 @@ export function openCropperWithCropperJSBoundedFixedBox({
             zoomOutBtn?.addEventListener("click", () => zoomOut(cropper));
 
             confirmBtn?.addEventListener("click", async () => {
-                if (!cropper) return;
+                if (!cropper) {return;}
                 try {
                     const dpr = Math.max(1, window.devicePixelRatio || 1);
                     const blob = await exportBlob({

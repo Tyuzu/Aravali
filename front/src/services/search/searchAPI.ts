@@ -16,7 +16,7 @@ export type SearchResult = SearchItem[] | Record<string, SearchItem[]>;
 async function searchApiFetch<T>(endpoint: string): Promise<T | null> {
   try {
     const res = await fetch(endpoint);
-    if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+    if (!res.ok) {throw new Error(`Request failed with status ${res.status}`);}
 
     const text = await res.text();
     return text ? (JSON.parse(text) as T) : null;

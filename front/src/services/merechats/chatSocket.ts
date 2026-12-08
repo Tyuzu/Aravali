@@ -177,7 +177,7 @@ function normalizeId(msg: ChatMessage): string {
  * Normalizes incoming network structures onto the internal client schema
  */
 function normalizeMessagePayload(data: ChatMessage | WSPacket): ChatMessage {
-  if (!data) return {};
+  if (!data) {return {};}
   return {
     ...data,
     messageid: data.messageid || data.id,
@@ -189,7 +189,7 @@ function normalizeMessagePayload(data: ChatMessage | WSPacket): ChatMessage {
  * Smoothly scrolls message viewport down, taking un-rendered media heights into account
  */
 function scrollToBottom(container: HTMLElement | null): void {
-  if (!container) return;
+  if (!container) {return;}
 
   // Safe calculation for immediate render heights
   container.scrollTop = container.scrollHeight;

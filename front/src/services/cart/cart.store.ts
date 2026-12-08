@@ -51,7 +51,7 @@ export class CartStore {
     const categoryItems = this.data[item.category];
     if (categoryItems) {
       this.data[item.category] = categoryItems.filter(candidate => getCartItemIdentity(candidate) !== identity);
-      if (this.data[item.category].length === 0) delete this.data[item.category];
+      if (this.data[item.category].length === 0) {delete this.data[item.category];}
       this.emit();
     }
 
@@ -73,7 +73,7 @@ export class CartStore {
   setQuantity(item: CartItem, quantity: number): void {
     const identity = getCartItemIdentity(item);
     const liveItem = this.findByIdentity(identity);
-    if (!liveItem) return;
+    if (!liveItem) {return;}
 
     liveItem.quantity = Math.max(1, Math.min(99, quantity));
     this.emit();
@@ -112,7 +112,7 @@ export class CartStore {
 
   private cancelPending(identity: string): void {
     const pending = this.pending.get(identity);
-    if (!pending) return;
+    if (!pending) {return;}
     window.clearTimeout(pending.timerId);
     this.pending.delete(identity);
   }
@@ -147,7 +147,7 @@ export class CartStore {
   }
 
   private emit(): void {
-    for (const listener of this.listeners) listener(this.data);
+    for (const listener of this.listeners) {listener(this.data);}
   }
 }
 

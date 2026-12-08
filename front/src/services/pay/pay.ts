@@ -70,7 +70,7 @@ function createMessageElement(): HTMLElement {
 }
 
 function setMessage(element: HTMLElement | null, text: string): void {
-  if (element) element.textContent = text;
+  if (element) {element.textContent = text;}
 }
 
 // Placeholder fallbacks for alternate processing pipelines
@@ -134,7 +134,7 @@ let stripePromise: Promise<any> | null = null;
 function loadStripeJs(key: string): Promise<any> {
   if (!stripePromise) {
     stripePromise = new Promise((resolve, reject) => {
-      if (window.Stripe) return resolve(window.Stripe(key));
+      if (window.Stripe) {return resolve(window.Stripe(key));}
       const script = document.createElement("script");
       script.src = "https://js.stripe.com/v3/";
       script.async = true;
@@ -158,13 +158,13 @@ async function payViaStripe({
   currency = "usd"
 }: StripePaymentParams): Promise<PaymentResult> {
   const validation = validatePaymentConfig(paymentType, entityType);
-  if (!validation.valid) return { success: false, error: validation.error };
+  if (!validation.valid) {return { success: false, error: validation.error };}
 
   let paymentAmount = amount;
   if (paymentType === "funding") {
     if (paymentAmount === undefined) {
       const input = window.prompt("Enter funding amount (USD):", "10");
-      if (input === null) return { success: false, error: "Funding cancelled" };
+      if (input === null) {return { success: false, error: "Funding cancelled" };}
       const parsedAmount = Number(input);
       if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
         return { success: false, error: "Enter a valid funding amount" };
@@ -190,7 +190,7 @@ async function payViaStripe({
       amount: paymentAmount,
       currency
     });
-    if (!res?.clientSecret) throw new Error("Missing client secret from gateway");
+    if (!res?.clientSecret) {throw new Error("Missing client secret from gateway");}
     clientSecret = res.clientSecret;
   } catch (err: unknown) {
     console.error("Initialization error:", err);
@@ -241,7 +241,7 @@ async function payViaStripe({
                   redirect: "if_required"
                 });
 
-                if (error) throw error;
+                if (error) {throw error;}
 
                 await recordPaymentSuccess({
                   paymentType,

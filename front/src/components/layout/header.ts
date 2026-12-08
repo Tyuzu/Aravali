@@ -96,7 +96,7 @@ function enableNavAutoUpdate(initialNavRef: HTMLDivElement): void {
   let navRef: HTMLDivElement = navEl;
 
   function updateNav(): void {
-    if (!navRef || !navRef.parentNode) return;
+    if (!navRef || !navRef.parentNode) {return;}
     const newNav = buildNav();
     navRef.replaceWith(newNav);
     navRef = newNav;

@@ -106,7 +106,7 @@ export async function displayCreateOrEditBaitoProfile(
             
             const setVal = (id: string, val: any) => {
                 const el = form.querySelector(`#${id}`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
-                if (el) el.value = val !== null && val !== undefined ? String(val) : "";
+                if (el) {el.value = val !== null && val !== undefined ? String(val) : "";}
             };
 
             setVal("profile-name", worker.name);

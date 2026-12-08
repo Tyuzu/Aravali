@@ -98,7 +98,7 @@ export function observeLazyElements(
         const el = entry.target as HTMLElement;
         const targetUrl = el.dataset.lazySrc;
 
-        if (!targetUrl) return;
+        if (!targetUrl) {return;}
 
         // Native load event hook handles image transitions safely
         if (el instanceof HTMLImageElement || el instanceof HTMLIFrameElement) {
@@ -139,10 +139,10 @@ export const scheduleIdleTask: (callback: IdleTaskCallback) => number =
  * Schedules non-critical callbacks to execute cleanly inside low-priority browser processing loops.
  */
 export function deferNonCritical(tasks: IdleTaskCallback[] = []): void {
-  if (!Array.isArray(tasks)) return;
+  if (!Array.isArray(tasks)) {return;}
 
   tasks.forEach((task) => {
-    if (typeof task !== "function") return;
+    if (typeof task !== "function") {return;}
 
     scheduleIdleTask((deadline) => {
       try {

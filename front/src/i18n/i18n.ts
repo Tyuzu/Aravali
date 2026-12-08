@@ -82,7 +82,7 @@ function safeSetStoredLanguage(lang: string): void {
 }
 
 function applyDocumentLanguage(lang: string): void {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") {return;}
   const root = document.documentElement;
   root.lang = lang;
   root.dir = lang === "ar" ? "rtl" : "ltr";
@@ -118,7 +118,7 @@ function isValidTranslationDictionary(value: unknown): value is TranslationDicti
 function fetchTranslations(lang: string): Promise<TranslationDictionary> {
   return fetch(`/i18n/${lang}.json`, { cache: "force-cache" })
     .then(async (res) => {
-      if (!res.ok) throw new Error(`Failed to load ${lang}: ${res.status}`);
+      if (!res.ok) {throw new Error(`Failed to load ${lang}: ${res.status}`);}
       const data = await res.json() as unknown;
       if (!isValidTranslationDictionary(data)) {
         throw new Error(`Invalid translation schema for ${lang}`);
@@ -226,7 +226,7 @@ export function detectLanguage(): string {
   if (typeof navigator !== "undefined") {
     const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
     for (const language of langs) {
-      if (!language) continue;
+      if (!language) {continue;}
       const normalized = normalizeLanguageCode(language);
       if (SUPPORTED_LANGS.includes(normalized)) {
         return normalized;

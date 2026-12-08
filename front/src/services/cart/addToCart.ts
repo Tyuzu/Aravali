@@ -66,7 +66,7 @@ function normalizeItemId(value: unknown): string {
  * Normalize item type to a trimmed lowercase string.
  */
 function normalizeItemType(value: unknown): string {
-  if (value === null || value === undefined) return "";
+  if (value === null || value === undefined) {return "";}
   return String(value).trim().toLowerCase();
 }
 

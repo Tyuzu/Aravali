@@ -43,7 +43,7 @@ function getCurrentDayKey(date: Date = new Date()): string {
 }
 
 function formatTime(time?: string): string {
-  if (!time) return "--";
+  if (!time) {return "--";}
   const parts = time.split(":").map(Number);
   const hour = parts[0] ?? 0;
   const minute = parts[1] ?? 0;
@@ -51,7 +51,7 @@ function formatTime(time?: string): string {
 }
 
 function parseMinutes(time?: string): number {
-  if (!time) return 0;
+  if (!time) {return 0;}
   const parts = time.split(":").map(Number);
   const hour = parts[0] ?? 0;
   const minute = parts[1] ?? 0;
@@ -67,7 +67,7 @@ function getNextOpening(
   for (let offset = 1; offset <= 7; offset++) {
     const index = (currentDayIndex + offset) % 7;
     const dayTuple = DAYS[index];
-    if (!dayTuple) continue;
+    if (!dayTuple) {continue;}
 
     const [key, label] = dayTuple;
     const slot = safeAvailability[key];

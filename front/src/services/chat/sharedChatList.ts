@@ -169,7 +169,7 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
     (chat as GenericChat)?.lastMessage?.text?.trim() || "No messages yet",
   getTimestamp = (chat) => (chat as GenericChat)?.lastMessage?.timestamp
 }: RenderSharedChatListOptions<T, UserType>): Promise<void> {
-  if (!container) return;
+  if (!container) {return;}
   container.replaceChildren();
 
   if (!isLoggedIn) {

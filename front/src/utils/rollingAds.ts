@@ -70,7 +70,7 @@ function buildAdElement(currentAd: RollingAdData): HTMLElement {
  */
 function transitionToAd(container: HTMLElement, instance: AdInstance): void {
   const currentAdData = instance.ads[instance.currentIndex];
-  if (!currentAdData) return;
+  if (!currentAdData) {return;}
 
   const newAdNode = buildAdElement(currentAdData);
 
@@ -109,7 +109,7 @@ function transitionToAd(container: HTMLElement, instance: AdInstance): void {
  * Registers tracking loops and hooks persistent event observers once
  */
 function initAdInstance(container: HTMLElement, ads: RollingAdData[]): void {
-  if (adInstances.has(container)) return;
+  if (adInstances.has(container)) {return;}
 
   const instance: AdInstance = {
     ads,
@@ -121,7 +121,7 @@ function initAdInstance(container: HTMLElement, ads: RollingAdData[]): void {
   adInstances.set(container, instance);
 
   const triggerNextRotation = (): void => {
-    if (instance.isPaused) return;
+    if (instance.isPaused) {return;}
     instance.currentIndex = (instance.currentIndex + 1) % instance.ads.length;
     transitionToAd(container, instance);
   };

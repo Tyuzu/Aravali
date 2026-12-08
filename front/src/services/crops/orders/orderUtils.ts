@@ -146,12 +146,12 @@ export async function fetchIncomingOrders(filters: OrderFilters = {}): Promise<O
   try {
     const params = new URLSearchParams();
 
-    if (filters.status) params.append("status", filters.status);
-    if (filters.crop) params.append("crop", filters.crop);
-    if (filters.payment) params.append("payment", filters.payment);
-    if (filters.date) params.append("date", filters.date);
-    if (filters.dateFrom) params.append("dateFrom", filters.dateFrom);
-    if (filters.dateTo) params.append("dateTo", filters.dateTo);
+    if (filters.status) {params.append("status", filters.status);}
+    if (filters.crop) {params.append("crop", filters.crop);}
+    if (filters.payment) {params.append("payment", filters.payment);}
+    if (filters.date) {params.append("date", filters.date);}
+    if (filters.dateFrom) {params.append("dateFrom", filters.dateFrom);}
+    if (filters.dateTo) {params.append("dateTo", filters.dateTo);}
 
     const url = params.toString()
       ? `/orders/incoming?${params.toString()}`

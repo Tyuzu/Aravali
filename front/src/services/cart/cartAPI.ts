@@ -85,8 +85,8 @@ export async function rejectRefundRequest(refundId: string, notes: string): Prom
 
 export async function getAdminRefunds(status = "", orderType = "", skip = 0, limit = 20): Promise<unknown[]> {
   const params = new URLSearchParams({ skip: String(skip), limit: String(limit) });
-  if (status) params.append("status", status);
-  if (orderType) params.append("order_type", orderType);
+  if (status) {params.append("status", status);}
+  if (orderType) {params.append("order_type", orderType);}
   return apiFetch<unknown[]>(`/refunds/all?${params.toString()}`, "GET");
 }
 

@@ -61,12 +61,12 @@ function beaconOrFetch(path: string): void {
 }
 
 export function trackImpression(adId: string): void {
-  if (!adId) return;
+  if (!adId) {return;}
   beaconOrFetch(`/sda/track-impression?id=${encodeURIComponent(adId)}`);
 }
 
 export function trackClick(adId: string): void {
-  if (!adId) return;
+  if (!adId) {return;}
   beaconOrFetch(`/sda/track-click?id=${encodeURIComponent(adId)}`);
 }
 

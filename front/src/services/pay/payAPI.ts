@@ -97,7 +97,7 @@ export async function validateCouponCode(
   couponCode: string,
   cartTotal: number
 ): Promise<CouponValidationResult> {
-  if (!couponCode?.trim()) return { valid: false, discount: 0 };
+  if (!couponCode?.trim()) {return { valid: false, discount: 0 };}
 
   try {
     const response = await apiFetch<CouponApiResponse>("/cart/validate-coupon", "POST", {

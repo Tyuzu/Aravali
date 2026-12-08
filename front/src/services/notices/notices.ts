@@ -137,7 +137,7 @@ function openNoticeModal(
       classes: "buttonx",
       events: {
         click: async () => {
-          if (!confirm("Delete this notice?")) return;
+          if (!confirm("Delete this notice?")) {return;}
           const res = await deleteNotice(entityType, entityId, notice.noticeid!);
           if (res === null || (res && res.success)) {
             modalInstance?.close(true);

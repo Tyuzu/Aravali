@@ -11,7 +11,7 @@ export interface NotificationItem {
 }
 
 function SafeTimestamp(dateInput?: string | number | Date): number {
-  if (!dateInput) return 0;
+  if (!dateInput) {return 0;}
   const t = new Date(dateInput).getTime();
   return isNaN(t) ? 0 : t;
 }
@@ -31,7 +31,7 @@ export async function getNotifications(): Promise<NotificationItem[]> {
 }
 
 export async function markNotificationAsRead(id: string | number): Promise<unknown> {
-  if (!id) throw new Error("Notification ID is required.");
+  if (!id) {throw new Error("Notification ID is required.");}
   try {
     return await apiFetch(`/notifs/notif/${id}/read`, "PUT");
   } catch (error) {

@@ -8,7 +8,7 @@ export interface RecipeListResponse {
 
 export async function fetchRecipes(): Promise<Recipe[]> {
   const resp = await apiFetch<Recipe[] | RecipeListResponse>("/recipes?offset=0&limit=5000");
-  if (Array.isArray(resp)) return resp;
+  if (Array.isArray(resp)) {return resp;}
   return Array.isArray(resp?.recipes) ? resp.recipes : [];
 }
 

@@ -79,10 +79,10 @@ export function setupMessageActions(
 
     editButton.addEventListener("click", () => {
       const wrapper = document.getElementById(`msg-${messageId}`);
-      if (!wrapper) return;
+      if (!wrapper) {return;}
 
       const textNode = wrapper.querySelector(".message-content");
-      if (!textNode) return;
+      if (!textNode) {return;}
 
       const currentText = textNode.textContent?.trim() || "";
 

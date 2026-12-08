@@ -35,7 +35,7 @@ export function createIconButton({
   const iconSpan = createElement("span", { class: "icon-wrapper" }) as HTMLElement;
   if (svgMarkup) {
     const svg = sanitizeSvgMarkup(svgMarkup);
-    if (svg) iconSpan.replaceChildren(svg);
+    if (svg) {iconSpan.replaceChildren(svg);}
   }
 
   // Create text label node if label exists

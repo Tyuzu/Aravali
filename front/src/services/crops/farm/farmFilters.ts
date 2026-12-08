@@ -62,7 +62,7 @@ export function createFilterControls(
   const currentSortVal = state.sortBy && state.sortDir ? `${state.sortBy}-${state.sortDir}` : "";
   sortOptions.forEach(([val, label]) => {
     const opt = createOption(val, label) as HTMLOptionElement;
-    if (val === currentSortVal) opt.selected = true;
+    if (val === currentSortVal) {opt.selected = true;}
     sortSelect.append(opt);
   });
 

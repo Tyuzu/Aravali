@@ -84,7 +84,7 @@ function isLocalOrPrivateHost(host: string): boolean {
   const cleanHost = host.toLowerCase().trim();
 
   const absoluteMatches = ["localhost", "127.0.0.1", "::1", "0.0.0.0"];
-  if (absoluteMatches.includes(cleanHost)) return true;
+  if (absoluteMatches.includes(cleanHost)) {return true;}
 
   if (
     /^10\./.test(cleanHost) ||

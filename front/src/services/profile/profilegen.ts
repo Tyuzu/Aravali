@@ -23,7 +23,7 @@ export type LoadUserDataCallback = (
  * Formats a date string into a Datex component instance or formatted string
  */
 export function formatDate(dateString: string | Date | null | undefined): HTMLElement | string | null {
-  if (!dateString) return null;
+  if (!dateString) {return null;}
   try {
     return Datex(dateString);
   } catch (error) {
@@ -36,7 +36,7 @@ export function formatDate(dateString: string | Date | null | undefined): HTMLEl
  * Capitalizes the first letter of a string
  */
 export function capitalize(string: string = ""): string {
-  if (!string) return "";
+  if (!string) {return "";}
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
@@ -87,7 +87,7 @@ export function previewAvatar(event: Event, previewId: string = "profile-picture
   const file = target?.files?.[0];
   const preview = document.getElementById(previewId) as HTMLImageElement | null;
 
-  if (!preview) return;
+  if (!preview) {return;}
 
   if (file) {
     // Revoke previous Object URL to prevent memory leaks
@@ -160,7 +160,7 @@ function profilGen(
             // ignore
           }
 
-          if (event && (event as Event).cancelable) (event as Event).preventDefault();
+          if (event && (event as Event).cancelable) {(event as Event).preventDefault();}
 
           if (typeof onLoadUserData !== "function") {
             console.warn("onLoadUserData callback not provided");
@@ -168,7 +168,7 @@ function profilGen(
           }
 
           const btn = event.currentTarget as HTMLButtonElement | null;
-          if (btn) btn.disabled = true;
+          if (btn) {btn.disabled = true;}
 
           try {
             const username = String(profile.username ?? profile.userid ?? "");
@@ -176,7 +176,7 @@ function profilGen(
           } catch (err) {
             console.error("Error loading user data:", err);
           } finally {
-            if (btn) btn.disabled = false;
+            if (btn) {btn.disabled = false;}
           }
         }
       }

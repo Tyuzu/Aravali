@@ -27,25 +27,25 @@ export interface SummaryChip {
 }
 
 function timeAgo(dateInput?: string | number | Date): string {
-  if (!dateInput) return "";
+  if (!dateInput) {return "";}
   const date = new Date(dateInput);
-  if (isNaN(date.getTime())) return "";
+  if (isNaN(date.getTime())) {return "";}
 
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (seconds < 0) return "Just now";
+  if (seconds < 0) {return "Just now";}
 
   const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-  if (seconds < 60) return "Just now";
-  if (seconds < 3600) return formatter.format(-Math.floor(seconds / 60), "minute");
-  if (seconds < 86400) return formatter.format(-Math.floor(seconds / 3600), "hour");
-  if (seconds < 2592000) return formatter.format(-Math.floor(seconds / 86400), "day");
+  if (seconds < 60) {return "Just now";}
+  if (seconds < 3600) {return formatter.format(-Math.floor(seconds / 60), "minute");}
+  if (seconds < 86400) {return formatter.format(-Math.floor(seconds / 3600), "hour");}
+  if (seconds < 2592000) {return formatter.format(-Math.floor(seconds / 86400), "day");}
 
   return date.toLocaleDateString();
 }
 
 function matchesQuery(value?: string, query?: string): boolean {
-  if (!query) return true;
+  if (!query) {return true;}
   return (value || "").toLowerCase().includes(query.toLowerCase());
 }
 
@@ -112,7 +112,7 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
         click: async (e: Event) => {
           e.stopPropagation();
           const notifId = n.notificationid || n.id;
-          if (!notifId) return;
+          if (!notifId) {return;}
 
           isRead = true;
           card.classList.add("is-read");
@@ -121,7 +121,7 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
           try {
             await markNotificationAsRead(notifId);
             decrementUnreadNotificationState();
-            if (onChange) onChange();
+            if (onChange) {onChange();}
           } catch (err) {
             console.error("Failed to mark notification read:", err);
             isRead = false;
@@ -135,7 +135,7 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
   );
 
   const children: HTMLElement[] = [leftContent];
-  if (!isRead && userId) children.push(markReadBtn);
+  if (!isRead && userId) {children.push(markReadBtn);}
 
   const card = createElement(
     "div",
@@ -202,7 +202,7 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
             card.classList.add("is-read");
             markReadBtn.style.display = "none";
 
-            if (onChange) onChange();
+            if (onChange) {onChange();}
           } catch (err) {
             console.error("Failed to update log state in IndexedDB:", err);
           }
@@ -225,7 +225,7 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
             if (log.id != null) {
               await idxDB.remove(log.id, userId || "");
             }
-            if (onChange) onChange();
+            if (onChange) {onChange();}
           } catch (err) {
             console.error("Failed to delete log from IndexedDB:", err);
           }
@@ -236,7 +236,7 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
   );
 
   const children: HTMLElement[] = [content];
-  if (!isRead) children.push(markReadBtn);
+  if (!isRead) {children.push(markReadBtn);}
   children.push(deleteBtn);
 
   const card = createElement(
@@ -251,7 +251,7 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
 }
 
 export function createSystemActionBar(userId: string | null, logs: SystemLog[] = [], onRefresh?: () => void): HTMLElement | null {
-  if (!userId || !logs.length) return null;
+  if (!userId || !logs.length) {return null;}
 
   const actionBarChildren: HTMLElement[] = [];
   const unreadExist = logs.some((log) => !log.isRead);
@@ -267,7 +267,7 @@ export function createSystemActionBar(userId: string | null, logs: SystemLog[] =
             try {
               await idxDB.markAllAsRead(userId);
               syncUnreadNotificationState(0);
-              if (onRefresh) onRefresh();
+              if (onRefresh) {onRefresh();}
             } catch (error) {
               console.error("Error batch updating logs in IndexedDB:", error);
             }
@@ -287,10 +287,10 @@ export function createSystemActionBar(userId: string | null, logs: SystemLog[] =
       type: "button",
       events: {
         click: async () => {
-          if (!confirm("Clear all stored system logs?")) return;
+          if (!confirm("Clear all stored system logs?")) {return;}
           try {
             await idxDB.clear(userId);
-            if (onRefresh) onRefresh();
+            if (onRefresh) {onRefresh();}
           } catch (error) {
             console.error("Error clearing IndexedDB logs:", error);
           }
@@ -306,7 +306,7 @@ export function createSystemActionBar(userId: string | null, logs: SystemLog[] =
 }
 
 export function createActionBar(userId: string | null, notifications: NotificationItem[] = [], onRefresh?: () => void): HTMLElement | null {
-  if (!userId || !notifications.length) return null;
+  if (!userId || !notifications.length) {return null;}
 
   const actionBarChildren: HTMLElement[] = [];
   const unreadExist = notifications.some((n) => !n.isRead);
@@ -322,7 +322,7 @@ export function createActionBar(userId: string | null, notifications: Notificati
             try {
               await markAllNotificationsAsRead();
               syncUnreadNotificationState(0);
-              if (onRefresh) onRefresh();
+              if (onRefresh) {onRefresh();}
             } catch (error) {
               console.error("Error marking all notifications as read:", error);
             }
@@ -342,11 +342,11 @@ export function createActionBar(userId: string | null, notifications: Notificati
       type: "button",
       events: {
         click: async () => {
-          if (!confirm("Clear all activity notifications?")) return;
+          if (!confirm("Clear all activity notifications?")) {return;}
           try {
             await clearAllNotifications();
             syncUnreadNotificationState(0);
-            if (onRefresh) onRefresh();
+            if (onRefresh) {onRefresh();}
           } catch (error) {
             console.error("Error clearing activity notifications:", error);
           }

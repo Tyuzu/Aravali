@@ -48,7 +48,7 @@ const Button = (...args: any[]): HTMLButtonElement => {
   } else {
     // positional args
     opts.title = typeof args[0] === "string" ? args[0] : "Click Me";
-    if (typeof args[1] === "string") opts.id = args[1];
+    if (typeof args[1] === "string") {opts.id = args[1];}
     if (typeof args[2] === "object" && args[2] !== null) {
       // the old third arg was often an options object
       const third = args[2] as Record<string, unknown>;
@@ -59,7 +59,7 @@ const Button = (...args: any[]): HTMLButtonElement => {
 
       Object.assign(opts, third);
     }
-    if (typeof args[3] === "string") opts.classes = args[3];
+    if (typeof args[3] === "string") {opts.classes = args[3];}
   }
 
   const normalizedEvents = normalizeEventHandlers(opts as Record<string, unknown>);

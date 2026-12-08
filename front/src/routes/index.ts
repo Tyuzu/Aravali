@@ -63,7 +63,7 @@ function showPageLoadingIndicator(): void {
 
     pageLoadingIndicatorTimer = window.setTimeout(() => {
         pageLoadingIndicatorTimer = null;
-        if (pageLoadingIndicator?.isConnected) return;
+        if (pageLoadingIndicator?.isConnected) {return;}
 
         const indicator = document.createElement("div");
         indicator.id = "page-navigation-loader";
@@ -107,7 +107,7 @@ function getElements(): LayoutElements {
 ========================================================= */
 function renderHeader(force = false): void {
     const { header } = getElements();
-    if (!header) return;
+    if (!header) {return;}
 
     if (!layoutState.headerRendered || force) {
         createheader();
@@ -117,22 +117,22 @@ function renderHeader(force = false): void {
 
 function renderNav(force = false): void {
     const { nav } = getElements();
-    if (!nav) return;
+    if (!nav) {return;}
 
     if (!layoutState.navRendered || force) {
         const nextNav = createNav();
-        if (nextNav) nav.replaceChildren(nextNav);
+        if (nextNav) {nav.replaceChildren(nextNav);}
         layoutState.navRendered = true;
     }
 }
 
 function renderFooter(force = false): void {
     const { footer } = getElements();
-    if (!footer) return;
+    if (!footer) {return;}
 
     if (!layoutState.footerRendered || force) {
         const nextFooter = Footer();
-        if (nextFooter) footer.replaceChildren(nextFooter);
+        if (nextFooter) {footer.replaceChildren(nextFooter);}
         layoutState.footerRendered = true;
     }
 }
@@ -147,7 +147,7 @@ function updateLayout(force = false): void {
    AUTH HYDRATION
 ========================================================= */
 export function hydrateAuthState(force = false): void {
-    if (layoutState.isHydrated && !force) return;
+    if (layoutState.isHydrated && !force) {return;}
 
     const state = getState() || {};
     const auth = state.auth || {};
@@ -256,10 +256,10 @@ export async function renderPage(): Promise<void> {
 subscribe("token", (token: unknown) => {
     updateLayout(true);
 
-    if (!token) return;
+    if (!token) {return;}
 
     const current = parseAppLocation(getCurrentAppLocation());
-    if (current.path !== "/login") return;
+    if (current.path !== "/login") {return;}
 
     const redirect = normalizeStoredRedirect(sessionStorage.getItem("redirectAfterLogin"));
     sessionStorage.removeItem("redirectAfterLogin");

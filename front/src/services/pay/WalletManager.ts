@@ -22,7 +22,7 @@ export interface WalletManagerInstance {
 
 function parseAmountToPaise(value: string): Paise {
   const amount = Number(value);
-  if (Number.isNaN(amount) || amount <= 0) return 0 as Paise;
+  if (Number.isNaN(amount) || amount <= 0) {return 0 as Paise;}
   return toPaise(amount);
 }
 

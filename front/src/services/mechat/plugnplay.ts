@@ -36,7 +36,7 @@ export async function meChat(
     if (entityType === "user") {
         await userNewChatInit(String(otherUserId));
         return;
-    } else {
+    } 
         const participants = [userId, otherUserId];
 
         const chat = await startMeChat(participants, entityType, entityId);
@@ -44,5 +44,5 @@ export async function meChat(
         if (chat?.chatid) {
             navigate(`/merechats/${chat.chatid}`);
         }
-    }
+    
 }

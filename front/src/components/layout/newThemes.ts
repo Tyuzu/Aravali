@@ -52,7 +52,7 @@ const createThemeController = () => {
   let currentIndex = 0;
 
   const applyTheme = (theme: Theme, save: boolean = true): void => {
-    if (!isTheme(theme)) return;
+    if (!isTheme(theme)) {return;}
 
     const root = document.documentElement;
     root.dataset["theme"] = theme;

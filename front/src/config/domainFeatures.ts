@@ -116,7 +116,7 @@ export const DOMAIN_PRIMARY_FEATURE_MAP: Record<string, FeatureKey | null> = {
 
 /** Gets the feature override parameter from URL if present (`?feature=events`). */
 function getUrlFeatureOverride(): string | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {return null;}
   const urlParams = new URLSearchParams(window.location.search);
   const override = urlParams.get("feature");
   return override ? override.toLowerCase() : null;
@@ -156,9 +156,9 @@ export function getActiveDomainMetadata(): DomainMetadata {
   const featureOverride = getUrlFeatureOverride();
   if (featureOverride) {
     const direct = DOMAIN_METADATA[featureOverride];
-    if (direct) return direct;
+    if (direct) {return direct;}
     const dotted = DOMAIN_METADATA[`${featureOverride}.netlify.app`];
-    if (dotted) return dotted;
+    if (dotted) {return dotted;}
   }
 
   const hostname = typeof window !== "undefined" ? window.location.hostname : "localhost";

@@ -51,7 +51,7 @@ export function displayCropCard(crop: CropCardData): HTMLElement {
 
     const openCropDetails = async (e?: Event): Promise<void> => {
         e?.stopPropagation();
-        if (!cropId) return;
+        if (!cropId) {return;}
 
         await navigate(`/crop/${encodeURIComponent(cropId)}`);
     };

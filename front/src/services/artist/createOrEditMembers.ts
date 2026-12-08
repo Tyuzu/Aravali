@@ -251,10 +251,10 @@ async function fetchMemberData(
         }
 
         const nameInput = nameField.querySelector<HTMLInputElement>("input");
-        if (nameInput) nameInput.value = artist.name || "";
+        if (nameInput) {nameInput.value = artist.name || "";}
 
         const dobInput = dobField.querySelector<HTMLInputElement>("input");
-        if (dobInput) dobInput.value = artist.dob || "";
+        if (dobInput) {dobInput.value = artist.dob || "";}
 
         // Copy artist photo → member image
         const imgInput = imageField.querySelector<HTMLInputElement>("input");

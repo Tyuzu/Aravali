@@ -64,7 +64,7 @@ function createAdjustmentControl({
   }) as HTMLInputElement;
 
   row.appendChild(input);
-  if (plusButton) row.appendChild(plusButton);
+  if (plusButton) {row.appendChild(plusButton);}
 
   root.append(header, row);
 

@@ -222,7 +222,7 @@ export async function displayDelivery(
           const stepClass = `stepper-step ${isCompleted ? "completed" : "pending"}`;
 
           const stepAttrs: Record<string, unknown> = { class: stepClass };
-          if (isCurrent) stepAttrs["aria-current"] = "step";
+          if (isCurrent) {stepAttrs["aria-current"] = "step";}
 
           return createElement("li", stepAttrs, [
             createElement("span", { class: "step-label" }, [step.replace("_", " ")])

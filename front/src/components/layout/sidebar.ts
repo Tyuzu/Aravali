@@ -177,7 +177,7 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
   // Delegate click navigation & custom actions
   dialog.addEventListener("click", (e: MouseEvent) => {
     const target = e.target as HTMLElement | null;
-    if (!target) return;
+    if (!target) {return;}
 
     const navTarget = target.closest<HTMLElement>("[data-nav]");
     // Use bracket notation here 👇
@@ -203,14 +203,14 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
 
   const onPointerDown = (e: PointerEvent): void => {
     const target = e.target as HTMLElement | null;
-    if (!target) return;
+    if (!target) {return;}
 
     // Avoid initiating drag on interactive elements or if inner area is scrolled down
     const isInteractive = target.closest("button, a, input, select, textarea");
     const scrollContainer = dialog.querySelector<HTMLElement>(".cc-scroll");
     const isScrolled = Boolean(scrollContainer && scrollContainer.scrollTop > 0);
 
-    if (isInteractive || isScrolled) return;
+    if (isInteractive || isScrolled) {return;}
 
     isDragging = true;
     startY = e.clientY;
@@ -224,7 +224,7 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
   };
 
   const onPointerMove = (e: PointerEvent): void => {
-    if (!isDragging) return;
+    if (!isDragging) {return;}
 
     currentY = e.clientY;
     const diff = Math.max(0, currentY - startY);
@@ -235,7 +235,7 @@ function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {
   };
 
   const endDrag = (e: PointerEvent): void => {
-    if (!isDragging) return;
+    if (!isDragging) {return;}
     isDragging = false;
 
     if (dialog.releasePointerCapture && e.pointerId) {

@@ -255,7 +255,7 @@ async function displayPlaceRooms(
           id: `delete-room-${room._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete room "${room.name}"?`)) return;
+              if (!confirm(`Delete room "${room.name}"?`)) {return;}
               try {
                 await apiFetch(`/place/${placeId}/rooms/${room._id}`, "DELETE");
                 displayPlaceRooms(container, placeId, isCreator);
@@ -346,7 +346,7 @@ async function displayPlaceFacilities(
           id: `delete-facility-${id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete facility "${name}"?`)) return;
+              if (!confirm(`Delete facility "${name}"?`)) {return;}
               try {
                 await apiFetch(`/place/${placeId}/facilities/${id}`, "DELETE");
                 displayPlaceFacilities(container, placeId, isCreator);
@@ -455,7 +455,7 @@ async function displayPlaceServices(
           id: `delete-service-${id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete service "${name}"?`)) return;
+              if (!confirm(`Delete service "${name}"?`)) {return;}
               try {
                 await apiFetch(`/place/${placeId}/services/${id}`, "DELETE");
                 displayPlaceServices(container, placeId, isCreator);
@@ -570,7 +570,7 @@ async function displayPlaceExhibits(
           id: `delete-exhibit-${ex._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete exhibit "${ex.title}"?`)) return;
+              if (!confirm(`Delete exhibit "${ex.title}"?`)) {return;}
               try {
                 await apiFetch(`/place/${placeId}/exhibits/${ex._id}`, "DELETE");
                 displayPlaceExhibits(container, placeId, isCreator);
@@ -707,7 +707,7 @@ async function displayPlaceMembership(
           id: `delete-plan-${plan._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete plan "${plan.name}"?`)) return;
+              if (!confirm(`Delete plan "${plan.name}"?`)) {return;}
               try {
                 await apiFetch(`/place/${placeId}/membership/${plan._id}`, "DELETE");
                 displayPlaceMembership(container, placeId, isCreator, isLoggedIn);
@@ -846,7 +846,7 @@ async function displayPlaceShows(
           id: `delete-show-${show._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete show "${show.title}"?`)) return;
+              if (!confirm(`Delete show "${show.title}"?`)) {return;}
               try {
                 await apiFetch(`/place/${placeId}/shows/${show._id}`, "DELETE");
                 displayPlaceShows(container, placeId, isCreator, isLoggedIn);

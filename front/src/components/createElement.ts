@@ -73,15 +73,15 @@ export function createElement(
   const safeAttributes = attributes || {};
 
   for (const key in safeAttributes) {
-    if (!Object.prototype.hasOwnProperty.call(safeAttributes, key)) continue;
+    if (!Object.prototype.hasOwnProperty.call(safeAttributes, key)) {continue;}
     const value = safeAttributes[key];
-    if (value === undefined || value === null) continue;
+    if (value === undefined || value === null) {continue;}
 
     // 1. Event Subscriptions (Fixed)
     if (key === "events" && typeof value === "object" && value !== null) {
       const eventsObj = value as Record<string, EventListenerOrEventListenerObject | undefined>;
       for (const eventName in eventsObj) {
-        if (!Object.prototype.hasOwnProperty.call(eventsObj, eventName)) continue;
+        if (!Object.prototype.hasOwnProperty.call(eventsObj, eventName)) {continue;}
         const listener = eventsObj[eventName];
         if (listener) {
           element.addEventListener(eventName, listener);

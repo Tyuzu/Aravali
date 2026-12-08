@@ -62,11 +62,11 @@ const LightBox = (div: LightBoxContent): HTMLDivElement | undefined => {
       if (e.shiftKey && currentIndex === 0) {
         e.preventDefault();
         const lastEl = focusable[focusable.length - 1];
-        if (lastEl) lastEl.focus();
+        if (lastEl) {lastEl.focus();}
       } else if (!e.shiftKey && currentIndex === focusable.length - 1) {
         e.preventDefault();
         const firstEl = focusable[0];
-        if (firstEl) firstEl.focus();
+        if (firstEl) {firstEl.focus();}
       }
     }
   }

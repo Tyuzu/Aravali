@@ -19,7 +19,7 @@ export interface CreateFarmResponse {
  * @param container - DOM element target where the form mounts.
  */
 export function createFarm(isLoggedIn: boolean, container: HTMLElement | null): void {
-  if (!container) return;
+  if (!container) {return;}
 
   container.textContent = "";
 
@@ -36,10 +36,10 @@ export function createFarm(isLoggedIn: boolean, container: HTMLElement | null): 
       if (res?.success && res.id) {
         navigate(`/farm/${res.id}`);
         return true;
-      } else {
+      } 
         container.textContent = "❌ Failed to create farm. Please try again.";
         return false;
-      }
+      
     }
   });
 

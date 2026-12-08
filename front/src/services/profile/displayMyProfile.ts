@@ -19,7 +19,7 @@ async function displayProfile(
   isLoggedIn: boolean,
   content: HTMLElement | null
 ): Promise<void> {
-  if (!content) return;
+  if (!content) {return;}
 
   const renderProfileIntoContent = (profile: any) => {
     const profileElement = renderProfile(profile, isLoggedIn, displayUserProfileData);
@@ -82,7 +82,7 @@ async function deleteProfile(): Promise<void> {
     "Are you sure you want to delete your profile? This action cannot be undone."
   );
 
-  if (!confirmDelete) return;
+  if (!confirmDelete) {return;}
 
   try {
     await deleteProfileRequest();

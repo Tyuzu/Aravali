@@ -19,7 +19,7 @@ function toError(error: unknown): Error {
 ========================================================= */
 function focusMainContent(): void {
   const content = document.getElementById("content");
-  if (!content) return;
+  if (!content) {return;}
 
   if (!content.hasAttribute("tabindex")) {
     content.setAttribute("tabindex", "-1");
@@ -41,7 +41,7 @@ export function isModifiedClick(event: MouseEvent): boolean {
 
 export function isSpecialLink(anchor: HTMLAnchorElement): boolean {
   const href = anchor.getAttribute("href");
-  if (!href) return true;
+  if (!href) {return true;}
 
   if (
     anchor.target === "_blank" ||
@@ -55,7 +55,7 @@ export function isSpecialLink(anchor: HTMLAnchorElement): boolean {
 
   try {
     const url = new URL(href, window.location.href);
-    if (url.origin !== window.location.origin) return true;
+    if (url.origin !== window.location.origin) {return true;}
   } catch {
     return true;
   }
@@ -63,7 +63,7 @@ export function isSpecialLink(anchor: HTMLAnchorElement): boolean {
 }
 
 export function isSpaRoute(href: string | null): boolean {
-  if (!href) return false;
+  if (!href) {return false;}
   return href.startsWith("/") || href.startsWith("#/");
 }
 
@@ -71,16 +71,16 @@ export function setupGlobalNavigation(): void {
   document.addEventListener("click", (event: MouseEvent) => {
     const target = event.target;
     const anchor = target instanceof Element ? target.closest("a") : null;
-    if (!anchor) return;
+    if (!anchor) {return;}
 
-    if (isModifiedClick(event)) return;
-    if (isSpecialLink(anchor)) return;
+    if (isModifiedClick(event)) {return;}
+    if (isSpecialLink(anchor)) {return;}
 
     const href = anchor.getAttribute("href");
-    if (!href) return;
+    if (!href) {return;}
 
-    if (href.startsWith("#") && !href.startsWith("#/")) return;
-    if (!isSpaRoute(href)) return;
+    if (href.startsWith("#") && !href.startsWith("#/")) {return;}
+    if (!isSpaRoute(href)) {return;}
 
     event.preventDefault();
     navigate(href).catch((error: unknown) => {
@@ -99,12 +99,12 @@ export function setupHistoryNavigation(): void {
   let lastPopLocation = getCurrentAppLocation();
   window.addEventListener("popstate", async () => {
     const location = getCurrentAppLocation();
-    if (location === lastPopLocation) return;
+    if (location === lastPopLocation) {return;}
     lastPopLocation = location;
     const navigationId = prepareExternalNavigation();
     try {
       await loadContent(getCurrentAppLocation(), navigationId);
-      if (navigationId === getNavigationGeneration()) focusMainContent();
+      if (navigationId === getNavigationGeneration()) {focusMainContent();}
     } catch (error: unknown) {
       trackError(toError(error), { type: "popstate_navigation_failure" });
     } finally {
@@ -113,17 +113,17 @@ export function setupHistoryNavigation(): void {
   });
 
   window.addEventListener("pageshow", async (event: PageTransitionEvent) => {
-    if (!event.persisted) return;
+    if (!event.persisted) {return;}
     let navigationId: number | null = null;
     try {
       hydrateAuthState(true);
       navigationId = prepareExternalNavigation();
       await loadContent(getCurrentAppLocation(), navigationId);
-      if (navigationId === getNavigationGeneration()) focusMainContent();
+      if (navigationId === getNavigationGeneration()) {focusMainContent();}
     } catch (error: unknown) {
       trackError(toError(error), { type: "pageshow_navigation_failure" });
     } finally {
-      if (navigationId !== null) finishNavigation(navigationId);
+      if (navigationId !== null) {finishNavigation(navigationId);}
     }
   });
 }
@@ -161,7 +161,7 @@ function toggleOfflineBanner(isOffline: boolean): void {
     let banner = document.getElementById("offline-banner") as HTMLElement | null;
 
     if (isOffline) {
-      if (banner) return;
+      if (banner) {return;}
 
       banner = document.createElement("div");
       banner.id = "offline-banner";
@@ -187,7 +187,7 @@ function toggleOfflineBanner(isOffline: boolean): void {
       banner.textContent = "You are offline. Some features may not be available.";
       document.body.appendChild(banner);
     } else {
-      if (!banner) return;
+      if (!banner) {return;}
 
       banner.textContent = "Connection restored.";
       banner.style.background = "#137333";

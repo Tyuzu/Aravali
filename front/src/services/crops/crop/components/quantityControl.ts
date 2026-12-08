@@ -27,7 +27,7 @@ export function createQuantityControl(initial = 1, max = 99): QuantityControl {
   const incrementBtn = createElement("button", { type: "button", "aria-label": "Increase quantity" }, ["+"]) as HTMLButtonElement;
 
   decrementBtn.addEventListener("click", () => {
-    if (disabled) return;
+    if (disabled) {return;}
     if (quantity > 1) {
       quantity -= 1;
       updateQuantity();
@@ -35,7 +35,7 @@ export function createQuantityControl(initial = 1, max = 99): QuantityControl {
   });
 
   incrementBtn.addEventListener("click", () => {
-    if (disabled) return;
+    if (disabled) {return;}
     if (quantity < max) {
       quantity += 1;
       updateQuantity();

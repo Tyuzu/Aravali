@@ -153,7 +153,7 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
 
 export async function uploadAttachment(chatid: string, fileInput: HTMLInputElement): Promise<void> {
   const files = Array.from(fileInput.files || []);
-  if (files.length === 0) return;
+  if (files.length === 0) {return;}
 
   const maxBytes = 10 * 1024 * 1024;
   const validFiles = files.filter(file =>
@@ -181,10 +181,10 @@ export async function uploadAttachment(chatid: string, fileInput: HTMLInputEleme
 
     for (let index = 0; index < uploaded.length; index++) {
       const result = uploaded[index];
-      if (!result || "error" in result) continue;
+      if (!result || "error" in result) {continue;}
 
       const filename = String(result.filename || result.url || "").trim();
-      if (!filename) continue;
+      if (!filename) {continue;}
 
       const sourceFile = validFiles[index];
       const extension = String(result.extension || result.extn || filename.match(/\.[^.]+$/)?.[0] || "");

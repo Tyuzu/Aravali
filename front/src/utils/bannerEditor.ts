@@ -51,17 +51,17 @@ interface ImageAttachment {
 function isValidPublicUrl(rawUrl: string): boolean {
     try {
         const parsed = new URL(rawUrl);
-        if (!["http:", "https:"].includes(parsed.protocol)) return false;
+        if (!["http:", "https:"].includes(parsed.protocol)) {return false;}
 
         const hostname = parsed.hostname.toLowerCase();
         
         // Block known loopback and local IP formats
         const forbiddenHostnames = ["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"];
-        if (forbiddenHostnames.includes(hostname)) return false;
+        if (forbiddenHostnames.includes(hostname)) {return false;}
 
         // Block private/link-local IPv4 ranges (10.x, 172.16-31.x, 192.168.x, 169.254.x)
         const isPrivateIp = /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|169\.254\.)/.test(hostname);
-        if (isPrivateIp) return false;
+        if (isPrivateIp) {return false;}
 
         return true;
     } catch {
@@ -72,7 +72,7 @@ function isValidPublicUrl(rawUrl: string): boolean {
 let cropperLoader: Promise<typeof import("./cropper/index.js")> | null = null;
 
 async function loadCropperEditor(): Promise<typeof import("./cropper/index.js")> {
-    if (cropperLoader) return cropperLoader;
+    if (cropperLoader) {return cropperLoader;}
 
     cropperLoader = (async () => {
         await Promise.all([
@@ -102,7 +102,7 @@ export async function updateImageWithCrop({
     entityId
 }: UpdateImageOptions): Promise<any | false> {
     const choice = await askUpdateMethod(imageType);
-    if (!choice) return false;
+    if (!choice) {return false;}
 
     try {
         let payload: ImagePayload = null;
@@ -115,7 +115,7 @@ export async function updateImageWithCrop({
             payload = await getImageFromUrl({ crop: true, imageType });
         }
 
-        if (!payload) return false;
+        if (!payload) {return false;}
 
         showLoadingMessage(`Uploading ${imageType} picture changes...`);
 
@@ -270,7 +270,7 @@ function promptUrlInput(): Promise<string | null> {
 
 async function getCroppedImage(imageType: string): Promise<Blob | null> {
     const file = await pickFile();
-    if (!file) return null;
+    if (!file) {return null;}
 
     const { openCropper } = await loadCropperEditor();
     return openCropper({ file, type: imageType });
@@ -278,7 +278,7 @@ async function getCroppedImage(imageType: string): Promise<Blob | null> {
 
 async function getImageFromUrl({ crop = false, imageType = "" } = {}): Promise<ImagePayload> {
     const url = await promptUrlInput();
-    if (!url) return null;
+    if (!url) {return null;}
 
     if (!isValidPublicUrl(url)) {
         handleError("Invalid or restricted image URL.");
@@ -331,7 +331,7 @@ function pickFile(): Promise<File | null> {
         let isSettled = false;
 
         const cleanup = (file: File | null) => {
-            if (isSettled) return;
+            if (isSettled) {return;}
             isSettled = true;
 
             window.removeEventListener("focus", handleWindowFocus);
@@ -384,14 +384,14 @@ export async function uploadImage({
     // Try configured FILEDROP_URL first; fall back to API_URL + '/filedrop' if needed.
     const tried: string[] = [];
     const candidates = [] as string[];
-    if (FILEDROP_URL) candidates.push(FILEDROP_URL);
-    if (API_URL) candidates.push(`${API_URL.replace(/\/+$/, "")}/filedrop`);
+    if (FILEDROP_URL) {candidates.push(FILEDROP_URL);}
+    if (API_URL) {candidates.push(`${API_URL.replace(/\/+$/, "")}/filedrop`);}
     // Ensure there's at least a relative path fallback
     // candidates.push("/api/v1/filedrop");
     candidates.push("/filedrop");
 
     for (const endpoint of candidates) {
-        if (!endpoint || tried.includes(endpoint)) continue;
+        if (!endpoint || tried.includes(endpoint)) {continue;}
         tried.push(endpoint);
         try {
             return await apiFetch(endpoint, "POST", formData, { headers: {} });
@@ -414,7 +414,7 @@ function updatePreview(
     imageName: string
 ): void {
     const preview = document.getElementById(previewElementId) as HTMLImageElement | null;
-    if (!preview || !imageName) return;
+    if (!preview || !imageName) {return;}
 
     const newSrc = resolveImagePath(
         entityType,

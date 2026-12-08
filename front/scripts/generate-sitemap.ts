@@ -24,7 +24,7 @@ ${routes.map(route => `
 </urlset>`;
 // ensure public dir exists and write into it
 const outDir = path.resolve("public");
-if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
+if (!fs.existsSync(outDir)) {fs.mkdirSync(outDir, { recursive: true });}
 const outPath = path.join(outDir, "sitemap.xml");
 fs.writeFileSync(outPath, sitemap);
 console.log("✅ Sitemap generated at:", outPath);

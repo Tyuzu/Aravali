@@ -85,7 +85,7 @@ function populateSelect(select: HTMLSelectElement, options: string[], selectedVa
 }
 
 function formatDateInputValue(value: any): string {
-    if (!value) return "";
+    if (!value) {return "";}
     const date = value instanceof Date ? value : new Date(value);
     return Number.isNaN(date.getTime()) ? "" : date.toISOString().split("T")[0];
 }
@@ -171,9 +171,9 @@ function validateForm(form: HTMLFormElement): ValidationResult | null {
             hasError = true;
             // Match back to correct ID to highlight errors
             let targetId = `baito-${key.toLowerCase()}`;
-            if (key === "workHours") targetId = "baito-workinghours";
-            if (key === "category") targetId = "category-main";
-            if (key === "subcategory") targetId = "category-sub";
+            if (key === "workHours") {targetId = "baito-workinghours";}
+            if (key === "category") {targetId = "category-main";}
+            if (key === "subcategory") {targetId = "category-sub";}
             
             const inputEl = form.querySelector(`#${targetId}`);
             if (inputEl) {
@@ -235,7 +235,7 @@ export async function createOrEditBaito({
     contentContainer = null 
 }: CreateOrEditBaitoOptions): Promise<void> {
     const container = contentContainer || document.querySelector("#content");
-    if (!container) return;
+    if (!container) {return;}
     container.replaceChildren();
 
     if (mode === "create" && !isLoggedIn) {

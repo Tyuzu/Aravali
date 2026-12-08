@@ -31,7 +31,7 @@ export interface TabDef {
  * @param container - DOM node where the category browser will mount.
  */
 export function showCategoryBrowser(container: HTMLElement | null): void {
-  if (!container) return;
+  if (!container) {return;}
 
   container.replaceChildren();
 
@@ -51,7 +51,7 @@ export function showCategoryBrowser(container: HTMLElement | null): void {
     const activeTab = container.querySelector<HTMLElement>(
       ".tab-content.active, [role='tabpanel']:not([hidden])"
     );
-    if (!activeTab) return;
+    if (!activeTab) {return;}
 
     const category = activeTab.dataset.category || activeTab.id.replace("-tab", "");
     // Map local FilterState to the CategoryFilters shape expected by renderCategoryItems

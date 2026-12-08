@@ -189,7 +189,7 @@ export function createFarmBadges(farm?: Farm): HTMLElement {
 // ---------- Sidebar Sections ----------
 
 export function renderFeaturedFarm(container: HTMLElement, farm?: Farm): void {
-  if (!farm) return;
+  if (!farm) {return;}
 
   const farmId = String(farm?.id || farm?.farmid || "");
 
@@ -267,7 +267,7 @@ export function renderFarmStats(container: HTMLElement, farms: Farm[] = []): voi
   const crops = new Set<string>();
 
   for (const farm of farms) {
-    if (farm?.location) locations.add(farm.location);
+    if (farm?.location) {locations.add(farm.location);}
     (farm?.crops || []).forEach((c) => c?.name && crops.add(c.name));
   }
 

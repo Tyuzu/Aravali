@@ -93,7 +93,7 @@ export function renderVendorActions({
                     }, bookingContainer);
 
                     const action = bookingContainer.querySelector(".btn-primary") as HTMLElement | null;
-                    if (action) action.click();
+                    if (action) {action.click();}
                 } catch (err) {
                     console.error("Failed to open booking modal:", err);
                     Notify("Failed to open booking interface.", { type: "error", duration: 3000 });

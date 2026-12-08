@@ -52,9 +52,9 @@ function isAbortError(error: unknown): boolean {
 function combineAbortSignals(signals: Array<AbortSignal | null | undefined>): AbortSignal | undefined {
   const uniqueSignals = [...new Set(signals.filter((signal): signal is AbortSignal => Boolean(signal)))];
 
-  if (uniqueSignals.length === 0) return undefined;
-  if (typeof AbortSignal.any === "function") return AbortSignal.any(uniqueSignals);
-  if (uniqueSignals.length === 1) return uniqueSignals[0];
+  if (uniqueSignals.length === 0) {return undefined;}
+  if (typeof AbortSignal.any === "function") {return AbortSignal.any(uniqueSignals);}
+  if (uniqueSignals.length === 1) {return uniqueSignals[0];}
 
   const controller = new AbortController();
   const abort = (event: Event): void => {
@@ -128,7 +128,7 @@ async function apixFetch<TData = unknown>(
 
     if (options.auth !== false && nearExpiry && !retry) {
       const refreshed = await refreshToken();
-      if (!refreshed) throw new ApiError("Unauthorized", 401, undefined, "http");
+      if (!refreshed) {throw new ApiError("Unauthorized", 401, undefined, "http");}
     }
 
     const signal = combineAbortSignals([
@@ -173,7 +173,7 @@ async function apixFetch<TData = unknown>(
 
     if (response.status === 401 && !retry && options.auth !== false) {
       const refreshed = await refreshToken();
-      if (refreshed) return apixFetch<TData>(endpoint, method, body, options, true);
+      if (refreshed) {return apixFetch<TData>(endpoint, method, body, options, true);}
       throw new ApiError("Unauthorized", 401, undefined, "http");
     }
 
@@ -195,7 +195,7 @@ async function apixFetch<TData = unknown>(
 
     return data;
   } finally {
-    if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    if (timeoutId !== undefined) {window.clearTimeout(timeoutId);}
   }
 }
 

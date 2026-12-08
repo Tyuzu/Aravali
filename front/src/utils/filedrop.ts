@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars */
+ 
 import { apiFetch } from "../api/api.js";
 import { createElement, ElementAttributes } from "../components/createElement.js";
 import { FILEDROP_URL } from "../state/state.js";
@@ -169,7 +169,7 @@ export async function uploadFileInChunks({
         }
 
         attempt++;
-        if (attempt === maxRetries) throw err;
+        if (attempt === maxRetries) {throw err;}
 
         await new Promise((res) => setTimeout(res, 500 * attempt));
       }
@@ -208,14 +208,14 @@ export async function uploadImagesWithQueue({
     const bar = createElement("progress", { max: "100", value: "0" });
     const wrapper = createElement("div", { class: "upload-progress-wrapper" }, [label, bar]);
     
-    if (containerEl) containerEl.appendChild(wrapper);
+    if (containerEl) {containerEl.appendChild(wrapper);}
     return bar;
   }
 
   async function workerInstance(): Promise<void> {
     while (workingQueue.length > 0) {
       const file = workingQueue.shift();
-      if (!file) continue;
+      if (!file) {continue;}
 
       if (!ALLOWED_TYPES.includes(file.type as AllowedMimeType)) {
         failed.push({ file, error: "MIME format layout rejected context rules." });
@@ -236,7 +236,7 @@ export async function uploadImagesWithQueue({
           token,
           signal: controller.signal,
           onProgress: (percent: number) => {
-            if (bar) bar.value = percent;
+            if (bar) {bar.value = percent;}
           }
         });
         uploaded.push(result);
@@ -260,8 +260,8 @@ export async function uploadImagesWithQueue({
 
   await Promise.all(workerPromises);
 
-  if (uploaded.length > 0) onComplete(uploaded);
-  if (failed.length > 0) onError(failed);
+  if (uploaded.length > 0) {onComplete(uploaded);}
+  if (failed.length > 0) {onError(failed);}
 
   return {
     cancelAll: () => {

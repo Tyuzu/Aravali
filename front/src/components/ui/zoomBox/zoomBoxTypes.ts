@@ -67,7 +67,7 @@ export const applyDarkMode = (el: HTMLElement): void => {
 };
 
 export const preloadImages = (images: string[], index: number): void => {
-  if (!images || !images.length) return;
+  if (!images || !images.length) {return;}
   const preloadIndexes = [
     index,
     (index + 1) % images.length,
@@ -87,7 +87,7 @@ export const createCloseButton = (closeFn?: () => void): HTMLElement => {
       "aria-label": "Close modal",
       events: {
         click: () => {
-          if (typeof closeFn === "function") closeFn();
+          if (typeof closeFn === "function") {closeFn();}
         }
       }
     },

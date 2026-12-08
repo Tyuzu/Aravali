@@ -19,7 +19,7 @@ function normalizeProductImage(item: ProductDetail): string {
 
 function formatPrice(value: number | string | undefined): string {
   const numeric = Number(value ?? 0);
-  if (!Number.isFinite(numeric)) return "0.00";
+  if (!Number.isFinite(numeric)) {return "0.00";}
   return numeric.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,

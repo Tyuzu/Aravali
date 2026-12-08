@@ -121,7 +121,7 @@ export function createFormGroupWithValidation({
         name: inputName || undefined,
         accept: accept || undefined
       });
-      if (multiple) fileInput.multiple = true;
+      if (multiple) {fileInput.multiple = true;}
       inputElement = fileInput;
       break;
     }
@@ -243,14 +243,14 @@ days.forEach(day => {
         placeholder: placeholder || "",
         value: (value !== null && value !== undefined) ? String(value) : ""
       });
-      if (accept) defaultInput.accept = accept;
-      if (type === "file" && multiple) defaultInput.multiple = true;
+      if (accept) {defaultInput.accept = accept;}
+      if (type === "file" && multiple) {defaultInput.multiple = true;}
       inputElement = defaultInput;
       break;
     }
   }
 
-  if (required) inputElement.required = true;
+  if (required) {inputElement.required = true;}
 
   // Apply extra dynamic attribute updates safely
   Object.entries(additionalProps).forEach(([key, val]) => {
@@ -293,7 +293,7 @@ days.forEach(day => {
     if (validator) {
       const fieldValue = type === "file" ? inputElement : inputElement.value;
       const customError = validator(fieldValue);
-      if (customError) error = customError;
+      if (customError) {error = customError;}
     }
 
     if (!error && (
@@ -354,7 +354,7 @@ days.forEach(day => {
       validationStateInput.value = "valid";
     }
 
-    if (onValidationChange) onValidationChange(!error);
+    if (onValidationChange) {onValidationChange(!error);}
     return !error;
   };
 
@@ -362,13 +362,13 @@ days.forEach(day => {
   let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 
   const validateWithDebounce = () => {
-    if (debounceTimeout) clearTimeout(debounceTimeout);
+    if (debounceTimeout) {clearTimeout(debounceTimeout);}
     debounceTimeout = setTimeout(validateInput, 300);
   };
 
   if (validationTrigger === "blur" || validationTrigger === "both") {
     inputElement.addEventListener("blur", () => {
-      if (debounceTimeout) clearTimeout(debounceTimeout);
+      if (debounceTimeout) {clearTimeout(debounceTimeout);}
       validateInput();
     });
   }
@@ -407,10 +407,10 @@ export function validateFormControls(form: HTMLFormElement): boolean {
 
   form.querySelectorAll<HTMLElement>(".form-group").forEach((group) => {
     const control = group.querySelector<CustomInputElement>("input, select, textarea");
-    if (!control) return;
+    if (!control) {return;}
 
     if (typeof control.validate === "function") {
-      if (!control.validate()) isValid = false;
+      if (!control.validate()) {isValid = false;}
     } else if ("checkValidity" in control && !control.checkValidity()) {
       isValid = false;
     }

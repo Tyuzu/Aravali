@@ -38,7 +38,7 @@ export async function CreateDelivery(
     inputs.forEach((input) => {
       if (typeof input.validate === "function") {
         const isValid = input.validate();
-        if (!isValid) isFormValid = false;
+        if (!isValid) {isFormValid = false;}
       }
     });
 
@@ -79,16 +79,16 @@ export async function CreateDelivery(
 
   const validateAddress = (val: unknown): string | null => {
     const strVal = String(val || "");
-    if (!strVal.trim()) return "Address is required.";
-    if (strVal.trim().length < 5) return "Address must be at least 5 characters long.";
+    if (!strVal.trim()) {return "Address is required.";}
+    if (strVal.trim().length < 5) {return "Address must be at least 5 characters long.";}
     return null;
   };
 
   // Reusable latitude/longitude validator callback
   const validateCoordinate = (val: unknown): string | null => {
-    if (val === "" || val === null || val === undefined) return null; // Optional field
+    if (val === "" || val === null || val === undefined) {return null;} // Optional field
     const num = Number(val);
-    if (isNaN(num)) return "Must be a valid number.";
+    if (isNaN(num)) {return "Must be a valid number.";}
     return null;
   };
 

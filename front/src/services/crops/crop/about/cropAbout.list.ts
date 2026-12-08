@@ -38,7 +38,7 @@ export async function displayCropList(container: HTMLElement): Promise<void> {
                             class: "btn btn-small btn-danger",
                             events: {
                                 click: async () => {
-                                    if (!confirm("Delete crop?")) return;
+                                    if (!confirm("Delete crop?")) {return;}
                                     await deleteCropAbout(crop.id);
                                     displayCropList(container);
                                 }
@@ -55,7 +55,7 @@ export async function displayCropList(container: HTMLElement): Promise<void> {
 }
 
 export function createAdminActions(crop: CropAbout | null, container: HTMLElement): HTMLElement | null {
-    if (!crop) return null;
+    if (!crop) {return null;}
 
     return createElement(
         "section",
@@ -80,7 +80,7 @@ export function createAdminActions(crop: CropAbout | null, container: HTMLElemen
                     class: "btn btn-danger",
                     events: {
                         click: async () => {
-                            if (!confirm("Delete crop?")) return;
+                            if (!confirm("Delete crop?")) {return;}
                             await deleteCropAbout(crop.id);
                             location.reload();
                         }

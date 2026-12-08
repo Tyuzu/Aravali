@@ -27,7 +27,7 @@ export function renderCartCategory({
   displayCheckout
 }: RenderCartCategoryProps): void {
   const categoryItems = cart[category];
-  if (!Array.isArray(categoryItems) || !categoryItems.length) return;
+  if (!Array.isArray(categoryItems) || !categoryItems.length) {return;}
 
   const section = createElement("section", { class: "cart-category" });
   const cardsContainer = createElement("div", { class: "cart-cards" });
@@ -44,7 +44,7 @@ export function renderCartCategory({
         checkoutBtn.disabled = true;
         try {
           await cartStore.flushPendingUpdates();
-          if (categoryItems.length) displayCheckout(contentContainer, [...categoryItems]);
+          if (categoryItems.length) {displayCheckout(contentContainer, [...categoryItems]);}
         } catch (error) {
           console.error("Failed to synchronize category:", error);
           Notify("Could not synchronize the cart", { type: "error", duration: 3000 });

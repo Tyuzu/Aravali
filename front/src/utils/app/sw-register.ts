@@ -58,7 +58,7 @@ export function setupServiceWorker(): void {
 
       registration.addEventListener("updatefound", () => {
         const newWorker = registration.installing;
-        if (!newWorker) return;
+        if (!newWorker) {return;}
 
         newWorker.addEventListener("statechange", () => {
           if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
@@ -76,7 +76,7 @@ export function setupServiceWorker(): void {
       hadController = true;
       return;
     }
-    if (serviceWorkerRefreshing) return;
+    if (serviceWorkerRefreshing) {return;}
     serviceWorkerRefreshing = true;
     window.location.reload();
   });
@@ -88,7 +88,7 @@ export function setupServiceWorker(): void {
    HELPER FUNCTIONS
 ========================================================= */
 export async function triggerInstallPrompt(): Promise<boolean> {
-  if (!deferredInstallPrompt) return false;
+  if (!deferredInstallPrompt) {return false;}
 
   try {
     await deferredInstallPrompt.prompt();
@@ -102,14 +102,14 @@ export async function triggerInstallPrompt(): Promise<boolean> {
 }
 
 function requestServiceWorkerActivation(worker: ServiceWorker | null): void {
-  if (!worker) return;
+  if (!worker) {return;}
   const message: SkipWaitingMessage = { type: "SKIP_WAITING" };
   worker.postMessage(message);
 }
 
 function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerIncomingMessage>): void {
   const data = event.data;
-  if (!data?.type) return;
+  if (!data?.type) {return;}
 
   switch (data.type) {
     case "SW_ACTIVATED":

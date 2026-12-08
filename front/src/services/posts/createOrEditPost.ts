@@ -385,7 +385,7 @@ function createBlockManager(
       node.classList.remove("drag-over");
 
       const dataStr = e.dataTransfer?.getData("text/plain");
-      if (!dataStr) return;
+      if (!dataStr) {return;}
 
       const fromIndex = parseInt(dataStr, 10);
       if (Number.isNaN(fromIndex) || fromIndex === i) {
@@ -393,7 +393,7 @@ function createBlockManager(
       }
 
       const moved = blocks[fromIndex];
-      if (!moved) return;
+      if (!moved) {return;}
 
       blocks.splice(fromIndex, 1);
       blocks.splice(i, 0, moved);
@@ -602,7 +602,7 @@ async function renderPostEditor({
     addBlockButtons.replaceChildren();
 
     const typeCfg = PostTypes[typeKey] || PostTypes["standard"];
-    if (!typeCfg?.availableBlocks) return;
+    if (!typeCfg?.availableBlocks) {return;}
 
     typeCfg.availableBlocks.forEach((bt) => {
       const btn = Button({
@@ -645,7 +645,7 @@ async function renderPostEditor({
     extraFieldsContainer.replaceChildren();
 
     const cfg = PostTypes[typeKey] || PostTypes["standard"];
-    if (!cfg?.fields) return;
+    if (!cfg?.fields) {return;}
 
     cfg.fields.forEach((f) => {
       const fieldValue =
@@ -678,7 +678,7 @@ async function renderPostEditor({
         const selectedType = (postTypeGroup.querySelector("select") as HTMLSelectElement)?.value || "";
         const typeKey = selectedType.toLowerCase();
         const cfg = PostTypes[typeKey] || PostTypes["standard"];
-        if (!cfg?.fields) return;
+        if (!cfg?.fields) {return;}
 
         const title = (titleGroup.querySelector("input") as HTMLInputElement)?.value.trim() || "";
         const category = (categoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";

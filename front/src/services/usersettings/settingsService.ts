@@ -82,7 +82,7 @@ function createToggle(setting: SettingSchemaItem, value: unknown, inputId: strin
     id: inputId,
     checked: Boolean(value),
     onToggle: async (checked: boolean) => {
-      if (isUpdating) return;
+      if (isUpdating) {return;}
       isUpdating = true;
 
       const success = await updateSetting(setting.type, checked);
@@ -151,7 +151,7 @@ function createInputControl(
 
   const saveValue = async (inputEl: HTMLInputElement): Promise<void> => {
     const newValue = type === "number" ? Number(inputEl.value) : inputEl.value;
-    if (String(newValue) === originalValue) return;
+    if (String(newValue) === originalValue) {return;}
 
     const success = await updateSetting(setting.type, newValue);
     if (success) {
@@ -172,12 +172,12 @@ function createInputControl(
         originalValue = target.value;
       },
       input: (e: Event) => {
-        if (debounceTimer) clearTimeout(debounceTimer);
+        if (debounceTimer) {clearTimeout(debounceTimer);}
         const target = e.target as HTMLInputElement;
         debounceTimer = setTimeout(() => saveValue(target), 800);
       },
       blur: (e: Event) => {
-        if (debounceTimer) clearTimeout(debounceTimer);
+        if (debounceTimer) {clearTimeout(debounceTimer);}
         const target = e.target as HTMLInputElement;
         saveValue(target);
       }

@@ -29,8 +29,8 @@ const ToggleSwitch = (...args: any[]): HTMLLabelElement => {
     if (typeof args[0] === "function") {
       opts.onToggle = args[0] as OnToggleCallback;
     }
-    if (typeof args[1] === "boolean") opts.checked = args[1];
-    if (typeof args[2] === "string") opts.label = args[2];
+    if (typeof args[1] === "boolean") {opts.checked = args[1];}
+    if (typeof args[2] === "string") {opts.label = args[2];}
     if (typeof args[3] === "object" && args[3] !== null) {
       Object.assign(opts, args[3]);
     }

@@ -8,7 +8,7 @@ export async function fetchGtaMapData(
   initialY?: number | null
 ): Promise<any> {
   let endpoint = `/gta/map?entity=${entity}&auth=${isLoggedIn}`;
-  if (initialMarker) endpoint += `&marker=${initialMarker}`;
+  if (initialMarker) {endpoint += `&marker=${initialMarker}`;}
   if (initialX !== null && initialX !== undefined && initialY !== null && initialY !== undefined) {
     endpoint += `&x=${initialX}&y=${initialY}`;
   }

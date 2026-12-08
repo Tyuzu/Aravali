@@ -126,7 +126,7 @@ function Grid(isLoggedIn: boolean, toggleFavorite: ToggleFavoriteCallback): Grid
 // ---------- Sidebar Helper Builders ----------
 
 function buildFavoritesContent(isLoggedIn: boolean, stateRef: AppState): HTMLElement | null {
-  if (!isLoggedIn) return null;
+  if (!isLoggedIn) {return null;}
 
   const farmIndex = indexFarmsById(stateRef.farms);
 
@@ -240,7 +240,7 @@ function Sidebar(isLoggedIn: boolean, stateRef: AppState): SidebarController {
 // ---------- Main Entry ----------
 
 export async function displayFarms(content: HTMLElement | null, loggedIn: boolean): Promise<void> {
-  if (!content) return;
+  if (!content) {return;}
 
   content.replaceChildren();
 
@@ -301,7 +301,7 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
   commit();
 
   async function loadNextPage(): Promise<void> {
-    if (state.isLoading || !state.hasMore) return;
+    if (state.isLoading || !state.hasMore) {return;}
 
     state.isLoading = true;
     const batch = await fetchFarms(state.page);
@@ -322,7 +322,7 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
   }
 
   async function onIntersect(entries: IntersectionObserverEntry[]): Promise<void> {
-    if (!entries.some((e) => e.isIntersecting)) return;
+    if (!entries.some((e) => e.isIntersecting)) {return;}
 
     const prevCount = state.farms.length;
     await loadNextPage();

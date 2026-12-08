@@ -4,7 +4,7 @@ const hklegends = createElement("div", { id: "hotkey-help", style: "display:none
 const heading = createElement("strong", {}, ["Hotkeys"]);
 hklegends.append(heading, createElement("br"), createElement("br"));
 const hotkeys = ["H — Flip Video", "+ — Zoom In", "- — Zoom Out", "Z/X/C — Speed ↓ / Reset / ↑", "B/N/M — Volume ↓ / ↑ / Mute", "V — Play / Pause", ", / . — Frame Back / Forward", "F — Fullscreen", "P — Picture-in-Picture", "0–9 — Seek %", "J/L — Seek ±10s", "S — Toggle Subtitles", "R — Rotate", "Alt+R — Reset Rotation", "? — Toggle this help"];
-for (const text of hotkeys) hklegends.append(createElement("div", {}, [text]), createElement("br"));
+for (const text of hotkeys) {hklegends.append(createElement("div", {}, [text]), createElement("br"));}
 
 export { hklegends };
 

@@ -98,7 +98,7 @@ export const createZoomableMedia = (
     state.offsetY = 0;
     state.zoomIndex = 0;
     state.momentum = false;
-    if (momentumFrameId) cancelAnimationFrame(momentumFrameId);
+    if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
     applyTransform(true);
   }
 
@@ -127,7 +127,7 @@ export const createZoomableMedia = (
   }
 
   function momentumScroll(): void {
-    if (!state.momentum) return;
+    if (!state.momentum) {return;}
 
     state.offsetX += state.velocityX * 0.92;
     state.offsetY += state.velocityY * 0.92;
@@ -156,7 +156,7 @@ export const createZoomableMedia = (
   function getTouchCenter(touches: TouchList): { x: number; y: number } {
     const t0 = touches[0];
     const t1 = touches[1];
-    if (!t0 || !t1) return { x: 0, y: 0 };
+    if (!t0 || !t1) {return { x: 0, y: 0 };}
     return {
       x: (t0.clientX + t1.clientX) / 2,
       y: (t0.clientY + t1.clientY) / 2
@@ -166,7 +166,7 @@ export const createZoomableMedia = (
   function getPinchDistance(touches: TouchList): number {
     const t0 = touches[0];
     const t1 = touches[1];
-    if (!t0 || !t1) return 0;
+    if (!t0 || !t1) {return 0;}
     const dx = t0.clientX - t1.clientX;
     const dy = t0.clientY - t1.clientY;
     return Math.sqrt(dx * dx + dy * dy);
@@ -175,7 +175,7 @@ export const createZoomableMedia = (
   // === Combined Touch Event Handlers ===
   mediaEl.addEventListener("touchstart", (e: TouchEvent) => {
     state.momentum = false;
-    if (momentumFrameId) cancelAnimationFrame(momentumFrameId);
+    if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
 
     if (e.touches.length === 2) {
       state.isPinching = true;
@@ -187,7 +187,7 @@ export const createZoomableMedia = (
       state.startY = center.y;
     } else if (e.touches.length === 1) {
       const t0 = e.touches[0];
-      if (!t0) return;
+      if (!t0) {return;}
       state.isDragging = state.scale > 1;
       state.startX = t0.clientX - state.offsetX;
       state.startY = t0.clientY - state.offsetY;
@@ -202,7 +202,7 @@ export const createZoomableMedia = (
     if (state.isPinching && e.touches.length === 2) {
       e.preventDefault();
       const newDist = getPinchDistance(e.touches);
-      if (newDist === 0 || state.pinchDistance === 0) return;
+      if (newDist === 0 || state.pinchDistance === 0) {return;}
 
       const scaleChange = newDist / state.pinchDistance;
       const oldScale = state.scale;
@@ -221,7 +221,7 @@ export const createZoomableMedia = (
     } else if (state.isDragging && e.touches.length === 1) {
       e.preventDefault();
       const t0 = e.touches[0];
-      if (!t0) return;
+      if (!t0) {return;}
       const x = t0.clientX;
       const y = t0.clientY;
       
@@ -272,7 +272,7 @@ export const createZoomableMedia = (
 
   // === Desktop Event Management ===
   const onMouseMove = (e: MouseEvent): void => {
-    if (!state.isDragging) return;
+    if (!state.isDragging) {return;}
     state.velocityX = e.clientX - state.lastMoveX;
     state.velocityY = e.clientY - state.lastMoveY;
     state.lastMoveX = e.clientX;
@@ -283,7 +283,7 @@ export const createZoomableMedia = (
   };
 
   const onMouseUp = (): void => {
-    if (!state.isDragging) return;
+    if (!state.isDragging) {return;}
     state.isDragging = false;
     if (Math.abs(state.velocityX) > 2 || Math.abs(state.velocityY) > 2) {
       state.momentum = true;
@@ -296,7 +296,7 @@ export const createZoomableMedia = (
   mediaEl.addEventListener("mousedown", (e: MouseEvent) => {
     if (state.scale > 1) {
       state.momentum = false;
-      if (momentumFrameId) cancelAnimationFrame(momentumFrameId);
+      if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
       state.isDragging = true;
       state.startX = e.clientX - state.offsetX;
       state.startY = e.clientY - state.offsetY;
@@ -339,7 +339,7 @@ export const createZoomableMedia = (
   // Fixed: Expose clean structural destruction pathway tied to the container lifetime
   const destroy = (): void => {
     state.momentum = false;
-    if (momentumFrameId) cancelAnimationFrame(momentumFrameId);
+    if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
     window.removeEventListener("mousemove", onMouseMove);
     window.removeEventListener("mouseup", onMouseUp);
     mediaEl.removeEventListener("touchmove", onTouchMove as EventListener);

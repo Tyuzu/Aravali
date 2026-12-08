@@ -24,7 +24,7 @@ export function flattenCartItems(cartData: unknown): CartItem[] {
     return cartData.filter((item): item is CartItem => Boolean(item && typeof item === "object"));
   }
 
-  if (!cartData || typeof cartData !== "object") return [];
+  if (!cartData || typeof cartData !== "object") {return [];}
 
   return Object.values(cartData)
     .flatMap(value => Array.isArray(value) ? value : [])
@@ -33,12 +33,12 @@ export function flattenCartItems(cartData: unknown): CartItem[] {
 
 export function inferCartItemType(category: unknown, itemType?: unknown): string {
   const explicit = typeof itemType === "string" ? itemType.trim().toLowerCase() : "";
-  if (explicit) return explicit;
+  if (explicit) {return explicit;}
 
   const normalizedCategory = typeof category === "string" ? category.trim().toLowerCase() : "";
-  if (["crop", "crops", "farm"].some(value => normalizedCategory.includes(value))) return "crop";
-  if (["menu", "food"].some(value => normalizedCategory.includes(value))) return "menu";
-  if (["merch", "merchandise"].some(value => normalizedCategory.includes(value))) return "merch";
+  if (["crop", "crops", "farm"].some(value => normalizedCategory.includes(value))) {return "crop";}
+  if (["menu", "food"].some(value => normalizedCategory.includes(value))) {return "menu";}
+  if (["merch", "merchandise"].some(value => normalizedCategory.includes(value))) {return "merch";}
   return "product";
 }
 
@@ -68,7 +68,7 @@ export function groupCartByCategory(cartData: unknown): CartData {
     const item = normalizeCartItem(rawItem as unknown as Record<string, unknown>);
     const category = item.category;
 
-    if (!grouped[category]) grouped[category] = [];
+    if (!grouped[category]) {grouped[category] = [];}
 
     const entityPart = item.entityId ?? "none";
     const key = `${String(item.itemId ?? "null")}__${String(entityPart)}__${item.entityType ?? ""}`;

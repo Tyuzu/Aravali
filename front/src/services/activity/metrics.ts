@@ -74,10 +74,10 @@ const userid: string = (() => {
 function getStorageQueue(): EnqueuedEvent[] {
   try {
     const item = localStorage.getItem(STORAGE_KEY);
-    if (!item) return [];
+    if (!item) {return [];}
 
     const parsed = JSON.parse(item);
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) {return [];}
 
     const normalized = parsed
       .filter((item): item is Record<string, unknown> =>
@@ -201,11 +201,11 @@ async function flush(isUnloading = false): Promise<void> {
     }
   } catch {
     isSyncing = false;
-    if (!navigator.onLine) return;
+    if (!navigator.onLine) {return;}
 
     retryDelay = Math.min(retryDelay * RETRY_MULTIPLIER, MAX_RETRY_DELAY);
     retryTimer = setTimeout(() => {
-      if (navigator.onLine) void flush();
+      if (navigator.onLine) {void flush();}
     }, retryDelay);
   }
 }
@@ -218,7 +218,7 @@ function track(type: EventType, data: Record<string, unknown> = {}): void {
 // Bounded Deduplicated tracking
 const seenEvents = new Set<string>();
 function dedupTrack(key: string, type: EventType, data: Record<string, unknown> = {}): void {
-  if (seenEvents.has(key)) return;
+  if (seenEvents.has(key)) {return;}
 
   if (seenEvents.size >= MAX_DEDUP_SIZE) {
     const firstKey = seenEvents.values().next().value;
@@ -248,10 +248,10 @@ track("pageview");
 
 document.addEventListener("click", (e: MouseEvent) => {
   const target = e.target as Element | null;
-  if (!target) return;
+  if (!target) {return;}
 
   const el = target.closest<HTMLAnchorElement | HTMLButtonElement>("a, button");
-  if (!el) return;
+  if (!el) {return;}
 
   const tag = el.tagName.toLowerCase();
   const label = el.getAttribute("aria-label") || el.getAttribute("data-analytics-label") || "";
@@ -271,7 +271,7 @@ document.addEventListener(
 
 document.addEventListener("focusin", (e: FocusEvent) => {
   const el = e.target as HTMLInputElement | HTMLTextAreaElement | null;
-  if (!el || !el.tagName) return;
+  if (!el || !el.tagName) {return;}
 
   if ((el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.type !== "password") {
     track("input_focus", { name: el.name || el.id || "unnamed", type: el.type || "text" });

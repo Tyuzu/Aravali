@@ -2,7 +2,7 @@ import { apiFetch } from "../../api/api.js";
 import type { EntityItem, EntityType } from "./types.js";
 
 function normalizeEntityItems(items: EntityItem[] | unknown): EntityItem[] {
-  if (!Array.isArray(items)) return [];
+  if (!Array.isArray(items)) {return [];}
 
   return items.map((item) => {
     const entityId = item.entity_id ?? item.postid ?? item.id;

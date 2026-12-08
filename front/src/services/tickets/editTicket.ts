@@ -23,7 +23,7 @@ async function editTicket(
     }
 
     const editEventDiv = document.getElementById("edittabs");
-    if (!editEventDiv) return;
+    if (!editEventDiv) {return;}
 
     editEventDiv.replaceChildren();
 
@@ -162,7 +162,7 @@ async function updateTicket(
 /* ────────── Helpers ────────── */
 function clearTicketForm(): void {
   const editEventDiv = document.getElementById("edittabs");
-  if (editEventDiv) editEventDiv.replaceChildren();
+  if (editEventDiv) {editEventDiv.replaceChildren();}
 }
 
 function triggerRefresh(onRefresh?: () => void): void {

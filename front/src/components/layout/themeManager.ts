@@ -30,7 +30,7 @@ let currentThemeIndex = 0;
  */
 export function applyTheme(theme: Theme, save: boolean = true): void {
   // Use explicit type assertion to satisfy TypeScript's readonly array check
-  if (!(themes as readonly string[]).includes(theme)) return;
+  if (!(themes as readonly string[]).includes(theme)) {return;}
 
   const root = document.documentElement;
 

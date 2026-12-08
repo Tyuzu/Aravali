@@ -106,7 +106,7 @@ export async function openNotificationsModal(): Promise<void> {
         type: "button",
       }, ["Clear"]);
       clearButton.addEventListener("click", async () => {
-        if (!confirm("Clear all notifications?")) return;
+        if (!confirm("Clear all notifications?")) {return;}
         try {
           await clearAllNotifications();
           syncUnreadNotificationState(0);

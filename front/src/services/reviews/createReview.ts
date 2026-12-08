@@ -76,7 +76,7 @@ function handleEditReview(
   onDone: OnDoneCallback
 ): void {
   const container = review.__container;
-  if (!container) return;
+  if (!container) {return;}
 
   container.replaceChildren();
 

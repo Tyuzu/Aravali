@@ -57,8 +57,8 @@ export interface MediaApi {
 ========================= */
 
 function getFileTypeKey(file: File): string {
-    if (file.type.startsWith("image/")) return "image";
-    if (file.type.startsWith("video/")) return "video";
+    if (file.type.startsWith("image/")) {return "image";}
+    if (file.type.startsWith("video/")) {return "video";}
     return "file";
 }
 
@@ -198,7 +198,7 @@ async function runUploadQueue<T>(
     let index = 0;
 
     async function next(): Promise<void> {
-        if (index >= items.length) return;
+        if (index >= items.length) {return;}
 
         const currentIndex = index++;
         const item = items[currentIndex];

@@ -26,7 +26,7 @@ export function createAddToPlaylistBtn(
             }
 
             const choice = prompt(`Select playlist by number:\n${playlists.map((pl, idx) => `${idx + 1}. ${pl.name}`).join("\n")}`);
-            if (!choice) return;
+            if (!choice) {return;}
             
             const index = parseInt(choice, 10) - 1;
             if (isNaN(index) || !playlists[index]) {

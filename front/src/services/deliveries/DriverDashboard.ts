@@ -146,7 +146,7 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
       return;
     }
 
-    if (activeWatchId !== null) return;
+    if (activeWatchId !== null) {return;}
 
     activeWatchId = navigator.geolocation.watchPosition(
       async (position) => {
@@ -294,7 +294,7 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
           events: {
             click: async () => {
               const otp = prompt("Enter Handover Verification OTP:");
-              if (!otp) return;
+              if (!otp) {return;}
 
               try {
                 (completeBtn as HTMLButtonElement).disabled = true;

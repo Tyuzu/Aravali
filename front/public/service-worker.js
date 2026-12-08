@@ -45,10 +45,10 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  if (event.request.method !== "GET") {return;}
 
   const requestUrl = new URL(event.request.url);
-  if (requestUrl.origin !== self.location.origin) return;
+  if (requestUrl.origin !== self.location.origin) {return;}
 
   if (event.request.mode === "navigate") {
     event.respondWith(
@@ -59,11 +59,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (!isCacheableAsset(requestUrl)) return;
+  if (!isCacheableAsset(requestUrl)) {return;}
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) return cachedResponse;
+      if (cachedResponse) {return cachedResponse;}
 
       return fetch(event.request).then((response) => {
         if (response.ok) {

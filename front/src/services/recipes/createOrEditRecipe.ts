@@ -231,7 +231,7 @@ function renderRecipeForm(
               const q = searchInput.value.trim();
               const cat = (categorySelect as HTMLSelectElement).value || "";
               results.replaceChildren();
-              if (!q && !cat && itemTypeSelect.value === "product") return;
+              if (!q && !cat && itemTypeSelect.value === "product") {return;}
               const seq = ++searchSeq;
               try {
                 const itemType = itemTypeSelect.value;
@@ -242,18 +242,18 @@ function renderRecipeForm(
                   items = resp.items || [];
                 } else {
                   const params = new URLSearchParams();
-                  if (cat) params.set("category", cat);
+                  if (cat) {params.set("category", cat);}
                   params.set("inStock", "true");
                   const response = await apiFetch<{ success?: boolean; crops?: any[] }>(
                     `/crops${params.size ? `?${params.toString()}` : ""}`
                   );
                   items = (response.crops || []).filter((crop: any) => {
-                    if (!q) return true;
+                    if (!q) {return true;}
                     return String(crop.name || "").toLowerCase().includes(q.toLowerCase());
                   }).slice(0, 20);
                 }
 
-                if (!active || seq !== searchSeq) return;
+                if (!active || seq !== searchSeq) {return;}
                 if (items.length === 0) {
                   results.appendChild(createElement("p", {}, [itemTypeSelect.value === "crop" ? "No crops found." : "No products found."]));
                   return;
@@ -277,7 +277,7 @@ function renderRecipeForm(
                   const itemBtn = createElement("button", { type: "button", class: "picker-item" }, [thumb, meta]) as HTMLButtonElement;
                   itemBtn.addEventListener("click", (ev: Event) => {
                     ev.preventDefault();
-                    if (!itemId) return;
+                    if (!itemId) {return;}
                     (hiddenItemId as HTMLInputElement).value = String(itemId);
                     (hiddenItemType as HTMLInputElement).value = itemType;
                     linkedLabel.replaceChildren(it.name || String(itemId));
@@ -286,7 +286,7 @@ function renderRecipeForm(
                   results.appendChild(itemBtn);
                 });
               } catch (err) {
-                if (!active) return;
+                if (!active) {return;}
                 results.appendChild(createElement("p", {}, ["Search failed"]));
               }
             }, 250);
