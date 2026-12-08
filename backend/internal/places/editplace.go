@@ -99,7 +99,9 @@ func DeletePlace(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		var existing struct{ CreatedBy string `bson:"createdBy"` }
+		var existing struct {
+			CreatedBy string `bson:"createdBy"`
+		}
 		if err := placedb.FindOnePlace(ctx, app, map[string]any{"placeid": placeID}, &existing); err != nil {
 			http.Error(w, "Place not found", http.StatusNotFound)
 			return

@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/url"
@@ -34,6 +36,8 @@ type Config struct {
 	// TLSKeyPath            string
 	AllowCredentials bool
 	// TerminateTLSAtLB      bool // Added to support external TLS termination
+	JWTIssuer   string
+	JWTAudience string
 }
 
 // InitConfig loads environment variables and performs basic validation.
@@ -44,6 +48,10 @@ func InitConfig() (*Config, error) {
 	env := os.Getenv("ENV")
 	if env == "" {
 		env = "development"
+	}
+
+	if err := initSecrets(env); err != nil {
+		return nil, err
 	}
 
 	port := os.Getenv("PORT")
@@ -153,6 +161,8 @@ func InitConfig() (*Config, error) {
 		// TLSKeyPath:            os.Getenv("TLS_KEY_PATH"),
 		AllowCredentials: allowCreds,
 		// TerminateTLSAtLB:      terminateTLSAtLB,
+		JWTIssuer:   envOrDefault("JWT_ISSUER", "scav"),
+		JWTAudience: envOrDefault("JWT_AUDIENCE", "scav-api"),
 	}
 
 	// Basic validation
@@ -183,6 +193,11 @@ func InitConfig() (*Config, error) {
 					return nil, fmt.Errorf("ALLOW_CREDENTIALS=true is incompatible with ALLOWED_ORIGINS='*' in production")
 				}
 			}
+		}
+
+		// Validate JWT issuer and audience in production
+		if err := validateJWTConfig(cfg.JWTIssuer, cfg.JWTAudience); err != nil {
+			return nil, err
 		}
 	}
 
@@ -241,9 +256,56 @@ func parseRedisURL(rawURL string) (string, string, int, error) {
 	return u.Host, password, db, nil
 }
 
-// func envOrDefault(key string, fallback string) string {
-// 	if v := os.Getenv(key); v != "" {
-// 		return v
-// 	}
-// 	return fallback
-// }
+func initSecrets(env string) error {
+	loadSecret := func(name string) ([]byte, error) {
+		value := strings.TrimSpace(os.Getenv(name))
+		if value != "" {
+			return []byte(value), nil
+		}
+		if env == "production" {
+			return nil, fmt.Errorf("%s must be set in production", name)
+		}
+		buf := make([]byte, 32)
+		if _, err := rand.Read(buf); err != nil {
+			return nil, fmt.Errorf("generate %s: %w", name, err)
+		}
+		return []byte(base64.RawURLEncoding.EncodeToString(buf)), nil
+	}
+
+	var err error
+	JwtSecret, err = loadSecret("JWT_SECRET")
+	if err != nil {
+		return err
+	}
+	RefreshTokenSecret, err = loadSecret("REFRESH_TOKEN_SECRET")
+	if err != nil {
+		return err
+	}
+	TicketHMACSecret, err = loadSecret("TICKET_HMAC_SECRET")
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func envOrDefault(name, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(name)); value != "" {
+		return value
+	}
+	return fallback
+}
+
+func validateJWTConfig(issuer, audience string) error {
+	// Implement your validation logic here
+	// For example, check if issuer and audience match expected values
+	expectedIssuer := "scav"
+	expectedAudience := "scav-api"
+
+	if issuer != expectedIssuer {
+		return fmt.Errorf("invalid JWT issuer: got %q, want %q", issuer, expectedIssuer)
+	}
+	if audience != expectedAudience {
+		return fmt.Errorf("invalid JWT audience: got %q, want %q", audience, expectedAudience)
+	}
+	return nil
+}

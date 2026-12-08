@@ -54,6 +54,67 @@ go test ./...
 go run .
 ```
 
+## Local setup
+
+### Prerequisites
+
+- Go 1.26.5 or compatible
+- Node.js 20+
+- Docker with Compose
+
+### Start infrastructure
+
+```bash
+docker compose up -d
+```
+
+This starts MongoDB on `27017`, Redis on `6379`, PostgreSQL on `5432`, and NATS on `4222`.
+
+### Configure the backend
+
+```bash
+cd backend
+copy .env.example .env
+```
+
+Set all JWT, refresh-token, ticket-HMAC, Stripe, and payment webhook secrets before starting a production-like environment.
+
+### Configure the frontend
+
+The frontend uses `.env.development`, `.env.staging`, and `.env.production`. Set `VITE_MAIN_URL` and `VITE_BANNERDROP_URL` for the target API origin.
+
+### Frontend
+
+```bash
+cd front
+npm ci
+npm run dev
+```
+
+### Backend
+
+```bash
+cd backend
+go mod download
+go run ./cmd/api
+```
+
+A complete verification run is:
+
+```bash
+cd backend
+gofmt -w .
+go vet ./...
+go test ./...
+
+cd ../front
+npm run format:check
+npm run lint:check
+npm run typecheck
+npm run test:unit
+npm run build
+```
+
 ## Architecture boundary
 
 This project is organized as a monolith with clearly separated layers:

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	placedb "scav/internal/places/placedb"
 	"scav/infra"
+	placedb "scav/internal/places/placedb"
 	"scav/utils"
 )
 

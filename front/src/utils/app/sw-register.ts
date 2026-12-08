@@ -45,7 +45,6 @@ export function setupServiceWorker(): void {
       const registration = await navigator.serviceWorker.register("/service-worker.js", {
         updateViaCache: "none"
       });
-      console.log("[SW] Registered:", registration.scope);
 
       try {
         await registration.update();
@@ -63,7 +62,6 @@ export function setupServiceWorker(): void {
 
         newWorker.addEventListener("statechange", () => {
           if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-            console.log("[SW] New version available.");
             requestServiceWorkerActivation(newWorker);
           }
         });
@@ -80,7 +78,6 @@ export function setupServiceWorker(): void {
     }
     if (serviceWorkerRefreshing) return;
     serviceWorkerRefreshing = true;
-    console.log("[SW] Controller changed. Reloading application.");
     window.location.reload();
   });
 
@@ -116,10 +113,8 @@ function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerIncomingMes
 
   switch (data.type) {
     case "SW_ACTIVATED":
-      console.log("[SW] Active version:", data.version);
       break;
     case "SW_VERSION":
-      console.log("[SW] Version:", data.version);
       break;
   }
 }

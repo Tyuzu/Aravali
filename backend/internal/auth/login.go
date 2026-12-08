@@ -126,6 +126,8 @@ func AuthenticateAndCreateSession(ctx context.Context, app *infra.Deps, creds Lo
 		Username: user.Username,
 		Role:     user.Role,
 		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    "scav",
+			Audience:  jwt.ClaimStrings{"scav-api"},
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(AccessTokenTTL)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},

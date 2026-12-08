@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net/http"
+	"scav/config"
 	"scav/infra"
 	"scav/middleware"
 	"scav/utils"
@@ -17,14 +18,14 @@ import (
 	"github.com/skip2/go-qrcode"
 )
 
-const hmacSecret = "your-very-secret-key" // keep secure
+// const hmacSecret = "your-very-secret-key" // keep secure
 
 // GenerateQRPayload returns a secure payload string: eventID|ticketID|uniqueCode|timestamp|signature
-func GenerateQRPayload(eventID, ticketID, uniqueCode string) string {
+func GenerateQRPayload(eventID, ticketID, uniqueCode, secret string) string {
 	timestamp := time.Now().Unix()
 	data := fmt.Sprintf("%s|%s|%s|%d", eventID, ticketID, uniqueCode, timestamp)
 
-	h := hmac.New(sha256.New, []byte(hmacSecret))
+	h := hmac.New(sha256.New, []byte(secret))
 	h.Write([]byte(data))
 	sig := base64.StdEncoding.EncodeToString(h.Sum(nil))
 
@@ -62,7 +63,7 @@ func PrintTicket(app *infra.Deps) http.HandlerFunc {
 		ticket.BuyerName = claims.Username
 
 		// Generate QR payload
-		qrPayload := GenerateQRPayload(ticket.EventID, ticket.TicketID, ticket.UniqueCode)
+		qrPayload := GenerateQRPayload(ticket.EventID, ticket.TicketID, ticket.UniqueCode, string(config.TicketHMACSecret))
 		qrPNG, _ := qrcode.Encode(qrPayload, qrcode.Medium, 256)
 
 		// Create PDF

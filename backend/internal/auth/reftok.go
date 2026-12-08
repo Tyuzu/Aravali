@@ -87,6 +87,8 @@ func RefreshTokenFromCookie(ctx context.Context, rawToken string, r *http.Reques
 		Username: user.Username,
 		Role:     user.Role,
 		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    "scav",
+			Audience:  jwt.ClaimStrings{"scav-api"},
 			ExpiresAt: jwt.NewNumericDate(now.Add(AccessTokenTTL)),
 			IssuedAt:  jwt.NewNumericDate(now),
 		},

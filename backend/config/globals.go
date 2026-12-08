@@ -5,9 +5,9 @@ import (
 )
 
 var (
-	// tokenSigningAlgo = jwt.SigningMethodHS256
-	JwtSecret          = []byte("your_secret_key") // Replace with a secure secret key
-	RefreshTokenSecret = []byte("your_secret_key")
+	JwtSecret          []byte
+	RefreshTokenSecret []byte
+	TicketHMACSecret   []byte
 )
 
 // Context keys

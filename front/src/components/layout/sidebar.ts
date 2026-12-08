@@ -171,7 +171,6 @@ function buildControlCenterContent(): HTMLDivElement {
 /* ---------------------------------- */
 
 function handleLogout(): void {
-  console.log("Logging out user...");
   silentLogout();
 }
 function attachHandlers(dialog: HTMLElement, closeFn: () => void): void {

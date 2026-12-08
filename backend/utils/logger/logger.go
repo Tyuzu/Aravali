@@ -60,14 +60,14 @@ func Print(v ...interface{}) {
 }
 func Println(v ...interface{}) {
 	if L == nil {
-		fmt.Println(v...)
+		fmt.Fprintln(os.Stderr, v...)
 		return
 	}
 	L.Sugar().Info(v...)
 }
 func Printf(format string, v ...interface{}) {
 	if L == nil {
-		fmt.Printf(format, v...)
+		fmt.Fprintf(os.Stderr, format, v...)
 		return
 	}
 	L.Sugar().Infof(format, v...)
@@ -92,20 +92,22 @@ func Fatalf(format string, v ...interface{}) {
 
 func Panic(v ...interface{}) {
 	if L == nil {
-		panic(fmt.Sprint(v...))
+		fmt.Fprintln(os.Stderr, v...)
+		return
 	}
-	L.Sugar().Panic(v...)
+	L.Sugar().Error(v...)
 }
 func Panicf(format string, v ...interface{}) {
 	if L == nil {
-		panic(fmt.Sprintf(format, v...))
+		fmt.Fprintf(os.Stderr, format, v...)
+		return
 	}
-	L.Sugar().Panicf(format, v...)
+	L.Sugar().Errorf(format, v...)
 }
 
 func Printlnw(msg string, keysAndValues ...interface{}) {
 	if L == nil {
-		fmt.Println(msg)
+		fmt.Fprintln(os.Stderr, msg)
 		return
 	}
 	L.Sugar().Infow(msg, keysAndValues...)

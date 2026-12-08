@@ -158,6 +158,7 @@ func main() {
 		Handler:           corsHandler,
 		ReadTimeout:       10 * time.Second,
 		ReadHeaderTimeout: 2 * time.Second,
+		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		// WriteTimeout is omitted for WebSocket long-lived connection compatibility
 	}

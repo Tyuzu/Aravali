@@ -108,4 +108,28 @@ var RateLimitEndpoints = map[string]struct {
 		Requests: 5,
 		Window:   1 * time.Minute,
 	},
+	"POST:/api/v1/auth/login": {
+		Requests: 5,
+		Window:   1 * time.Minute,
+	},
+	"POST:/api/v1/auth/register": {
+		Requests: 5,
+		Window:   10 * time.Minute,
+	},
+	"POST:/api/v1/auth/request-otp": {
+		Requests: 3,
+		Window:   10 * time.Minute,
+	},
+	"POST:/api/v1/auth/verify-otp": {
+		Requests: 5,
+		Window:   10 * time.Minute,
+	},
+	"POST:/api/v1/auth/refresh": {
+		Requests: 10,
+		Window:   1 * time.Minute,
+	},
+	"POST:/api/v1/stripe/webhook": {
+		Requests: 100,
+		Window:   1 * time.Minute,
+	},
 }

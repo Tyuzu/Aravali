@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	_ "net/http/pprof"
+	"scav/config"
 	"strconv"
 	"strings"
 	"time"
@@ -44,7 +45,7 @@ func VerifyTicketQR(payload string) (eventID, ticketID, uniqueCode string, err e
 
 	// Recompute signature
 	data := fmt.Sprintf("%s|%s|%s|%s", eventID, ticketID, uniqueCode, timestampStr)
-	h := hmac.New(sha256.New, []byte(hmacSecret))
+	h := hmac.New(sha256.New, config.TicketHMACSecret)
 	h.Write([]byte(data))
 	expectedSig := base64.StdEncoding.EncodeToString(h.Sum(nil))
 

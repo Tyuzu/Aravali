@@ -70,4 +70,3 @@ func InsertRefund(ctx context.Context, app *infra.Deps, refund RefundRequest) er
 func FindEventByID(ctx context.Context, app *infra.Deps, eventID string, out interface{}) error {
 	return app.DB.FindOne(ctx, "events", map[string]any{"eventid": eventID}, out)
 }
-

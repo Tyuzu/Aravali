@@ -92,7 +92,7 @@ func FindUserLikesByEntityIDs(ctx context.Context, app *infra.Deps, userID, enti
 		map[string]any{
 			"userid":      userID,
 			"entity_type": entityType,
-			"entity_id": map[string]any{"$in": entityIDs},
+			"entity_id":   map[string]any{"$in": entityIDs},
 		},
 		&likes,
 	)
