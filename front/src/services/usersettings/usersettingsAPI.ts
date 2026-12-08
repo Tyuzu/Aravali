@@ -24,7 +24,7 @@ export async function updateSettingRequest(
   value: unknown
 ): Promise<ApiResponse | undefined> {
   return await apiFetch<ApiResponse>("/settings", "PATCH", {
-    [type]: value
+    [type]: value,
   });
 }
 
@@ -34,7 +34,7 @@ export async function loadSettingsRequest(): Promise<{
 }> {
   const [schemaRes, valuesRes] = await Promise.all([
     apiFetch("/settings/schema") as Promise<ApiResponse<SettingSchemaItem[]> | SettingSchemaItem[]>,
-    apiFetch("/settings") as Promise<ApiResponse<SettingsValues> | SettingsValues>
+    apiFetch("/settings") as Promise<ApiResponse<SettingsValues> | SettingsValues>,
   ]);
 
   const rawSchema = (schemaRes as ApiResponse<SettingSchemaItem[]>)?.data || schemaRes;
@@ -52,5 +52,5 @@ export async function loadSettingsRequest(): Promise<{
 
 export default {
   updateSettingRequest,
-  loadSettingsRequest
+  loadSettingsRequest,
 };

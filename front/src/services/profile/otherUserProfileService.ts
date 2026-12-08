@@ -18,7 +18,9 @@ async function displayUserProfile(
   content: HTMLElement | null,
   username: string
 ): Promise<void> {
-  if (!content) {return;}
+  if (!content) {
+    return;
+  }
 
   // Clear existing content and display loading state
   content.replaceChildren();
@@ -32,7 +34,7 @@ async function displayUserProfile(
     if (userProfile) {
       // Generate profile element with user data loading callback
       const profileElement = profilGen(userProfile, isLoggedIn, displayUserProfileData);
-      
+
       content.replaceChildren(profileElement);
       attachProfileEventListeners(content);
     } else {

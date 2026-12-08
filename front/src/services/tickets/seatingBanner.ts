@@ -33,6 +33,8 @@ function createEventSeatmap(eventdata: EventSeatingData, isCreator: boolean): HT
 }
 
 export function showSeatingBanner(eventdata: EventSeatingData, isCreator: boolean): HTMLElement {
-  const seatMap = createElement("div", { class: "seatmap" }, [createEventSeatmap(eventdata, isCreator)]);
+  const seatMap = createElement("div", { class: "seatmap" }, [
+    createEventSeatmap(eventdata, isCreator),
+  ]);
   return createElement("section", { class: "seatingcon" }, [seatMap]);
 }

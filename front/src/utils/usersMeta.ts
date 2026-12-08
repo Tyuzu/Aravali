@@ -32,7 +32,9 @@ const TTL_MS = 60 * 60 * 1000; // 1 hour
 
 function getFromLocalStorage(id: string): UserMeta | null {
   const raw = localStorage.getItem(`userMeta:${id}`);
-  if (!raw) {return null;}
+  if (!raw) {
+    return null;
+  }
 
   try {
     const record: CacheEntry<UserMeta | null> = JSON.parse(raw);
@@ -50,7 +52,7 @@ function getFromLocalStorage(id: string): UserMeta | null {
 function setToLocalStorage(id: string, data: UserMeta | null): void {
   const record: CacheEntry<UserMeta | null> = {
     data,
-    expires: Date.now() + TTL_MS
+    expires: Date.now() + TTL_MS,
   };
   localStorage.setItem(`userMeta:${id}`, JSON.stringify(record));
 }
@@ -63,10 +65,10 @@ function setToLocalStorage(id: string, data: UserMeta | null): void {
  * Fetch minimal user info for given IDs with batch deduplication.
  * Returns an object { [userid]: { username, name, avatar } }
  */
-export async function fetchUserMeta(
-  userIds: string[] = []
-): Promise<Record<string, UserMeta>> {
-  if (!Array.isArray(userIds) || userIds.length === 0) {return {};}
+export async function fetchUserMeta(userIds: string[] = []): Promise<Record<string, UserMeta>> {
+  if (!Array.isArray(userIds) || userIds.length === 0) {
+    return {};
+  }
 
   const result: Record<string, UserMeta> = {};
   const missingIds: string[] = [];
@@ -79,7 +81,9 @@ export async function fetchUserMeta(
     if (userCache.has(id)) {
       const cached = userCache.get(id)!;
       if (now < cached.expires) {
-        if (cached.data) {result[id] = cached.data;}
+        if (cached.data) {
+          result[id] = cached.data;
+        }
         continue;
       } else {
         userCache.delete(id); // Evict expired memory reference
@@ -100,7 +104,9 @@ export async function fetchUserMeta(
       pendingPromises.push(
         inFlightPromises.get(id)!.then(() => {
           const cached = userCache.get(id);
-          if (cached?.data) {result[id] = cached.data;}
+          if (cached?.data) {
+            result[id] = cached.data;
+          }
         })
       );
       continue;
@@ -118,7 +124,8 @@ export async function fetchUserMeta(
         const res = (await apiFetch(`/users/meta?ids=${missingIds.join(",")}`)) || {};
 
         // Normalise object shape from apiFetch response data wrapping
-        const responseData: UserMetaRecord = (res as { data?: UserMetaRecord }).data || (res as UserMetaRecord);
+        const responseData: UserMetaRecord =
+          (res as { data?: UserMetaRecord }).data || (res as UserMetaRecord);
 
         missingIds.forEach((id) => {
           const userData = responseData[id] || null; // Cache null for 404/missing accounts
@@ -126,7 +133,9 @@ export async function fetchUserMeta(
           userCache.set(id, { data: userData, expires: Date.now() + TTL_MS });
           setToLocalStorage(id, userData);
 
-          if (userData) {result[id] = userData;}
+          if (userData) {
+            result[id] = userData;
+          }
         });
       } catch (err) {
         console.error("Failed to fetch user meta for batch:", missingIds, err);

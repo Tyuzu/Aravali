@@ -63,11 +63,7 @@ function createTabButton(
 /**
  * Creates a tab structure for a given section.
  */
-function createTabStructure(
-  title: string,
-  tabs: EntityType[],
-  username: string
-): TabStructure {
+function createTabStructure(title: string, tabs: EntityType[], username: string): TabStructure {
   const sectionId = `${title.toLowerCase()}-section`;
   const tabSection = createElement("div", { id: sectionId, style: "display: none;" });
   const tabContainer = createElement("div", { class: `${title.toLowerCase()}-tab-container` });
@@ -84,7 +80,7 @@ function createTabStructure(
     const tabContent = createElement("div", {
       id: `${entityType}-container`,
       class: "tabs-content",
-      style: "display: none;"
+      style: "display: none;",
     });
     tabContents.appendChild(tabContent);
     tabContentContainers.push(tabContent);

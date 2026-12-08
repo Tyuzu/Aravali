@@ -31,10 +31,7 @@ export async function fetchUserProfileByUsername(username: string): Promise<User
   return await apiFetch<UserProfile | null>(`/user/${encodedUsername}`, "GET");
 }
 
-export async function fetchUserProfileData(
-  username: string,
-  entityType: string
-): Promise<unknown> {
+export async function fetchUserProfileData(username: string, entityType: string): Promise<unknown> {
   if (typeof username !== "string" || !username.trim()) {
     throw new Error("Username is required.");
   }
@@ -46,13 +43,12 @@ export async function fetchUserProfileData(
   const encodedUsername = encodeURIComponent(username.trim());
   const encodedEntityType = encodeURIComponent(entityType.trim());
 
-  return await apiFetch(
-    `/user/${encodedUsername}/data?entity_type=${encodedEntityType}`,
-    "GET"
-  );
+  return await apiFetch(`/user/${encodedUsername}/data?entity_type=${encodedEntityType}`, "GET");
 }
 
-export async function updateProfileData(updatedFields: Record<string, string>): Promise<Record<string, unknown> | null> {
+export async function updateProfileData(
+  updatedFields: Record<string, string>
+): Promise<Record<string, unknown> | null> {
   const formData = new FormData();
   Object.entries(updatedFields).forEach(([key, val]) => {
     formData.append(key, val);
@@ -84,5 +80,5 @@ export default {
   updateProfileData,
   deleteProfileRequest,
   fetchFollowSuggestions,
-  toggleActionRequest
+  toggleActionRequest,
 };

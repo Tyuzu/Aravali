@@ -25,11 +25,6 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": [
-    "src/**/*.d.ts",
-    "src/**/*",
-    "scripts/**/*",
-    "service-worker.ts"
-  ],
+  "include": ["src/**/*.d.ts", "src/**/*", "scripts/**/*", "service-worker.ts"],
   "exclude": ["node_modules", "dist", "build"]
 }

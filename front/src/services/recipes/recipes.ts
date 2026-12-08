@@ -129,12 +129,13 @@ export async function displayRecipes(container: HTMLElement, isLoggedIn: boolean
   if (mainElement) {
     mainElement.append(viewToggle, list);
     mainElement.append(
-    adspace("inbody", PAGE_NAME, {
-      layout: "horizontal",
-      width: 728,
-      height: 90,
-      refreshInterval: 52000,
-    }),);
+      adspace("inbody", PAGE_NAME, {
+        layout: "horizontal",
+        width: 728,
+        height: 90,
+        refreshInterval: 52000,
+      })
+    );
   }
 
   // ---------- FETCH RECIPES ----------
@@ -164,16 +165,11 @@ export async function displayRecipes(container: HTMLElement, isLoggedIn: boolean
       }
     });
   }
-
 }
 
 // ---------- CARD BUILDER ----------
 function createRecipeCard(recipe: Recipe, _isLoggedIn: boolean): HTMLElement {
-  const imageUrl = resolveImagePath(
-    EntityType.RECIPE,
-    PictureType.THUMB,
-    recipe.banner
-  );
+  const imageUrl = resolveImagePath(EntityType.RECIPE, PictureType.THUMB, recipe.banner);
 
   return createElement("div", { class: "recipe-card" }, [
     Imagex({ src: imageUrl, alt: recipe.title || recipe.name || "", classes: "thumbnail" }),

@@ -84,7 +84,9 @@ function isLocalOrPrivateHost(host: string): boolean {
   const cleanHost = host.toLowerCase().trim();
 
   const absoluteMatches = ["localhost", "127.0.0.1", "::1", "0.0.0.0"];
-  if (absoluteMatches.includes(cleanHost)) {return true;}
+  if (absoluteMatches.includes(cleanHost)) {
+    return true;
+  }
 
   if (
     /^10\./.test(cleanHost) ||
@@ -96,11 +98,7 @@ function isLocalOrPrivateHost(host: string): boolean {
     return true;
   }
 
-  if (
-    cleanHost.startsWith("fc") ||
-    cleanHost.startsWith("fd") ||
-    cleanHost.startsWith("fe80:")
-  ) {
+  if (cleanHost.startsWith("fc") || cleanHost.startsWith("fd") || cleanHost.startsWith("fe80:")) {
     return true;
   }
 
@@ -175,7 +173,9 @@ export function resolveImagePath(
   const validEntityType = entityType as EntityType;
 
   if (cleanFilename.startsWith(`${baseUrl}/uploads/`) || cleanFilename.startsWith("/uploads/")) {
-    return cleanFilename.startsWith("/") ? `${baseUrl}${cleanFilename}` : `${baseUrl}/${cleanFilename}`;
+    return cleanFilename.startsWith("/")
+      ? `${baseUrl}${cleanFilename}`
+      : `${baseUrl}/${cleanFilename}`;
   }
 
   const folder = PictureSubfolders[validPictureType] || "misc";

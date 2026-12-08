@@ -59,25 +59,28 @@ const sortOptionsByType: Record<string, SortOption[]> = {
   events: [
     { value: "date", label: "Sort by Date" },
     { value: "price", label: "Sort by Price" },
-    { value: "title", label: "Sort by Title" }
+    { value: "title", label: "Sort by Title" },
   ],
   places: [
     { value: "name", label: "Sort by Name" },
     { value: "capacity", label: "Sort by Capacity" },
     { value: "recent", label: "Sort by Recent" },
-    { value: "popular", label: "Sort by Popularity" }
+    { value: "popular", label: "Sort by Popularity" },
   ],
   default: [
     { value: "date", label: "Sort by Date" },
     { value: "title", label: "Sort by Title" },
-    { value: "views", label: "Sort by Views" }
-  ]
+    { value: "views", label: "Sort by Views" },
+  ],
 };
 
 /**
  * Creates a debounced utility function wrapper
  */
-function debounce<T extends (...args: any[]) => void>(fn: T, delay = 250): (...args: Parameters<T>) => void {
+function debounce<T extends (...args: any[]) => void>(
+  fn: T,
+  delay = 250
+): (...args: Parameters<T>) => void {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   return (...args: Parameters<T>) => {
     clearTimeout(timeoutId);
@@ -95,7 +98,7 @@ function debounce<T extends (...args: any[]) => void>(fn: T, delay = 250): (...a
 export function createFilterControls<T extends FilterableItem>({
   type,
   items = [],
-  onRender
+  onRender,
 }: FilterControlsOptions<T>): FilterControlsResult<T> {
   const wrapper = createElement("div", { class: `filter-controls ${type}-controls` });
 
@@ -103,7 +106,7 @@ export function createFilterControls<T extends FilterableItem>({
     type: "search",
     placeholder: `Search ${type}...`,
     class: `${type}-search`,
-    "aria-label": `Search elements inside ${type}`
+    "aria-label": `Search elements inside ${type}`,
   });
 
   const options = sortOptionsByType[type] || sortOptionsByType.default;
@@ -111,22 +114,24 @@ export function createFilterControls<T extends FilterableItem>({
     "select",
     {
       class: `${type}-sort`,
-      "aria-label": "Select layout sorting type parameters"
+      "aria-label": "Select layout sorting type parameters",
     },
-    options.map(opt => createElement("option", { value: opt.value }, opt.label))
+    options.map((opt) => createElement("option", { value: opt.value }, opt.label))
   );
 
   const chipContainer = createElement("div", {
     class: "category-chips",
     role: "group",
-    "aria-label": "Filter items by category tag parameters"
+    "aria-label": "Filter items by category tag parameters",
   });
 
-  const categories = [...new Set(items.map(i => i.category).filter((cat): cat is string => Boolean(cat)))];
+  const categories = [
+    ...new Set(items.map((i) => i.category).filter((cat): cat is string => Boolean(cat))),
+  ];
   const selectedCategory: { value: string | null } = { value: null };
   const chipButtonsMap = new Map<string, HTMLButtonElement>();
 
-  categories.forEach(cat => {
+  categories.forEach((cat) => {
     const chipAttributes: ElementAttributes = {
       type: "button",
       class: "category-chip buttonx secondary",
@@ -144,8 +149,8 @@ export function createFilterControls<T extends FilterableItem>({
           });
 
           renderFilteredImmediate();
-        }
-      }
+        },
+      },
     };
 
     const chip = createElement("button", chipAttributes, cat);
@@ -164,7 +169,7 @@ export function createFilterControls<T extends FilterableItem>({
       keyword: searchInput.value,
       category: selectedCategory.value,
       sortBy: sortSelect.value,
-      type
+      type,
     });
     if (typeof onRender === "function") {
       onRender(filtered);
@@ -183,7 +188,7 @@ export function createFilterControls<T extends FilterableItem>({
   return {
     controls: wrapper,
     renderFiltered: renderFilteredImmediate,
-    chipContainer
+    chipContainer,
   };
 }
 
@@ -200,15 +205,19 @@ export function filterItems<T extends FilterableItem>(
 ): T[] {
   const cleanKeyword = keyword.trim().toLowerCase();
 
-  return items.filter(item => {
-    if (category && item.category !== category) {return false;}
+  return items.filter((item) => {
+    if (category && item.category !== category) {
+      return false;
+    }
 
     if (cleanKeyword) {
       const matchText = (item.name || item.title || "").toLowerCase();
-      if (!matchText.includes(cleanKeyword)) {return false;}
+      if (!matchText.includes(cleanKeyword)) {
+        return false;
+      }
     }
 
-    return extraFilters.every(f => f(item));
+    return extraFilters.every((f) => f(item));
   });
 }
 
@@ -256,12 +265,14 @@ function filterEvents<T extends FilterableItem>(
     category,
     extraFilters: [
       (ev: T) => {
-        if (!cleanKeyword) {return true;}
+        if (!cleanKeyword) {
+          return true;
+        }
         const titleMatch = (ev.title || ev.name || "").toLowerCase().includes(cleanKeyword);
         const placeMatch = (ev.placename || "").toLowerCase().includes(cleanKeyword);
         return titleMatch || placeMatch;
-      }
-    ]
+      },
+    ],
   });
 }
 
@@ -286,15 +297,21 @@ function filterRecipes<T extends FilterableItem>(
     category,
     extraFilters: [
       (r: T) => {
-        if (!cleanKeyword) {return true;}
+        if (!cleanKeyword) {
+          return true;
+        }
         const baseMatch = (r.title || r.name || "").toLowerCase().includes(cleanKeyword);
-        const ingredientMatch = Array.isArray(r.ingredients) && r.ingredients.some(i => {
-          const ingName = typeof i === "object" && i !== null && "name" in i ? i.name : i;
-          return String(ingName || "").toLowerCase().includes(cleanKeyword);
-        });
+        const ingredientMatch =
+          Array.isArray(r.ingredients) &&
+          r.ingredients.some((i) => {
+            const ingName = typeof i === "object" && i !== null && "name" in i ? i.name : i;
+            return String(ingName || "")
+              .toLowerCase()
+              .includes(cleanKeyword);
+          });
         return baseMatch || ingredientMatch;
-      }
-    ]
+      },
+    ],
   });
 }
 
@@ -305,7 +322,9 @@ export function applyFiltersAndSort<T extends FilterableItem>(
   items: T[],
   { keyword = "", category = null, sortBy = null, type = "generic" }: ApplyFilterAndSortOptions = {}
 ): T[] {
-  if (!Array.isArray(items)) {return [];}
+  if (!Array.isArray(items)) {
+    return [];
+  }
 
   let filtered: T[];
   switch (type) {
@@ -336,7 +355,9 @@ export function attachInfiniteScroll(
   callback: () => void,
   options: IntersectionObserverInit = { threshold: 1.0 }
 ): IntersectionObserver | null {
-  if (!target) {return null;}
+  if (!target) {
+    return null;
+  }
   const observer = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
       callback();

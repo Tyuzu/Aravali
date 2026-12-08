@@ -42,5 +42,5 @@ export default {
   fetchReviews,
   createReviewRequest,
   updateReviewRequest,
-  deleteReviewRequest
+  deleteReviewRequest,
 };

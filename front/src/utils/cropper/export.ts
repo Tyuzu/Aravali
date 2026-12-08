@@ -20,8 +20,11 @@ export function toBlobAsync(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
-        if (blob) {resolve(blob);}
-        else {reject(new Error("Canvas toBlob failed"));}
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error("Canvas toBlob failed"));
+        }
       },
       mimeType,
       quality
@@ -38,7 +41,9 @@ export function exportWithFilters(
   canvas.height = croppedCanvas.height;
 
   const ctx = canvas.getContext("2d");
-  if (!ctx) {return croppedCanvas;}
+  if (!ctx) {
+    return croppedCanvas;
+  }
 
   ctx.save();
   if (filterManager && "filter" in ctx) {
@@ -56,18 +61,19 @@ export async function exportBlob({
   cropWidth,
   cropHeight,
   filterManager,
-  quality = 0.92
+  quality = 0.92,
 }: ExportBlobOptions): Promise<Blob> {
   if (!cropper) {
     throw new Error("Cropper instance is missing.");
   }
 
-  const canvas = cropper.getCroppedCanvas?.({
-    width: cropWidth,
-    height: cropHeight,
-    imageSmoothingEnabled: true,
-    imageSmoothingQuality: "high"
-  }) ?? null;
+  const canvas =
+    cropper.getCroppedCanvas?.({
+      width: cropWidth,
+      height: cropHeight,
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: "high",
+    }) ?? null;
 
   if (!canvas) {
     throw new Error("getCroppedCanvas returned null. Ensure image is loaded properly.");

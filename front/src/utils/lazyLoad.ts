@@ -25,7 +25,7 @@ export type TaskProcessor<T> = (batch: T[]) => void;
 /**
  * Lazy load a component/module asynchronously.
  * Designed to cleanly pass through route-based chunk splitting structures.
- * 
+ *
  * @param importFn Lambda wrapper returning a dynamic import promise, e.g., () => import('./MyComp')
  */
 export function lazyLoad<TArgs extends any[], TReturn>(
@@ -36,10 +36,14 @@ export function lazyLoad<TArgs extends any[], TReturn>(
       const module = await importFn();
 
       // Support both explicit named render properties and standard default layouts
-      const render = module.render || (typeof module.default === "function" ? module.default : module.default?.render);
+      const render =
+        module.render ||
+        (typeof module.default === "function" ? module.default : module.default?.render);
 
       if (typeof render !== "function") {
-        throw new Error("Target module must export a callable execution method or default function context.");
+        throw new Error(
+          "Target module must export a callable execution method or default function context."
+        );
       }
 
       return render(...args);
@@ -78,7 +82,7 @@ export function observeLazyElements(
     root: null,
     rootMargin: "200px", // Expanded boundary margins to prevent visibility flickers
     threshold: 0.01,
-    ...options
+    ...options,
   };
 
   if (typeof IntersectionObserver === "undefined") {
@@ -98,7 +102,9 @@ export function observeLazyElements(
         const el = entry.target as HTMLElement;
         const targetUrl = el.dataset.lazySrc;
 
-        if (!targetUrl) {return;}
+        if (!targetUrl) {
+          return;
+        }
 
         // Native load event hook handles image transitions safely
         if (el instanceof HTMLImageElement || el instanceof HTMLIFrameElement) {
@@ -130,7 +136,7 @@ export const scheduleIdleTask: (callback: IdleTaskCallback) => number =
         return (setTimeout as unknown as (fn: () => void, ms: number) => number)(() => {
           callback({
             didTimeout: false,
-            timeRemaining: () => 50
+            timeRemaining: () => 50,
           });
         }, 1);
       };
@@ -139,10 +145,14 @@ export const scheduleIdleTask: (callback: IdleTaskCallback) => number =
  * Schedules non-critical callbacks to execute cleanly inside low-priority browser processing loops.
  */
 export function deferNonCritical(tasks: IdleTaskCallback[] = []): void {
-  if (!Array.isArray(tasks)) {return;}
+  if (!Array.isArray(tasks)) {
+    return;
+  }
 
   tasks.forEach((task) => {
-    if (typeof task !== "function") {return;}
+    if (typeof task !== "function") {
+      return;
+    }
 
     scheduleIdleTask((deadline) => {
       try {
@@ -221,5 +231,5 @@ export default {
   observeLazyElements,
   scheduleIdleTask,
   deferNonCritical,
-  TaskBatcher
+  TaskBatcher,
 };

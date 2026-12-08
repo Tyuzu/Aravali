@@ -16,7 +16,7 @@ export async function othusrdata(kc: HTMLElement, userid: string): Promise<void>
       const img = Imagex({
         src: post.image_url || "",
         alt: post.caption || "Post image",
-        class: "grid-item-image"
+        class: "grid-item-image",
       });
 
       postBox.appendChild(img);

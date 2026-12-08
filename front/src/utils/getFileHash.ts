@@ -22,7 +22,7 @@ export interface CheckFileApiResponse {
 /**
  * Calculates a SHA-256 hash of a file incrementally using chunks.
  * Prevents main-thread freezing and memory crashes on large files.
- * 
+ *
  * @param file - The file element to process
  * @param chunkSize - Slice boundary footprint (default: 2MB)
  * @returns The completed SHA-256 hexadecimal hash string
@@ -32,9 +32,7 @@ export async function GetFileHash(
   chunkSize: number = 2 * 1024 * 1024
 ): Promise<string> {
   if (!window.crypto || !window.crypto.subtle) {
-    throw new Error(
-      "Crypto API unavailable. Secure context (HTTPS) or local loopback required."
-    );
+    throw new Error("Crypto API unavailable. Secure context (HTTPS) or local loopback required.");
   }
 
   const totalSize = file.size;
@@ -64,7 +62,7 @@ export async function GetFileHash(
   const sampleChunks: Blob[] = [
     file.slice(0, chunkSize), // Start
     file.slice(Math.floor(totalSize / 2), Math.floor(totalSize / 2) + chunkSize), // Middle
-    file.slice(totalSize - chunkSize, totalSize) // End
+    file.slice(totalSize - chunkSize, totalSize), // End
   ];
 
   const combinedBlob = new Blob(sampleChunks);
@@ -117,7 +115,7 @@ function bufferToHex(buffer: ArrayBuffer): string {
 
 /**
  * Checks with the server if a file has already been uploaded based on its unique hash.
- * 
+ *
  * @param file - The target file object from input streams
  * @returns Execution status schema object
  */
@@ -125,7 +123,9 @@ export async function CheckFile(file: Blob | File): Promise<CheckFileResult> {
   const result: CheckFileResult = { exists: false, url: "" };
 
   if (!file || !(file instanceof Blob)) {
-    console.warn("[CheckFile] Invalid parameter configuration context: Missing input file payload.");
+    console.warn(
+      "[CheckFile] Invalid parameter configuration context: Missing input file payload."
+    );
     return result;
   }
 

@@ -7,7 +7,7 @@ test("normalizeAuth preserves authenticated state and unique roles", () => {
   const auth = normalizeAuth({
     accessToken: "token-123",
     roles: ["admin", "admin", "seller"],
-    user: { id: 5, username: "demo" }
+    user: { id: 5, username: "demo" },
   });
 
   assert.equal(auth.isAuthenticated, true);
@@ -32,7 +32,12 @@ test("normalizeAuth exposes refresh lifecycle states", () => {
   assert.equal(refreshing.status, "refreshing");
   assert.equal(refreshing.loading, true);
 
-  const unauthenticated = normalizeAuth({ loading: false, status: "unauthenticated", accessToken: null, isAuthenticated: false });
+  const unauthenticated = normalizeAuth({
+    loading: false,
+    status: "unauthenticated",
+    accessToken: null,
+    isAuthenticated: false,
+  });
   assert.equal(unauthenticated.status, "unauthenticated");
   assert.equal(unauthenticated.isAuthenticated, false);
 });

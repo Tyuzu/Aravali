@@ -12,7 +12,7 @@ type PictureTypeKey = "avatar";
 type PictureHandler = () => Promise<boolean>;
 
 const PICTURE_HANDLERS: Record<PictureTypeKey, PictureHandler> = {
-  avatar: updateAvatar
+  avatar: updateAvatar,
 };
 
 /**
@@ -47,11 +47,11 @@ export function generateFormField(
 
   const isTextArea = type === "textarea";
   const elementTag = isTextArea ? "textarea" : "input";
-  
+
   const attributes: Record<string, string | number> = {
     id,
     name: id,
-    ...(isTextArea ? { rows: 4 } : { type })
+    ...(isTextArea ? { rows: 4 } : { type }),
   };
 
   const inputEl = createElement(elementTag, attributes) as HTMLInputElement | HTMLTextAreaElement;

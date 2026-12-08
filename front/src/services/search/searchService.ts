@@ -9,7 +9,7 @@ import {
   fetchAutocompleteSuggestions,
   fetchSearchResults,
   type SearchItem,
-  type SearchResult
+  type SearchResult,
 } from "./api.js";
 
 // --- Types & Interfaces ---
@@ -28,15 +28,18 @@ const autocompleteCache = new Map<string, string[]>();
 
 // --- Utilities ---
 
-
 function formatDate(dateString?: string): string {
-  if (!dateString) {return "Unknown";}
+  if (!dateString) {
+    return "Unknown";
+  }
   const d = new Date(dateString);
   return Number.isNaN(d.getTime()) ? "Unknown" : d.toLocaleDateString();
 }
 
 function capitalize(str: string): string {
-  if (!str) {return "";}
+  if (!str) {
+    return "";
+  }
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
@@ -64,23 +67,26 @@ export async function displaySearchForm(container: HTMLElement): Promise<void> {
   const searchContainer = createElement("div", { class: "search-container flex vflex" });
 
   // --- SEARCH BAR UI ---
-  const searchBarWrapper = createElement("div", { class: "search-bar-wrapper flex hflex", style: { position: "relative" } });
-  
+  const searchBarWrapper = createElement("div", {
+    class: "search-bar-wrapper flex hflex",
+    style: { position: "relative" },
+  });
+
   const searchInput = createElement("input", {
     id: "search-query",
     type: "search",
     placeholder: "Search anything...",
-    class: "search-field flex-grow"
+    class: "search-field flex-grow",
   }) as HTMLInputElement;
 
   const searchButton = createIconButton({
     svgMarkup: searchSVG,
-    classSuffix: "search-btn"
+    classSuffix: "search-btn",
   });
 
   const autocompleteList = createElement("ul", {
     id: "autocomplete-list",
-    class: "autocomplete-list"
+    class: "autocomplete-list",
   });
 
   searchBarWrapper.append(searchInput, searchButton, autocompleteList);
@@ -103,16 +109,18 @@ export async function displaySearchForm(container: HTMLElement): Promise<void> {
     { id: "crops", title: "Crops" },
     { id: "baitoworkers", title: "Workers" },
     { id: "baitos", title: "Baitos" },
-    { id: "artists", title: "Artists" }
+    { id: "artists", title: "Artists" },
   ];
 
   const tabsUI = createTabs(
-    tabsData.map(tab => ({
+    tabsData.map((tab) => ({
       ...tab,
       render: async (tabContainer: HTMLElement) => {
-        if (!searchQuery) {return;}
+        if (!searchQuery) {
+          return;
+        }
         await fetchResults(tab.id, searchQuery, tabContainer);
-      }
+      },
     })),
     "search-tabs",
     "all",
@@ -135,12 +143,12 @@ export async function displaySearchForm(container: HTMLElement): Promise<void> {
 
   const triggerSearch = () => {
     searchQuery = searchInput.value.trim();
-    
+
     if (!searchQuery) {
       Notify("Please enter a search query.", { type: "info", duration: 3000 });
       return;
     }
-    
+
     autocompleteList.textContent = ""; // Hide list on search
     refreshCurrentTab();
   };
@@ -151,9 +159,9 @@ export async function displaySearchForm(container: HTMLElement): Promise<void> {
 
   searchInput.addEventListener("keydown", (e: Event) => {
     const keyboardEvent = e as KeyboardEvent;
-    
+
     handleKeyboardNavigation(keyboardEvent);
-    
+
     if (keyboardEvent.key === "Enter") {
       keyboardEvent.preventDefault(); // Prevent form submission if wrapped in a form
       triggerSearch();
@@ -174,10 +182,14 @@ async function handleAutocomplete(event: Event): Promise<void> {
   const query = target.value.trim();
   const list = document.getElementById("autocomplete-list");
 
-  if (!list) {return;}
+  if (!list) {
+    return;
+  }
   list.textContent = "";
 
-  if (!query) {return;}
+  if (!query) {
+    return;
+  }
 
   if (autocompleteCache.has(query)) {
     renderSuggestions(autocompleteCache.get(query)!, list);
@@ -202,11 +214,13 @@ async function handleAutocomplete(event: Event): Promise<void> {
 function renderSuggestions(suggestions: string[], list: HTMLElement): void {
   list.textContent = "";
 
-  if (!suggestions.length) {return;}
+  if (!suggestions.length) {
+    return;
+  }
 
   const fragment = document.createDocumentFragment();
 
-  suggestions.forEach(s => {
+  suggestions.forEach((s) => {
     const li = createElement("li", { class: "autocomplete-item" }, [s]);
 
     li.addEventListener("click", () => {
@@ -214,10 +228,10 @@ function renderSuggestions(suggestions: string[], list: HTMLElement): void {
       if (searchInput) {
         searchInput.value = s;
       }
-      
+
       list.textContent = "";
       searchQuery = s;
-      
+
       const activeTab = document.querySelector<HTMLElement>(".tab-content.active");
       if (activeTab) {
         fetchResults(currentTab, searchQuery, activeTab);
@@ -234,12 +248,16 @@ function renderSuggestions(suggestions: string[], list: HTMLElement): void {
 
 function handleKeyboardNavigation(event: KeyboardEvent): void {
   const list = document.getElementById("autocomplete-list");
-  if (!list) {return;}
+  if (!list) {
+    return;
+  }
 
   const items = list.querySelectorAll<HTMLElement>(".autocomplete-item");
-  if (!items.length) {return;}
+  if (!items.length) {
+    return;
+  }
 
-  let index = Array.from(items).findIndex(i => i.classList.contains("selected"));
+  let index = Array.from(items).findIndex((i) => i.classList.contains("selected"));
 
   if (event.key === "ArrowDown") {
     index = (index + 1) % items.length;
@@ -257,7 +275,7 @@ function handleKeyboardNavigation(event: KeyboardEvent): void {
     return;
   }
 
-  items.forEach(i => i.classList.remove("selected"));
+  items.forEach((i) => i.classList.remove("selected"));
   if (index >= 0) {
     items[index].classList.add("selected");
     // Ensure the selected item stays in view
@@ -267,7 +285,11 @@ function handleKeyboardNavigation(event: KeyboardEvent): void {
 
 // --- Render Results ---
 
-function displaySearchResults(entityType: string, data: SearchResult | null, container: HTMLElement): void {
+function displaySearchResults(
+  entityType: string,
+  data: SearchResult | null,
+  container: HTMLElement
+): void {
   container.textContent = "";
 
   if (!data) {
@@ -282,10 +304,12 @@ function displaySearchResults(entityType: string, data: SearchResult | null, con
     for (const [key, arr] of Object.entries(data)) {
       if (Array.isArray(arr) && arr.length > 0) {
         hasResults = true;
-        fragment.appendChild(createElement("h2", { class: "result-group-title" }, [capitalize(key)]));
-        
+        fragment.appendChild(
+          createElement("h2", { class: "result-group-title" }, [capitalize(key)])
+        );
+
         const grid = createElement("div", { class: "results-grid" });
-        arr.forEach(item => grid.appendChild(createCard(key, item)));
+        arr.forEach((item) => grid.appendChild(createCard(key, item)));
         fragment.appendChild(grid);
       }
     }
@@ -304,7 +328,7 @@ function displaySearchResults(entityType: string, data: SearchResult | null, con
     }
 
     const grid = createElement("div", { class: "results-grid" });
-    data.forEach(item => grid.appendChild(createCard(entityType, item)));
+    data.forEach((item) => grid.appendChild(createCard(entityType, item)));
     container.appendChild(grid);
     return;
   }
@@ -317,27 +341,30 @@ function createCard(entityType: string, item: SearchItem): HTMLElement {
   const header = createElement("div", { class: "result-header flex hflex" });
 
   if (item.image) {
-    const entityEnumVal = EntityType[entityType.toUpperCase() as keyof typeof EntityType] || EntityType.BLOGPOST;
-    
+    const entityEnumVal =
+      EntityType[entityType.toUpperCase() as keyof typeof EntityType] || EntityType.BLOGPOST;
+
     header.appendChild(
       createElement("img", {
         src: resolveImagePath(entityEnumVal, PictureType.THUMB, item.image),
         alt: item.title || entityType,
         loading: "lazy",
-        class: "result-image"
+        class: "result-image",
       })
     );
   }
 
   header.appendChild(
     createElement("div", { class: "result-info" }, [
-      createElement("h3", { class: "result-title" }, [item.title || "No Title"])
+      createElement("h3", { class: "result-title" }, [item.title || "No Title"]),
     ])
   );
 
   const details = createElement("div", { class: "result-details" }, [
-    createElement("p", { class: "result-description" }, [item.description || "No description available."]),
-    createElement("small", { class: "result-date" }, [`Created: ${formatDate(item.createdAt)}`])
+    createElement("p", { class: "result-description" }, [
+      item.description || "No description available.",
+    ]),
+    createElement("small", { class: "result-date" }, [`Created: ${formatDate(item.createdAt)}`]),
   ]);
 
   const footer = createElement("div", { class: "result-footer" });
@@ -345,16 +372,22 @@ function createCard(entityType: string, item: SearchItem): HTMLElement {
 
   if (id) {
     footer.appendChild(
-      createElement("a", {
-        href: `/${entityType}/${id}`,
-        class: "button button-secondary result-link",
-        target: "_blank"
-      }, ["View Details"])
+      createElement(
+        "a",
+        {
+          href: `/${entityType}/${id}`,
+          class: "button button-secondary result-link",
+          target: "_blank",
+        },
+        ["View Details"]
+      )
     );
   }
 
   card.append(header, details);
-  if (footer.children.length) {card.appendChild(footer);}
+  if (footer.children.length) {
+    card.appendChild(footer);
+  }
 
   return card;
 }

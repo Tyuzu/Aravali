@@ -4,27 +4,17 @@ import { createElement } from "../../components/createElement.js";
 import { Button } from "../../components/base/Button.js";
 
 /* ────────── Download PDF ────────── */
-const printTicketPDF = async (
-  eventId: string | number,
-  uniqueCode: string
-): Promise<boolean> => {
+const printTicketPDF = async (eventId: string | number, uniqueCode: string): Promise<boolean> => {
   try {
-    const endpoint =
-      `/ticket/print/${eventId}?uniqueCode=` +
-      encodeURIComponent(uniqueCode);
+    const endpoint = `/ticket/print/${eventId}?uniqueCode=` + encodeURIComponent(uniqueCode);
 
-    const blob = await apiFetch<Blob>(
-      endpoint,
-      "GET",
-      null,
-      { responseType: "blob" }
-    );
+    const blob = await apiFetch<Blob>(endpoint, "GET", null, { responseType: "blob" });
 
     const url = URL.createObjectURL(blob);
 
     const link = createElement("a", {
       href: url,
-      download: `ticket-${uniqueCode}.pdf`
+      download: `ticket-${uniqueCode}.pdf`,
     }) as HTMLAnchorElement;
 
     document.body.append(link);
@@ -44,28 +34,24 @@ const printTicket = async (eventId: string | number): Promise<void> => {
   const codeInput = createElement("input", {
     id: "unique-code",
     type: "text",
-    required: true
+    required: true,
   }) as HTMLInputElement;
 
   const submitBtn = Button({
     title: "Print Ticket",
     classes: "buttonx primary",
-    type: "submit"
+    type: "submit",
   });
 
-  const form = createElement(
-    "form",
-    { class: "flex vflex gap10" },
-    [
-      createElement("label", { for: "unique-code" }, ["Enter Unique Code"]),
-      codeInput,
-      submitBtn
-    ]
-  ) as HTMLFormElement;
+  const form = createElement("form", { class: "flex vflex gap10" }, [
+    createElement("label", { for: "unique-code" }, ["Enter Unique Code"]),
+    codeInput,
+    submitBtn,
+  ]) as HTMLFormElement;
 
   const { close: closeFormModal } = Modal({
     title: "Print Your Ticket",
-    content: form
+    content: form,
   });
 
   form.addEventListener("submit", async (e: SubmitEvent) => {
@@ -76,15 +62,11 @@ const printTicket = async (eventId: string | number): Promise<void> => {
       return;
     }
 
-    const loading = createElement(
-      "p",
-      {},
-      ["Printing your ticket..."]
-    );
+    const loading = createElement("p", {}, ["Printing your ticket..."]);
 
     const { close: closeLoading } = Modal({
       title: "Ticket Printing",
-      content: loading
+      content: loading,
     });
 
     const success = await printTicketPDF(eventId, uniqueCode);
@@ -94,15 +76,9 @@ const printTicket = async (eventId: string | number): Promise<void> => {
 
     Modal({
       title: "Ticket Result",
-      content: createElement(
-        "p",
-        {},
-        [
-          success
-            ? "Your ticket has been downloaded."
-            : "Failed to generate ticket."
-        ]
-      )
+      content: createElement("p", {}, [
+        success ? "Your ticket has been downloaded." : "Failed to generate ticket.",
+      ]),
     });
   });
 };

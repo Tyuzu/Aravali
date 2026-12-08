@@ -20,7 +20,7 @@ function handleAddReview(
     id: "rating",
     label: "Rating (1–5)",
     required: true,
-    additionalProps: { min: 1, max: 5 }
+    additionalProps: { min: 1, max: 5 },
   });
 
   const commentGroup = createFormGroup({
@@ -28,14 +28,14 @@ function handleAddReview(
     id: "comment",
     label: "Your review",
     required: true,
-    additionalProps: { rows: 3 }
+    additionalProps: { rows: 3 },
   });
 
   const submitBtn = Button({ title: "Submit", type: "submit" });
   const cancelBtn = Button({
     title: "Cancel",
     type: "button",
-    events: { click: () => container.replaceChildren() }
+    events: { click: () => container.replaceChildren() },
   });
 
   form.append(ratingGroup, commentGroup, submitBtn, cancelBtn);
@@ -76,7 +76,9 @@ function handleEditReview(
   onDone: OnDoneCallback
 ): void {
   const container = review.__container;
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   container.replaceChildren();
 
@@ -88,7 +90,7 @@ function handleEditReview(
     label: "Rating (1–5)",
     required: true,
     value: review.rating,
-    additionalProps: { min: 1, max: 5 }
+    additionalProps: { min: 1, max: 5 },
   });
 
   const commentGroup = createFormGroup({
@@ -97,14 +99,14 @@ function handleEditReview(
     label: "Your review",
     required: true,
     value: review.comment,
-    additionalProps: { rows: 3 }
+    additionalProps: { rows: 3 },
   });
 
   const submitBtn = Button({ title: "Save", type: "submit" });
   const cancelBtn = Button({
     title: "Cancel",
     type: "button",
-    events: { click: onDone }
+    events: { click: onDone },
   });
 
   form.append(ratingGroup, commentGroup, submitBtn, cancelBtn);
@@ -126,7 +128,7 @@ function handleEditReview(
 
     await updateReviewRequest(entityType, entityId, review.reviewid, {
       rating,
-      comment
+      comment,
     });
 
     onDone();

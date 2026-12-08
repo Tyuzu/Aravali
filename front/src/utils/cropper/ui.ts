@@ -42,7 +42,7 @@ export function getCropConfig(type: CropType = "avatar"): CropConfig {
   return {
     cropTargetW: config.width,
     cropTargetH: config.height,
-    aspectRatio: config.width / config.height
+    aspectRatio: config.width / config.height,
   };
 }
 
@@ -52,7 +52,7 @@ export function getStageSize(cropTargetW: number, cropTargetH: number): StageSiz
 
   return {
     width: Math.max(viewportW, cropTargetW * 1.15),
-    height: Math.max(viewportH, cropTargetH * 1.15)
+    height: Math.max(viewportH, cropTargetH * 1.15),
   };
 }
 
@@ -69,7 +69,7 @@ export function createOverlay(): HTMLElement {
       z-index:10000;
       padding:12px;
       box-sizing:border-box;
-    `
+    `,
   });
 }
 
@@ -89,7 +89,7 @@ export function createStage(cropTargetW: number, cropTargetH: number): HTMLEleme
       align-items:center;
       justify-content:center;
       border-radius:8px;
-    `
+    `,
   });
 }
 
@@ -104,7 +104,7 @@ export function createWrapper(): HTMLElement {
       max-width:96vw;
       max-height:94vh;
       overflow:auto;
-    `
+    `,
   });
 }
 
@@ -135,7 +135,9 @@ export function buildUI({ file, type = "avatar", controlsPanel }: BuildUIOptions
   stage.appendChild(image);
   wrapper.appendChild(stage);
 
-  if (controlsPanel) {wrapper.appendChild(controlsPanel);}
+  if (controlsPanel) {
+    wrapper.appendChild(controlsPanel);
+  }
   overlay.appendChild(wrapper);
 
   return {
@@ -146,7 +148,7 @@ export function buildUI({ file, type = "avatar", controlsPanel }: BuildUIOptions
     objectUrl,
     cropTargetW,
     cropTargetH,
-    aspectRatio
+    aspectRatio,
   };
 }
 

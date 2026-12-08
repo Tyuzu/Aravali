@@ -14,7 +14,9 @@ export type HexContrastColor = "#000000" | "#FFFFFF";
  * @returns [r, g, b] channels calibrated from 0 to 255, or null on parse failure
  */
 function parseHexToRgb(hex: string): RGBTuple | null {
-  if (typeof hex !== "string") {return null;}
+  if (typeof hex !== "string") {
+    return null;
+  }
 
   // Strip leading hash character if present
   let cleanHex = hex.trim().replace(/^#/, "");
@@ -37,13 +39,11 @@ function parseHexToRgb(hex: string): RGBTuple | null {
   }
 
   const num = parseInt(cleanHex, 16);
-  if (Number.isNaN(num)) {return null;}
+  if (Number.isNaN(num)) {
+    return null;
+  }
 
-  return [
-    (num >> 16) & 255,
-    (num >> 8) & 255,
-    num & 255
-  ];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
 /**
@@ -53,14 +53,14 @@ function parseHexToRgb(hex: string): RGBTuple | null {
  */
 export function getRelativeLuminance(hexColor: string): number {
   const rgb = parseHexToRgb(hexColor);
-  if (!rgb) {return 0;} // Safe runtime fallback: assume black background on processing failure
+  if (!rgb) {
+    return 0;
+  } // Safe runtime fallback: assume black background on processing failure
 
   // Transform channels to sRGB linear color space
   const [R, G, B] = rgb.map((val) => {
     const channel = val / 255;
-    return channel <= 0.03928
-      ? channel / 12.92
-      : Math.pow((channel + 0.055) / 1.055, 2.4);
+    return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
   });
 
   // Standard human spectral weight coefficients (Rec. 709)

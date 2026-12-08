@@ -1,8 +1,12 @@
 export function normalizeNavPath(value: string | null | undefined): string {
-  if (typeof value !== "string") {return "/";}
+  if (typeof value !== "string") {
+    return "/";
+  }
 
   let candidate = value.trim();
-  if (!candidate) {return "/";}
+  if (!candidate) {
+    return "/";
+  }
 
   candidate = candidate.startsWith("#/") ? candidate.slice(1) : candidate;
   candidate = candidate.split("#")[0];

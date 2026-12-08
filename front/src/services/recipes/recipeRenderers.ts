@@ -60,7 +60,9 @@ export function makeInlineEditable(
 
 // --- Author ---
 export function renderAuthor(recipe: Recipe, currentUser?: string | number | null): HTMLElement {
-  const container = createElement("p", { class: "author-info" }, ["Loading author..."]) as HTMLElement;
+  const container = createElement("p", { class: "author-info" }, [
+    "Loading author...",
+  ]) as HTMLElement;
 
   if (recipe.userid !== undefined) {
     fetchUserMeta([String(recipe.userid)]).then((userx: Record<string | number, User>) => {
@@ -78,7 +80,10 @@ export function renderAuthor(recipe: Recipe, currentUser?: string | number | nul
 }
 
 // --- Banner ---
-export function createRecipeBannerSection(recipe: Recipe, currentUser?: string | number | null): HTMLElement {
+export function createRecipeBannerSection(
+  recipe: Recipe,
+  currentUser?: string | number | null
+): HTMLElement {
   const isCreator = recipe.userid === currentUser;
   return Bannerx({
     isCreator,
@@ -122,7 +127,9 @@ export function renderInfoBox(recipe: Recipe): HTMLElement {
     children.push(
       createElement("div", { class: "info-row" }, [
         createElement("span", { class: "info-label" }, ["Video: "]),
-        createElement("a", { href: recipe.videoUrl, target: "_blank", class: "info-link" }, ["Watch Tutorial"]),
+        createElement("a", { href: recipe.videoUrl, target: "_blank", class: "info-link" }, [
+          "Watch Tutorial",
+        ]),
       ])
     );
   }

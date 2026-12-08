@@ -8,7 +8,9 @@ function formatDate(dateString: string | null | undefined): string | null {
 
 function showLoadingMessage(message: string): void {
   const container = document.getElementById("content");
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   const loadingMsg = document.createElement("p");
   loadingMsg.id = "loading-msg";
@@ -24,7 +26,9 @@ function removeLoadingMessage(): void {
 }
 
 function capitalize(str: string): string {
-  if (!str) {return "";}
+  if (!str) {
+    return "";
+  }
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 

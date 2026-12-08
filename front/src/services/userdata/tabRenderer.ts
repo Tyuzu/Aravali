@@ -18,7 +18,7 @@ async function renderTabContent(
     Notify(`Failed to load ${entityType} data. Please try again.`, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     container.textContent = "Error loading data.";
   }

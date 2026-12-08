@@ -10,11 +10,7 @@ import { deleteTicket, editTicket, clearTicketForm } from "./editTicket.js";
 import { printTicket } from "./printTicket.js";
 import { listMyTickets } from "./listMyTickets.js";
 import { showPaymentModal } from "../pay/pay.js";
-import {
-  verifyTicketAndShowModal,
-  cancelTicket,
-  transferTicket
-} from "./ticketTransfer.js";
+import { verifyTicketAndShowModal, cancelTicket, transferTicket } from "./ticketTransfer.js";
 
 export interface Ticket {
   ticketid: string | number;
@@ -70,13 +66,13 @@ function formatCurrency(minorValue: number, currencyCode = "INR"): string {
     INR: "en-IN",
     USD: "en-US",
     EUR: "de-DE",
-    GBP: "en-GB"
+    GBP: "en-GB",
   };
   const locale = localeMap[code] || navigator.language || "en-US";
 
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: code
+    currency: code,
   }).format((minorValue || 0) / divisor);
 }
 
@@ -118,7 +114,7 @@ function createTicketCard(
       if (availableQuantity <= 0) {
         Notify("This ticket is sold out.", {
           type: "warning",
-          dismissible: true
+          dismissible: true,
         });
         return;
       }
@@ -131,12 +127,16 @@ function createTicketCard(
         max: availableQuantity,
         step: 1,
         value: 1,
-        style: { width: "100%", maxWidth: "120px" }
+        style: { width: "100%", maxWidth: "120px" },
       });
 
-      const totalLabel = createElement("p", {
-        style: { margin: "8px 0 0", fontWeight: "bold" }
-      }, [`Total: ${formatCurrency(unitPrice * 1, currencyCode)}`]);
+      const totalLabel = createElement(
+        "p",
+        {
+          style: { margin: "8px 0 0", fontWeight: "bold" },
+        },
+        [`Total: ${formatCurrency(unitPrice * 1, currencyCode)}`]
+      );
 
       quantityInput.addEventListener("input", () => {
         const quantity = parseInt(quantityInput.value, 10);
@@ -145,30 +145,36 @@ function createTicketCard(
         totalLabel.textContent = `Total: ${formatCurrency(unitPrice * cappedQuantity, currencyCode)}`;
       });
 
-      const summary = createElement("div", {
-        style: {
-          display: "grid",
-          gap: "8px",
-          background: "#f8f8f8",
-          border: "1px solid #e5e5e5",
-          borderRadius: "8px",
-          padding: "12px",
-          marginBottom: "12px"
-        }
-      }, [
-        createElement("p", { style: { margin: "0", fontWeight: "600" } }, [`${ticket.name}`]),
-        createElement("p", { style: { margin: "0" } }, [`Price: ${formatCurrency(unitPrice, currencyCode)}`]),
-        createElement("p", { style: { margin: "0" } }, [`Available: ${availableQuantity}`]),
-        createElement("p", { style: { margin: "0" } }, [formatSeatRange(ticket)]),
-        totalLabel
-      ]);
+      const summary = createElement(
+        "div",
+        {
+          style: {
+            display: "grid",
+            gap: "8px",
+            background: "#f8f8f8",
+            border: "1px solid #e5e5e5",
+            borderRadius: "8px",
+            padding: "12px",
+            marginBottom: "12px",
+          },
+        },
+        [
+          createElement("p", { style: { margin: "0", fontWeight: "600" } }, [`${ticket.name}`]),
+          createElement("p", { style: { margin: "0" } }, [
+            `Price: ${formatCurrency(unitPrice, currencyCode)}`,
+          ]),
+          createElement("p", { style: { margin: "0" } }, [`Available: ${availableQuantity}`]),
+          createElement("p", { style: { margin: "0" } }, [formatSeatRange(ticket)]),
+          totalLabel,
+        ]
+      );
 
       const wrapper = createElement("div", { class: "modal-form-group" }, [
         summary,
         createElement("label", { style: { display: "grid", gap: "6px" } }, [
           "Quantity",
-          quantityInput
-        ])
+          quantityInput,
+        ]),
       ]);
 
       const modal = Modal({
@@ -189,27 +195,27 @@ function createTicketCard(
                       quantity < 1 ||
                       quantity > availableQuantity
                     ) {
-                      Notify(
-                        `Enter a valid quantity (1-${availableQuantity}).`,
-                        { type: "warning", dismissible: true }
-                      );
+                      Notify(`Enter a valid quantity (1-${availableQuantity}).`, {
+                        type: "warning",
+                        dismissible: true,
+                      });
                       return;
                     }
 
                     modal.close();
 
                     try {
-                      const paymentResult = await showPaymentModal({
+                      const paymentResult = (await showPaymentModal({
                         paymentType: "purchase",
                         entityType: "ticket",
                         entityId: ticket.ticketid,
-                        entityName: ticket.name
-                      }) as PaymentResult | null;
+                        entityName: ticket.name,
+                      })) as PaymentResult | null;
 
                       if (!paymentResult?.success) {
                         Notify("Payment cancelled or failed.", {
                           type: "error",
-                          dismissible: true
+                          dismissible: true,
                         });
                         return;
                       }
@@ -223,12 +229,12 @@ function createTicketCard(
                       if (resp?.success) {
                         Notify(`Ticket${quantity > 1 ? "s" : ""} purchased successfully!`, {
                           type: "success",
-                          dismissible: true
+                          dismissible: true,
                         });
                       } else {
                         Notify(resp?.message || "Purchase failed.", {
                           type: "error",
-                          dismissible: true
+                          dismissible: true,
                         });
                       }
                     } catch (err: unknown) {
@@ -236,39 +242,39 @@ function createTicketCard(
                       const errorMessage = err instanceof Error ? err.message : String(err);
                       Notify(`Purchase failed: ${errorMessage}`, {
                         type: "error",
-                        dismissible: true
+                        dismissible: true,
                       });
                     }
                   })();
-                }
-              }
+                },
+              },
             }),
             Button({
               title: "Cancel",
               classes: "buttonx",
-              events: { click: () => modal.close() }
-            })
-          ])
+              events: { click: () => modal.close() },
+            }),
+          ]),
       });
-    }
+    },
   });
 
   if (isCreator) {
     const actions = createElement("div", {
       class: "flex hflex-sb",
-      style: { padding: "0 0.5rem" }
+      style: { padding: "0 0.5rem" },
     });
 
     actions.append(
       Button({
         title: "Edit",
         classes: "buttonx primary",
-        events: { click: () => editTicket(ticket.ticketid, eventId, onRefresh) }
+        events: { click: () => editTicket(ticket.ticketid, eventId, onRefresh) },
       }),
       Button({
         title: "Delete",
         classes: "buttonx delete-btn",
-        events: { click: () => deleteTicket(ticket.ticketid, eventId, onRefresh) }
+        events: { click: () => deleteTicket(ticket.ticketid, eventId, onRefresh) },
       })
     );
     card.append(actions);
@@ -308,9 +314,7 @@ export async function displayTickets(
       .filter((ticket): ticket is Ticket => Boolean(ticket));
   } catch (err) {
     console.error("Failed to load tickets:", err);
-    ticketContainer.replaceChildren(
-      createElement("p", {}, ["Error loading tickets."])
-    );
+    ticketContainer.replaceChildren(createElement("p", {}, ["Error loading tickets."]));
     return;
   }
 
@@ -322,27 +326,47 @@ export async function displayTickets(
       Button({
         title: "Verify Ticket",
         classes: "buttonx action-btn",
-        events: { click: () => { void verifyTicketAndShowModal(eventId); } }
+        events: {
+          click: () => {
+            void verifyTicketAndShowModal(eventId);
+          },
+        },
       }),
       Button({
         title: "Print Ticket",
         classes: "buttonx action-btn",
-        events: { click: () => { void printTicket(eventId); } }
+        events: {
+          click: () => {
+            void printTicket(eventId);
+          },
+        },
       }),
       Button({
         title: "Cancel Ticket",
         classes: "buttonx action-btn",
-        events: { click: () => { void cancelTicket(eventId); } }
+        events: {
+          click: () => {
+            void cancelTicket(eventId);
+          },
+        },
       }),
       Button({
         title: "Transfer Ticket",
         classes: "buttonx action-btn",
-        events: { click: () => { void transferTicket(eventId); } }
+        events: {
+          click: () => {
+            void transferTicket(eventId);
+          },
+        },
       }),
       Button({
         title: "My Tickets",
         classes: "buttonx action-btn",
-        events: { click: () => { void listMyTickets(eventId); } }
+        events: {
+          click: () => {
+            void listMyTickets(eventId);
+          },
+        },
       })
     );
   }
@@ -355,7 +379,11 @@ export async function displayTickets(
         title: "Add Tickets",
         id: "add-ticket-btn",
         classes: "buttonx",
-        events: { click: () => { void addTicketForm(eventId, ticketListDiv); } }
+        events: {
+          click: () => {
+            void addTicketForm(eventId, ticketListDiv);
+          },
+        },
       })
     );
   }
@@ -365,9 +393,7 @@ export async function displayTickets(
       ticketListDiv.append(createTicketCard(t, eventId, isCreator, isLoggedIn, handleRefresh))
     );
   } else {
-    ticketListDiv.append(
-      createElement("p", {}, ["No tickets available for this event."])
-    );
+    ticketListDiv.append(createElement("p", {}, ["No tickets available for this event."]));
   }
 
   ticketContainer.append(actionsCon, ticketListDiv);
@@ -393,7 +419,7 @@ async function handleAddTicketSubmit(
     currency: typeof currencyValue === "string" ? currencyValue : "INR",
     color: typeof colorValue === "string" ? colorValue : "#f3f3f3",
     seatstart: Number(formData.get("seatstart") || 0),
-    seatend: Number(formData.get("seatend") || 0)
+    seatend: Number(formData.get("seatend") || 0),
   };
 
   if (
@@ -405,7 +431,7 @@ async function handleAddTicketSubmit(
     Notify("Please enter valid ticket details.", {
       type: "warning",
       dismissible: true,
-      duration: 3000
+      duration: 3000,
     });
     return;
   }
@@ -417,7 +443,7 @@ async function handleAddTicketSubmit(
       Notify("Ticket added successfully.", {
         type: "success",
         dismissible: true,
-        duration: 3000
+        duration: 3000,
       });
 
       displayNewTicket(ticket, ticketList, true, true, eventId);
@@ -437,10 +463,16 @@ export function addTicketForm(eventId: string | number, ticketList: HTMLElement)
 
   const fields = [
     { label: "Ticket Name", type: "text", id: "ticket-name", name: "name", required: true },
-    { label: "Ticket Price (minor unit)", type: "number", id: "ticket-price", name: "price", required: true },
+    {
+      label: "Ticket Price (minor unit)",
+      type: "number",
+      id: "ticket-price",
+      name: "price",
+      required: true,
+    },
     { label: "Quantity", type: "number", id: "ticket-quantity", name: "quantity", required: true },
     { label: "Seat Start", type: "number", id: "seat-start", name: "seatstart" },
-    { label: "Seat End", type: "number", id: "seat-end", name: "seatend" }
+    { label: "Seat End", type: "number", id: "seat-end", name: "seatend" },
   ];
 
   fields.forEach((f) => form.append(createFormGroup(f)));
@@ -449,7 +481,7 @@ export function addTicketForm(eventId: string | number, ticketList: HTMLElement)
   const currencySelect = createElement("select", {
     id: "ticket-currency",
     name: "currency",
-    required: true
+    required: true,
   });
 
   ["INR", "USD", "EUR", "GBP", "CAD", "AUD", "JPY"].forEach((c) =>
@@ -459,7 +491,7 @@ export function addTicketForm(eventId: string | number, ticketList: HTMLElement)
   form.append(
     createElement("div", { class: "form-group" }, [
       createElement("label", { for: "ticket-currency" }, ["Currency"]),
-      currencySelect
+      currencySelect,
     ])
   );
 
@@ -471,8 +503,8 @@ export function addTicketForm(eventId: string | number, ticketList: HTMLElement)
         id: "ticket-color",
         name: "color",
         type: "color",
-        value: "#f3f3f3"
-      })
+        value: "#f3f3f3",
+      }),
     ])
   );
 
@@ -484,14 +516,18 @@ export function addTicketForm(eventId: string | number, ticketList: HTMLElement)
         Button({
           title: "Add Ticket",
           classes: "buttonx primary",
-          events: { click: () => { form.requestSubmit(); } }
+          events: {
+            click: () => {
+              form.requestSubmit();
+            },
+          },
         }),
         Button({
           title: "Cancel",
           classes: "buttonx",
-          events: { click: () => modal.close() }
-        })
-      ])
+          events: { click: () => modal.close() },
+        }),
+      ]),
   });
 
   form.addEventListener("submit", (e) => {

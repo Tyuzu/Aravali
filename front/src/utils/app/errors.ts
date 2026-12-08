@@ -45,14 +45,15 @@ export function showApplicationError(): void {
     padding: "2rem",
     boxSizing: "border-box",
     fontFamily: "system-ui, sans-serif",
-    textAlign: "center"
+    textAlign: "center",
   } satisfies Partial<CSSStyleDeclaration>);
 
   const main = document.createElement("main");
   const heading = document.createElement("h1");
   heading.textContent = "Scav couldn't start";
   const message = document.createElement("p");
-  message.textContent = "Something went wrong while loading the application. Please refresh the page or try again.";
+  message.textContent =
+    "Something went wrong while loading the application. Please refresh the page or try again.";
   const reloadButton = document.createElement("button");
   reloadButton.type = "button";
   reloadButton.id = "app-reload-button";
@@ -61,7 +62,7 @@ export function showApplicationError(): void {
     padding: "0.7rem 1.2rem",
     border: "0",
     borderRadius: "6px",
-    cursor: "pointer"
+    cursor: "pointer",
   });
   main.append(heading, message, reloadButton);
   container.appendChild(main);

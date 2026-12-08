@@ -16,10 +16,14 @@ export interface ControlsResult {
 }
 
 function makeButton(className: string, text: string): HTMLButtonElement {
-  return createElement("button", {
-    type: "button",
-    class: `btn-control ${className}`.trim()
-  }, [text]) as HTMLButtonElement;
+  return createElement(
+    "button",
+    {
+      type: "button",
+      class: `btn-control ${className}`.trim(),
+    },
+    [text]
+  ) as HTMLButtonElement;
 }
 
 function createAdjustmentControl({
@@ -27,20 +31,20 @@ function createAdjustmentControl({
   label,
   filterManager,
   showStepButtons = false,
-  stepButtonDelta = 0.05
+  stepButtonDelta = 0.05,
 }: AdjustmentControlOptions): HTMLDivElement {
   const cfg = CONTROL_CONFIG[key];
   const currentVal = filterManager.adjustments[key];
 
-  const root = createElement("div", { class: `adjustment-group adjustment-${key}` }) as HTMLDivElement;
+  const root = createElement("div", {
+    class: `adjustment-group adjustment-${key}`,
+  }) as HTMLDivElement;
   const header = createElement("div", { class: "adjustment-header" });
 
   const title = createElement("strong", { class: "adjustment-title" }, [label]);
-  const valueLabel = createElement(
-    "span",
-    { class: "adjustment-value" },
-    [filterManager.formatControlValue(key, currentVal)]
-  );
+  const valueLabel = createElement("span", { class: "adjustment-value" }, [
+    filterManager.formatControlValue(key, currentVal),
+  ]);
 
   header.append(title, valueLabel);
   const row = createElement("div", { class: "adjustment-row" });
@@ -60,11 +64,13 @@ function createAdjustmentControl({
     max: String(cfg.max),
     step: String(cfg.step),
     value: String(currentVal),
-    class: "range-input"
+    class: "range-input",
   }) as HTMLInputElement;
 
   row.appendChild(input);
-  if (plusButton) {row.appendChild(plusButton);}
+  if (plusButton) {
+    row.appendChild(plusButton);
+  }
 
   root.append(header, row);
 
@@ -100,7 +106,10 @@ function createPresetRow(filterManager: IFilterManager): HTMLDivElement {
   return row;
 }
 
-function createToolbar(filterManager: IFilterManager): { toolbar: HTMLDivElement; buttons: ToolbarButtons } {
+function createToolbar(filterManager: IFilterManager): {
+  toolbar: HTMLDivElement;
+  buttons: ToolbarButtons;
+} {
   const toolbar = createElement("div", { class: "controls-toolbar" }) as HTMLDivElement;
 
   const buttons: ToolbarButtons = {
@@ -110,7 +119,7 @@ function createToolbar(filterManager: IFilterManager): { toolbar: HTMLDivElement
     zoomIn: makeButton("zoom-in", "＋"),
     reset: makeButton("reset-adjustments", "Reset Adjustments"),
     confirm: makeButton("confirm", "Crop & Upload"),
-    cancel: makeButton("cancel", "Cancel")
+    cancel: makeButton("cancel", "Cancel"),
   };
 
   buttons.reset.addEventListener("click", () => filterManager.resetAdjustments());
@@ -136,7 +145,7 @@ export function createControls(
     { key: "hueRotate", label: "Hue Rotate" },
     { key: "grayscale", label: "Grayscale" },
     { key: "sepia", label: "Sepia" },
-    { key: "invert", label: "Invert" }
+    { key: "invert", label: "Invert" },
   ];
 
   adjustmentKeys.forEach((config) => {

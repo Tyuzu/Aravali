@@ -2,14 +2,16 @@ import { apiFetch } from "../../api/api.js";
 import type { EntityItem, EntityType } from "./types.js";
 
 function normalizeEntityItems(items: EntityItem[] | unknown): EntityItem[] {
-  if (!Array.isArray(items)) {return [];}
+  if (!Array.isArray(items)) {
+    return [];
+  }
 
   return items.map((item) => {
     const entityId = item.entity_id ?? item.postid ?? item.id;
     return {
       ...item,
       entity_id: entityId ?? item.entity_id,
-      created_at: item.created_at ?? new Date(0)
+      created_at: item.created_at ?? new Date(0),
     };
   });
 }
@@ -70,5 +72,5 @@ export async function fetchOtherUserProfileData(
 
 export default {
   fetchUserProfileData,
-  fetchOtherUserProfileData
+  fetchOtherUserProfileData,
 };

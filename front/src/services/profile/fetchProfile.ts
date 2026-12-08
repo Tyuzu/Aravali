@@ -4,7 +4,7 @@ import {
   fetchMyProfile,
   fetchUserProfileByUsername,
   fetchUserProfileData as fetchUserProfileDataApi,
-  type UserProfile
+  type UserProfile,
 } from "./api.js";
 
 interface AuthState {
@@ -19,12 +19,13 @@ function notifyError(message: string): void {
   Notify(message, {
     type: "error",
     duration: 3000,
-    dismissible: true
+    dismissible: true,
   });
 }
 
 function getAccessToken(): string | null {
-  const fromState = (getState("token") as string) || (getState("auth") as AuthState)?.accessToken || null;
+  const fromState =
+    (getState("token") as string) || (getState("auth") as AuthState)?.accessToken || null;
   return fromState;
 }
 
@@ -110,10 +111,7 @@ async function fetchUserProfile(username: string): Promise<UserProfile | null> {
 /**
  * Fetches entity-specific data (posts, media, likes, etc.) for a user
  */
-async function fetchUserProfileData(
-  username: string,
-  entityType: string
-): Promise<unknown> {
+async function fetchUserProfileData(username: string, entityType: string): Promise<unknown> {
   if (typeof username !== "string" || !username.trim()) {
     throw new Error("Username is required.");
   }
@@ -133,16 +131,9 @@ async function fetchUserProfileData(
       return null;
     }
 
-    console.error(
-      `Error fetching ${entityType} data for user "${username}":`,
-      error
-    );
+    console.error(`Error fetching ${entityType} data for user "${username}":`, error);
     throw error;
   }
 }
 
-export {
-  fetchProfile,
-  fetchUserProfile,
-  fetchUserProfileData
-};
+export { fetchProfile, fetchUserProfile, fetchUserProfileData };

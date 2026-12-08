@@ -9,15 +9,10 @@ import {
   renderAuthor,
   createRecipeBannerSection,
   renderInfoBox,
-  renderTags
+  renderTags,
 } from "./recipeRenderers.js";
 
-import {
-  renderIngredients,
-  renderSteps,
-  renderComments,
-  renderActions
-} from "./recipeSections.js";
+import { renderIngredients, renderSteps, renderComments, renderActions } from "./recipeSections.js";
 
 import { Recipe, User } from "./types/recipe.js";
 
@@ -52,21 +47,19 @@ export async function displayRecipe(
 
   /* HEADER & METADATA */
   const titleEl = createElement("h2", { class: "recipe-title" }, [
-    recipe.title || recipe.name || "Untitled"
+    recipe.title || recipe.name || "Untitled",
   ]);
 
   const metaInfo: HTMLElement[] = [];
 
   if (recipe.version) {
-    metaInfo.push(
-      createElement("p", { class: "version-info" }, [`Version ${recipe.version}`])
-    );
+    metaInfo.push(createElement("p", { class: "version-info" }, [`Version ${recipe.version}`]));
   }
 
   if (recipe.lastUpdated) {
     metaInfo.push(
       createElement("p", { class: "version-info" }, [
-        `Last updated: ${new Date(recipe.lastUpdated).toLocaleDateString()}`
+        `Last updated: ${new Date(recipe.lastUpdated).toLocaleDateString()}`,
       ])
     );
   }
@@ -89,19 +82,23 @@ export async function displayRecipe(
 
   // Top Sticky / Quick Actions Bar
   const actionsSection = createElement("section", { class: "recipe-section actions-section" }, [
-    renderActions(recipe, getState("user") as User, content, isFavorite, recipeid)
+    renderActions(recipe, getState("user") as User, content, isFavorite, recipeid),
   ]);
 
   // Ingredients Section
-  const ingredientsSection = createElement("section", { class: "recipe-section ingredients-section" }, [
-    createElement("h3", { class: "section-title" }, ["Ingredients"]),
-    renderIngredients(recipe.ingredients, isLoggedIn, recipe)
-  ]);
+  const ingredientsSection = createElement(
+    "section",
+    { class: "recipe-section ingredients-section" },
+    [
+      createElement("h3", { class: "section-title" }, ["Ingredients"]),
+      renderIngredients(recipe.ingredients, isLoggedIn, recipe),
+    ]
+  );
 
   // Preparation Steps Section
   const stepsSection = createElement("section", { class: "recipe-section steps-section" }, [
     createElement("h3", { class: "section-title" }, ["Instructions"]),
-    renderSteps(recipeid, recipe.steps || [], recipe)
+    renderSteps(recipeid, recipe.steps || [], recipe),
   ]);
 
   // Media Gallery Container
@@ -110,12 +107,12 @@ export async function displayRecipe(
 
   const mediaSection = createElement("section", { class: "recipe-section media-section" }, [
     createElement("h3", { class: "section-title" }, ["Photos & Media"]),
-    mediaContainer
+    mediaContainer,
   ]);
 
   // Comments Section
   const commentsSection = createElement("section", { class: "recipe-section comments-section" }, [
-    renderComments(recipe)
+    renderComments(recipe),
   ]);
 
   /* FINAL ASSEMBLY */

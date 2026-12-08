@@ -166,6 +166,6 @@ export function createListenerRegistry<State extends AppState>(
     unsubscribe,
     subscribeDeep,
     unsubscribeDeep,
-    clearAllListeners
+    clearAllListeners,
   };
 }

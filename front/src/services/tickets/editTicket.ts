@@ -5,7 +5,7 @@ import {
   updateTicketRequest,
   deleteTicketRequest,
   type TicketData,
-  type TicketPayload
+  type TicketPayload,
 } from "./api.js";
 
 /* ────────── Edit Ticket ────────── */
@@ -23,7 +23,9 @@ async function editTicket(
     }
 
     const editEventDiv = document.getElementById("edittabs");
-    if (!editEventDiv) {return;}
+    if (!editEventDiv) {
+      return;
+    }
 
     editEventDiv.replaceChildren();
 
@@ -31,11 +33,31 @@ async function editTicket(
 
     const fields = [
       { label: "Name", id: "ticket-name", type: "text", value: String(ticketData.name ?? "") },
-      { label: "Price (minor unit)", id: "ticket-price", type: "number", value: String(ticketData.price ?? 0) },
-      { label: "Quantity", id: "ticket-quantity", type: "number", value: String(ticketData.quantity ?? 0) },
-      { label: "Seat Start", id: "seat-start", type: "number", value: String(ticketData.seatstart ?? 0) },
-      { label: "Seat End", id: "seat-end", type: "number", value: String(ticketData.seatend ?? ticketData.quantity ?? 0) },
-      { label: "Color", id: "ticket-color", type: "color", value: ticketData.color || "#ffffff" }
+      {
+        label: "Price (minor unit)",
+        id: "ticket-price",
+        type: "number",
+        value: String(ticketData.price ?? 0),
+      },
+      {
+        label: "Quantity",
+        id: "ticket-quantity",
+        type: "number",
+        value: String(ticketData.quantity ?? 0),
+      },
+      {
+        label: "Seat Start",
+        id: "seat-start",
+        type: "number",
+        value: String(ticketData.seatstart ?? 0),
+      },
+      {
+        label: "Seat End",
+        id: "seat-end",
+        type: "number",
+        value: String(ticketData.seatend ?? ticketData.quantity ?? 0),
+      },
+      { label: "Color", id: "ticket-color", type: "color", value: ticketData.color || "#ffffff" },
     ];
 
     fields.forEach((f) => {
@@ -45,8 +67,8 @@ async function editTicket(
           id: f.id,
           type: f.type,
           value: f.value,
-          required: true
-        })
+          required: true,
+        }),
       ]);
       form.append(group);
     });
@@ -54,7 +76,7 @@ async function editTicket(
     /* Currency Select */
     const currencySelect = createElement("select", {
       id: "ticket-currency",
-      required: true
+      required: true,
     }) as HTMLSelectElement;
 
     const currencies = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY"];
@@ -68,7 +90,7 @@ async function editTicket(
 
     const currencyGroup = createElement("div", { class: "form-group" }, [
       createElement("label", { for: "ticket-currency" }, ["Currency"]),
-      currencySelect
+      currencySelect,
     ]);
 
     /* Action Buttons via standard Button component */
@@ -79,16 +101,16 @@ async function editTicket(
         click: (e: MouseEvent) => {
           e.preventDefault();
           form.requestSubmit();
-        }
-      }
+        },
+      },
     });
 
     const cancelBtn = Button({
       title: "Cancel",
       classes: "buttonx",
       events: {
-        click: clearTicketForm
-      }
+        click: clearTicketForm,
+      },
     });
 
     const actionContainer = createElement(
@@ -99,10 +121,7 @@ async function editTicket(
 
     form.append(currencyGroup, actionContainer);
 
-    editEventDiv.append(
-      createElement("h3", {}, ["Edit Ticket"]),
-      form
-    );
+    editEventDiv.append(createElement("h3", {}, ["Edit Ticket"]), form);
 
     form.addEventListener("submit", async (e: Event) => {
       e.preventDefault();
@@ -135,7 +154,7 @@ async function updateTicket(
     currency: currencySelect?.value ?? "USD",
     color: colorInput?.value ?? "#ffffff",
     seatstart: Number(seatStartInput?.value ?? 0),
-    seatend: Number(seatEndInput?.value ?? 0)
+    seatend: Number(seatEndInput?.value ?? 0),
   };
 
   if (
@@ -162,7 +181,9 @@ async function updateTicket(
 /* ────────── Helpers ────────── */
 function clearTicketForm(): void {
   const editEventDiv = document.getElementById("edittabs");
-  if (editEventDiv) {editEventDiv.replaceChildren();}
+  if (editEventDiv) {
+    editEventDiv.replaceChildren();
+  }
 }
 
 function triggerRefresh(onRefresh?: () => void): void {

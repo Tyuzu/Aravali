@@ -17,7 +17,7 @@ export function createCropper({
   aspectRatio,
   cropTargetW,
   cropTargetH,
-  onReady
+  onReady,
 }: CreateCropperOptions): CropperCompatInstance {
   const CropperClass = (window as any).Cropper || (Cropper as any);
 
@@ -57,7 +57,7 @@ export function createCropper({
       }
 
       onReady?.(this as any);
-    }
+    },
   }) as CropperCompatInstance;
 
   return cropperInstance;
@@ -84,7 +84,9 @@ export function zoomOut(cropper: CropperCompatInstance | null, amount = 0.1): vo
 }
 
 export function resizeCropper(cropper: CropperCompatInstance | null): void {
-  if (!cropper) {return;}
+  if (!cropper) {
+    return;
+  }
 
   try {
     cropper.reset?.();
@@ -98,14 +100,18 @@ export function getCroppedCanvas(
   width: number,
   height: number
 ): HTMLCanvasElement | null {
-  if (!cropper) {return null;}
+  if (!cropper) {
+    return null;
+  }
 
-  return cropper.getCroppedCanvas?.({
-    width,
-    height,
-    imageSmoothingEnabled: true,
-    imageSmoothingQuality: "high"
-  }) ?? null;
+  return (
+    cropper.getCroppedCanvas?.({
+      width,
+      height,
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: "high",
+    }) ?? null
+  );
 }
 
 export function centerCropBox(
@@ -113,16 +119,16 @@ export function centerCropBox(
   cropTargetW: number,
   cropTargetH: number
 ): void {
-  if (!cropper) {return;}
+  if (!cropper) {
+    return;
+  }
 
   const container = cropper.getContainerData?.();
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
-  const fitScale = Math.min(
-    1,
-    container.width / cropTargetW,
-    container.height / cropTargetH
-  );
+  const fitScale = Math.min(1, container.width / cropTargetW, container.height / cropTargetH);
 
   const cropWidth = cropTargetW * fitScale;
   const cropHeight = cropTargetH * fitScale;
@@ -131,6 +137,6 @@ export function centerCropBox(
     left: (container.width - cropWidth) / 2,
     top: (container.height - cropHeight) / 2,
     width: cropWidth,
-    height: cropHeight
+    height: cropHeight,
   });
 }

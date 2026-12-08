@@ -21,7 +21,9 @@ declare global {
    PERFORMANCE MONITORING
 ========================================================= */
 export function setupPerformanceMonitoring(): void {
-  if (typeof window === "undefined" || !("PerformanceObserver" in window)) {return;}
+  if (typeof window === "undefined" || !("PerformanceObserver" in window)) {
+    return;
+  }
 
   try {
     const supportedTypes = PerformanceObserver.supportedEntryTypes || [];
@@ -29,7 +31,9 @@ export function setupPerformanceMonitoring(): void {
 
     // Filter only the types supported by the current browser
     const validTypes = targetTypes.filter((type) => supportedTypes.includes(type));
-    if (validTypes.length === 0) {return;}
+    if (validTypes.length === 0) {
+      return;
+    }
 
     // Instantiate a single observer to handle all supported performance metrics
     const observer = new PerformanceObserver((list) => {
@@ -91,7 +95,7 @@ export function reportPerformanceIssue(
     entryType: entry.entryType,
     value: roundedValue,
     duration: roundedValue,
-    threshold
+    threshold,
   };
 
   console.warn(`[PERF] Slow ${entry.entryType}:`, details);

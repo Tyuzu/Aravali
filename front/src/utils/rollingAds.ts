@@ -42,7 +42,7 @@ function buildAdElement(currentAd: RollingAdData): HTMLElement {
   const imageElement = Imagex({
     src: imageUrl,
     alt: currentAd.title || "Ad",
-    loading: "lazy"
+    loading: "lazy",
   }) as HTMLElement;
 
   return createElement("div", { class: "rolling-ad-area" }, [
@@ -52,16 +52,16 @@ function buildAdElement(currentAd: RollingAdData): HTMLElement {
         href: currentAd.link || "#",
         target: "_blank",
         rel: "noopener noreferrer", // Window isolation mitigation
-        class: "rolling-ad-link"
+        class: "rolling-ad-link",
       },
       [
         imageElement,
         createElement("div", { class: "rolling-ad-caption" }, [
           createElement("h3", {}, [currentAd.title || ""]),
-          createElement("p", {}, [currentAd.description || ""])
-        ])
+          createElement("p", {}, [currentAd.description || ""]),
+        ]),
       ]
-    ) as HTMLElement
+    ) as HTMLElement,
   ]) as HTMLElement;
 }
 
@@ -70,7 +70,9 @@ function buildAdElement(currentAd: RollingAdData): HTMLElement {
  */
 function transitionToAd(container: HTMLElement, instance: AdInstance): void {
   const currentAdData = instance.ads[instance.currentIndex];
-  if (!currentAdData) {return;}
+  if (!currentAdData) {
+    return;
+  }
 
   const newAdNode = buildAdElement(currentAdData);
 
@@ -109,19 +111,23 @@ function transitionToAd(container: HTMLElement, instance: AdInstance): void {
  * Registers tracking loops and hooks persistent event observers once
  */
 function initAdInstance(container: HTMLElement, ads: RollingAdData[]): void {
-  if (adInstances.has(container)) {return;}
+  if (adInstances.has(container)) {
+    return;
+  }
 
   const instance: AdInstance = {
     ads,
     currentIndex: 0,
     intervalId: null,
-    isPaused: false
+    isPaused: false,
   };
 
   adInstances.set(container, instance);
 
   const triggerNextRotation = (): void => {
-    if (instance.isPaused) {return;}
+    if (instance.isPaused) {
+      return;
+    }
     instance.currentIndex = (instance.currentIndex + 1) % instance.ads.length;
     transitionToAd(container, instance);
   };

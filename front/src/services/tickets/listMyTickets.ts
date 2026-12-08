@@ -13,11 +13,9 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
 
     if (!tickets || tickets.length === 0) {
       container.append(
-        createElement(
-          "p",
-          { style: { color: "#888", fontStyle: "italic" } },
-          ["No tickets found for this event."]
-        )
+        createElement("p", { style: { color: "#888", fontStyle: "italic" } }, [
+          "No tickets found for this event.",
+        ])
       );
     } else {
       tickets.sort((a, b) => {
@@ -41,13 +39,9 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
             Button({
               title: "Print",
               events: {
-                click: () =>
-                  printTicketPDF(
-                    eventid,
-                    ticket.uniquecode
-                  )
+                click: () => printTicketPDF(eventid, ticket.uniquecode),
               },
-              classes: "buttonx"
+              classes: "buttonx",
             }),
             Button({
               title: "Cancel",
@@ -63,17 +57,16 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
                   } catch {
                     alert("Failed to cancel ticket.");
                   }
-                }
+                },
               },
-              classes: "buttonx delete-btn"
+              classes: "buttonx delete-btn",
             }),
             Button({
               title: "Transfer",
               events: {
-                click: () =>
-                  alert("Transfer modal not yet implemented.")
+                click: () => alert("Transfer modal not yet implemented."),
               },
-              classes: "buttonx"
+              classes: "buttonx",
             })
           );
         }
@@ -82,21 +75,17 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
 
         if (ticket.refundstatus) {
           meta.push(
-            createElement(
-              "p",
-              { style: { color: "#444" } },
-              [`Refund Status: ${ticket.refundstatus}`]
-            )
+            createElement("p", { style: { color: "#444" } }, [
+              `Refund Status: ${ticket.refundstatus}`,
+            ])
           );
         }
 
         if (ticket.transferredto) {
           meta.push(
-            createElement(
-              "p",
-              { style: { color: "#444" } },
-              [`Transferred To: ${ticket.transferredto}`]
-            )
+            createElement("p", { style: { color: "#444" } }, [
+              `Transferred To: ${ticket.transferredto}`,
+            ])
           );
         }
 
@@ -108,19 +97,17 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
               borderRadius: "8px",
               padding: "12px 14px",
               marginBottom: "12px",
-              background: "#fafafa"
-            }
+              background: "#fafafa",
+            },
           },
           [
             createElement("h4", {}, [`Ticket ID: ${ticket.ticketid}`]),
             createElement("p", {}, [`Unique Code: ${ticket.uniquecode}`]),
             createElement("p", {}, [`Buyer: ${ticket.buyername}`]),
             createElement("p", {}, [`Purchase Date: ${Datex(ticket.purchasedate)}`]),
-            createElement(
-              "p",
-              { style: { fontWeight: "bold", color: statusColor } },
-              [`Status: ${ticket.status}`]
-            ),
+            createElement("p", { style: { fontWeight: "bold", color: statusColor } }, [
+              `Status: ${ticket.status}`,
+            ]),
             ...meta,
             actionButtons.length > 0
               ? createElement(
@@ -128,7 +115,7 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
                   { style: { marginTop: "10px", display: "flex", gap: "8px" } },
                   actionButtons
                 )
-              : createElement("div", {}, [])
+              : createElement("div", {}, []),
           ]
         );
 
@@ -138,17 +125,13 @@ export async function listMyTickets(eventid: string | number): Promise<void> {
   } catch (err) {
     console.error(err);
     container.append(
-      createElement(
-        "p",
-        { style: { color: "red" } },
-        ["Failed to load your tickets."]
-      )
+      createElement("p", { style: { color: "red" } }, ["Failed to load your tickets."])
     );
   }
 
   Modal({
     title: "My Tickets",
     content: container,
-    size: "large"
+    size: "large",
   });
 }

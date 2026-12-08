@@ -86,7 +86,9 @@ function sortLogs<T extends SystemLogEntry>(items: T[], order: "asc" | "desc" = 
 }
 
 function safeErrorMessage(error: unknown): string {
-  if (error instanceof Error) {return error.message;}
+  if (error instanceof Error) {
+    return error.message;
+  }
   return String(error ?? "Unknown IndexedDB error");
 }
 
@@ -95,7 +97,9 @@ function openDB(): Promise<IDBDatabase> {
     return Promise.reject(new Error("IndexedDB is not available in this browser environment."));
   }
 
-  if (dbPromise) {return dbPromise;}
+  if (dbPromise) {
+    return dbPromise;
+  }
 
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -110,10 +114,18 @@ function openDB(): Promise<IDBDatabase> {
         store = request.transaction!.objectStore(STORE_NAME);
       }
 
-      if (!store.indexNames.contains("userId")) {store.createIndex("userId", "userId", { unique: false });}
-      if (!store.indexNames.contains("createdAt")) {store.createIndex("createdAt", "createdAt", { unique: false });}
-      if (!store.indexNames.contains("isRead")) {store.createIndex("isRead", "isRead", { unique: false });}
-      if (!store.indexNames.contains("type")) {store.createIndex("type", "type", { unique: false });}
+      if (!store.indexNames.contains("userId")) {
+        store.createIndex("userId", "userId", { unique: false });
+      }
+      if (!store.indexNames.contains("createdAt")) {
+        store.createIndex("createdAt", "createdAt", { unique: false });
+      }
+      if (!store.indexNames.contains("isRead")) {
+        store.createIndex("isRead", "isRead", { unique: false });
+      }
+      if (!store.indexNames.contains("type")) {
+        store.createIndex("type", "type", { unique: false });
+      }
     };
 
     request.onsuccess = () => {
@@ -134,7 +146,9 @@ function openDB(): Promise<IDBDatabase> {
 async function pruneOldLogs(userId: string): Promise<void> {
   try {
     const logs = await getAll<SystemLogEntry>(userId);
-    if (logs.length <= MAX_LOGS_PER_USER) {return;}
+    if (logs.length <= MAX_LOGS_PER_USER) {
+      return;
+    }
 
     const oldest = sortLogs(logs, "asc").slice(0, logs.length - MAX_LOGS_PER_USER);
     await Promise.all(oldest.map((entry) => remove(entry.id, userId)));
@@ -151,7 +165,9 @@ export async function get<T extends SystemLogEntry = SystemLogEntry>(
   id: IDBValidKey,
   userId: string
 ): Promise<T | undefined> {
-  if (!isIndexedDBAvailable() || !userId) {return undefined;}
+  if (!isIndexedDBAvailable() || !userId) {
+    return undefined;
+  }
 
   try {
     const db = await openDB();
@@ -175,9 +191,15 @@ export async function get<T extends SystemLogEntry = SystemLogEntry>(
 export async function set<T extends SystemLogEntry = SystemLogEntry>(
   value: T
 ): Promise<IDBValidKey> {
-  if (!value || value.id == null) {throw new Error("IndexedDB log must contain an id.");}
-  if (!value.userId) {throw new Error("IndexedDB log must contain a userId.");}
-  if (!isIndexedDBAvailable()) {return value.id;}
+  if (!value || value.id == null) {
+    throw new Error("IndexedDB log must contain an id.");
+  }
+  if (!value.userId) {
+    throw new Error("IndexedDB log must contain a userId.");
+  }
+  if (!isIndexedDBAvailable()) {
+    return value.id;
+  }
 
   const normalizedValue = normalizeLogEntry(value);
   const db = await openDB();
@@ -193,19 +215,27 @@ export async function set<T extends SystemLogEntry = SystemLogEntry>(
   });
 }
 
-export async function update<T extends SystemLogEntry = SystemLogEntry>(value: T): Promise<IDBValidKey> {
+export async function update<T extends SystemLogEntry = SystemLogEntry>(
+  value: T
+): Promise<IDBValidKey> {
   return set(value);
 }
 
-export async function put<T extends SystemLogEntry = SystemLogEntry>(value: T): Promise<IDBValidKey> {
+export async function put<T extends SystemLogEntry = SystemLogEntry>(
+  value: T
+): Promise<IDBValidKey> {
   return set(value);
 }
 
 export async function remove(id: IDBValidKey, userId: string): Promise<void> {
-  if (!isIndexedDBAvailable() || !userId) {return;}
+  if (!isIndexedDBAvailable() || !userId) {
+    return;
+  }
 
   const existing = await get(id, userId);
-  if (!existing) {return;}
+  if (!existing) {
+    return;
+  }
 
   const db = await openDB();
 
@@ -223,7 +253,9 @@ export async function getAll<T extends SystemLogEntry = SystemLogEntry>(
   userId: string,
   options: GetAllOptions = {}
 ): Promise<T[]> {
-  if (!isIndexedDBAvailable() || !userId) {return [];}
+  if (!isIndexedDBAvailable() || !userId) {
+    return [];
+  }
 
   try {
     const db = await openDB();
@@ -240,11 +272,17 @@ export async function getAll<T extends SystemLogEntry = SystemLogEntry>(
 
     let filtered = items.map((item) => normalizeLogEntry(item) as T);
 
-    if (options.unreadOnly) {filtered = filtered.filter((item) => !item.isRead);}
-    if (options.type) {filtered = filtered.filter((item) => item.type === normalizeLogType(options.type));}
+    if (options.unreadOnly) {
+      filtered = filtered.filter((item) => !item.isRead);
+    }
+    if (options.type) {
+      filtered = filtered.filter((item) => item.type === normalizeLogType(options.type));
+    }
     if (options.since) {
       const sinceTime = new Date(options.since).getTime();
-      if (!Number.isNaN(sinceTime)) {filtered = filtered.filter((item) => new Date(item.createdAt).getTime() >= sinceTime);}
+      if (!Number.isNaN(sinceTime)) {
+        filtered = filtered.filter((item) => new Date(item.createdAt).getTime() >= sinceTime);
+      }
     }
 
     filtered = sortLogs(filtered, options.order ?? "desc");
@@ -261,7 +299,9 @@ export async function getAll<T extends SystemLogEntry = SystemLogEntry>(
 }
 
 export async function count(userId: string): Promise<number> {
-  if (!isIndexedDBAvailable() || !userId) {return 0;}
+  if (!isIndexedDBAvailable() || !userId) {
+    return 0;
+  }
   const db = await openDB();
 
   return new Promise((resolve, reject) => {
@@ -279,7 +319,9 @@ export async function count(userId: string): Promise<number> {
  * Optimized single-transaction cursor cleanup for user logs.
  */
 export async function clear(userId: string): Promise<void> {
-  if (!isIndexedDBAvailable() || !userId) {return;}
+  if (!isIndexedDBAvailable() || !userId) {
+    return;
+  }
   const db = await openDB();
 
   return new Promise<void>((resolve, reject) => {
@@ -303,10 +345,14 @@ export async function clear(userId: string): Promise<void> {
 }
 
 export async function markAllAsRead(userId: string): Promise<number> {
-  if (!userId) {return 0;}
+  if (!userId) {
+    return 0;
+  }
 
   const unread = await getAll<SystemLogEntry>(userId, { unreadOnly: true });
-  if (!unread.length) {return 0;}
+  if (!unread.length) {
+    return 0;
+  }
 
   await Promise.all(unread.map((entry) => set({ ...entry, isRead: true })));
   return unread.length;
@@ -316,9 +362,11 @@ export async function addSystemLog({
   userId,
   title,
   message,
-  type = "info"
+  type = "info",
 }: AddSystemLogOptions): Promise<SystemLogEntry> {
-  if (!userId) {throw new Error("Cannot add system log without a valid userId.");}
+  if (!userId) {
+    throw new Error("Cannot add system log without a valid userId.");
+  }
 
   const logItem: SystemLogEntry = normalizeLogEntry({
     id: generateLogId(),

@@ -13,7 +13,7 @@ const ENTITY_LABELS: Record<string, string> = {
   favourite: "Favourite ID",
   booking: "Booking ID",
   blogpost: "Blogpost ID",
-  collection: "Collection ID"
+  collection: "Collection ID",
 };
 
 // Route mapping dictionary
@@ -21,7 +21,7 @@ const ENTITY_ROUTES: Partial<Record<EntityType, (id: string | number) => string>
   place: (id) => `/place/${id}`,
   event: (id) => `/event/${id}`,
   feedpost: (id) => `/feedpost/${id}`,
-  merch: (id) => `/merch/${id}`
+  merch: (id) => `/merch/${id}`,
 };
 
 /**
@@ -51,7 +51,7 @@ function createEntityCard(item: EntityItem, entityType: EntityType): HTMLDivElem
   const href = getRoute && safeEntityId ? getRoute(safeEntityId) : "#";
 
   const cardContent = createElement("p", { class: "entity-card-info" }, [
-    `${label}: ${safeEntityId || "N/A"} - Created At: ${Datex(item.created_at, true)}`
+    `${label}: ${safeEntityId || "N/A"} - Created At: ${Datex(item.created_at, true)}`,
   ]);
 
   if (safeEntityId) {
@@ -78,7 +78,9 @@ export function renderEntityData(
   container.replaceChildren();
 
   if (!data || data.length === 0) {
-    const emptyMsg = createElement("div", { class: "empty-state" }, [`No ${entityType} data found.`]);
+    const emptyMsg = createElement("div", { class: "empty-state" }, [
+      `No ${entityType} data found.`,
+    ]);
     container.append(emptyMsg);
     return;
   }

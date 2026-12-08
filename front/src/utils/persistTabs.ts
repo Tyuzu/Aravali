@@ -45,22 +45,19 @@ export function persistTabs(
   tabs: TabItem[],
   storageKey: string | null = null
 ): void {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
   try {
     const resolvedKey = storageKey || "default-tabs";
     const activeTabId = localStorage.getItem(resolvedKey);
 
-    const tabsElement = createTabs(
-      tabs,
-      resolvedKey,
-      activeTabId,
-      (newTabId) => {
-        localStorage.setItem(resolvedKey, newTabId);
-        const tabState = getRouteState(resolvedKey) || {};
-        tabState.activeTab = newTabId;
-        setRouteState(resolvedKey, tabState);
-      }
-    );
+    const tabsElement = createTabs(tabs, resolvedKey, activeTabId, (newTabId) => {
+      localStorage.setItem(resolvedKey, newTabId);
+      const tabState = getRouteState(resolvedKey) || {};
+      tabState.activeTab = newTabId;
+      setRouteState(resolvedKey, tabState);
+    });
 
     container.appendChild(tabsElement);
   } catch (err) {

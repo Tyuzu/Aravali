@@ -16,15 +16,19 @@ export class FilterManager implements IFilterManager {
 
   public formatControlValue(key: AdjustmentKey, value: number): string {
     const config = CONTROL_CONFIG[key];
-    if (config.unit === "%") {return `${Math.round(value * 100)}%`;}
-    if (config.unit === "deg") {return `${Math.round(value)}°`;}
+    if (config.unit === "%") {
+      return `${Math.round(value * 100)}%`;
+    }
+    if (config.unit === "deg") {
+      return `${Math.round(value)}°`;
+    }
     return `${value.toFixed(2)}${config.unit}`;
   }
 
   public setAdjustment(key: AdjustmentKey, value: number | string): void {
     const numericValue = typeof value === "string" ? parseFloat(value) : value;
     this.adjustments[key] = numericValue;
-    
+
     const reg = this.controls.get(key);
     if (reg) {
       reg.input.value = String(numericValue);
@@ -35,7 +39,9 @@ export class FilterManager implements IFilterManager {
 
   public applyPreset(presetName: string): void {
     const preset = PRESETS[presetName];
-    if (!preset) {return;}
+    if (!preset) {
+      return;
+    }
     (Object.keys(preset) as AdjustmentKey[]).forEach((key) => {
       this.setAdjustment(key, preset[key]);
     });
@@ -53,7 +59,9 @@ export class FilterManager implements IFilterManager {
   }
 
   public applyPreviewFilters(): void {
-    if (!this.stage) {return;}
+    if (!this.stage) {
+      return;
+    }
     const imgWrapper = this.stage.querySelector<HTMLElement>(".cropper-container");
     if (imgWrapper) {
       imgWrapper.style.filter = this.getFilterString();

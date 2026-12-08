@@ -1,6 +1,6 @@
-import { setState, getState } from '../../state/state.js';
-import { fetchProfile } from './fetchProfile.js';
-import { toggleActionRequest } from './api.js';
+import { setState, getState } from "../../state/state.js";
+import { fetchProfile } from "./fetchProfile.js";
+import { toggleActionRequest } from "./api.js";
 import Notify from "../../components/ui/Notify.js";
 
 interface ToggleLabels {
@@ -30,7 +30,7 @@ async function toggleAction({
   button,
   apiPath,
   labels = { on: "Active", off: "Inactive" },
-  actionName = "action"
+  actionName = "action",
 }: ToggleActionOptions): Promise<void> {
   if (!getState("token")) {
     Notify("Please log in first.", { type: "warning", duration: 3000, dismissible: true });
@@ -76,7 +76,7 @@ async function toggleAction({
     Notify(`You have ${actionText} this ${entityType}.`, {
       type: "success",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
   } catch (error) {
     // Rollback UI to previous state on failure
@@ -89,7 +89,7 @@ async function toggleAction({
     Notify(`Failed to update ${actionName}: ${err.message || "Unknown error"}`, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
   }
 }
@@ -101,14 +101,17 @@ async function toggleAction({
 /**
  * Legacy wrapper for follow/unfollow toggle action
  */
-function toggleFollow(userId: string | number, followButton: HTMLButtonElement | null): Promise<void> {
+function toggleFollow(
+  userId: string | number,
+  followButton: HTMLButtonElement | null
+): Promise<void> {
   return toggleAction({
     entityId: userId,
     entityType: "user",
     button: followButton,
     apiPath: "/follow/",
     labels: { on: "Unfollow", off: "Follow" },
-    actionName: "followed"
+    actionName: "followed",
   });
 }
 

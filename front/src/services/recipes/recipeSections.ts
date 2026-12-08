@@ -9,7 +9,7 @@ import {
   isRecipeOwner,
   normalizeCartQuantity,
   getIngredientItemId,
-  getIngredientItemType
+  getIngredientItemType,
 } from "./recipeHelpers.js";
 import { Recipe, Ingredient, RecipeStep, User } from "./types/recipe.js";
 import { navigate } from "../../routes/navigate.js";
@@ -35,7 +35,7 @@ const Storage = {
       console.warn(`[Storage] Failed to write ${key}:`, err);
       return false;
     }
-  }
+  },
 };
 
 /* ============================================================
@@ -66,12 +66,14 @@ export function renderIngredients(
     const textContainer = createElement("span", { class: "ingredient-text" }, [labelText]);
 
     const li = createElement("li", { class: "ingredient-item", "data-index": String(index) }, [
-      textContainer
+      textContainer,
     ]);
 
     // Availability Tag & Quick Add
     if (!itemId) {
-      li.appendChild(createElement("span", { class: "badge badge-warning" }, ["Unavailable in store"]));
+      li.appendChild(
+        createElement("span", { class: "badge badge-warning" }, ["Unavailable in store"])
+      );
     } else if (isLoggedIn) {
       const addBtn = createAddToCartButton(ingredient, quantity);
       li.appendChild(addBtn);
@@ -88,10 +90,11 @@ export function renderIngredients(
             makeInlineEditable(textContainer, name, (newValue: string) => {
               const cleanValue = newValue.trim();
               ingredient.name = cleanValue;
-              textContainer.textContent = `${ingredient.quantity ?? ""} ${ingredient.unit ?? ""} ${cleanValue}`.trim();
+              textContainer.textContent =
+                `${ingredient.quantity ?? ""} ${ingredient.unit ?? ""} ${cleanValue}`.trim();
             });
-          }
-        }
+          },
+        },
       });
 
       const delBtn = Button({
@@ -100,11 +103,13 @@ export function renderIngredients(
         events: {
           click: (e?: Event) => {
             e?.stopPropagation();
-            if (!confirm(`Remove "${name}" from ingredients?`)) {return;}
+            if (!confirm(`Remove "${name}" from ingredients?`)) {
+              return;
+            }
             li.remove();
             ingredients.splice(index, 1);
-          }
-        }
+          },
+        },
       });
 
       const actionsGroup = createElement("div", { class: "inline-actions" }, [editBtn, delBtn]);
@@ -117,7 +122,10 @@ export function renderIngredients(
   return container;
 }
 
-function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number | string): HTMLElement {
+function createAddToCartButton(
+  ingredient: Ingredient,
+  recipeQuantity?: number | string
+): HTMLElement {
   let isAdding = false;
 
   const btn = Button({
@@ -126,7 +134,9 @@ function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number |
     events: {
       click: async (e?: Event) => {
         e?.stopPropagation();
-        if (isAdding) {return;}
+        if (isAdding) {
+          return;
+        }
 
         const itemId = getIngredientItemId(ingredient);
         if (!itemId) {
@@ -153,11 +163,14 @@ function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number |
             itemType,
             quantity,
             isLoggedIn,
-            onCartUpdated: (res) => console.debug("Cart updated:", res)
+            onCartUpdated: (res) => console.debug("Cart updated:", res),
           });
 
           if (success) {
-            Notify(`Added ${ingredient.name || "item"} to cart.`, { type: "success", duration: 2000 });
+            Notify(`Added ${ingredient.name || "item"} to cart.`, {
+              type: "success",
+              duration: 2000,
+            });
           }
         } catch (error) {
           console.error("Failed to add to cart:", error);
@@ -167,8 +180,8 @@ function createAddToCartButton(ingredient: Ingredient, recipeQuantity?: number |
           btn.disabled = false;
           btn.textContent = "Add to Cart";
         }
-      }
-    }
+      },
+    },
   }) as HTMLButtonElement;
 
   return btn;
@@ -184,9 +197,11 @@ export function renderSteps(
 ): HTMLElement {
   const safeSteps: RecipeStep[] = Array.isArray(steps) ? steps : [];
   const storageKey = getStepKey(recipeid);
-  
+
   const savedIndices = Storage.get<number[]>(storageKey, []);
-  let completedSteps = new Set<number>(savedIndices.filter((idx) => idx >= 0 && idx < safeSteps.length));
+  let completedSteps = new Set<number>(
+    savedIndices.filter((idx) => idx >= 0 && idx < safeSteps.length)
+  );
 
   // Progress Bar Elements
   const progressFill = createElement("div", { class: "progress-fill" });
@@ -198,7 +213,7 @@ export function renderSteps(
       role: "progressbar",
       "aria-valuemin": "0",
       "aria-valuemax": "100",
-      "aria-valuenow": "0"
+      "aria-valuenow": "0",
     },
     [progressFill, progressText]
   );
@@ -219,26 +234,24 @@ export function renderSteps(
   const canEdit = isRecipeOwner(recipe);
 
   safeSteps.forEach((step, index) => {
-    const stepText = typeof step === "object" ? step?.text ?? "" : String(step ?? "");
+    const stepText = typeof step === "object" ? (step?.text ?? "") : String(step ?? "");
     const isChecked = completedSteps.has(index);
 
     const checkbox = createElement("input", {
       type: "checkbox",
       id: `step-${recipeid}-${index}`,
-      "aria-label": `Mark step ${index + 1} as completed`
+      "aria-label": `Mark step ${index + 1} as completed`,
     }) as HTMLInputElement;
 
     checkbox.checked = isChecked;
 
-    const textSpan = createElement(
-      "span",
-      { class: `step-text ${isChecked ? "completed" : ""}` },
-      [stepText]
-    );
+    const textSpan = createElement("span", { class: `step-text ${isChecked ? "completed" : ""}` }, [
+      stepText,
+    ]);
 
     checkbox.addEventListener("change", (e: Event) => {
       const checked = (e.target as HTMLInputElement).checked;
-      
+
       if (checked) {
         completedSteps.add(index);
         textSpan.classList.add("completed");
@@ -269,8 +282,8 @@ export function renderSteps(
               }
               textSpan.textContent = clean;
             });
-          }
-        }
+          },
+        },
       });
 
       const delBtn = Button({
@@ -279,7 +292,9 @@ export function renderSteps(
         events: {
           click: (e?: Event) => {
             e?.stopPropagation();
-            if (!confirm(`Delete step ${index + 1}?`)) {return;}
+            if (!confirm(`Delete step ${index + 1}?`)) {
+              return;
+            }
 
             li.remove();
             safeSteps.splice(index, 1);
@@ -287,15 +302,19 @@ export function renderSteps(
             // Reindex completed steps
             const reindexed = new Set<number>();
             completedSteps.forEach((idx) => {
-              if (idx < index) {reindexed.add(idx);}
-              if (idx > index) {reindexed.add(idx - 1);}
+              if (idx < index) {
+                reindexed.add(idx);
+              }
+              if (idx > index) {
+                reindexed.add(idx - 1);
+              }
             });
             completedSteps = reindexed;
 
             Storage.set(storageKey, Array.from(completedSteps));
             syncProgress();
-          }
-        }
+          },
+        },
       });
 
       li.appendChild(createElement("div", { class: "inline-actions" }, [editBtn, delBtn]));
@@ -313,13 +332,13 @@ export function renderSteps(
 export function renderComments(recipe: Recipe): HTMLElement {
   const wrapper = createElement("div", { class: "recipe-comments" });
   const heading = createElement("h4", {}, ["Comments"]);
-  
+
   const toggle = createElement(
     "button",
     {
       type: "button",
       class: "toggle-comments btn btn-link",
-      "aria-expanded": "false"
+      "aria-expanded": "false",
     },
     ["💬 Show Comments"]
   ) as HTMLButtonElement;
@@ -337,7 +356,9 @@ export function renderComments(recipe: Recipe): HTMLElement {
       return;
     }
 
-    if (isLoading) {return;}
+    if (isLoading) {
+      return;
+    }
     isLoading = true;
     toggle.disabled = true;
     toggle.textContent = "Loading comments...";
@@ -345,8 +366,10 @@ export function renderComments(recipe: Recipe): HTMLElement {
     try {
       const user = getState("user") as User | undefined;
       commentsEl = await createCommentsSection("recipe", recipe.recipeid, user?.userid);
-      
-      if (!commentsEl) {throw new Error("Comments container unavailable.");}
+
+      if (!commentsEl) {
+        throw new Error("Comments container unavailable.");
+      }
 
       wrapper.appendChild(commentsEl);
       isVisible = true;
@@ -400,13 +423,13 @@ export function renderActions(
           favBtn.textContent = favoriteState ? "❤️ Saved" : "🤍 Save Recipe";
           Notify(favoriteState ? "Recipe saved to favorites." : "Recipe removed from favorites.", {
             type: "info",
-            duration: 2000
+            duration: 2000,
           });
         } else {
           Notify("Unable to update favorites.", { type: "warning" });
         }
-      }
-    }
+      },
+    },
   });
 
   const shareBtn = Button({
@@ -433,21 +456,26 @@ export function renderActions(
           console.error("Failed to copy link:", error);
           Notify("Unable to copy link.", { type: "warning" });
         }
-      }
-    }
+      },
+    },
   });
 
   const printBtn = Button({
     title: "🖨️ Print",
     classes: "buttonx secondary",
-    events: { click: () => window.print() }
+    events: { click: () => window.print() },
   });
 
   const actions: HTMLElement[] = [favBtn, shareBtn, printBtn];
 
   // Resolve ownership safely
-  const currentUserId = typeof currentUser === "object" && currentUser ? currentUser.id ?? currentUser.userid : currentUser;
-  const isOwner = Boolean(currentUserId && recipe?.userid && String(currentUserId) === String(recipe.userid));
+  const currentUserId =
+    typeof currentUser === "object" && currentUser
+      ? (currentUser.id ?? currentUser.userid)
+      : currentUser;
+  const isOwner = Boolean(
+    currentUserId && recipe?.userid && String(currentUserId) === String(recipe.userid)
+  );
 
   if (isOwner) {
     const editBtn = Button({
@@ -464,8 +492,8 @@ export function renderActions(
             console.error("Failed to navigate to edit recipe page:", error);
             Notify("Could not navigate to the edit page.", { type: "error" });
           }
-        }
-      }
+        },
+      },
     });
     actions.push(editBtn);
   }
@@ -473,7 +501,7 @@ export function renderActions(
   const backBtn = Button({
     title: "← Back",
     classes: "buttonx primary",
-    events: { click: () => history.back() }
+    events: { click: () => history.back() },
   });
   actions.push(backBtn);
 

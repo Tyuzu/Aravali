@@ -3,7 +3,12 @@
 import Datex from "../../components/base/Datex";
 import Button from "../../components/base/Button";
 import { getState } from "../../state/state";
-import { createProfileDetails, createStatistics, UserProfile, appendChildren } from "./profileGenHelpers";
+import {
+  createProfileDetails,
+  createStatistics,
+  UserProfile,
+  appendChildren,
+} from "./profileGenHelpers";
 import { createBanner } from "./components/bannerView";
 import { createAvatar } from "./components/avatarView";
 import { othusrdata } from "../userdata/otheruserdata";
@@ -22,8 +27,12 @@ export type LoadUserDataCallback = (
 /**
  * Formats a date string into a Datex component instance or formatted string
  */
-export function formatDate(dateString: string | Date | null | undefined): HTMLElement | string | null {
-  if (!dateString) {return null;}
+export function formatDate(
+  dateString: string | Date | null | undefined
+): HTMLElement | string | null {
+  if (!dateString) {
+    return null;
+  }
   try {
     return Datex(dateString);
   } catch (error) {
@@ -36,7 +45,9 @@ export function formatDate(dateString: string | Date | null | undefined): HTMLEl
  * Capitalizes the first letter of a string
  */
 export function capitalize(string: string = ""): string {
-  if (!string) {return "";}
+  if (!string) {
+    return "";
+  }
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
@@ -87,7 +98,9 @@ export function previewAvatar(event: Event, previewId: string = "profile-picture
   const file = target?.files?.[0];
   const preview = document.getElementById(previewId) as HTMLImageElement | null;
 
-  if (!preview) {return;}
+  if (!preview) {
+    return;
+  }
 
   if (file) {
     // Revoke previous Object URL to prevent memory leaks
@@ -112,23 +125,24 @@ function profilGen(
   onLoadUserData: LoadUserDataCallback | null = null
 ): HTMLElement {
   const currentUser = getState("user") as UserProfile | string | undefined;
-  const currentUserId = typeof currentUser === "string"
-    ? currentUser
-    : currentUser && typeof currentUser === "object"
-      ? (currentUser.userid || (currentUser.id as any) || undefined)
-      : undefined;
+  const currentUserId =
+    typeof currentUser === "string"
+      ? currentUser
+      : currentUser && typeof currentUser === "object"
+        ? currentUser.userid || (currentUser.id as any) || undefined
+        : undefined;
   const isCreator = Boolean(profile.userid && profile.userid === currentUserId);
 
   const profileContainer = createElement("div", {
-    class: "profile-container flex hflex"
+    class: "profile-container flex hflex",
   });
 
   const section = createElement("section", {
-    class: "channel flex vflex"
+    class: "channel flex vflex",
   });
 
   const suggs = createElement("section", {
-    class: "followcon flex hflex"
+    class: "followcon flex hflex",
   });
 
   // Append primary profile header elements
@@ -155,12 +169,17 @@ function profilGen(
         click: async (event: Event) => {
           // Debug: log click to help diagnose non-responsive button
           try {
-            console.debug("LoadUserData button clicked", { userid: profile.userid, username: profile.username });
+            console.debug("LoadUserData button clicked", {
+              userid: profile.userid,
+              username: profile.username,
+            });
           } catch (e) {
             // ignore
           }
 
-          if (event && (event as Event).cancelable) {(event as Event).preventDefault();}
+          if (event && (event as Event).cancelable) {
+            (event as Event).preventDefault();
+          }
 
           if (typeof onLoadUserData !== "function") {
             console.warn("onLoadUserData callback not provided");
@@ -168,7 +187,9 @@ function profilGen(
           }
 
           const btn = event.currentTarget as HTMLButtonElement | null;
-          if (btn) {btn.disabled = true;}
+          if (btn) {
+            btn.disabled = true;
+          }
 
           try {
             const username = String(profile.username ?? profile.userid ?? "");
@@ -176,10 +197,12 @@ function profilGen(
           } catch (err) {
             console.error("Error loading user data:", err);
           } finally {
-            if (btn) {btn.disabled = false;}
+            if (btn) {
+              btn.disabled = false;
+            }
           }
-        }
-      }
+        },
+      },
     });
 
     appendChildren(section, loadUserDataButton, udata);

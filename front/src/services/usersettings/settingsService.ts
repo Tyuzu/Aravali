@@ -8,7 +8,7 @@ import {
   loadSettingsRequest,
   updateSettingRequest,
   type SettingSchemaItem,
-  type SettingsValues
+  type SettingsValues,
 } from "./api.js";
 
 // --- UI Helpers ---
@@ -18,19 +18,11 @@ function createContainer(): HTMLElement {
 }
 
 function createLoadingIndicator(): HTMLElement {
-  return createElement(
-    "div",
-    { class: "settings-loading" },
-    ["Loading settings..."]
-  );
+  return createElement("div", { class: "settings-loading" }, ["Loading settings..."]);
 }
 
 function createErrorContainer(message = ""): HTMLElement {
-  return createElement(
-    "div",
-    { class: "settings-error" },
-    [message]
-  );
+  return createElement("div", { class: "settings-error" }, [message]);
 }
 
 function showToast(message: string, isError = false): void {
@@ -38,7 +30,7 @@ function showToast(message: string, isError = false): void {
     "div",
     {
       class: `settings-toast ${isError ? "error" : "success"}`,
-      role: "status"
+      role: "status",
     },
     [message]
   );
@@ -82,7 +74,9 @@ function createToggle(setting: SettingSchemaItem, value: unknown, inputId: strin
     id: inputId,
     checked: Boolean(value),
     onToggle: async (checked: boolean) => {
-      if (isUpdating) {return;}
+      if (isUpdating) {
+        return;
+      }
       isUpdating = true;
 
       const success = await updateSetting(setting.type, checked);
@@ -94,19 +88,23 @@ function createToggle(setting: SettingSchemaItem, value: unknown, inputId: strin
         }
       }
       isUpdating = false;
-    }
+    },
   });
 
   return toggle;
 }
 
-function createSelect(setting: SettingSchemaItem, value: unknown, inputId: string): HTMLSelectElement {
+function createSelect(
+  setting: SettingSchemaItem,
+  value: unknown,
+  inputId: string
+): HTMLSelectElement {
   const options = (setting.options || []).map((option) =>
     createElement(
       "option",
       {
         value: option,
-        selected: option === value
+        selected: option === value,
       },
       [option.charAt(0).toUpperCase() + option.slice(1)]
     )
@@ -129,8 +127,8 @@ function createSelect(setting: SettingSchemaItem, value: unknown, inputId: strin
           } else {
             target.value = previousValue; // Revert on API failure
           }
-        }
-      }
+        },
+      },
     },
     options
   ) as HTMLSelectElement;
@@ -151,7 +149,9 @@ function createInputControl(
 
   const saveValue = async (inputEl: HTMLInputElement): Promise<void> => {
     const newValue = type === "number" ? Number(inputEl.value) : inputEl.value;
-    if (String(newValue) === originalValue) {return;}
+    if (String(newValue) === originalValue) {
+      return;
+    }
 
     const success = await updateSetting(setting.type, newValue);
     if (success) {
@@ -172,16 +172,20 @@ function createInputControl(
         originalValue = target.value;
       },
       input: (e: Event) => {
-        if (debounceTimer) {clearTimeout(debounceTimer);}
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+        }
         const target = e.target as HTMLInputElement;
         debounceTimer = setTimeout(() => saveValue(target), 800);
       },
       blur: (e: Event) => {
-        if (debounceTimer) {clearTimeout(debounceTimer);}
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+        }
         const target = e.target as HTMLInputElement;
         saveValue(target);
-      }
-    }
+      },
+    },
   }) as HTMLInputElement;
 
   return input;
@@ -207,32 +211,26 @@ function createControl(setting: SettingSchemaItem, value: unknown, inputId: stri
 function createSettingCard(setting: SettingSchemaItem, value: unknown): HTMLElement {
   const inputId = `setting-${setting.type}`;
 
-  const title = createElement(
-    "label",
-    { htmlFor: inputId, class: "setting-title" },
-    [setting.label]
-  );
+  const title = createElement("label", { htmlFor: inputId, class: "setting-title" }, [
+    setting.label,
+  ]);
 
   const description = createElement("p", { class: "setting-description" }, [setting.description]);
 
   const info = createElement("div", { class: "setting-info" }, [title, description]);
 
-  const controlContainer = createElement(
-    "div",
-    { class: "setting-control" },
-    [createControl(setting, value, inputId)]
-  );
+  const controlContainer = createElement("div", { class: "setting-control" }, [
+    createControl(setting, value, inputId),
+  ]);
 
   return createElement("div", { class: "setting-card" }, [info, controlContainer]);
 }
 
 async function createAppealStatusCard(): Promise<HTMLElement> {
   const title = createElement("h3", { class: "setting-title" }, ["Appeal status"]);
-  const description = createElement(
-    "p",
-    { class: "setting-description" },
-    ["Track your submitted appeals and see whether they are still pending or have been reviewed."]
-  );
+  const description = createElement("p", { class: "setting-description" }, [
+    "Track your submitted appeals and see whether they are still pending or have been reviewed.",
+  ]);
   const info = createElement("div", { class: "setting-info" }, [title, description]);
 
   const listHost = createElement("div", { class: "setting-control" });
@@ -240,23 +238,27 @@ async function createAppealStatusCard(): Promise<HTMLElement> {
   try {
     const appeals = await getMyAppeals();
     if (!appeals || appeals.length === 0) {
-      listHost.appendChild(createElement("p", { class: "setting-description" }, ["No appeals submitted yet."]));
+      listHost.appendChild(
+        createElement("p", { class: "setting-description" }, ["No appeals submitted yet."])
+      );
       return createElement("div", { class: "setting-card" }, [info, listHost]);
     }
 
     const rows = appeals.map((appeal: Appeal) => {
       const item = createElement("div", { class: "setting-card" }, []);
-      const label = createElement("strong", {}, [appeal.targetType ? `${appeal.targetType} appeal` : "Appeal"]);
+      const label = createElement("strong", {}, [
+        appeal.targetType ? `${appeal.targetType} appeal` : "Appeal",
+      ]);
       const status = createElement("span", {}, [String(appeal.status || "pending")]);
       status.style.textTransform = "capitalize";
       status.style.marginLeft = "8px";
 
       const summary = createElement("p", { class: "setting-description" }, [
-        `${appeal.reason || "No reason provided."}`
+        `${appeal.reason || "No reason provided."}`,
       ]);
 
       const meta = createElement("p", { class: "setting-description" }, [
-        `Status: ${String(appeal.status || "pending")}${appeal.reviewNotes ? ` · ${appeal.reviewNotes}` : ""}`
+        `Status: ${String(appeal.status || "pending")}${appeal.reviewNotes ? ` · ${appeal.reviewNotes}` : ""}`,
       ]);
 
       item.appendChild(label);
@@ -277,14 +279,14 @@ async function createAppealStatusCard(): Promise<HTMLElement> {
 
 function createRoleAccessCard(): HTMLElement {
   const existingRoles = Array.isArray(getState("roles")) ? (getState("roles") as string[]) : [];
-  const availableRoles = ["farmer", "worker", "admin"].filter((role) => !existingRoles.includes(role));
+  const availableRoles = ["farmer", "worker", "admin"].filter(
+    (role) => !existingRoles.includes(role)
+  );
 
   const title = createElement("h3", { class: "setting-title" }, ["Role access"]);
-  const description = createElement(
-    "p",
-    { class: "setting-description" },
-    ["Apply for additional access, such as farmer, worker, or admin permissions."]
-  );
+  const description = createElement("p", { class: "setting-description" }, [
+    "Apply for additional access, such as farmer, worker, or admin permissions.",
+  ]);
   const info = createElement("div", { class: "setting-info" }, [title, description]);
 
   const select = createElement("select", { class: "setting-select" }) as HTMLSelectElement;
@@ -294,7 +296,9 @@ function createRoleAccessCard(): HTMLElement {
     select.disabled = true;
   } else {
     availableRoles.forEach((role) => {
-      select.appendChild(createElement("option", { value: role }, [role.charAt(0).toUpperCase() + role.slice(1)]));
+      select.appendChild(
+        createElement("option", { value: role }, [role.charAt(0).toUpperCase() + role.slice(1)])
+      );
     });
   }
 
@@ -303,7 +307,7 @@ function createRoleAccessCard(): HTMLElement {
     class: "setting-input",
     placeholder: "Tell us why you want this role",
     value: "",
-    disabled: availableRoles.length === 0
+    disabled: availableRoles.length === 0,
   }) as HTMLInputElement;
 
   const button = createElement(
@@ -311,7 +315,7 @@ function createRoleAccessCard(): HTMLElement {
     {
       class: "buttonx",
       type: "button",
-      disabled: availableRoles.length === 0
+      disabled: availableRoles.length === 0,
     },
     ["Apply for role"]
   ) as HTMLButtonElement;
@@ -372,7 +376,7 @@ function renderSettings(
 
   const roleSection = createElement("section", { class: "settings-category" }, [
     createElement("h2", { class: "settings-category-title" }, ["Access Requests"]),
-    createElement("div", { class: "settings-category-body" }, [createRoleAccessCard()])
+    createElement("div", { class: "settings-category-body" }, [createRoleAccessCard()]),
   ]);
   fragment.appendChild(roleSection);
 
@@ -382,14 +386,17 @@ function renderSettings(
 async function renderAppealStatus(container: HTMLElement): Promise<void> {
   const section = createElement("section", { class: "settings-category" }, [
     createElement("h2", { class: "settings-category-title" }, ["Appeal Status"]),
-    createElement("div", { class: "settings-category-body" }, [await createAppealStatusCard()])
+    createElement("div", { class: "settings-category-body" }, [await createAppealStatusCard()]),
   ]);
   container.appendChild(section);
 }
 
 // --- Main Entry Point ---
 
-export async function displaySettings(isLoggedIn: boolean, settingsSec: HTMLElement): Promise<void> {
+export async function displaySettings(
+  isLoggedIn: boolean,
+  settingsSec: HTMLElement
+): Promise<void> {
   if (!isLoggedIn) {
     navigate("/login");
     return;

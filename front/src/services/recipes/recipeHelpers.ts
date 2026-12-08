@@ -72,12 +72,16 @@ export function getIngredientItemId(ingredient?: Ingredient | null): string | nu
 /**
  * Resolve whether an ingredient link targets a product or crop.
  */
-export function getIngredientItemType(ingredient?: Ingredient | null): "product" | "crop" | undefined {
+export function getIngredientItemType(
+  ingredient?: Ingredient | null
+): "product" | "crop" | undefined {
   if (!ingredient) {
     return undefined;
   }
 
-  const explicitType = String(ingredient.type || "").trim().toLowerCase();
+  const explicitType = String(ingredient.type || "")
+    .trim()
+    .toLowerCase();
   if (explicitType === "crop" || explicitType === "product") {
     return explicitType;
   }

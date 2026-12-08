@@ -137,9 +137,7 @@ function renderRecipeForm(
     linkedItemId: string | null = null,
     linkedItemType: string | null = null
   ): void {
-    const altStr = alternatives
-      .map((a) => [a.name, a.itemId, a.type].join("|"))
-      .join(",");
+    const altStr = alternatives.map((a) => [a.name, a.itemId, a.type].join("|")).join(",");
 
     const removeBtn = Button({
       title: "−",
@@ -153,13 +151,21 @@ function renderRecipeForm(
       },
     });
 
-    const hiddenItemId = createElement("input", { type: "hidden", name: "ingredientItemId[]", value: linkedItemId || "" });
-    const hiddenItemType = createElement("input", { type: "hidden", name: "ingredientType[]", value: linkedItemType || "" });
+    const hiddenItemId = createElement("input", {
+      type: "hidden",
+      name: "ingredientItemId[]",
+      value: linkedItemId || "",
+    });
+    const hiddenItemType = createElement("input", {
+      type: "hidden",
+      name: "ingredientType[]",
+      value: linkedItemType || "",
+    });
 
     const linkedLabel = createElement("span", { class: "linked-item" }, [
       linkedItemId
         ? `Linked${linkedItemType ? ` (${linkedItemType})` : ""}: ${linkedItemId}`
-        : "Not linked"
+        : "Not linked",
     ]);
 
     const unlinkBtn = Button({
@@ -172,8 +178,8 @@ function renderRecipeForm(
           (hiddenItemId as HTMLInputElement).value = "";
           (hiddenItemType as HTMLInputElement).value = "";
           linkedLabel.replaceChildren("Not linked");
-        }
-      }
+        },
+      },
     });
 
     const linkBtn = Button({
@@ -184,32 +190,53 @@ function renderRecipeForm(
         click: async (e: Event) => {
           e.preventDefault();
           const pickId = `ingredient-picker-${++ingredientPickerCounter}`;
-          const itemTypeSelect = createElement("select", { id: `${pickId}-type` }) as HTMLSelectElement;
+          const itemTypeSelect = createElement("select", {
+            id: `${pickId}-type`,
+          }) as HTMLSelectElement;
           itemTypeSelect.appendChild(createElement("option", { value: "product" }, ["Products"]));
           itemTypeSelect.appendChild(createElement("option", { value: "crop" }, ["Crops"]));
           itemTypeSelect.value = linkedItemType === "crop" ? "crop" : "product";
 
-          const searchInput = createElement("input", { type: "search", placeholder: "Search products or crops...", id: `${pickId}-input`, autocomplete: "off" }) as HTMLInputElement;
-          const categorySelect = createElement("select", { id: `${pickId}-category` }) as HTMLSelectElement;
+          const searchInput = createElement("input", {
+            type: "search",
+            placeholder: "Search products or crops...",
+            id: `${pickId}-input`,
+            autocomplete: "off",
+          }) as HTMLInputElement;
+          const categorySelect = createElement("select", {
+            id: `${pickId}-category`,
+          }) as HTMLSelectElement;
           const results = createElement("div", { class: "picker-results" });
 
           const populateCategories = async () => {
-            categorySelect.replaceChildren(createElement("option", { value: "" }, ["All categories"]));
+            categorySelect.replaceChildren(
+              createElement("option", { value: "" }, ["All categories"])
+            );
             const itemType = itemTypeSelect.value;
 
             try {
               if (itemType === "product") {
                 const categories = await fetchFarmCategories("product");
                 categories.forEach((category: string) =>
-                  categorySelect.appendChild(createElement("option", { value: category }, [category]))
+                  categorySelect.appendChild(
+                    createElement("option", { value: category }, [category])
+                  )
                 );
               } else {
-                const response = await apiFetch<{ success?: boolean; crops?: any[] }>("/crops/catalogue");
-                const categories = Array.from(new Set((response.crops || [])
-                  .map((crop: any) => String(crop.category || "").trim())
-                  .filter(Boolean))) as string[];
+                const response = await apiFetch<{ success?: boolean; crops?: any[] }>(
+                  "/crops/catalogue"
+                );
+                const categories = Array.from(
+                  new Set(
+                    (response.crops || [])
+                      .map((crop: any) => String(crop.category || "").trim())
+                      .filter(Boolean)
+                  )
+                ) as string[];
                 categories.forEach((category) =>
-                  categorySelect.appendChild(createElement("option", { value: category }, [category]))
+                  categorySelect.appendChild(
+                    createElement("option", { value: category }, [category])
+                  )
                 );
               }
             } catch (_) {
@@ -231,53 +258,92 @@ function renderRecipeForm(
               const q = searchInput.value.trim();
               const cat = (categorySelect as HTMLSelectElement).value || "";
               results.replaceChildren();
-              if (!q && !cat && itemTypeSelect.value === "product") {return;}
+              if (!q && !cat && itemTypeSelect.value === "product") {
+                return;
+              }
               const seq = ++searchSeq;
               try {
                 const itemType = itemTypeSelect.value;
                 let items: any[] = [];
 
                 if (itemType === "product") {
-                  const resp = await fetchFarmItems("product", { search: q, limit: 20, category: cat });
+                  const resp = await fetchFarmItems("product", {
+                    search: q,
+                    limit: 20,
+                    category: cat,
+                  });
                   items = resp.items || [];
                 } else {
                   const params = new URLSearchParams();
-                  if (cat) {params.set("category", cat);}
+                  if (cat) {
+                    params.set("category", cat);
+                  }
                   params.set("inStock", "true");
                   const response = await apiFetch<{ success?: boolean; crops?: any[] }>(
                     `/crops${params.size ? `?${params.toString()}` : ""}`
                   );
-                  items = (response.crops || []).filter((crop: any) => {
-                    if (!q) {return true;}
-                    return String(crop.name || "").toLowerCase().includes(q.toLowerCase());
-                  }).slice(0, 20);
+                  items = (response.crops || [])
+                    .filter((crop: any) => {
+                      if (!q) {
+                        return true;
+                      }
+                      return String(crop.name || "")
+                        .toLowerCase()
+                        .includes(q.toLowerCase());
+                    })
+                    .slice(0, 20);
                 }
 
-                if (!active || seq !== searchSeq) {return;}
+                if (!active || seq !== searchSeq) {
+                  return;
+                }
                 if (items.length === 0) {
-                  results.appendChild(createElement("p", {}, [itemTypeSelect.value === "crop" ? "No crops found." : "No products found."]));
+                  results.appendChild(
+                    createElement("p", {}, [
+                      itemTypeSelect.value === "crop" ? "No crops found." : "No products found.",
+                    ])
+                  );
                   return;
                 }
 
                 items.forEach((it: any) => {
                   const itemType = itemTypeSelect.value;
-                  const itemId = itemType === "crop"
-                    ? it.cropid || it.cropId || it.id
-                    : it.productid || it.productId || it.id;
+                  const itemId =
+                    itemType === "crop"
+                      ? it.cropid || it.cropId || it.id
+                      : it.productid || it.productId || it.id;
                   const thumbSrc = resolveImagePath(
                     itemType === "crop" ? EntityType.CROP : EntityType.PRODUCT,
                     PictureType.THUMB,
                     it.banner || (Array.isArray(it.images) ? it.images[0] : it.images)
                   );
-                  const thumb = Imagex({ src: thumbSrc, alt: it.name || "", classes: "picker-thumb" });
-                  const meta = createElement("div", { class: "picker-meta" }, [
-                    createElement("div", { class: "picker-name" }, [it.name || String(itemId || "")]),
-                    it.category ? createElement("div", { class: "picker-cat" }, [it.category]) : null
-                  ].filter(Boolean) as HTMLElement[]);
-                  const itemBtn = createElement("button", { type: "button", class: "picker-item" }, [thumb, meta]) as HTMLButtonElement;
+                  const thumb = Imagex({
+                    src: thumbSrc,
+                    alt: it.name || "",
+                    classes: "picker-thumb",
+                  });
+                  const meta = createElement(
+                    "div",
+                    { class: "picker-meta" },
+                    [
+                      createElement("div", { class: "picker-name" }, [
+                        it.name || String(itemId || ""),
+                      ]),
+                      it.category
+                        ? createElement("div", { class: "picker-cat" }, [it.category])
+                        : null,
+                    ].filter(Boolean) as HTMLElement[]
+                  );
+                  const itemBtn = createElement(
+                    "button",
+                    { type: "button", class: "picker-item" },
+                    [thumb, meta]
+                  ) as HTMLButtonElement;
                   itemBtn.addEventListener("click", (ev: Event) => {
                     ev.preventDefault();
-                    if (!itemId) {return;}
+                    if (!itemId) {
+                      return;
+                    }
                     (hiddenItemId as HTMLInputElement).value = String(itemId);
                     (hiddenItemType as HTMLInputElement).value = itemType;
                     linkedLabel.replaceChildren(it.name || String(itemId));
@@ -286,7 +352,9 @@ function renderRecipeForm(
                   results.appendChild(itemBtn);
                 });
               } catch (err) {
-                if (!active) {return;}
+                if (!active) {
+                  return;
+                }
                 results.appendChild(createElement("p", {}, ["Search failed"]));
               }
             }, 250);
@@ -316,17 +384,27 @@ function renderRecipeForm(
 
           const modalRef = Modal({
             title: "Select Product or Crop",
-            content: createElement("div", {}, [itemTypeSelect, searchInput, categorySelect, results]),
+            content: createElement("div", {}, [
+              itemTypeSelect,
+              searchInput,
+              categorySelect,
+              results,
+            ]),
             size: "medium",
-            actions: () => Button({ title: "Close", type: "button", events: { click: () => cleanupAndClose() } })
+            actions: () =>
+              Button({
+                title: "Close",
+                type: "button",
+                events: { click: () => cleanupAndClose() },
+              }),
           });
           modalRefHolder.ref = modalRef;
 
           searchInput.addEventListener("input", onInput);
           categorySelect.addEventListener("change", onCategoryChange);
           itemTypeSelect.addEventListener("change", onItemTypeChange);
-        }
-      }
+        },
+      },
     }) as HTMLButtonElement;
 
     const row = createElement("div", { class: "ingredient-row hvflex" }, [
@@ -384,7 +462,7 @@ function renderRecipeForm(
           (ing.cropid as unknown as string) ||
           null,
         (ing.type as unknown as string) ||
-        (ing.cropId !== undefined || ing.cropid !== undefined ? "crop" : "product")
+          (ing.cropId !== undefined || ing.cropid !== undefined ? "crop" : "product")
       )
     );
   } else {
@@ -453,8 +531,7 @@ function renderRecipeForm(
     }
 
     const formData = new FormData(form);
-    const endpoint =
-      mode === "edit" ? `/recipes/recipe/${recipe?.recipeid}` : "/recipes";
+    const endpoint = mode === "edit" ? `/recipes/recipe/${recipe?.recipeid}` : "/recipes";
     const method = mode === "edit" ? "PUT" : "POST";
     const submitBtnEl = submitBtn as HTMLButtonElement;
     const originalText = submitBtnEl.textContent || submitBtnEl.innerText || "";
@@ -473,21 +550,33 @@ function renderRecipeForm(
         title: "Recipe Saved",
         content: createElement("div", {}, [createElement("p", {}, ["Recipe saved successfully!"])]),
         size: "small",
-        actions: () => Button({ title: "OK", type: "button", events: { click: () => {
-          try { modalRefHolder.ref?.close(); } catch (_error) {
-            // The modal may already be closed.
-          }
-          navigate(`/recipe/${result?.recipeid}`);
-        } } })
+        actions: () =>
+          Button({
+            title: "OK",
+            type: "button",
+            events: {
+              click: () => {
+                try {
+                  modalRefHolder.ref?.close();
+                } catch (_error) {
+                  // The modal may already be closed.
+                }
+                navigate(`/recipe/${result?.recipeid}`);
+              },
+            },
+          }),
       });
       modalRefHolder.ref = modalRef;
     } catch (err) {
       console.error("Upload failed:", err);
       const modalRef = Modal({
         title: "Save Failed",
-        content: createElement("div", {}, [createElement("p", {}, ["Failed to save recipe. Please try again."])]),
+        content: createElement("div", {}, [
+          createElement("p", {}, ["Failed to save recipe. Please try again."]),
+        ]),
         size: "small",
-        actions: () => Button({ title: "Close", type: "button", events: { click: () => modalRef?.close() } })
+        actions: () =>
+          Button({ title: "Close", type: "button", events: { click: () => modalRef?.close() } }),
       });
       // re-enable on failure
       submitBtnEl.disabled = false;

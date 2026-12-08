@@ -40,9 +40,15 @@ export async function fetchMyStorefront(options: Record<string, string | number>
   return await apiFetch<StorefrontResponse>(`/storefront/mine${suffix}`, "GET");
 }
 
-export async function fetchUserStorefront(userId: string, options: Record<string, string | number> = {}) {
+export async function fetchUserStorefront(
+  userId: string,
+  options: Record<string, string | number> = {}
+) {
   const query = new URLSearchParams();
   Object.entries(options).forEach(([key, value]) => query.set(key, String(value)));
   const suffix = query.size ? `?${query.toString()}` : "";
-  return await apiFetch<StorefrontResponse>(`/storefront/u/${encodeURIComponent(userId)}${suffix}`, "GET");
+  return await apiFetch<StorefrontResponse>(
+    `/storefront/u/${encodeURIComponent(userId)}${suffix}`,
+    "GET"
+  );
 }

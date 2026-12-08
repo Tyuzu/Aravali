@@ -53,7 +53,7 @@ export function profileEnvironment(): EnvironmentData {
         const envData: EnvironmentData = {
           ...parsed.data,
           online: navigator.onLine,
-          networkSpeed: getNetworkSpeed()
+          networkSpeed: getNetworkSpeed(),
         };
         setEnvironment(envData);
         return envData;
@@ -76,7 +76,7 @@ export function profileEnvironment(): EnvironmentData {
     memory: navigator.deviceMemory || "unknown",
     uiTier,
     serviceWorker: "serviceWorker" in navigator,
-    touch: "ontouchstart" in window || navigator.maxTouchPoints > 0
+    touch: "ontouchstart" in window || navigator.maxTouchPoints > 0,
   };
 
   setEnvironment(envData);
@@ -86,7 +86,7 @@ export function profileEnvironment(): EnvironmentData {
       ENV_CACHE_KEY,
       JSON.stringify({
         ts: Date.now(),
-        data: envData
+        data: envData,
       })
     );
   } catch (error: unknown) {

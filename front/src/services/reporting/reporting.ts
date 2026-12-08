@@ -21,7 +21,7 @@ const REPORT_REASONS: ReportReasonOption[] = [
   { value: "Spam", label: "Spam" },
   { value: "Harassment", label: "Harassment" },
   { value: "Inappropriate", label: "Inappropriate" },
-  { value: "Other", label: "Other" }
+  { value: "Other", label: "Other" },
 ];
 
 /**
@@ -71,21 +71,29 @@ export function reportEntity(
   const reasonSelect = createElement(
     "select",
     { id: "report-reason", class: "input-select" },
-    REPORT_REASONS.map((opt) =>
-      createElement("option", { value: opt.value }, [opt.label])
-    )
+    REPORT_REASONS.map((opt) => createElement("option", { value: opt.value }, [opt.label]))
   ) as HTMLSelectElement;
 
   const notesLabel = createElement("label", { htmlFor: "report-notes" }, ["Notes (optional)"]);
   const notesTextarea = createElement(
     "textarea",
-    { id: "report-notes", class: "input-textarea", rows: "4", placeholder: "Add details if needed…" },
+    {
+      id: "report-notes",
+      class: "input-textarea",
+      rows: "4",
+      placeholder: "Add details if needed…",
+    },
     []
   ) as HTMLTextAreaElement;
 
   const messageP = createElement("p", {
     class: "error-message",
-    style: { color: "var(--color-error, #c00)", fontSize: "0.85rem", minHeight: "1.2em", margin: "0.5rem 0" }
+    style: {
+      color: "var(--color-error, #c00)",
+      fontSize: "0.85rem",
+      minHeight: "1.2em",
+      margin: "0.5rem 0",
+    },
   }) as HTMLParagraphElement;
 
   let submitBtnNode: HTMLButtonElement;
@@ -93,7 +101,7 @@ export function reportEntity(
 
   const { close } = Modal({
     title: "Report Content",
-    content
+    content,
   });
 
   const handleSubmit = async () => {
@@ -108,14 +116,14 @@ export function reportEntity(
       parentType,
       parentId,
       reason: reasonSelect.value,
-      notes: notesTextarea.value.trim()
+      notes: notesTextarea.value.trim(),
     };
 
     try {
       const res: ApiResponse = await submitReport(payload);
       const isSuccess = Boolean(
-        res?.reportId || 
-        res?.status === "success" || 
+        res?.reportId ||
+        res?.status === "success" ||
         (res?.data && (res.data as Record<string, unknown>).reportId)
       );
 
@@ -148,14 +156,14 @@ export function reportEntity(
     type: "button",
     disabled: true,
     classes: "button-primary",
-    events: { click: handleSubmit }
+    events: { click: handleSubmit },
   }) as HTMLButtonElement;
 
   cancelBtnNode = Button({
     title: "Cancel",
     type: "button",
     classes: "button-secondary",
-    events: { click: close }
+    events: { click: close },
   }) as HTMLButtonElement;
 
   const actionsRow = createElement(
@@ -164,14 +172,7 @@ export function reportEntity(
     [cancelBtnNode, submitBtnNode]
   );
 
-  content.append(
-    reasonLabel,
-    reasonSelect,
-    notesLabel,
-    notesTextarea,
-    messageP,
-    actionsRow
-  );
+  content.append(reasonLabel, reasonSelect, notesLabel, notesTextarea, messageP, actionsRow);
 
   reasonSelect.addEventListener("change", () => {
     submitBtnNode.disabled = !reasonSelect.value;
@@ -202,7 +203,12 @@ export function appealContent(targetId: string, targetType: TargetType): void {
 
   const messageP = createElement("p", {
     class: "error-message",
-    style: { color: "var(--color-error, #c00)", fontSize: "0.85rem", minHeight: "1.2em", margin: "0.5rem 0" }
+    style: {
+      color: "var(--color-error, #c00)",
+      fontSize: "0.85rem",
+      minHeight: "1.2em",
+      margin: "0.5rem 0",
+    },
   }) as HTMLParagraphElement;
 
   let submitBtnNode: HTMLButtonElement;
@@ -210,7 +216,7 @@ export function appealContent(targetId: string, targetType: TargetType): void {
 
   const { close } = Modal({
     title: "Submit Appeal",
-    content
+    content,
   });
 
   const handleSubmit = async () => {
@@ -223,12 +229,12 @@ export function appealContent(targetId: string, targetType: TargetType): void {
       const res: ApiResponse = await submitAppeal({
         targetId,
         targetType,
-        reason: textarea.value.trim()
+        reason: textarea.value.trim(),
       });
 
       const isSuccess = Boolean(
-        res?.appealId || 
-        res?.status === "success" || 
+        res?.appealId ||
+        res?.status === "success" ||
         (res?.data && (res.data as Record<string, unknown>).appealId)
       );
 
@@ -258,14 +264,14 @@ export function appealContent(targetId: string, targetType: TargetType): void {
     type: "button",
     disabled: true,
     classes: "button-primary",
-    events: { click: handleSubmit }
+    events: { click: handleSubmit },
   }) as HTMLButtonElement;
 
   cancelBtnNode = Button({
     title: "Cancel",
     type: "button",
     classes: "button-secondary",
-    events: { click: close }
+    events: { click: close },
   }) as HTMLButtonElement;
 
   const actionsRow = createElement(

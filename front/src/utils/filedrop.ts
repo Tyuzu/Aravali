@@ -1,4 +1,3 @@
- 
 import { apiFetch } from "../api/api.js";
 import { createElement, ElementAttributes } from "../components/createElement.js";
 import { FILEDROP_URL } from "../state/state.js";
@@ -108,7 +107,7 @@ export async function uploadChunk<T = unknown>(
   const res = await fetch(`${FILEDROP_URL}/uploads/chunk`, {
     method: "POST",
     body: formData,
-    signal
+    signal,
   });
 
   if (!res.ok) {
@@ -126,7 +125,7 @@ export async function uploadFileInChunks({
   token,
   signal,
   onProgress = () => {},
-  maxRetries = 3
+  maxRetries = 3,
 }: UploadFileOptions): Promise<UploadResult> {
   await validateFile(file);
 
@@ -149,7 +148,7 @@ export async function uploadFileInChunks({
       entityType,
       pictureType,
       entityId,
-      token
+      token,
     };
 
     const formData = new FormData();
@@ -169,7 +168,9 @@ export async function uploadFileInChunks({
         }
 
         attempt++;
-        if (attempt === maxRetries) {throw err;}
+        if (attempt === maxRetries) {
+          throw err;
+        }
 
         await new Promise((res) => setTimeout(res, 500 * attempt));
       }
@@ -196,7 +197,7 @@ export async function uploadImagesWithQueue({
   containerEl,
   onComplete = () => {},
   onError = () => {},
-  concurrency = 3
+  concurrency = 3,
 }: QueueUploadOptions): Promise<QueueUploadControl> {
   const workingQueue: File[] = [...files];
   const uploaded: UploadResult[] = [];
@@ -207,15 +208,19 @@ export async function uploadImagesWithQueue({
     const label = createElement("div", {}, `Uploading ${fileName}`);
     const bar = createElement("progress", { max: "100", value: "0" });
     const wrapper = createElement("div", { class: "upload-progress-wrapper" }, [label, bar]);
-    
-    if (containerEl) {containerEl.appendChild(wrapper);}
+
+    if (containerEl) {
+      containerEl.appendChild(wrapper);
+    }
     return bar;
   }
 
   async function workerInstance(): Promise<void> {
     while (workingQueue.length > 0) {
       const file = workingQueue.shift();
-      if (!file) {continue;}
+      if (!file) {
+        continue;
+      }
 
       if (!ALLOWED_TYPES.includes(file.type as AllowedMimeType)) {
         failed.push({ file, error: "MIME format layout rejected context rules." });
@@ -236,8 +241,10 @@ export async function uploadImagesWithQueue({
           token,
           signal: controller.signal,
           onProgress: (percent: number) => {
-            if (bar) {bar.value = percent;}
-          }
+            if (bar) {
+              bar.value = percent;
+            }
+          },
         });
         uploaded.push(result);
       } catch (err: unknown) {
@@ -247,7 +254,11 @@ export async function uploadImagesWithQueue({
           bar.classList.add("error");
         }
         if (!(err instanceof DOMException && err.name === "AbortError")) {
-          Notify(`Upload failed: ${file.name}`, { type: "error", duration: 3000, dismissible: true });
+          Notify(`Upload failed: ${file.name}`, {
+            type: "error",
+            duration: 3000,
+            dismissible: true,
+          });
         }
       } finally {
         activeControllers.delete(controller);
@@ -260,15 +271,19 @@ export async function uploadImagesWithQueue({
 
   await Promise.all(workerPromises);
 
-  if (uploaded.length > 0) {onComplete(uploaded);}
-  if (failed.length > 0) {onError(failed);}
+  if (uploaded.length > 0) {
+    onComplete(uploaded);
+  }
+  if (failed.length > 0) {
+    onError(failed);
+  }
 
   return {
     cancelAll: () => {
       activeControllers.forEach((ctrl) => ctrl.abort());
       activeControllers.clear();
       workingQueue.length = 0;
-    }
+    },
   };
 }
 
@@ -280,7 +295,7 @@ export async function fileAlreadyExists({
   entityType,
   pictureType,
   entityId,
-  fileName
+  fileName,
 }: FileExistsOptions): Promise<boolean> {
   try {
     const res = await fetch(

@@ -3,20 +3,42 @@ import Button from "../../../components/base/Button.js";
 import { createFormGroup } from "../../../components/form/createFormGroupEnhanced.js";
 import type { UserProfile } from "../../profile/profileGenHelpers.js";
 
-export function renderEditProfileForm(profile: UserProfile, onSubmit: (form: HTMLFormElement) => void, onDelete?: () => void): HTMLElement {
+export function renderEditProfileForm(
+  profile: UserProfile,
+  onSubmit: (form: HTMLFormElement) => void,
+  onDelete?: () => void
+): HTMLElement {
   const title = createElement("h2", {}, ["Edit Profile"]);
 
   const form = createElement("form", {
     id: "edit-profile-form",
-    class: "create-section"
+    class: "create-section",
   }) as HTMLFormElement;
 
   const fields = [
-    { label: "Username", id: "username", name: "username", type: "text", value: String(profile.username || "") },
+    {
+      label: "Username",
+      id: "username",
+      name: "username",
+      type: "text",
+      value: String(profile.username || ""),
+    },
     { label: "Name", id: "name", name: "name", type: "text", value: String(profile.name || "") },
-    { label: "Email", id: "email", name: "email", type: "email", value: String((profile as any).email || "") },
+    {
+      label: "Email",
+      id: "email",
+      name: "email",
+      type: "email",
+      value: String((profile as any).email || ""),
+    },
     { label: "Bio", id: "bio", name: "bio", type: "textarea", value: String(profile.bio || "") },
-    { label: "Phone Number", id: "phone_number", name: "phone_number", type: "text", value: String((profile as any).phone_number || "") }
+    {
+      label: "Phone Number",
+      id: "phone_number",
+      name: "phone_number",
+      type: "text",
+      value: String((profile as any).phone_number || ""),
+    },
   ] as const;
 
   fields.forEach((field) => form.appendChild(createFormGroup(field)));
@@ -25,7 +47,7 @@ export function renderEditProfileForm(profile: UserProfile, onSubmit: (form: HTM
     title: "Update Profile",
     id: "update-profile-btn",
     classes: "buttonx primary",
-    type: "submit"
+    type: "submit",
   }) as HTMLButtonElement;
 
   const cancelBtn = Button({
@@ -36,10 +58,10 @@ export function renderEditProfileForm(profile: UserProfile, onSubmit: (form: HTM
     events: {
       click: (e: Event) => {
         e.preventDefault();
-        const ev = new CustomEvent('edit-profile:cancel', { bubbles: true });
+        const ev = new CustomEvent("edit-profile:cancel", { bubbles: true });
         form.dispatchEvent(ev);
-      }
-    }
+      },
+    },
   }) as HTMLButtonElement;
 
   form.appendChild(updateBtn);
@@ -59,8 +81,8 @@ export function renderEditProfileForm(profile: UserProfile, onSubmit: (form: HTM
         } else {
           form.dispatchEvent(new CustomEvent("edit-profile:delete", { bubbles: true }));
         }
-      }
-    }
+      },
+    },
   }) as HTMLButtonElement;
 
   const container = document.createElement("div");

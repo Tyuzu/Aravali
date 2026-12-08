@@ -79,5 +79,5 @@ export async function getMyAppeals(status?: string): Promise<AppealStatusItem[]>
 export default {
   submitReport,
   submitAppeal,
-  getMyAppeals
+  getMyAppeals,
 };

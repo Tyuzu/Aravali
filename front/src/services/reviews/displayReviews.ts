@@ -27,7 +27,7 @@ function ReviewItem(
   if (!isCreator && isAuthor) {
     actions = createElement("div", { class: "review-actions" }, [
       Button({ title: "Edit", events: { click: onEdit } }),
-      Button({ title: "Delete", events: { click: onDelete } })
+      Button({ title: "Delete", events: { click: onDelete } }),
     ]);
   }
 
@@ -35,12 +35,12 @@ function ReviewItem(
     createElement("div", { class: "review-header" }, [
       createElement("strong", {}, [reviewerName || "Anonymous"]),
       createElement("span", { class: "review-date" }, [
-        review.createdAt ? Datex(review.createdAt) : ""
-      ])
+        review.createdAt ? Datex(review.createdAt) : "",
+      ]),
     ]),
     createElement("p", {}, [`Rating: ${review.rating}/5`]),
     createElement("p", {}, [review.comment]),
-    ...(actions ? [actions] : [])
+    ...(actions ? [actions] : []),
   ]);
 }
 
@@ -67,8 +67,8 @@ async function displayReviews(
           click: () =>
             handleAddReview(actionContainer, entityType, entityId, () =>
               displayReviews(reviewsContainer, isCreator, isLoggedIn, entityType, entityId)
-            )
-        }
+            ),
+        },
       })
     );
   }
@@ -86,9 +86,7 @@ async function displayReviews(
   }
 
   if (!Array.isArray(reviews) || reviews.length === 0) {
-    reviewsContainer.append(
-      createElement("p", { class: "no-reviews" }, ["No reviews yet."])
-    );
+    reviewsContainer.append(createElement("p", { class: "no-reviews" }, ["No reviews yet."]));
     return;
   }
 
@@ -104,20 +102,12 @@ async function displayReviews(
         review,
         reviewerName,
         () =>
-          handleEditReview(
-            review,
-            entityType,
-            entityId,
-            () =>
-              displayReviews(reviewsContainer, isCreator, isLoggedIn, entityType, entityId)
+          handleEditReview(review, entityType, entityId, () =>
+            displayReviews(reviewsContainer, isCreator, isLoggedIn, entityType, entityId)
           ),
         () =>
-          handleDeleteReview(
-            review.reviewid,
-            entityType,
-            entityId,
-            () =>
-              displayReviews(reviewsContainer, isCreator, isLoggedIn, entityType, entityId)
+          handleDeleteReview(review.reviewid, entityType, entityId, () =>
+            displayReviews(reviewsContainer, isCreator, isLoggedIn, entityType, entityId)
           )
       )
     );
