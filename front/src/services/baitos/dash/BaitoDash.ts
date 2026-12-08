@@ -311,7 +311,11 @@ export async function showApplicantsModal(job: BaitoJob): Promise<void> {
 }
 
 // ---------------- Main Dashboard Navigation ----------------
-export function displayBaitoDash(isLoggedIn: boolean, container: HTMLElement): void {
+export function displayBaitoDash(
+    isLoggedIn: boolean,
+    container: HTMLElement,
+    initialView: "employer" | "applicant" = "employer"
+): void {
     container.replaceChildren();
 
     if (!isLoggedIn) {
@@ -359,7 +363,7 @@ export function displayBaitoDash(isLoggedIn: boolean, container: HTMLElement): v
         "aria-labelledby": "baito-dash-emp"
     }) as HTMLElement;
 
-    const activateTab = (tab: "employer" | "applicant"): void => {
+    const activateTab = (tab: "employer" | "applicant", updateUrl = true): void => {
         const employerActive = tab === "employer";
         employerTab.setAttribute("aria-selected", String(employerActive));
         applicantTab.setAttribute("aria-selected", String(!employerActive));
@@ -368,6 +372,10 @@ export function displayBaitoDash(isLoggedIn: boolean, container: HTMLElement): v
         employerTab.classList.toggle("active", employerActive);
         applicantTab.classList.toggle("active", !employerActive);
         panel.setAttribute("aria-labelledby", employerActive ? "baito-dash-emp" : "baito-dash-apc");
+
+        if (updateUrl) {
+            void navigate(employerActive ? "/baitos/dash/employer" : "/baitos/dash/applicant");
+        }
 
         if (employerActive) {
             void baitoEmployerDash(panel);
@@ -399,5 +407,5 @@ export function displayBaitoDash(isLoggedIn: boolean, container: HTMLElement): v
     shell.append(tabs, panel);
     container.appendChild(shell);
 
-    activateTab("employer");
+    activateTab(initialView, false);
 }

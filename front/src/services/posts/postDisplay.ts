@@ -273,19 +273,14 @@ function renderError(msg: string): HTMLElement {
 
 function renderHeader(post: Post): HTMLElement {
   const createdAt = post.createdAt ? formatRelativeTime(post.createdAt) : "";
-  const updatedAt =
-    post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
-      ? formatRelativeTime(post.updatedAt)
-      : "";
+  const updatedAt = post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
+    ? formatRelativeTime(post.updatedAt)
+    : "";
 
   return createElement("div", { class: "post-data" }, [
     createElement("h2", {}, [post.title || "Untitled"]),
     createElement("div", { class: "post-header-meta" }, [
-      createElement(
-        "span",
-        { class: "post-type" },
-        [capitalize(post.type || "standard")]
-      )
+      createElement("span", { class: "post-type" }, [capitalize(post.type || "standard")])
     ]),
     createElement("p", { class: "post-meta" }, [
       `📁 ${post.category || "Uncategorized"} › ${post.subcategory || "General"} • `,
@@ -302,46 +297,44 @@ function renderBody(post: Post): HTMLElement {
   const fragment = document.createDocumentFragment();
 
   let imageBuffer: ImageBlock[] = [];
+  let imageOffset = 0;
+
+  const allImages = blocks.filter(
+    (block): block is ImageBlock => block.type === "image" && Boolean(block.url)
+  );
+  const allMediaItems = allImages.map((img) => {
+    const baseName = String(img.url || "").includes(".")
+      ? String(img.url).substring(0, String(img.url).lastIndexOf("."))
+      : String(img.url || "");
+    return resolveImagePath(EntityType.BLOGPOST, PictureType.PHOTO, `${baseName}.png`);
+  });
 
   const flushImages = (): void => {
-    if (!imageBuffer.length) {
-      return;
-    }
+    if (!imageBuffer.length) return;
 
-    fragment.append(renderImageGroup(imageBuffer));
+    fragment.append(renderImageGroup(imageBuffer, imageOffset, allMediaItems));
+    imageOffset += imageBuffer.length;
     imageBuffer = [];
   };
 
   blocks.forEach((block) => {
     switch (block.type) {
       case "image":
-        if (block.url) {
-          imageBuffer.push(block);
-        }
+        if (block.url) imageBuffer.push(block);
         break;
-
       case "text":
         flushImages();
         if (block.content?.trim()) {
           fragment.append(createElement("p", {}, [block.content.trim()]));
         }
         break;
-
       case "code":
         flushImages();
-        if (block.content?.trim()) {
-          fragment.append(renderCodeBlock(block));
-        }
+        fragment.append(renderCodeBlock(block));
         break;
-
       case "video":
         flushImages();
-        if (block.url?.trim()) {
-          fragment.append(renderVideoBlock(block));
-        }
-        break;
-
-      default:
+        fragment.append(renderVideoBlock(block));
         break;
     }
   });
@@ -349,22 +342,19 @@ function renderBody(post: Post): HTMLElement {
   flushImages();
 
   if (!fragment.childNodes.length) {
-    fragment.append(createElement("p", {}, ["No content"]));
+    fragment.append(createElement("p", {}, ["No content available."]));
   }
 
   content.append(fragment);
   return content;
 }
 
-function renderImageGroup(images: ImageBlock[]): HTMLElement {
+function renderImageGroup(
+  images: ImageBlock[],
+  startIndex: number,
+  mediaItems: string[]
+): HTMLElement {
   const group = createElement("div", { class: "image-group" });
-
-  const mediaItems = images.map((img) => {
-    const baseName = String(img.url || "").includes(".")
-      ? String(img.url).substring(0, String(img.url).lastIndexOf("."))
-      : String(img.url || "");
-    return resolveImagePath(EntityType.BLOGPOST, PictureType.PHOTO, `${baseName}.png`);
-  });
 
   images.forEach((img, index) => {
     const baseName = String(img.url || "").includes(".")
@@ -374,153 +364,86 @@ function renderImageGroup(images: ImageBlock[]): HTMLElement {
 
     const imgEl = Imagex({
       src: thumbSrc,
-      alt: img.alt || `Post Image ${index + 1}`,
+      alt: img.alt || `Post Image ${startIndex + index + 1}`,
       classes: "post-image",
-      dataset: { index: String(index) }
+      dataset: { index: String(startIndex + index) }
     });
 
     group.appendChild(imgEl);
   });
 
-  group.addEventListener("click", (e: MouseEvent) => {
-    const target = e.target as HTMLElement | null;
-    const img = target?.closest<HTMLElement>(".post-image");
-    if (!img || !img.dataset.index) {
-      return;
-    }
+  group.addEventListener("click", (event: MouseEvent) => {
+    const img = (event.target as HTMLElement | null)?.closest<HTMLElement>(".post-image");
+    if (!img) return;
 
-    const index = parseInt(img.dataset.index, 10);
-    if (Number.isNaN(index)) {
-      return;
-    }
-
-    ZoomBox(mediaItems, index);
+    const index = Number.parseInt(img.dataset.index || "", 10);
+    if (!Number.isNaN(index)) ZoomBox(mediaItems, index);
   });
 
   return group;
 }
 
 function renderTags(tags: string[]): HTMLElement {
-  return createElement(
-    "div",
-    { class: "post-tags" },
-    tags.map((tag) =>
-      createElement("span", { class: "tag" }, [`#${String(tag).trim()}`])
-    )
+  const tagElements = tags.map((tag) =>
+    createElement("a", {
+      href: `/tags/${encodeURIComponent(tag)}`,
+      class: "post-tag"
+    }, [`#${tag}`])
   );
+
+  return createElement("div", { class: "post-tags" }, [
+    createElement("strong", {}, ["Tags:"]),
+    ...tagElements
+  ]);
 }
 
 async function renderProfile(post: Post): Promise<HTMLElement> {
-  const avatarUrl = getAvatar(post.createdBy);
+  const userId = post.createdBy;
+  const avatarUrl = getAvatar(userId);
 
-  return await userProfileCard({
-    username: post.username || "anonymous",
-    bio: "",
-    avatarUrl,
-    postCount: 0,
-    isFollowing: false,
-    entityId: post.postid,
-    entityType: EntityType.BLOGPOST,
-    entityName: post.title
-  });
-}
+  const profileLink = createElement("a", {
+    href: `/users/${userId}`,
+    class: "post-author"
+  }, [
+    Imagex({
+      src: avatarUrl,
+      alt: "Avatar",
+      classes: "author-avatar",
+      width: 40,
+      height: 40
+    }),
+    createElement("span", { class: "author-name" }, [post.username || "Anonymous"])
+  ]);
 
-function renderPostActions(
-  postId: string | number,
-  isLoggedIn: boolean,
-  page: HTMLElement
-): HTMLElement {
-  const editBtn = Button({
-    title: "✏️ Edit",
-    classes: "buttonx btn-warning",
-    events: {
-      click: () => editPost(isLoggedIn, postId, page)
-    }
-  });
-
-  const deleteBtn = Button({
-    title: "🗑️ Delete",
-    id: "delete-post",
-    classes: "buttonx btn-danger",
-    events: {
-      click: async () => {
-        if (!confirm("Are you sure you want to delete this post?")) {
-          return;
-        }
-
-        try {
-          await apiFetch(`/posts/post/${encodeURIComponent(postId)}`, "DELETE");
-          Notify("Post deleted.", {
-            type: "success",
-            duration: 3000,
-            dismissible: true
-          });
-          navigate("/posts");
-        } catch (err) {
-          Notify("Failed to delete post.", {
-            type: "error",
-            duration: 3000,
-            dismissible: true
-          });
-          console.error(err);
-        }
-      }
-    }
-  });
-
-  return createElement("div", { class: "post-actions" }, [editBtn, deleteBtn]);
+  return createElement("div", { class: "post-profile" }, [
+    profileLink,
+    Button({
+      title: "Edit Profile",
+      classes: "edit-profile-button",
+      events: { click: () => navigate(`/users/${userId}/edit`) }
+    })
+  ]);
 }
 
 function renderComments(post: Post): HTMLElement {
-  const wrapper = createElement("div", { class: "post-comments" });
-
-  const toggle = createElement(
-    "button",
-    { class: "toggle-comments btn btn-link" },
-    ["💬 Show Comments"]
-  ) as HTMLButtonElement;
-
-  let commentsEl: HTMLElement | null = null;
-  let visible = false;
-  let loaded = false;
-
-  toggle.addEventListener("click", async () => {
-    if (!loaded) {
-      try {
-        const currentUser = getState("user") as UserState | undefined;
-        commentsEl = await createCommentsSection(
-          EntityType.BLOGPOST,
-          post.postid,
-          // currentUser?.userid
-          currentUser
-        );
-
-        if (commentsEl) {
-          wrapper.appendChild(commentsEl);
-        }
-        loaded = true;
-      } catch (err) {
-        Notify("Failed to load comments.", {
-          type: "error",
-          duration: 3000,
-          dismissible: true
-        });
-        console.error(err);
-        return;
-      }
-    }
-
-    if (commentsEl) {
-      commentsEl.style.display = visible ? "none" : "";
-    }
-    toggle.textContent = visible ? "💬 Show Comments" : "💬 Hide Comments";
-    visible = !visible;
-  });
-
-  wrapper.append(
-    createElement("h4", {}, ["Comments"]),
-    toggle
+  const commentsSection = createCommentsSection(
+    EntityType.BLOGPOST,
+    post.postid,
+    getState("user")
   );
 
-  return wrapper;
+  return createElement("div", { class: "post-comments" }, [
+    createElement("h3", {}, ["Comments"]),
+    commentsSection
+  ]);
+}
+
+function renderPostActions(postId: string | number, isLoggedIn: boolean, page: HTMLElement): HTMLElement {
+  const editButton = Button({
+    title: "Edit Post",
+    classes: "edit-post-button",
+    events: { click: () => void editPost(isLoggedIn, postId, page) }
+  });
+
+  return createElement("div", { class: "post-actions" }, [editButton]);
 }

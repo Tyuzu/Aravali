@@ -35,6 +35,36 @@ export const baitoRoutes: AppRoute[] = [
   },
 
   {
+    path: "/baitos/dash/employer",
+    component: () =>
+      import(
+        "../../pages/baitos/baitoDash.js"
+      ),
+    functionName: "BaitoEmployerDash",
+    meta: {
+      requiresAuth: true,
+      roles: ["worker", "admin"],
+      roleMatchMode: "ANY",
+      title: "Employer Baito Dashboard"
+    }
+  },
+
+  {
+    path: "/baitos/dash/applicant",
+    component: () =>
+      import(
+        "../../pages/baitos/baitoDash.js"
+      ),
+    functionName: "BaitoApplicantDash",
+    meta: {
+      requiresAuth: true,
+      roles: ["worker", "admin"],
+      roleMatchMode: "ANY",
+      title: "Applicant Baito Dashboard"
+    }
+  },
+
+  {
     path: "/hire",
     component: () =>
       import(

@@ -91,7 +91,7 @@ export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean)
                 Button({
                     title: "See Dashboard",
                     id: "see-dash-btn",
-                    events: { click: () => navigate("/baitos/dash") },
+                    events: { click: () => navigate("/baitos/dash/employer") },
                     classes: "buttonx"
                 }),
                 Button({

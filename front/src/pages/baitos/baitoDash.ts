@@ -7,3 +7,17 @@ export async function BaitoDash(
 ): Promise<void> {
   displayBaitoDash(isLoggedIn, contentContainer);
 }
+
+export async function BaitoEmployerDash(
+  isLoggedIn: boolean,
+  contentContainer: HTMLElement
+): Promise<void> {
+  displayBaitoDash(isLoggedIn, contentContainer, "employer");
+}
+
+export async function BaitoApplicantDash(
+  isLoggedIn: boolean,
+  contentContainer: HTMLElement
+): Promise<void> {
+  displayBaitoDash(isLoggedIn, contentContainer, "applicant");
+}
