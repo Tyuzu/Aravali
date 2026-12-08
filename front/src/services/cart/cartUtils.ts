@@ -16,7 +16,7 @@ export interface RenderCartCategoryProps {
   displayCheckout: (container: HTMLElement, items: CartItem[]) => void;
 }
 
-const capitalize = (value = "") => value ? value[0].toUpperCase() + value.slice(1) : "";
+const capitalize = (value = "") => (value ? value[0].toUpperCase() + value.slice(1) : "");
 
 export function renderCartCategory({
   cart = {},
@@ -24,10 +24,12 @@ export function renderCartCategory({
   contentContainer,
   sectionTotals = {},
   updateGrandTotal,
-  displayCheckout
+  displayCheckout,
 }: RenderCartCategoryProps): void {
   const categoryItems = cart[category];
-  if (!Array.isArray(categoryItems) || !categoryItems.length) {return;}
+  if (!Array.isArray(categoryItems) || !categoryItems.length) {
+    return;
+  }
 
   const section = createElement("section", { class: "cart-category" });
   const cardsContainer = createElement("div", { class: "cart-cards" });
@@ -44,15 +46,17 @@ export function renderCartCategory({
         checkoutBtn.disabled = true;
         try {
           await cartStore.flushPendingUpdates();
-          if (categoryItems.length) {displayCheckout(contentContainer, [...categoryItems]);}
+          if (categoryItems.length) {
+            displayCheckout(contentContainer, [...categoryItems]);
+          }
         } catch (error) {
           console.error("Failed to synchronize category:", error);
           Notify("Could not synchronize the cart", { type: "error", duration: 3000 });
           checkoutBtn.disabled = false;
         }
-      }
+      },
     },
-    classes: "buttonx primary"
+    classes: "buttonx primary",
   }) as HTMLButtonElement;
 
   section.append(header, cardsContainer, subtotalDisplay, checkoutBtn);
@@ -78,7 +82,10 @@ export function renderCartCategory({
     );
     sectionTotals[category] = subtotal;
     updateGrandTotal();
-    subtotalDisplay.replaceChildren(createElement("strong", {}, ["Subtotal: "]), formatINR(subtotal));
+    subtotalDisplay.replaceChildren(
+      createElement("strong", {}, ["Subtotal: "]),
+      formatINR(subtotal)
+    );
   }
 
   function createCard(item: CartItem): HTMLElement {
@@ -90,42 +97,62 @@ export function renderCartCategory({
       createElement("div", { class: "cart-card-details" }, [
         createElement("p", {}, [`Item: ${item.itemName || "Item"}`]),
         ...(item.itemType ? [createElement("p", {}, [`Type: ${item.itemType}`])] : []),
-        ...(item.entityName ? [createElement("p", {}, [`${item.entityType || "Entity"}: ${item.entityName}`])] : [])
+        ...(item.entityName
+          ? [createElement("p", {}, [`${item.entityType || "Entity"}: ${item.entityName}`])]
+          : []),
       ]),
       createElement("div", { class: "quantity-line" }, [
         createElement("span", {}, ["Qty:"]),
-        Button({ title: "−", classes: "buttonx subtle", events: { click: () => changeQuantity(item, quantity - 1) } }),
-        createElement("span", { class: "quantity-value", "aria-live": "polite" }, [String(quantity)]),
-        Button({ title: "+", classes: "buttonx subtle", events: { click: () => changeQuantity(item, quantity + 1) } })
+        Button({
+          title: "−",
+          classes: "buttonx subtle",
+          events: { click: () => changeQuantity(item, quantity - 1) },
+        }),
+        createElement("span", { class: "quantity-value", "aria-live": "polite" }, [
+          String(quantity),
+        ]),
+        Button({
+          title: "+",
+          classes: "buttonx subtle",
+          events: { click: () => changeQuantity(item, quantity + 1) },
+        }),
       ]),
       createElement("div", { class: "cart-card-pricing" }, [
         createElement("p", {}, [`Unit Price: ${formatINR(price)}`]),
-        createElement("p", {}, [`Subtotal: ${formatINR(price * quantity)}`])
+        createElement("p", {}, [`Subtotal: ${formatINR(price * quantity)}`]),
       ]),
       createElement("div", { class: "action-row" }, [
         Button({
           title: "✕ Remove",
           classes: "buttonx danger",
-          events: { click: async (event: MouseEvent) => {
-            const button = event.currentTarget as HTMLButtonElement;
-            button.disabled = true;
-            try {
-              await cartStore.remove(item);
-              Notify("Item removed from cart", { type: "success", duration: 2000 });
-              render();
-            } catch (error) {
-              console.error("Failed to remove item:", error);
-              button.disabled = false;
-              Notify("Failed to remove item", { type: "error", duration: 3000 });
-            }
-          } }
+          events: {
+            click: async (event: MouseEvent) => {
+              const button = event.currentTarget as HTMLButtonElement;
+              button.disabled = true;
+              try {
+                await cartStore.remove(item);
+                Notify("Item removed from cart", { type: "success", duration: 2000 });
+                render();
+              } catch (error) {
+                console.error("Failed to remove item:", error);
+                button.disabled = false;
+                Notify("Failed to remove item", { type: "error", duration: 3000 });
+              }
+            },
+          },
         }),
         Button({
           title: "♡ Save for Later",
           classes: "buttonx secondary",
-          events: { click: () => Notify(`Saved "${item.itemName || "item"}" for later`, { type: "info", duration: 3000 }) }
-        })
-      ])
+          events: {
+            click: () =>
+              Notify(`Saved "${item.itemName || "item"}" for later`, {
+                type: "info",
+                duration: 3000,
+              }),
+          },
+        }),
+      ]),
     ]);
   }
 

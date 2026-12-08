@@ -34,7 +34,9 @@ export interface FieldConfig {
 
 export type SubmitResult = boolean | { success: boolean; [key: string]: unknown } | void;
 
-export type OnSubmitHandler = (formOrData?: HTMLElement | FormData) => Promise<SubmitResult> | SubmitResult;
+export type OnSubmitHandler = (
+  formOrData?: HTMLElement | FormData
+) => Promise<SubmitResult> | SubmitResult;
 
 export interface CreateFarmFormProps {
   isEdit?: boolean;
@@ -65,11 +67,15 @@ export function createForm(
 
   form.appendChild(createElement("h2", {}, ["Create Farm"]));
 
-  fields.forEach(field => form.appendChild(field));
+  fields.forEach((field) => form.appendChild(field));
 
-  const submitBtn = createElement("button", {
-    type: "submit"
-  }, [submitText]);
+  const submitBtn = createElement(
+    "button",
+    {
+      type: "submit",
+    },
+    [submitText]
+  );
 
   form.appendChild(submitBtn);
 
@@ -94,7 +100,7 @@ export function createForm(
 export function createFarmForm({
   isEdit = false,
   farm = {},
-  onSubmit
+  onSubmit,
 }: CreateFarmFormProps): HTMLFormElement {
   const fieldsConfig: FieldConfig[] = [
     {
@@ -103,7 +109,7 @@ export function createFarmForm({
       label: "Name",
       value: farm.name || "",
       placeholder: "Farm Name",
-      required: true
+      required: true,
     },
     {
       type: "text",
@@ -111,7 +117,7 @@ export function createFarmForm({
       label: "Location",
       value: farm.location || "",
       placeholder: "Location",
-      required: true
+      required: true,
     },
     {
       type: "textarea",
@@ -120,7 +126,7 @@ export function createFarmForm({
       value: farm.description || "",
       placeholder: "Description",
       required: false,
-      rows: 3
+      rows: 3,
     },
     {
       type: "text",
@@ -128,7 +134,7 @@ export function createFarmForm({
       label: "Owner",
       value: farm.owner || "",
       placeholder: "Owner",
-      required: true
+      required: true,
     },
     {
       type: "tel",
@@ -137,7 +143,7 @@ export function createFarmForm({
       value: farm.contact || "",
       placeholder: "Contact",
       required: true,
-      additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" }
+      additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" },
     },
     {
       type: "select",
@@ -148,33 +154,37 @@ export function createFarmForm({
         { value: "organic", label: "Organic" },
         { value: "conventional", label: "Conventional" },
         { value: "hydroponic", label: "Hydroponic" },
-        { value: "regenerative", label: "Regenerative" }
-      ]
+        { value: "regenerative", label: "Regenerative" },
+      ],
     },
     {
       type: "availability",
       id: "farm-availability",
       label: "Availability",
-      value: farm.availabilityTiming || {}
+      value: farm.availabilityTiming || {},
     },
     {
       type: "url",
       id: "farm-social",
       label: "Social Link",
       value: farm.social || "",
-      placeholder: "Website / Social Link"
-    }
+      placeholder: "Website / Social Link",
+    },
   ];
 
-  const fields = fieldsConfig.map(field => createFormGroup(field));
+  const fields = fieldsConfig.map((field) => createFormGroup(field));
 
   const form = createForm(
     fields,
     async () => {
       const formData = new FormData();
 
-      fieldsConfig.forEach(field => {
-        const input = document.getElementById(field.id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      fieldsConfig.forEach((field) => {
+        const input = document.getElementById(field.id) as
+          | HTMLInputElement
+          | HTMLTextAreaElement
+          | HTMLSelectElement
+          | null;
 
         if (!input) {
           return;
@@ -190,7 +200,7 @@ export function createFarmForm({
           case "file": {
             const fileInput = input as HTMLInputElement;
             if (fileInput.files?.length) {
-              Array.from(fileInput.files).forEach(file => {
+              Array.from(fileInput.files).forEach((file) => {
                 formData.append(key, file);
               });
             }

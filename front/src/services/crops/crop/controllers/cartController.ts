@@ -19,7 +19,7 @@ export async function handleAddToCart(
   try {
     const success = await addToCart({
       itemId: listingId,
-        itemType: "crop",
+      itemType: "crop",
       quantity: getQuantity(),
       isLoggedIn,
       onCartUpdated: (response: unknown) => {
@@ -28,12 +28,15 @@ export async function handleAddToCart(
         } catch {
           // Cart update notification failures must not undo the cart operation.
         }
-      }
+      },
     });
 
     return Boolean(success);
   } catch (err: unknown) {
-    Notify((err as Error)?.message || "Failed to add to cart", { type: "error", dismissible: true });
+    Notify((err as Error)?.message || "Failed to add to cart", {
+      type: "error",
+      dismissible: true,
+    });
     return false;
   } finally {
     setDisabled(false);

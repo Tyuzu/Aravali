@@ -44,7 +44,7 @@ export interface OrderItemsStructure {
 
 /**
  * Clean domain model for an Order.
- * Raw API payloads with duplicate/casing variants should be 
+ * Raw API payloads with duplicate/casing variants should be
  * converted to this canonical shape via `normalizeOrders()`.
  */
 export interface Order {

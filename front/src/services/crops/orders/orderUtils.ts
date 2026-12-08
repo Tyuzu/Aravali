@@ -7,7 +7,7 @@ import {
   bulkAcceptFarmOrders,
   bulkRejectFarmOrders,
   bulkDeliverFarmOrders,
-  fetchIncomingFarmOrders
+  fetchIncomingFarmOrders,
 } from "../api.js";
 
 export interface OrderFilters {
@@ -69,7 +69,9 @@ export async function markOrderPaid(orderId: string | number): Promise<boolean> 
 }
 
 // Bulk Order Actions
-export async function bulkAcceptOrders(orderIds: (string | number)[]): Promise<BulkOperationResponse> {
+export async function bulkAcceptOrders(
+  orderIds: (string | number)[]
+): Promise<BulkOperationResponse> {
   try {
     const response = await bulkAcceptFarmOrders(orderIds);
 
@@ -93,7 +95,9 @@ export async function bulkAcceptOrders(orderIds: (string | number)[]): Promise<B
   }
 }
 
-export async function bulkRejectOrders(orderIds: (string | number)[]): Promise<BulkOperationResponse> {
+export async function bulkRejectOrders(
+  orderIds: (string | number)[]
+): Promise<BulkOperationResponse> {
   try {
     const response = await bulkRejectFarmOrders(orderIds);
 
@@ -117,7 +121,9 @@ export async function bulkRejectOrders(orderIds: (string | number)[]): Promise<B
   }
 }
 
-export async function bulkMarkOrdersDelivered(orderIds: (string | number)[]): Promise<BulkOperationResponse> {
+export async function bulkMarkOrdersDelivered(
+  orderIds: (string | number)[]
+): Promise<BulkOperationResponse> {
   try {
     const response = await bulkDeliverFarmOrders(orderIds);
 
@@ -146,16 +152,26 @@ export async function fetchIncomingOrders(filters: OrderFilters = {}): Promise<O
   try {
     const params = new URLSearchParams();
 
-    if (filters.status) {params.append("status", filters.status);}
-    if (filters.crop) {params.append("crop", filters.crop);}
-    if (filters.payment) {params.append("payment", filters.payment);}
-    if (filters.date) {params.append("date", filters.date);}
-    if (filters.dateFrom) {params.append("dateFrom", filters.dateFrom);}
-    if (filters.dateTo) {params.append("dateTo", filters.dateTo);}
+    if (filters.status) {
+      params.append("status", filters.status);
+    }
+    if (filters.crop) {
+      params.append("crop", filters.crop);
+    }
+    if (filters.payment) {
+      params.append("payment", filters.payment);
+    }
+    if (filters.date) {
+      params.append("date", filters.date);
+    }
+    if (filters.dateFrom) {
+      params.append("dateFrom", filters.dateFrom);
+    }
+    if (filters.dateTo) {
+      params.append("dateTo", filters.dateTo);
+    }
 
-    const url = params.toString()
-      ? `/orders/incoming?${params.toString()}`
-      : "/orders/incoming";
+    const url = params.toString() ? `/orders/incoming?${params.toString()}` : "/orders/incoming";
 
     const response = await fetchIncomingFarmOrders(url);
 

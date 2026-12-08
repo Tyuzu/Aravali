@@ -11,13 +11,53 @@ export function createFilterForm(options: FilterFormOptions = {}): HTMLFormEleme
   const { initialValues = {}, onApply, onReset } = options;
 
   const fields = [
-    { id: "filter-location", name: "location", label: "Location", type: "text", placeholder: "e.g. Nagoya" },
-    { id: "filter-breed", name: "breed", label: "Breed", type: "text", placeholder: "e.g. Koshihikari" },
-    { id: "filter-min-price", name: "minPrice", label: "Price Min (¥/kg)", type: "number", placeholder: "Min", min: 0 },
-    { id: "filter-max-price", name: "maxPrice", label: "Price Max (¥/kg)", type: "number", placeholder: "Max", min: 0 },
-    { id: "filter-min-qty", name: "minQty", label: "Qty Min (Kg)", type: "number", placeholder: "Min", min: 0 },
-    { id: "filter-max-qty", name: "maxQty", label: "Qty Max (Kg)", type: "number", placeholder: "Max", min: 0 },
-    { id: "filter-harvest", name: "harvestDate", label: "Harvest Date", type: "date" }
+    {
+      id: "filter-location",
+      name: "location",
+      label: "Location",
+      type: "text",
+      placeholder: "e.g. Nagoya",
+    },
+    {
+      id: "filter-breed",
+      name: "breed",
+      label: "Breed",
+      type: "text",
+      placeholder: "e.g. Koshihikari",
+    },
+    {
+      id: "filter-min-price",
+      name: "minPrice",
+      label: "Price Min (¥/kg)",
+      type: "number",
+      placeholder: "Min",
+      min: 0,
+    },
+    {
+      id: "filter-max-price",
+      name: "maxPrice",
+      label: "Price Max (¥/kg)",
+      type: "number",
+      placeholder: "Max",
+      min: 0,
+    },
+    {
+      id: "filter-min-qty",
+      name: "minQty",
+      label: "Qty Min (Kg)",
+      type: "number",
+      placeholder: "Min",
+      min: 0,
+    },
+    {
+      id: "filter-max-qty",
+      name: "maxQty",
+      label: "Qty Max (Kg)",
+      type: "number",
+      placeholder: "Max",
+      min: 0,
+    },
+    { id: "filter-harvest", name: "harvestDate", label: "Harvest Date", type: "date" },
   ];
 
   const filterRows = fields.map((f) => {
@@ -30,8 +70,8 @@ export function createFilterForm(options: FilterFormOptions = {}): HTMLFormEleme
         name: f.name,
         value: String(value),
         placeholder: f.placeholder || "",
-        ...(f.min !== undefined && { min: String(f.min) })
-      })
+        ...(f.min !== undefined && { min: String(f.min) }),
+      }),
     ]);
   });
 
@@ -39,21 +79,26 @@ export function createFilterForm(options: FilterFormOptions = {}): HTMLFormEleme
     "form",
     { class: "filter-controls", "aria-label": "Filter crop listings" },
     [
-      createElement("fieldset", {}, [
-        createElement("legend", {}, ["Filters"]),
-        ...filterRows
-      ]),
+      createElement("fieldset", {}, [createElement("legend", {}, ["Filters"]), ...filterRows]),
       createElement("div", { class: "filter-actions" }, [
-        createElement("button", { type: "submit", id: "apply-filters", class: "buttonx primary" }, ["Apply"]),
-        createElement("button", { type: "button", id: "reset-filters", class: "buttonx secondary" }, ["Reset"])
-      ])
+        createElement("button", { type: "submit", id: "apply-filters", class: "buttonx primary" }, [
+          "Apply",
+        ]),
+        createElement(
+          "button",
+          { type: "button", id: "reset-filters", class: "buttonx secondary" },
+          ["Reset"]
+        ),
+      ]),
     ]
   ) as HTMLFormElement;
 
   // Handle Form Submission
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (!onApply) {return;}
+    if (!onApply) {
+      return;
+    }
 
     const formData = new FormData(form);
     const readString = (key: string): string => {
@@ -73,7 +118,7 @@ export function createFilterForm(options: FilterFormOptions = {}): HTMLFormEleme
       maxPrice: readNumber("maxPrice"),
       minQty: readNumber("minQty"),
       maxQty: readNumber("maxQty"),
-      harvestDate: readString("harvestDate") || null
+      harvestDate: readString("harvestDate") || null,
     };
 
     onApply(values);

@@ -6,7 +6,7 @@ import {
   rejectRefundRequest as rejectRefundRequestApi,
   getAdminRefunds,
   submitRefundRequest as submitRefundRequestApi,
-  fetchMyRefunds as fetchMyRefundsApi
+  fetchMyRefunds as fetchMyRefundsApi,
 } from "../cartAPI.js";
 
 /**
@@ -39,7 +39,9 @@ function renderRefundCard(
   refund: RefundRequest | null,
   onStateMutated?: StateMutatedCallback
 ): HTMLElement | null {
-  if (!refund) {return null;}
+  if (!refund) {
+    return null;
+  }
 
   const currentStatus = String(refund.status || "pending").toLowerCase();
   const statusClass = `status-${currentStatus}`;
@@ -67,15 +69,15 @@ function renderRefundCard(
     createElement("div", { class: "refund-header" }, [
       createElement("div", { class: "header-left" }, [
         createElement("h3", {}, [`Refund: ${refund.orderId ?? refund.order_id ?? "N/A"}`]),
-        createElement("p", { class: "refund-user" }, [`User ID: ${refund.userId ?? refund.userid ?? "N/A"}`]),
+        createElement("p", { class: "refund-user" }, [
+          `User ID: ${refund.userId ?? refund.userid ?? "N/A"}`,
+        ]),
       ]),
       createElement("div", { class: "header-right" }, [
         createElement("span", { class: `status-badge ${statusClass}` }, [
           currentStatus.charAt(0).toUpperCase() + currentStatus.slice(1),
         ]),
-        createElement("span", { class: "amount" }, [
-          `₹${((refund.amount || 0) / 100).toFixed(2)}`,
-        ]),
+        createElement("span", { class: "amount" }, [`₹${((refund.amount || 0) / 100).toFixed(2)}`]),
       ]),
     ]),
     bodyContainer,
@@ -128,14 +130,13 @@ function renderRefundCard(
 
   const reviewNotesValue = refund.reviewNotes ?? refund.review_notes;
   if (
-    (currentStatus === "approved" || currentStatus === "rejected" || currentStatus === "completed") &&
+    (currentStatus === "approved" ||
+      currentStatus === "rejected" ||
+      currentStatus === "completed") &&
     reviewNotesValue
   ) {
     const reviewBlock = createElement("div", { class: "review-section" }, [
-      createElement("p", {}, [
-        createElement("strong", {}, ["Admin Notes: "]),
-        reviewNotesValue,
-      ]),
+      createElement("p", {}, [createElement("strong", {}, ["Admin Notes: "]), reviewNotesValue]),
     ]);
 
     const reviewedByValue = refund.reviewedBy ?? refund.reviewed_by;
@@ -157,7 +158,9 @@ export function renderOrderRefundSection(
   order: Order | null,
   onRefundClick: (e: MouseEvent) => void
 ): HTMLElement | null {
-  if (!order) {return null;}
+  if (!order) {
+    return null;
+  }
 
   const canRefund = canRefundOrder(order);
   const currentStatus = order.refundStatus || "";
@@ -206,7 +209,9 @@ async function handleApproveRefund(
   onStateMutated?: StateMutatedCallback
 ): Promise<void> {
   const notes = prompt("Enter approval notes (optional):");
-  if (notes === null) {return;}
+  if (notes === null) {
+    return;
+  }
 
   try {
     await approveRefundRequestApi(refundId, notes);
@@ -219,7 +224,10 @@ async function handleApproveRefund(
     }
   } catch (err: unknown) {
     console.error("Failed to approve refund:", err);
-    Notify(`Failed to approve refund: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 4000 });
+    Notify(`Failed to approve refund: ${err instanceof Error ? err.message : "Unknown error"}`, {
+      type: "error",
+      duration: 4000,
+    });
   }
 }
 
@@ -247,7 +255,10 @@ async function handleRejectRefund(
     }
   } catch (err: unknown) {
     console.error("Failed to reject refund:", err);
-    Notify(`Failed to reject refund: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 4000 });
+    Notify(`Failed to reject refund: ${err instanceof Error ? err.message : "Unknown error"}`, {
+      type: "error",
+      duration: 4000,
+    });
   }
 }
 
@@ -287,8 +298,12 @@ export async function fetchAdminRefunds(
       limit: String(limit),
     });
 
-    if (status) {params.append("status", status);}
-    if (orderType) {params.append("order_type", orderType);}
+    if (status) {
+      params.append("status", status);
+    }
+    if (orderType) {
+      params.append("order_type", orderType);
+    }
 
     return (await getAdminRefunds(status, orderType, skip, limit)) as RefundRequest[];
   } catch (err) {
@@ -305,7 +320,9 @@ export function renderRefundRequestForm(
   onClose: (e: MouseEvent) => void,
   onSubmit: (reason: string) => Promise<void>
 ): HTMLElement {
-  if (!order) {return createElement("div", {}, ["Missing order details."]);}
+  if (!order) {
+    return createElement("div", {}, ["Missing order details."]);
+  }
 
   const textareaEl = createElement("textarea", {
     class: "form-input",
@@ -324,7 +341,10 @@ export function renderRefundRequestForm(
         click: async () => {
           const reason = textareaEl.value.trim();
           if (!reason || reason.length < 10) {
-            Notify("Please provide at least 10 characters explaining the reason", { type: "warning", duration: 3000 });
+            Notify("Please provide at least 10 characters explaining the reason", {
+              type: "warning",
+              duration: 3000,
+            });
             return;
           }
 
@@ -407,9 +427,12 @@ export async function submitRefundRequest(orderId: string, reason: string): Prom
   }
 }
 
-export async function fetchMyRefunds(skip: number = 0, limit: number = 10): Promise<RefundRequest[]> {
+export async function fetchMyRefunds(
+  skip: number = 0,
+  limit: number = 10
+): Promise<RefundRequest[]> {
   try {
-    return await fetchMyRefundsApi(skip, limit) as RefundRequest[];
+    return (await fetchMyRefundsApi(skip, limit)) as RefundRequest[];
   } catch (err) {
     console.error("Failed to fetch refund requests:", err);
     throw err;
@@ -430,13 +453,13 @@ export function renderRefundStatus(order: Order | null): HTMLElement | null {
       completed: "Refunded",
     }[order.refundStatus as string] || order.refundStatus;
 
-  return createElement("span", { class: `refund-status ${statusClass}` }, [
-    String(statusText),
-  ]);
+  return createElement("span", { class: `refund-status ${statusClass}` }, [String(statusText)]);
 }
 
 export function canRefundOrder(order: Order | null): boolean {
-  if (!order) {return false;}
+  if (!order) {
+    return false;
+  }
 
   const isCompleted = ["completed", "delivered"].includes((order.status || "").toLowerCase());
   const hasNoPriorRefundRequests = !order.refundStatus || order.refundStatus === "none";

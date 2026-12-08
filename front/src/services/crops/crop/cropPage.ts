@@ -12,7 +12,11 @@ import { adspace } from "../../ads/newads.js";
 /**
  * Main entry function to fetch and display crop listings.
  */
-export async function displayCrop(content: HTMLElement, cropID: string | number, isLoggedIn: boolean): Promise<void> {
+export async function displayCrop(
+  content: HTMLElement,
+  cropID: string | number,
+  isLoggedIn: boolean
+): Promise<void> {
   const container = createElement("div", { class: "croppage" }) as HTMLElement;
   content.replaceChildren(container);
 
@@ -32,11 +36,13 @@ export async function displayCrop(content: HTMLElement, cropID: string | number,
         {
           class: "crop-title",
           events: { click: () => navigate(`/aboutcrop/${cropID}`) },
-          style: { fontSize: "2rem", cursor: "pointer" }
+          style: { fontSize: "2rem", cursor: "pointer" },
         },
         [`${resp.name || "Crop"} (${resp.category || "Uncategorized"})`]
       ),
-      createElement("p", { class: "crop-meta" }, [`Total Listings: ${resp.total ?? listings.length}`])
+      createElement("p", { class: "crop-meta" }, [
+        `Total Listings: ${resp.total ?? listings.length}`,
+      ]),
     ]) as HTMLElement;
 
     const cropAd = adspace("inbody", "crops", {
@@ -47,7 +53,12 @@ export async function displayCrop(content: HTMLElement, cropID: string | number,
     });
 
     // 2. Setup Filters & Listings Wrapper
-    const toggleFiltersBtn = Button({ title: "Filters", id: "button", events: {}, classes: "toggle-filters-btn buttonx" }) as HTMLElement;
+    const toggleFiltersBtn = Button({
+      title: "Filters",
+      id: "button",
+      events: {},
+      classes: "toggle-filters-btn buttonx",
+    }) as HTMLElement;
     const filterForm = createFilterForm();
     const listingsWrapper = createElement("section", { class: "crop-listings" }) as HTMLElement;
 
@@ -56,7 +67,9 @@ export async function displayCrop(content: HTMLElement, cropID: string | number,
       listingsWrapper.replaceChildren();
       if (!data || data.length === 0) {
         listingsWrapper.appendChild(
-          createElement("p", { class: "no-results" }, ["No listings match the selected filters."]) as HTMLElement
+          createElement("p", { class: "no-results" }, [
+            "No listings match the selected filters.",
+          ]) as HTMLElement
         );
         return;
       }

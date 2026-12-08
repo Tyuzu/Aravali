@@ -24,7 +24,7 @@ function formatPrice(value?: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(value || 0);
 }
 
@@ -47,7 +47,7 @@ export function renderCropCard(
   mode: "catalogue" | "listing" = "catalogue"
 ): HTMLElement {
   const card = createElement("div", {
-    class: `crop-card ${viewMode === "list" ? "list-card" : "grid-card"}`
+    class: `crop-card ${viewMode === "list" ? "list-card" : "grid-card"}`,
   });
   const cropSlug = formatCropSlug(crop.name);
 
@@ -57,14 +57,14 @@ export function renderCropCard(
     src: resolveImagePath(EntityType.CROP, PictureType.THUMB, crop.banner),
     alt: crop.name,
     class: "crop-card-image",
-    loading: "lazy"
+    loading: "lazy",
   });
 
   const title = createElement("h4", {}, [crop.name]);
 
   if (mode === "catalogue") {
     const info = createElement("p", { class: "crop-info" }, [
-      `${formatPriceRange(crop.minPrice, crop.maxPrice)} per ${crop.unit || "kg"} • ${crop.availableCount || 0} listings`
+      `${formatPriceRange(crop.minPrice, crop.maxPrice)} per ${crop.unit || "kg"} • ${crop.availableCount || 0} listings`,
     ]);
 
     const inSeason = isSeasonal(crop);
@@ -75,7 +75,7 @@ export function renderCropCard(
     const tags = createElement(
       "div",
       { class: "tag-wrap" },
-      (crop.tags || []).map(tag => createElement("span", { class: "tag-pill" }, [tag]))
+      (crop.tags || []).map((tag) => createElement("span", { class: "tag-pill" }, [tag]))
     );
 
     const btn = Button({
@@ -85,9 +85,9 @@ export function renderCropCard(
         click: (e: Event) => {
           e.stopPropagation();
           navigate(`/crop/${cropSlug}`);
-        }
+        },
       },
-      classes: "buttonx"
+      classes: "buttonx",
     });
 
     const contentWrapper = createElement("div", { class: "nimgcon" }) as HTMLElement;

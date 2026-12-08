@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { flattenCartItems, groupCartByCategory, inferCartItemType, toPaise, toRupees } from "./cart.normalizers.js";
+import {
+  flattenCartItems,
+  groupCartByCategory,
+  inferCartItemType,
+  toPaise,
+  toRupees,
+} from "./cart.normalizers.js";
 
 test("flattenCartItems supports arrays and category records", () => {
   assert.equal(flattenCartItems([{ itemId: "a", quantity: 1 }]).length, 1);
@@ -11,7 +17,7 @@ test("flattenCartItems supports arrays and category records", () => {
 test("groupCartByCategory merges duplicate item and entity identities", () => {
   const grouped = groupCartByCategory([
     { itemId: "a", entityId: "v1", category: "products", quantity: 2, price: 100 },
-    { itemId: "a", entityId: "v1", category: "products", quantity: 3, price: 100 }
+    { itemId: "a", entityId: "v1", category: "products", quantity: 3, price: 100 },
   ]);
 
   assert.equal(grouped.products.length, 1);

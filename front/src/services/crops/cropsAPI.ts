@@ -1,10 +1,16 @@
 import { apiFetch } from "../../api/api.js";
 
-export async function createCropForFarm(farmId: string, formData: FormData | Record<string, unknown>): Promise<any> {
+export async function createCropForFarm(
+  farmId: string,
+  formData: FormData | Record<string, unknown>
+): Promise<any> {
   return await apiFetch(`/farms/farm/${farmId}/crops`, "POST", formData);
 }
 
-export async function updateFarm(farmId: string | number, formData: Record<string, any> | FormData): Promise<any> {
+export async function updateFarm(
+  farmId: string | number,
+  formData: Record<string, any> | FormData
+): Promise<any> {
   return await apiFetch(`/farms/farm/${farmId}`, "PUT", formData, {});
 }
 
@@ -76,5 +82,5 @@ export default {
   bulkRejectFarmOrders,
   bulkDeliverFarmOrders,
   fetchIncomingFarmOrders,
-  fetchWeather
+  fetchWeather,
 };

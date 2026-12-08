@@ -43,31 +43,35 @@ export function createFilterPanel(
     type: "number",
     placeholder: "Min Price",
     value: filters.minPrice ?? "",
-    min: "0"
+    min: "0",
   }) as HTMLInputElement;
 
   const maxPrice = createElement("input", {
     type: "number",
     placeholder: "Max Price",
     value: filters.maxPrice ?? "",
-    min: "0"
+    min: "0",
   }) as HTMLInputElement;
 
   const stockCheckbox = createElement("input", {
     type: "checkbox",
-    checked: Boolean(filters.inStock)
+    checked: Boolean(filters.inStock),
   }) as HTMLInputElement;
 
   const regionInput = createElement("input", {
     type: "text",
     placeholder: "Region (optional)",
-    value: filters.region ?? ""
+    value: filters.region ?? "",
   }) as HTMLInputElement;
 
-  const geoBtn = createElement("button", {
-    type: "button",
-    class: "filter-panel__geo-btn"
-  }, ["📍 Near Me"]) as HTMLButtonElement;
+  const geoBtn = createElement(
+    "button",
+    {
+      type: "button",
+      class: "filter-panel__geo-btn",
+    },
+    ["📍 Near Me"]
+  ) as HTMLButtonElement;
 
   // Handler for text and number inputs (Debounced)
   const handleInput = (): void => {
@@ -122,6 +126,6 @@ export function createFilterPanel(
     createElement("label", { class: "filter-panel__field" }, ["Max ₹", maxPrice]),
     createElement("label", { class: "filter-panel__field" }, [stockCheckbox, "In Stock Only"]),
     createElement("label", { class: "filter-panel__field" }, ["Region", regionInput]),
-    geoBtn
+    geoBtn,
   ]) as HTMLElement;
 }

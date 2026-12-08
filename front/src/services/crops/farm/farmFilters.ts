@@ -47,7 +47,7 @@ export function createFilterControls(
     type: "text",
     placeholder: "🔍 Search farms…",
     class: "farm__search",
-    value: state.searchKeyword || ""
+    value: state.searchKeyword || "",
   }) as HTMLInputElement;
 
   const sortSelect = createElement("select", { class: "farm__sort" }) as HTMLSelectElement;
@@ -56,13 +56,15 @@ export function createFilterControls(
     ["name-asc", "Name A→Z"],
     ["name-desc", "Name Z→A"],
     ["rating-desc", "Rating ↓"],
-    ["rating-asc", "Rating ↑"]
+    ["rating-asc", "Rating ↑"],
   ];
 
   const currentSortVal = state.sortBy && state.sortDir ? `${state.sortBy}-${state.sortDir}` : "";
   sortOptions.forEach(([val, label]) => {
     const opt = createOption(val, label) as HTMLOptionElement;
-    if (val === currentSortVal) {opt.selected = true;}
+    if (val === currentSortVal) {
+      opt.selected = true;
+    }
     sortSelect.append(opt);
   });
 
@@ -70,17 +72,17 @@ export function createFilterControls(
     type: "text",
     placeholder: "📍 Filter by location",
     class: "farm__location",
-    value: state.locationFilter || ""
+    value: state.locationFilter || "",
   }) as HTMLInputElement;
 
   const availToggle = createElement("input", {
-    type: "checkbox"
+    type: "checkbox",
   }) as HTMLInputElement;
   availToggle.checked = Boolean(state.onlyAvailable);
 
   const availLabel = createElement("label", { class: "farm__availability-label" }, [
     "🟢 Available Only ",
-    availToggle
+    availToggle,
   ]) as HTMLLabelElement;
 
   // Debounced input listeners
@@ -119,12 +121,7 @@ export function createFilterControls(
     onFilterChange();
   });
 
-  container.append(
-    searchInput,
-    sortSelect,
-    locationInput,
-    availLabel
-  );
+  container.append(searchInput, sortSelect, locationInput, availLabel);
 
   return container;
 }

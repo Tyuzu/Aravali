@@ -14,15 +14,29 @@ export interface UnknownOrderRecord {
 
 function derivePaymentStatus(order: UnknownOrderRecord): string {
   const explicitStatus = String(
-    order["paymentStatus"] || order["payment_status"] || order["payment"] || order["paymentMethod"] || ""
-  ).trim().toLowerCase();
-  const status = String(order["status"] || order["orderStatus"] || "").trim().toLowerCase();
+    order["paymentStatus"] ||
+      order["payment_status"] ||
+      order["payment"] ||
+      order["paymentMethod"] ||
+      ""
+  )
+    .trim()
+    .toLowerCase();
+  const status = String(order["status"] || order["orderStatus"] || "")
+    .trim()
+    .toLowerCase();
 
-  if (["paid", "success", "completed"].includes(explicitStatus) || ["paid", "delivered"].includes(status)) {
+  if (
+    ["paid", "success", "completed"].includes(explicitStatus) ||
+    ["paid", "delivered"].includes(status)
+  ) {
     return "paid";
   }
 
-  if (["unpaid", "failed", "cancelled", "canceled", "rejected"].includes(explicitStatus) || status === "rejected") {
+  if (
+    ["unpaid", "failed", "cancelled", "canceled", "rejected"].includes(explicitStatus) ||
+    status === "rejected"
+  ) {
     return "unpaid";
   }
 
@@ -41,25 +55,45 @@ function derivePaymentStatus(order: UnknownOrderRecord): string {
  * Normalizes user order payload parameters into strict local layout configurations.
  */
 export function normalizeOrders(orders: UnknownOrderRecord[]): Order[] {
-  if (!Array.isArray(orders)) {return [];}
+  if (!Array.isArray(orders)) {
+    return [];
+  }
 
   return [...orders]
     .map((order): Order => {
       const explicitTime =
-        order["createdAt"] || order["created_at"] || order["createdTime"] || order["timestamp"] || 0;
-      const normalizedStatus = String(order["status"] || order["orderStatus"] || "pending").trim().toLowerCase();
+        order["createdAt"] ||
+        order["created_at"] ||
+        order["createdTime"] ||
+        order["timestamp"] ||
+        0;
+      const normalizedStatus = String(order["status"] || order["orderStatus"] || "pending")
+        .trim()
+        .toLowerCase();
 
       const inferredTypeFromItems = (() => {
         try {
           const items = order["items"] || {};
           if (items && typeof items === "object") {
-            const keys = Object.keys(items).map(k => k.toLowerCase());
-            if (keys.includes("merchandise") || keys.includes("merch")) {return "merch";}
-            if (keys.includes("tickets") || keys.includes("ticket")) {return "ticket";}
-            if (keys.includes("subscriptions") || keys.includes("subscription")) {return "subscription";}
-            if (keys.includes("products") || keys.includes("product")) {return "product";}
-            if (keys.includes("menu") || keys.includes("food")) {return "menu";}
-            if (keys.includes("crops")) {return "farm";}
+            const keys = Object.keys(items).map((k) => k.toLowerCase());
+            if (keys.includes("merchandise") || keys.includes("merch")) {
+              return "merch";
+            }
+            if (keys.includes("tickets") || keys.includes("ticket")) {
+              return "ticket";
+            }
+            if (keys.includes("subscriptions") || keys.includes("subscription")) {
+              return "subscription";
+            }
+            if (keys.includes("products") || keys.includes("product")) {
+              return "product";
+            }
+            if (keys.includes("menu") || keys.includes("food")) {
+              return "menu";
+            }
+            if (keys.includes("crops")) {
+              return "farm";
+            }
           }
         } catch (e) {
           /* ignore */
@@ -67,16 +101,22 @@ export function normalizeOrders(orders: UnknownOrderRecord[]): Order[] {
         return undefined;
       })();
 
-      const orderTypeValue = order["orderType"] || (order["farmId"] || order["farmid"] ? "farm" : inferredTypeFromItems || "regular");
-      const addressValue = order["address"] || order["deliveryAddress"] || order["shippingAddress"] || "";
+      const orderTypeValue =
+        order["orderType"] ||
+        (order["farmId"] || order["farmid"] ? "farm" : inferredTypeFromItems || "regular");
+      const addressValue =
+        order["address"] || order["deliveryAddress"] || order["shippingAddress"] || "";
       const farmIdValue = order["farmId"] || order["farmid"] || "";
       const itemsValue = order["items"];
 
       return {
         ...order,
-        orderId: String(order["orderId"] || order["orderid"] || order["id"] || order["OrderID"] || ""),
+        orderId: String(
+          order["orderId"] || order["orderid"] || order["id"] || order["OrderID"] || ""
+        ),
         orderType: String(orderTypeValue),
-        createdAt: typeof explicitTime === "string" || typeof explicitTime === "number" ? explicitTime : 0,
+        createdAt:
+          typeof explicitTime === "string" || typeof explicitTime === "number" ? explicitTime : 0,
         status: normalizedStatus || "pending",
         paymentMethod: derivePaymentStatus(order),
         address: String(addressValue),
@@ -89,9 +129,10 @@ export function normalizeOrders(orders: UnknownOrderRecord[]): Order[] {
           ? order["approvedBy"].filter((item): item is string => typeof item === "string")
           : [],
         farmId: String(farmIdValue),
-        items: itemsValue && typeof itemsValue === "object" && !Array.isArray(itemsValue)
-          ? itemsValue as Order["items"]
-          : {},
+        items:
+          itemsValue && typeof itemsValue === "object" && !Array.isArray(itemsValue)
+            ? (itemsValue as Order["items"])
+            : {},
       };
     })
     .sort((a, b) => {
@@ -102,7 +143,9 @@ export function normalizeOrders(orders: UnknownOrderRecord[]): Order[] {
 }
 
 export function getFilteredOrders(orders: Order[], filters?: OrderFilters): Order[] {
-  if (!Array.isArray(orders)) {return [];}
+  if (!Array.isArray(orders)) {
+    return [];
+  }
 
   const status = (filters?.status || "").trim().toLowerCase();
   const date = (filters?.date || "").trim();
@@ -123,10 +166,14 @@ export function getFilteredOrders(orders: Order[], filters?: OrderFilters): Orde
 }
 
 export function toLocalDateKey(dateStr: string | number): string {
-  if (!dateStr) {return "";}
+  if (!dateStr) {
+    return "";
+  }
 
   const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) {return "";}
+  if (Number.isNaN(d.getTime())) {
+    return "";
+  }
 
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -135,7 +182,9 @@ export function toLocalDateKey(dateStr: string | number): string {
 }
 
 export function toggleExpanded(state: OrderPageState, orderId: string): void {
-  if (!state || !state.expandedOrders) {return;}
+  if (!state || !state.expandedOrders) {
+    return;
+  }
 
   if (state.expandedOrders.has(orderId)) {
     state.expandedOrders.delete(orderId);
@@ -145,7 +194,9 @@ export function toggleExpanded(state: OrderPageState, orderId: string): void {
 }
 
 export function getOrderProducts(order: Order | null): OrderItem[] {
-  if (!order || !order.items) {return [];}
+  if (!order || !order.items) {
+    return [];
+  }
 
   if (Array.isArray(order.items.products)) {
     return order.items.products;
@@ -168,7 +219,9 @@ export function getOrderProducts(order: Order | null): OrderItem[] {
 }
 
 export function getOrderSummaryMeta(order: Order | null) {
-  if (!order) {return {};}
+  if (!order) {
+    return {};
+  }
 
   return {
     orderId: order.orderId || "N/A",
@@ -182,12 +235,16 @@ export function getOrderSummaryMeta(order: Order | null) {
 }
 
 export function capitalize(text: string = ""): string {
-  if (typeof text !== "string") {return "";}
+  if (typeof text !== "string") {
+    return "";
+  }
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }
 
 export function formatDate(dateStr: string | number): string {
-  if (!dateStr) {return "N/A";}
+  if (!dateStr) {
+    return "N/A";
+  }
 
   const d = new Date(dateStr);
   return Number.isNaN(d.getTime())
@@ -208,7 +265,9 @@ export function formatINR(val: number = 0, isPaise: boolean = false): string {
 }
 
 export function downloadReceipt(order: Order | null): void {
-  if (!order) {return;}
+  if (!order) {
+    return;
+  }
 
   const blob = new Blob([JSON.stringify(order, null, 2)], {
     type: "application/json",

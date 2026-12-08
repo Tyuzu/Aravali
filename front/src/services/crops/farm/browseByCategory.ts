@@ -31,7 +31,9 @@ export interface TabDef {
  * @param container - DOM node where the category browser will mount.
  */
 export function showCategoryBrowser(container: HTMLElement | null): void {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   container.replaceChildren();
 
@@ -41,7 +43,7 @@ export function showCategoryBrowser(container: HTMLElement | null): void {
     inStock: false,
     region: "",
     lat: null,
-    lng: null
+    lng: null,
   };
 
   /**
@@ -51,7 +53,9 @@ export function showCategoryBrowser(container: HTMLElement | null): void {
     const activeTab = container.querySelector<HTMLElement>(
       ".tab-content.active, [role='tabpanel']:not([hidden])"
     );
-    if (!activeTab) {return;}
+    if (!activeTab) {
+      return;
+    }
 
     const category = activeTab.dataset.category || activeTab.id.replace("-tab", "");
     // Map local FilterState to the CategoryFilters shape expected by renderCategoryItems
@@ -61,7 +65,7 @@ export function showCategoryBrowser(container: HTMLElement | null): void {
       inStock: filters.inStock,
       region: filters.region,
       lat: filters.lat ?? undefined,
-      lng: filters.lng ?? undefined
+      lng: filters.lng ?? undefined,
     });
   };
 
@@ -78,7 +82,7 @@ export function showCategoryBrowser(container: HTMLElement | null): void {
     { id: "fishery-tab", title: "🐟 Fishery", category: "Fishery" },
     { id: "poultry-tab", title: "🐔 Poultry", category: "Poultry" },
     { id: "flowers-tab", title: "🌸 Flowers", category: "Flowers" },
-    { id: "others-tab", title: "🌱 Others", category: "Others" }
+    { id: "others-tab", title: "🌱 Others", category: "Others" },
   ];
 
   const tabs: TabDef[] = categories.map(({ id, title, category }) => ({
@@ -92,15 +96,15 @@ export function showCategoryBrowser(container: HTMLElement | null): void {
         inStock: filters.inStock,
         region: filters.region,
         lat: filters.lat ?? undefined,
-        lng: filters.lng ?? undefined
+        lng: filters.lng ?? undefined,
       });
-    }
+    },
   }));
 
   const tabComponent = createTabs(tabs);
   const browserWrapper = createElement("div", { class: "category-browser" }, [
     filterPanel,
-    tabComponent
+    tabComponent,
   ]);
 
   container.append(browserWrapper);

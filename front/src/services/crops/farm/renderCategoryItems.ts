@@ -37,7 +37,9 @@ export async function renderCategoryItems(
   category: string,
   filters: CategoryFilters = {}
 ): Promise<void> {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   // Clear previous content cleanly
   container.replaceChildren();
@@ -50,15 +52,21 @@ export async function renderCategoryItems(
   try {
     const params = new URLSearchParams();
 
-    if (category) {params.append("category", category);}
+    if (category) {
+      params.append("category", category);
+    }
     if (filters.minPrice !== undefined && filters.minPrice !== "") {
       params.append("minPrice", String(filters.minPrice));
     }
     if (filters.maxPrice !== undefined && filters.maxPrice !== "") {
       params.append("maxPrice", String(filters.maxPrice));
     }
-    if (filters.inStock) {params.append("inStock", "true");}
-    if (filters.region) {params.append("region", String(filters.region));}
+    if (filters.inStock) {
+      params.append("inStock", "true");
+    }
+    if (filters.region) {
+      params.append("region", String(filters.region));
+    }
     if (filters.lat !== undefined && filters.lat !== "") {
       params.append("lat", String(filters.lat));
     }
@@ -89,10 +97,12 @@ export async function renderCategoryItems(
         quantity: Number((crop as any).quantity || 0),
         banner: (crop as any).banner,
         farmName: (crop as any).farmName,
-        cropid: crop.id
+        cropid: crop.id,
       };
       const card = displayCropCard(cardData);
-      if (card) {fragment.appendChild(card);}
+      if (card) {
+        fragment.appendChild(card);
+      }
     });
 
     container.replaceChildren(fragment);

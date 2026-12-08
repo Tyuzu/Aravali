@@ -15,7 +15,7 @@ export function formatINR(value: unknown): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: 2
+    minimumFractionDigits: 2,
   }).format(Number.isFinite(rupees) ? rupees : 0);
 }
 
@@ -24,27 +24,40 @@ export function flattenCartItems(cartData: unknown): CartItem[] {
     return cartData.filter((item): item is CartItem => Boolean(item && typeof item === "object"));
   }
 
-  if (!cartData || typeof cartData !== "object") {return [];}
+  if (!cartData || typeof cartData !== "object") {
+    return [];
+  }
 
   return Object.values(cartData)
-    .flatMap(value => Array.isArray(value) ? value : [])
+    .flatMap((value) => (Array.isArray(value) ? value : []))
     .filter((item): item is CartItem => Boolean(item && typeof item === "object"));
 }
 
 export function inferCartItemType(category: unknown, itemType?: unknown): string {
   const explicit = typeof itemType === "string" ? itemType.trim().toLowerCase() : "";
-  if (explicit) {return explicit;}
+  if (explicit) {
+    return explicit;
+  }
 
   const normalizedCategory = typeof category === "string" ? category.trim().toLowerCase() : "";
-  if (["crop", "crops", "farm"].some(value => normalizedCategory.includes(value))) {return "crop";}
-  if (["menu", "food"].some(value => normalizedCategory.includes(value))) {return "menu";}
-  if (["merch", "merchandise"].some(value => normalizedCategory.includes(value))) {return "merch";}
+  if (["crop", "crops", "farm"].some((value) => normalizedCategory.includes(value))) {
+    return "crop";
+  }
+  if (["menu", "food"].some((value) => normalizedCategory.includes(value))) {
+    return "menu";
+  }
+  if (["merch", "merchandise"].some((value) => normalizedCategory.includes(value))) {
+    return "merch";
+  }
   return "product";
 }
 
 export function normalizeCartItem(raw: Record<string, unknown>): CartItem {
   const itemId = raw.itemId ?? raw.id;
-  const category = String(raw.category || "unknown").trim().toLowerCase() || "unknown";
+  const category =
+    String(raw.category || "unknown")
+      .trim()
+      .toLowerCase() || "unknown";
 
   return {
     ...raw,
@@ -54,10 +67,11 @@ export function normalizeCartItem(raw: Record<string, unknown>): CartItem {
     price: Number(raw.price) || 0,
     category,
     entityId: raw.entityId as string | number | undefined,
-    entityType: typeof raw.entityType === "string" ? raw.entityType.trim().toLowerCase() : undefined,
+    entityType:
+      typeof raw.entityType === "string" ? raw.entityType.trim().toLowerCase() : undefined,
     itemName: typeof raw.itemName === "string" ? raw.itemName : undefined,
     itemType: inferCartItemType(category, raw.itemType ?? raw.item_type ?? raw.type),
-    entityName: typeof raw.entityName === "string" ? raw.entityName : undefined
+    entityName: typeof raw.entityName === "string" ? raw.entityName : undefined,
   };
 }
 
@@ -68,17 +82,23 @@ export function groupCartByCategory(cartData: unknown): CartData {
     const item = normalizeCartItem(rawItem as unknown as Record<string, unknown>);
     const category = item.category;
 
-    if (!grouped[category]) {grouped[category] = [];}
+    if (!grouped[category]) {
+      grouped[category] = [];
+    }
 
     const entityPart = item.entityId ?? "none";
     const key = `${String(item.itemId ?? "null")}__${String(entityPart)}__${item.entityType ?? ""}`;
-    const existingIndex = grouped[category].findIndex(candidate =>
-      `${String(candidate.itemId ?? "null")}__${String(candidate.entityId ?? "none")}__${candidate.entityType ?? ""}` === key
+    const existingIndex = grouped[category].findIndex(
+      (candidate) =>
+        `${String(candidate.itemId ?? "null")}__${String(candidate.entityId ?? "none")}__${candidate.entityType ?? ""}` ===
+        key
     );
 
     if (existingIndex >= 0) {
-      grouped[category][existingIndex].quantity =
-        Math.max(1, Math.min(99, grouped[category][existingIndex].quantity + item.quantity));
+      grouped[category][existingIndex].quantity = Math.max(
+        1,
+        Math.min(99, grouped[category][existingIndex].quantity + item.quantity)
+      );
     } else {
       grouped[category].push(item);
     }

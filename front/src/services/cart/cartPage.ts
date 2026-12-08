@@ -6,7 +6,11 @@ import { cartStore } from "./cart.store.js";
 import { displayCheckout } from "./checkout.js";
 import Button from "../../components/base/Button.js";
 import Notify from "../../components/ui/Notify.js";
-import { renderEmptyState, renderErrorState, renderLoadingState } from "../../components/ui/PageState.js";
+import {
+  renderEmptyState,
+  renderErrorState,
+  renderLoadingState,
+} from "../../components/ui/PageState.js";
 
 export interface CartPageOptions {
   mode?: "page" | "modal";
@@ -17,10 +21,12 @@ export async function displayCart(
   isLoggedIn: boolean,
   options: CartPageOptions = {}
 ): Promise<void> {
-  if (!content) {return;}
+  if (!content) {
+    return;
+  }
 
   const container = createElement("div", {
-    class: options.mode === "modal" ? "cartpage cart-modal" : "cartpage"
+    class: options.mode === "modal" ? "cartpage cart-modal" : "cartpage",
   });
   content.replaceChildren(container);
 
@@ -42,7 +48,7 @@ export async function displayCart(
   }
 
   const categories = Object.keys(groupedRegistry).filter(
-    category => Array.isArray(groupedRegistry[category]) && groupedRegistry[category].length > 0
+    (category) => Array.isArray(groupedRegistry[category]) && groupedRegistry[category].length > 0
   );
 
   if (!categories.length) {
@@ -50,11 +56,20 @@ export async function displayCart(
     return;
   }
 
-  const backButton = createElement("button", {
-    type: "button",
-    class: "back-button",
-    events: { click: (event: Event) => { event.preventDefault(); history.back(); } }
-  }, ["← Back"]);
+  const backButton = createElement(
+    "button",
+    {
+      type: "button",
+      class: "back-button",
+      events: {
+        click: (event: Event) => {
+          event.preventDefault();
+          history.back();
+        },
+      },
+    },
+    ["← Back"]
+  );
 
   container.replaceChildren(backButton, createElement("h2", {}, ["Your Cart"]));
 
@@ -68,33 +83,39 @@ export async function displayCart(
       click: async () => {
         try {
           await cartStore.flushPendingUpdates();
-          const activeItems = cartStore.getItems().filter(item => item.quantity > 0);
+          const activeItems = cartStore.getItems().filter((item) => item.quantity > 0);
           if (!activeItems.length) {
-            Notify("There are no active items in your cart to checkout.", { type: "warning", duration: 3000 });
+            Notify("There are no active items in your cart to checkout.", {
+              type: "warning",
+              duration: 3000,
+            });
             return;
           }
           displayCheckout(container, activeItems);
         } catch (error) {
           console.error("Failed to flush cart updates:", error);
-          Notify("Could not synchronize the cart. Please try again.", { type: "error", duration: 3000 });
+          Notify("Could not synchronize the cart. Please try again.", {
+            type: "error",
+            duration: 3000,
+          });
         }
-      }
+      },
     },
-    classes: "buttonx primary"
+    classes: "buttonx primary",
   }) as HTMLButtonElement;
 
-  categories.forEach(category => {
+  categories.forEach((category) => {
     renderCartCategory({
       cart: groupedRegistry,
       category,
       sectionTotals,
       updateGrandTotal,
       displayCheckout,
-      contentContainer: container
+      contentContainer: container,
     });
   });
 
-  container.append(createElement("div", { class: "grand-box" }, [grandTotalText, checkoutAllBtn]),);
+  container.append(createElement("div", { class: "grand-box" }, [grandTotalText, checkoutAllBtn]));
   updateGrandTotal();
 
   function updateGrandTotal(): void {

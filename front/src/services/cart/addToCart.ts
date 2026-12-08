@@ -21,7 +21,7 @@ const CART_CONFIG = Object.freeze({
    * This is NOT a security mechanism.
    * The backend must still authenticate every cart request.
    */
-  USE_LOGIN_HINT: true
+  USE_LOGIN_HINT: true,
 });
 
 /**
@@ -34,7 +34,7 @@ const ERROR_CODES = Object.freeze({
   OUT_OF_STOCK: "OUT_OF_STOCK",
   QUANTITY_LIMIT: "QUANTITY_LIMIT",
   CART_LIMIT: "CART_LIMIT",
-  RATE_LIMITED: "RATE_LIMITED"
+  RATE_LIMITED: "RATE_LIMITED",
 });
 
 export interface AddToCartOptions {
@@ -66,7 +66,9 @@ function normalizeItemId(value: unknown): string {
  * Normalize item type to a trimmed lowercase string.
  */
 function normalizeItemType(value: unknown): string {
-  if (value === null || value === undefined) {return "";}
+  if (value === null || value === undefined) {
+    return "";
+  }
   return String(value).trim().toLowerCase();
 }
 
@@ -101,7 +103,10 @@ function normalizeDisplayValue(value: unknown): string {
  * Generate a unique idempotency key.
  */
 function createIdempotencyKey(): string {
-  if (typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.randomUUID === "function") {
+  if (
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.randomUUID === "function"
+  ) {
     return globalThis.crypto.randomUUID();
   }
   const timestamp = Date.now().toString(36);
@@ -113,7 +118,7 @@ function createIdempotencyKey(): string {
  * Extract an API error code from a variety of common response shapes.
  */
 function getErrorCode(error: any): string {
-  return (error?.code || error?.error?.code || error?.response?.data?.error?.code || "");
+  return error?.code || error?.error?.code || error?.response?.data?.error?.code || "";
 }
 
 /**
@@ -144,7 +149,15 @@ function getUserErrorMessage(error: any): string {
 /**
  * Validate the normalized request before sending it.
  */
-function validateCartInput({ itemId, itemType, quantity }: { itemId: string; itemType: string; quantity: number | null }): string | null {
+function validateCartInput({
+  itemId,
+  itemType,
+  quantity,
+}: {
+  itemId: string;
+  itemType: string;
+  quantity: number | null;
+}): string | null {
   if (!itemId) {
     return "Invalid item ID";
   }
@@ -172,7 +185,7 @@ function validateCartInput({ itemId, itemType, quantity }: { itemId: string; ite
 function notify(message: string, type: "success" | "warning" | "error" = "warning"): void {
   Notify(message, {
     type,
-    duration: CART_CONFIG.NOTIFY_DURATION
+    duration: CART_CONFIG.NOTIFY_DURATION,
   });
 }
 
@@ -180,26 +193,23 @@ function notify(message: string, type: "success" | "warning" | "error" = "warnin
  * Dispatch a normalized cart mutation event.
  */
 function dispatchCartMutation({ action, itemId, quantity, response }: CartMutationDetail): void {
-  window.dispatchEvent(new CustomEvent("cart:mutated", {
-    detail: {
-      action,
-      itemId,
-      quantity,
-      response
-    }
-  }));
+  window.dispatchEvent(
+    new CustomEvent("cart:mutated", {
+      detail: {
+        action,
+        itemId,
+        quantity,
+        response,
+      },
+    })
+  );
 }
 
 /**
  * Add an item to the authenticated user's cart.
  */
 export async function addToCart(options: AddToCartOptions = {}): Promise<boolean> {
-  const {
-    itemId,
-    quantity = 1,
-    isLoggedIn,
-    onCartUpdated
-  } = options;
+  const { itemId, quantity = 1, isLoggedIn, onCartUpdated } = options;
 
   if (CART_CONFIG.USE_LOGIN_HINT && isLoggedIn === false) {
     notify("Please log in to add items to your cart", "warning");
@@ -213,7 +223,7 @@ export async function addToCart(options: AddToCartOptions = {}): Promise<boolean
   const validationError = validateCartInput({
     itemId: cleanItemId,
     itemType: cleanItemType,
-    quantity: cleanQuantity
+    quantity: cleanQuantity,
   });
 
   if (validationError) {
@@ -227,7 +237,7 @@ export async function addToCart(options: AddToCartOptions = {}): Promise<boolean
     itemId: cleanItemId,
     itemType: cleanItemType,
     quantity: cleanQuantity,
-    idempotencyKey
+    idempotencyKey,
   };
 
   try {
@@ -245,9 +255,9 @@ export async function addToCart(options: AddToCartOptions = {}): Promise<boolean
       action: "add",
       itemId: cleanItemId,
       quantity: cleanQuantity!,
-      response
+      response,
     });
-    
+
     notify("Added to cart successfully", "success");
     return true;
   } catch (error) {
@@ -255,18 +265,20 @@ export async function addToCart(options: AddToCartOptions = {}): Promise<boolean
       error,
       itemId: cleanItemId,
       quantity: cleanQuantity,
-      idempotencyKey
+      idempotencyKey,
     });
 
     const message = getUserErrorMessage(error);
     notify(message, "error");
 
     if (getErrorCode(error) === ERROR_CODES.AUTH_REQUIRED) {
-      window.dispatchEvent(new CustomEvent("auth:required", {
-        detail: {
-          reason: "cart_add"
-        }
-      }));
+      window.dispatchEvent(
+        new CustomEvent("auth:required", {
+          detail: {
+            reason: "cart_add",
+          },
+        })
+      );
     }
     return false;
   }
@@ -284,7 +296,7 @@ export function isValidCartQuantity(value: unknown): boolean {
  */
 export function isValidCartItemId(value: unknown): boolean {
   const itemId = normalizeItemId(value);
-  return (itemId.length > 0 && itemId.length <= CART_CONFIG.MAX_ITEM_ID_LENGTH);
+  return itemId.length > 0 && itemId.length <= CART_CONFIG.MAX_ITEM_ID_LENGTH;
 }
 
 /**

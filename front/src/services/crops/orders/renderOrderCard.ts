@@ -10,12 +10,7 @@ import {
   normalizeOrderId,
   OrderData,
 } from "./orderHelpers.js";
-import {
-  markOrderDelivered,
-  markOrderPaid,
-  rejectOrder,
-  acceptOrder,
-} from "./orderUtils.js";
+import { markOrderDelivered, markOrderPaid, rejectOrder, acceptOrder } from "./orderUtils.js";
 
 function canAccept(status: unknown): boolean {
   return String(status || "").toLowerCase() === "pending";
@@ -44,7 +39,9 @@ export function renderOrderCard(order: OrderData, onRefresh?: () => void): HTMLE
   const quantity = getOrderValue(order, "qty", "quantity", "requestedQty");
   const unit = getOrderValue(order, "unit", "itemUnit") || "";
   const orderDate = formatOrderDate(getOrderValue(order, "orderDate", "createdAt", "created_at"));
-  const deliveryDate = formatOrderDate(getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt"));
+  const deliveryDate = formatOrderDate(
+    getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt")
+  );
   const address = getOrderValue(order, "address", "deliveryAddress", "shippingAddress") || "—";
   const payment = capitalize(getOrderValue(order, "payment", "paymentMethod") || "pending");
   const farmName = getOrderValue(order, "farm", "farmName", "farmid") || "—";
@@ -84,68 +81,74 @@ export function renderOrderCard(order: OrderData, onRefresh?: () => void): HTMLE
   return createElement("div", { class: "order-card" }, [
     createElement("div", { class: "order-header" }, [
       createElement("h3", {}, [`Order #${orderId}`]),
-      createElement("span", { class: `status-badge ${statusClass}` }, [
-        capitalize(order.status),
-      ]),
+      createElement("span", { class: `status-badge ${statusClass}` }, [capitalize(order.status)]),
     ]),
 
     createElement("div", { class: "order-info" }, [
-      createElement("p", {}, [
-        createElement("strong", {}, ["Buyer:"]),
-        ` ${buyerName}`,
-      ]),
-      createElement("p", {}, [
-        createElement("strong", {}, ["Contact:"]),
-        ` ${contact}`,
-      ]),
-      createElement("p", {}, [
-        createElement("strong", {}, ["Farm:"]),
-        ` ${farmName}`,
-      ]),
-      createElement("p", {}, [
-        createElement("strong", {}, ["Crop:"]),
-        ` ${cropName}`,
-      ]),
+      createElement("p", {}, [createElement("strong", {}, ["Buyer:"]), ` ${buyerName}`]),
+      createElement("p", {}, [createElement("strong", {}, ["Contact:"]), ` ${contact}`]),
+      createElement("p", {}, [createElement("strong", {}, ["Farm:"]), ` ${farmName}`]),
+      createElement("p", {}, [createElement("strong", {}, ["Crop:"]), ` ${cropName}`]),
       createElement("p", {}, [
         createElement("strong", {}, ["Quantity:"]),
         ` ${quantity ? `${quantity}${unit ? ` ${unit}` : ""}` : "—"}`,
       ]),
-      createElement("p", {}, [
-        createElement("strong", {}, ["Order Date:"]),
-        ` ${orderDate}`,
-      ]),
-      createElement("p", {}, [
-        createElement("strong", {}, ["Delivery Date:"]),
-        ` ${deliveryDate}`,
-      ]),
-      createElement("p", {}, [
-        createElement("strong", {}, ["Address:"]),
-        ` ${address}`,
-      ]),
+      createElement("p", {}, [createElement("strong", {}, ["Order Date:"]), ` ${orderDate}`]),
+      createElement("p", {}, [createElement("strong", {}, ["Delivery Date:"]), ` ${deliveryDate}`]),
+      createElement("p", {}, [createElement("strong", {}, ["Address:"]), ` ${address}`]),
       createElement("p", { class: `payment-status ${paymentClass}` }, [
         createElement("strong", {}, ["Payment:"]),
         ` ${payment}`,
       ]),
     ]),
 
-    createElement("div", { class: "order-actions" }, [
-      Button({ title: "Contact", id: `contact-${orderId}`, events: { click: handleContact }, classes: "secondary-button" }),
+    createElement(
+      "div",
+      { class: "order-actions" },
+      [
+        Button({
+          title: "Contact",
+          id: `contact-${orderId}`,
+          events: { click: handleContact },
+          classes: "secondary-button",
+        }),
 
-      canAccept(order.status)
-        ? Button({ title: "Accept", id: `accept-${orderId}`, events: { click: handleAccepted }, classes: "secondary-button" })
-        : null,
+        canAccept(order.status)
+          ? Button({
+              title: "Accept",
+              id: `accept-${orderId}`,
+              events: { click: handleAccepted },
+              classes: "secondary-button",
+            })
+          : null,
 
-      canMarkPaid(order.status)
-        ? Button({ title: "Mark Paid", id: `markpaid-${orderId}`, events: { click: handleMarkedPaid }, classes: "secondary-button" })
-        : null,
+        canMarkPaid(order.status)
+          ? Button({
+              title: "Mark Paid",
+              id: `markpaid-${orderId}`,
+              events: { click: handleMarkedPaid },
+              classes: "secondary-button",
+            })
+          : null,
 
-      canDeliver(order.status)
-        ? Button({ title: "Delivered", id: `deliver-${orderId}`, events: { click: handleDelivered }, classes: "secondary-button" })
-        : null,
+        canDeliver(order.status)
+          ? Button({
+              title: "Delivered",
+              id: `deliver-${orderId}`,
+              events: { click: handleDelivered },
+              classes: "secondary-button",
+            })
+          : null,
 
-      canReject(order.status)
-        ? Button({ title: "Reject", id: `reject-${orderId}`, events: { click: handleReject }, classes: "secondary-button" })
-        : null,
-    ].filter(Boolean)),
+        canReject(order.status)
+          ? Button({
+              title: "Reject",
+              id: `reject-${orderId}`,
+              events: { click: handleReject },
+              classes: "secondary-button",
+            })
+          : null,
+      ].filter(Boolean)
+    ),
   ]);
 }

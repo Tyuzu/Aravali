@@ -44,7 +44,7 @@ const toInvoiceItems = (items: OrderItem[] = []) =>
 export function buildOrdersPage(state: OrderPageState, rerender: RerenderCallback): HTMLElement {
   const filteredOrders = getFilteredOrders(state.orders, state.filters);
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
-  
+
   if (state.currentPage > totalPages) {
     state.currentPage = totalPages;
   }
@@ -69,7 +69,10 @@ export function buildOrdersPage(state: OrderPageState, rerender: RerenderCallbac
 
 /* ───────────────── Filters ───────────────── */
 
-export function buildUserOrderFilters(state: OrderPageState, rerender: RerenderCallback): HTMLElement {
+export function buildUserOrderFilters(
+  state: OrderPageState,
+  rerender: RerenderCallback
+): HTMLElement {
   const handleFilterChange = (key: keyof typeof state.filters, value: string) => {
     state.filters[key] = value;
     state.currentPage = 1;
@@ -85,8 +88,7 @@ export function buildUserOrderFilters(state: OrderPageState, rerender: RerenderC
       createElement("input", {
         type: "date",
         value: state.filters.date || "",
-        onchange: (e: Event) =>
-          handleFilterChange("date", (e.target as HTMLInputElement).value),
+        onchange: (e: Event) => handleFilterChange("date", (e.target as HTMLInputElement).value),
       }),
     ]),
     Button({
@@ -99,7 +101,7 @@ export function buildUserOrderFilters(state: OrderPageState, rerender: RerenderC
           rerender();
         },
       },
-      class:"buttonx",
+      class: "buttonx",
     }),
   ]);
 }
@@ -126,15 +128,15 @@ function buildDesktopOrdersTable(
 
   const tbodyChildren = orders.length
     ? orders.flatMap((order) => buildExpandableOrderRows(order, state, rerender))
-    : [
-        createElement("tr", {}, [
-          createElement("td", { colspan: "8" }, ["No orders found."]),
-        ]),
-      ];
+    : [createElement("tr", {}, [createElement("td", { colspan: "8" }, ["No orders found."])])];
 
   return createElement("table", { class: "orders-table" }, [
     createElement("thead", {}, [
-      createElement("tr", {}, headers.map((h) => createElement("th", {}, [h]))),
+      createElement(
+        "tr",
+        {},
+        headers.map((h) => createElement("th", {}, [h]))
+      ),
     ]),
     createElement("tbody", {}, tbodyChildren),
   ]);
@@ -174,9 +176,14 @@ function buildExpandableOrderRows(
               const isExpanded = state.expandedOrders.has(order.orderId);
               button.textContent = isExpanded ? "−" : "+";
               button.setAttribute("aria-expanded", isExpanded ? "true" : "false");
-              button.setAttribute("aria-label", isExpanded ? "Collapse order details" : "Expand order details");
+              button.setAttribute(
+                "aria-label",
+                isExpanded ? "Collapse order details" : "Expand order details"
+              );
 
-              if (!summaryRow) {return;}
+              if (!summaryRow) {
+                return;
+              }
 
               const existingDetail = summaryRow.nextElementSibling;
               if (existingDetail?.classList.contains("order-detail-row")) {
@@ -184,7 +191,17 @@ function buildExpandableOrderRows(
               }
 
               if (isExpanded) {
-                summaryRow.insertAdjacentElement("afterend", buildDesktopOrderDetailRow(order, meta, products, addressInfo, farmInfo, approvedList));
+                summaryRow.insertAdjacentElement(
+                  "afterend",
+                  buildDesktopOrderDetailRow(
+                    order,
+                    meta,
+                    products,
+                    addressInfo,
+                    farmInfo,
+                    approvedList
+                  )
+                );
               }
             },
           },
@@ -199,7 +216,9 @@ function buildExpandableOrderRows(
       createElement("td", {}, [
         Button({
           title: "Invoice",
-          events: { click: () => printInvoice(order as any, toInvoiceItems(getOrderProducts(order) || [])) },
+          events: {
+            click: () => printInvoice(order as any, toInvoiceItems(getOrderProducts(order) || [])),
+          },
         }),
       ]),
     ]),
@@ -207,7 +226,9 @@ function buildExpandableOrderRows(
 
   // Don't inject hidden row nodes if not expanded
   if (expanded) {
-    rows.push(buildDesktopOrderDetailRow(order, meta, products, addressInfo, farmInfo, approvedList));
+    rows.push(
+      buildDesktopOrderDetailRow(order, meta, products, addressInfo, farmInfo, approvedList)
+    );
   }
 
   return rows;
@@ -244,15 +265,15 @@ function buildOrderItemsTable(products: OrderItem[], farmFallback = "N/A"): HTML
           createElement("td", {}, [formatINR(item.price || 0, true)]),
         ])
       )
-    : [
-        createElement("tr", {}, [
-          createElement("td", { colspan: "4" }, ["No items found."]),
-        ]),
-      ];
+    : [createElement("tr", {}, [createElement("td", { colspan: "4" }, ["No items found."])])];
 
   return createElement("table", { class: "order-items-table" }, [
     createElement("thead", {}, [
-      createElement("tr", {}, ["Entity", "Item", "Qty", "Item Price"].map((h) => createElement("th", {}, [h]))),
+      createElement(
+        "tr",
+        {},
+        ["Entity", "Item", "Qty", "Item Price"].map((h) => createElement("th", {}, [h]))
+      ),
     ]),
     createElement("tbody", {}, rows),
   ]);
@@ -294,7 +315,7 @@ function buildExpandableOrderCard(
             rerender();
           },
         },
-        class: "buttonx"
+        class: "buttonx",
       }),
     ]),
     createElement("p", {}, [`Date: ${formatDate(order.createdAt)}`]),
@@ -315,7 +336,9 @@ function buildExpandableOrderCard(
         createElement("p", {}, [`Approved By: ${approvedList}`]),
         ...products.map((item) =>
           createElement("div", { class: "order-card-item" }, [
-            createElement("p", {}, [`Farm: ${valOrFallback(item.entityName, valOrFallback(meta.farmId))}`]),
+            createElement("p", {}, [
+              `Farm: ${valOrFallback(item.entityName, valOrFallback(meta.farmId))}`,
+            ]),
             createElement("p", {}, [`Item: ${valOrFallback(item.itemName)}`]),
             createElement("p", {}, [`Qty: ${item.quantity || 0}`]),
             createElement("p", {}, [`Item Price: ${formatINR(item.price || 0, true)}`]),
@@ -329,7 +352,9 @@ function buildExpandableOrderCard(
     Button({
       title: "Invoice",
       classes: "buttonx btn-receipt",
-      events: { click: () => printInvoice(order as any, toInvoiceItems(getOrderProducts(order) || [])) },
+      events: {
+        click: () => printInvoice(order as any, toInvoiceItems(getOrderProducts(order) || [])),
+      },
     })
   );
 
@@ -356,13 +381,17 @@ function buildPaginationControls(
         },
       },
     });
-    if (isDisabled) {btn.setAttribute("disabled", "true");}
+    if (isDisabled) {
+      btn.setAttribute("disabled", "true");
+    }
     return btn;
   };
 
   return createElement("div", { class: "pagination" }, [
     createNavButton("Prev", state.currentPage <= 1, -1),
-    createElement("span", {}, [`Page ${state.currentPage} of ${totalPages} · ${totalOrders} order(s)`]),
+    createElement("span", {}, [
+      `Page ${state.currentPage} of ${totalPages} · ${totalOrders} order(s)`,
+    ]),
     createNavButton("Next", state.currentPage >= totalPages, 1),
   ]);
 }
@@ -390,7 +419,9 @@ function buildLabeledSelect(
       options.map((o) =>
         createElement(
           "option",
-          String(o.value) === String(currentValue) ? { value: o.value, selected: "selected" } : { value: o.value },
+          String(o.value) === String(currentValue)
+            ? { value: o.value, selected: "selected" }
+            : { value: o.value },
           [o.label]
         )
       )

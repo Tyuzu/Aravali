@@ -14,7 +14,7 @@ import {
   createSortDropdown,
   type Crop as HelperCrop,
   type Farm as HelperFarm,
-  type AvailabilitySchedule
+  type AvailabilitySchedule,
 } from "./displayFarmHelpers.js";
 import { displayReviews } from "../../reviews/displayReviews.js";
 import { farmChat } from "./farmchat.js";
@@ -52,7 +52,7 @@ const normalizeFarmAvailability = (value?: unknown): AvailabilitySchedule | unde
     normalized[day] = {
       enabled: Boolean(entry.enabled),
       from: typeof entry.from === "string" ? entry.from : undefined,
-      to: typeof entry.to === "string" ? entry.to : undefined
+      to: typeof entry.to === "string" ? entry.to : undefined,
     };
   }
 
@@ -61,7 +61,7 @@ const normalizeFarmAvailability = (value?: unknown): AvailabilitySchedule | unde
 
 /**
  * Main view renderer for individual farm pages.
- * 
+ *
  * @param isLoggedIn authorization state.
  * @param farmId ID of the farm to render.
  * @param content DOM node container.
@@ -71,7 +71,9 @@ export async function displayFarm(
   farmId: string | number,
   content: HTMLElement | null
 ): Promise<void> {
-  if (!content) {return;}
+  if (!content) {
+    return;
+  }
 
   const container = createElement("div", { class: "farmpage" }) as HTMLElement;
   content.replaceChildren(container);
@@ -87,7 +89,7 @@ export async function displayFarm(
   if (!farmRes?.success || !farm || !farm.farmid) {
     container.append(
       createElement("div", { class: "error-state" }, [
-        createElement("p", {}, ["Farm not found or failed to load."])
+        createElement("p", {}, ["Farm not found or failed to load."]),
       ])
     );
     return;
@@ -95,9 +97,13 @@ export async function displayFarm(
 
   const normalizedFarmId = String(farm.farmid);
 
-  const authState = getState("auth") as {
-    user?: string | { id?: string | number; userid?: string | number; userId?: string | number };
-  } | undefined;
+  const authState = getState("auth") as
+    | {
+        user?:
+          | string
+          | { id?: string | number; userid?: string | number; userId?: string | number };
+      }
+    | undefined;
   const userState = getState("user") as
     | string
     | { id?: string | number; userid?: string | number; userId?: string | number }
@@ -107,28 +113,29 @@ export async function displayFarm(
   const authUserObject = typeof authUser === "object" ? authUser : null;
 
   const currentUserId = String(
-    getState("userid")
-      ?? (typeof userState === "string" ? userState : undefined)
-      ?? userObject?.userid
-      ?? userObject?.id
-      ?? userObject?.userId
-      ?? (typeof authUser === "string" ? authUser : undefined)
-      ?? authUserObject?.userid
-      ?? authUserObject?.id
-      ?? authUserObject?.userId
-      ?? ""
+    getState("userid") ??
+      (typeof userState === "string" ? userState : undefined) ??
+      userObject?.userid ??
+      userObject?.id ??
+      userObject?.userId ??
+      (typeof authUser === "string" ? authUser : undefined) ??
+      authUserObject?.userid ??
+      authUserObject?.id ??
+      authUserObject?.userId ??
+      ""
   ).trim();
   const farmCreatorId = String(farm.createdBy ?? farm.createdby ?? "").trim();
-  const isCreator = isLoggedIn
-    && Boolean(currentUserId)
-    && Boolean(farmCreatorId)
-    && currentUserId === farmCreatorId;
+  const isCreator =
+    isLoggedIn &&
+    Boolean(currentUserId) &&
+    Boolean(farmCreatorId) &&
+    currentUserId === farmCreatorId;
 
   // ─────────── Header & Breadcrumb ───────────
   const farmBreadcrumb = createBreadcrumb([
     { label: "Home", path: "/" },
     { label: "Farms", path: "/farms" },
-    { label: farm.name || "Farm Details", path: `/farms/farm/${normalizedFarmId}` }
+    { label: farm.name || "Farm Details", path: `/farms/farm/${normalizedFarmId}` },
   ]);
 
   const header = createElement("div", { class: "farm-header" }, [farmBreadcrumb]);
@@ -137,7 +144,7 @@ export async function displayFarm(
   const bannerImage = Imagex({
     src: resolveImagePath(EntityType.FARM, PictureType.BANNER, farm.photo),
     alt: farm.name || "Farm",
-    id: "farm-banner-img"
+    id: "farm-banner-img",
   });
 
   const bannerControls: HTMLElement[] = isCreator
@@ -155,18 +162,15 @@ export async function displayFarm(
                 stateEntityKey: "farm",
                 previewElementId: "farm-banner-img",
                 pictureType: PictureType.BANNER,
-                entityId: normalizedFarmId
+                entityId: normalizedFarmId,
               });
-            }
-          }
-        })
+            },
+          },
+        }),
       ]
     : [];
 
-  const banner = createElement("div", { class: "farm-banner" }, [
-    bannerImage,
-    ...bannerControls
-  ]);
+  const banner = createElement("div", { class: "farm-banner" }, [bannerImage, ...bannerControls]);
 
   // ─────────── Aside Panel Data ───────────
   const cropsList: HelperCrop[] = Array.isArray(farm.crops) ? (farm.crops as HelperCrop[]) : [];
@@ -181,39 +185,34 @@ export async function displayFarm(
       classes: "buttonx",
       events: {
         click: () =>
-          displayReviews(
-            reviewPlaceholder,
-            isCreator,
-            isLoggedIn,
-            "farm",
-            normalizedFarmId
-          )
-      }
-    })
+          displayReviews(reviewPlaceholder, isCreator, isLoggedIn, "farm", normalizedFarmId),
+      },
+    }),
   ]) as HTMLElement;
 
-  const userActionButtons: HTMLElement[] = isLoggedIn && !isCreator
-    ? [
-        Button({
-          title: "Schedule a visit",
-          id: "cta-visit-btn",
-          classes: "buttonx",
-          events: { click: () => console.warn("Schedule visit feature upcoming") }
-        }),
-        Button({
-          title: "Pre-order",
-          id: "cta-pre-btn",
-          classes: "buttonx",
-          events: { click: () => console.warn("Pre-order feature upcoming") }
-        }),
-        Button({
-          title: "Chat",
-          id: "cta-chat-btn",
-          classes: "buttonx",
-          events: { click: () => farmChat(String(farm.createdBy), normalizedFarmId) }
-        })
-      ]
-    : [];
+  const userActionButtons: HTMLElement[] =
+    isLoggedIn && !isCreator
+      ? [
+          Button({
+            title: "Schedule a visit",
+            id: "cta-visit-btn",
+            classes: "buttonx",
+            events: { click: () => console.warn("Schedule visit feature upcoming") },
+          }),
+          Button({
+            title: "Pre-order",
+            id: "cta-pre-btn",
+            classes: "buttonx",
+            events: { click: () => console.warn("Pre-order feature upcoming") },
+          }),
+          Button({
+            title: "Chat",
+            id: "cta-chat-btn",
+            classes: "buttonx",
+            events: { click: () => farmChat(String(farm.createdBy), normalizedFarmId) },
+          }),
+        ]
+      : [];
 
   const creatorActionButtons: HTMLElement[] = isCreator
     ? [
@@ -221,8 +220,8 @@ export async function displayFarm(
           title: "Creator Tools",
           id: "cta-creator-btn",
           classes: "buttonx",
-          events: { click: () => console.warn("Creator tools panel upcoming") }
-        })
+          events: { click: () => console.warn("Creator tools panel upcoming") },
+        }),
       ]
     : [];
 
@@ -235,13 +234,19 @@ export async function displayFarm(
       weatherWidget ? { content: weatherWidget } : null,
       summaryStats ? { title: "Crop Summary", content: summaryStats } : null,
       cropDistribution ? { title: "Crop Distribution", content: cropDistribution } : null,
-      farm.availability ? { content: renderAvailabilityWidget(normalizeFarmAvailability(farm.availability) ?? undefined) } : null,
-      { content: reviewPlaceholder }
+      farm.availability
+        ? {
+            content: renderAvailabilityWidget(
+              normalizeFarmAvailability(farm.availability) ?? undefined
+            ),
+          }
+        : null,
+      { content: reviewPlaceholder },
     ].filter(Boolean) as { title?: string; content: HTMLElement }[],
     showAd: true,
     page: "farm-detail",
     adPosition: "aside",
-    adOptions: { layout: "vertical" }
+    adOptions: { layout: "vertical" },
   });
 
   // ─────────── Main Section & Tabs ───────────
@@ -262,7 +267,7 @@ export async function displayFarm(
             });
           })
         );
-      }
+      },
     },
     {
       title: "Crops",
@@ -271,7 +276,7 @@ export async function displayFarm(
         tabContainer.replaceChildren();
 
         const cropsContainer = createElement("div", {
-          class: "crop-list grid-view"
+          class: "crop-list grid-view",
         }) as HTMLElement;
 
         const cropHeader = createElement("div", { class: "crop-header" }, [
@@ -287,7 +292,7 @@ export async function displayFarm(
               sortBy,
               isCreator
             )
-          )
+          ),
         ]);
 
         if (isCreator) {
@@ -301,7 +306,7 @@ export async function displayFarm(
                   title: "Add Crop",
                   content: createElement("p", {}, ["Loading..."]),
                   size: "medium",
-                  closeOnOverlayClick: true
+                  closeOnOverlayClick: true,
                 });
 
                 try {
@@ -313,8 +318,8 @@ export async function displayFarm(
                 } catch (err) {
                   console.error("Failed to render Add Crop form:", err);
                 }
-              }
-            }
+              },
+            },
           });
           tabContainer.append(addCropButton);
         }
@@ -331,7 +336,7 @@ export async function displayFarm(
           "name",
           isCreator
         );
-      }
+      },
     },
     {
       title: "Notices",
@@ -339,7 +344,7 @@ export async function displayFarm(
       render: (tabContainer: HTMLElement) => {
         tabContainer.replaceChildren();
         displayNotices("farm", normalizedFarmId, tabContainer, isCreator);
-      }
+      },
     },
     {
       title: "Gallery",
@@ -347,22 +352,16 @@ export async function displayFarm(
       render: (tabContainer: HTMLElement) => {
         tabContainer.replaceChildren();
         displayFanMedia(tabContainer, "farm", normalizedFarmId, isCreator);
-      }
+      },
     },
     {
       title: "Reviews",
       id: "reviews-tab",
       render: (tabContainer: HTMLElement) => {
         tabContainer.replaceChildren();
-        displayReviews(
-          tabContainer,
-          isCreator,
-          isLoggedIn,
-          "farm",
-          normalizedFarmId
-        );
-      }
-    }
+        displayReviews(tabContainer, isCreator, isLoggedIn, "farm", normalizedFarmId);
+      },
+    },
   ];
 
   persistTabs(mainColumn, tabs, `farm-tabs:${normalizedFarmId}`);
@@ -373,7 +372,7 @@ export async function displayFarm(
     asideContent,
     pageClass: "farm-layout",
     showMainAd: true,
-    mainAdPlacement: "top"
+    mainAdPlacement: "top",
   });
 
   container.append(header, layoutWrapper);

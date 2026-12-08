@@ -83,10 +83,10 @@ function createPromoSection(title: string, items: MarketHighlightItem[] = []) {
     content: createElement(
       "ul",
       { class: "promo-list" },
-      items.length > 0 
+      items.length > 0
         ? items.map((item) => createElement("li", { key: item.id }, [item.text]))
         : [createElement("li", { class: "no-data" }, ["No updates available"])]
-    )
+    ),
   };
 }
 
@@ -98,32 +98,32 @@ export function cropAside(_cropData: CategorizedCrops, highlights: MarketHighlig
         title: "Buy Products",
         id: "buyprds-crp-btn",
         events: { click: () => navigate("/products") },
-        classes: "action-btn buttonx primary"
+        classes: "action-btn buttonx primary",
       }),
       Button({
         title: "See Recipes",
         id: "recipes-crp-btn",
         events: { click: () => navigate("/recipes") },
-        classes: "buttonx secondary"
+        classes: "buttonx secondary",
       }),
       Button({
         title: "List Your Farm",
         id: "newfrm-btn",
         events: { click: () => navigate("/create-farm") },
-        classes: "buttonx secondary"
-      })
+        classes: "buttonx secondary",
+      }),
     ],
     sections: [
       createPromoSection("💸 Active Deals", highlights.activeDeals),
       createPromoSection("📅 Seasonal Picks", highlights.seasonalPicks),
       createPromoSection("📊 Crop Trends", highlights.cropTrends),
       createPromoSection("🔔 Announcements", highlights.announcements),
-      createPromoSection("📷 Farmer's Showcase", highlights.showcase)
+      createPromoSection("📷 Farmer's Showcase", highlights.showcase),
     ],
     showAd: true,
     adOptions: {
-      layout: "vertical"
-    }
+      layout: "vertical",
+    },
   });
 }
 
@@ -133,15 +133,13 @@ function filterAndSortCrops(crops: Crop[] = [], { term, tags, sortBy }: FilterOp
   const searchTerm = term.toLowerCase();
 
   return crops
-    .filter(crop => {
+    .filter((crop) => {
       const matchesTerm = crop.name?.toLowerCase().includes(searchTerm);
-      const matchesTags = [...tags].every(tag => crop.tags?.includes(tag));
+      const matchesTags = [...tags].every((tag) => crop.tags?.includes(tag));
       return matchesTerm && matchesTags;
     })
     .sort((a, b) =>
-      sortBy === "az"
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name)
+      sortBy === "az" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     );
 }
 
@@ -152,8 +150,8 @@ function formatCropSlug(name: string): string {
 // --- Interface State Management ---
 
 export function renderCropInterface(
-  container: HTMLElement, 
-  cropData: CategorizedCrops, 
+  container: HTMLElement,
+  cropData: CategorizedCrops,
   highlights: MarketHighlightsData
 ): void {
   const mainContent = createElement("div", { class: "catalogue-main" });
@@ -163,13 +161,17 @@ export function renderCropInterface(
     name: "search",
     placeholder: "Search crops by name...",
     class: "search-box",
-    "aria-label": "Search crops"
+    "aria-label": "Search crops",
   }) as HTMLInputElement;
 
-  const sortSelect = createElement("select", { class: "sort-box", name: "sortby", "aria-label": "Sort crops" }, [
-    createElement("option", { value: "az" }, ["A → Z"]),
-    createElement("option", { value: "za" }, ["Z → A"])
-  ]) as HTMLSelectElement;
+  const sortSelect = createElement(
+    "select",
+    { class: "sort-box", name: "sortby", "aria-label": "Sort crops" },
+    [
+      createElement("option", { value: "az" }, ["A → Z"]),
+      createElement("option", { value: "za" }, ["Z → A"]),
+    ]
+  ) as HTMLSelectElement;
 
   const gridViewBtn = createElement(
     "button",
@@ -183,26 +185,22 @@ export function renderCropInterface(
     ["☰"]
   ) as HTMLButtonElement;
 
-  const viewToggleGroup = createElement("div", { class: "view-toggle-group", role: "group", "aria-label": "View mode" }, [
-    gridViewBtn,
-    listViewBtn
-  ]);
+  const viewToggleGroup = createElement(
+    "div",
+    { class: "view-toggle-group", role: "group", "aria-label": "View mode" },
+    [gridViewBtn, listViewBtn]
+  );
 
   const controls = createElement("div", { class: "top-controls" }, [
     searchBox,
     sortSelect,
-    viewToggleGroup
+    viewToggleGroup,
   ]);
 
   const tabButtons = createElement("div", { class: "tabs", role: "tablist" });
   const tabsWrapper = createElement("div", { id: "catalogue-container" });
 
-  mainContent.append(
-    createElement("h3", {}, ["All Crops"]),
-    controls,
-    tabButtons,
-    tabsWrapper
-  );
+  mainContent.append(createElement("h3", {}, ["All Crops"]), controls, tabButtons, tabsWrapper);
 
   const categories = Object.keys(cropData);
   const state: InterfaceState = {
@@ -216,11 +214,13 @@ export function renderCropInterface(
     gridViewBtn,
     listViewBtn,
     tabs: {},
-    tabButtons
+    tabButtons,
   };
 
   const setViewMode = (mode: ViewMode) => {
-    if (state.viewMode === mode) {return;}
+    if (state.viewMode === mode) {
+      return;
+    }
     state.viewMode = mode;
 
     gridViewBtn.classList.toggle("active", mode === "grid");
@@ -245,7 +245,7 @@ export function renderCropInterface(
         "aria-selected": String(isFirst),
         "aria-controls": `panel-${formatCropSlug(cat)}`,
         disabled: count === 0,
-        "data-category": cat
+        "data-category": cat,
       },
       [`${cat.charAt(0).toUpperCase() + cat.slice(1)} (${count})`]
     ) as HTMLButtonElement;
@@ -261,14 +261,17 @@ export function renderCropInterface(
       class: `tab-content ${state.viewMode}-view`,
       role: "tabpanel",
       id: `panel-${formatCropSlug(cat)}`,
-      "aria-labelledby": tabId
+      "aria-labelledby": tabId,
     });
     state.tabs[cat] = pane;
     tabsWrapper.appendChild(pane);
   });
 
   sortSelect.onchange = () => updateAllTabs(state);
-  searchBox.addEventListener("input", debounce(() => updateAllTabs(state), 250));
+  searchBox.addEventListener(
+    "input",
+    debounce(() => updateAllTabs(state), 250)
+  );
 
   updateAllTabs(state);
 
@@ -277,7 +280,7 @@ export function renderCropInterface(
     asideContent: cropAside(cropData, highlights),
     pageClass: "catalogue-layout",
     showMainAd: true,
-    mainAdPlacement: "top"
+    mainAdPlacement: "top",
   });
 
   container.appendChild(layout);
@@ -285,9 +288,11 @@ export function renderCropInterface(
 
 function updateAllTabs(state: InterfaceState): void {
   const { categories, currentTab, tabButtons, tabs, viewMode } = state;
-  if (!currentTab) {return;}
+  if (!currentTab) {
+    return;
+  }
 
-  categories.forEach(cat => {
+  categories.forEach((cat) => {
     const pane = tabs[cat];
     if (pane) {
       const isCurrent = cat === currentTab;
@@ -301,11 +306,11 @@ function updateAllTabs(state: InterfaceState): void {
     }
   });
 
-  Array.from(tabButtons.children).forEach(btn => {
+  Array.from(tabButtons.children).forEach((btn) => {
     const htmlBtn = btn as HTMLElement;
     const btnCategory = htmlBtn.dataset.category || "";
     const isActive = btnCategory.toLowerCase() === currentTab.toLowerCase();
-    
+
     htmlBtn.classList.toggle("active", isActive);
     htmlBtn.setAttribute("aria-selected", String(isActive));
   });
@@ -315,13 +320,15 @@ function updateTab(category: string, state: InterfaceState): void {
   const { cropData, tabs, searchBox, sortSelect, activeTags, viewMode } = state;
   const container = tabs[category];
 
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
   container.replaceChildren();
 
   const filtered = filterAndSortCrops(cropData[category], {
     term: searchBox.value.trim(),
     tags: activeTags,
-    sortBy: sortSelect.value
+    sortBy: sortSelect.value,
   });
 
   if (filtered.length === 0) {
@@ -332,7 +339,7 @@ function updateTab(category: string, state: InterfaceState): void {
   }
 
   const fragment = document.createDocumentFragment();
-  filtered.forEach(crop => {
+  filtered.forEach((crop) => {
     fragment.appendChild(renderCropCard(crop, viewMode));
   });
   container.appendChild(fragment);
@@ -351,7 +358,7 @@ export async function displayCrops(content: HTMLElement): Promise<void> {
     // Fetch crops and market highlights concurrently
     const [cropsResponse, highlightsResponse] = await Promise.all([
       apiFetch<CropsApiResponse>("/crops/types"),
-      apiFetch<MarketHighlightsData>("/market/highlights").catch(() => ({})) // Graceful fallback if endpoint fails
+      apiFetch<MarketHighlightsData>("/market/highlights").catch(() => ({})), // Graceful fallback if endpoint fails
     ]);
 
     if (!cropsResponse?.cropTypes || !Array.isArray(cropsResponse.cropTypes)) {
@@ -361,7 +368,9 @@ export async function displayCrops(content: HTMLElement): Promise<void> {
     highlights = highlightsResponse || {};
 
     cropsResponse.cropTypes.forEach((raw: RawCropType) => {
-      if (!raw.Name) {return;}
+      if (!raw.Name) {
+        return;
+      }
 
       const crop: Crop = {
         name: raw.Name,
@@ -371,7 +380,7 @@ export async function displayCrops(content: HTMLElement): Promise<void> {
         unit: raw.Unit,
         banner: raw.Banner || "placeholder.jpg",
         tags: [],
-        seasonMonths: []
+        seasonMonths: [],
       };
 
       const category = guessCategoryFromName(crop.name);
@@ -384,7 +393,7 @@ export async function displayCrops(content: HTMLElement): Promise<void> {
     console.error("Error fetching market data:", err);
     contentContainer.appendChild(
       createElement("div", { class: "error-banner" }, [
-        createElement("p", {}, ["Failed to load marketplace data. Please try again later."])
+        createElement("p", {}, ["Failed to load marketplace data. Please try again later."]),
       ])
     );
     return;

@@ -51,9 +51,7 @@ export async function displayOrders(container: HTMLElement): Promise<void> {
   } catch (err) {
     console.error("Failed to fetch incoming orders:", err);
     section.appendChild(
-      createElement("p", { class: "error-msg" }, [
-        "Failed to load orders. Please try again later.",
-      ])
+      createElement("p", { class: "error-msg" }, ["Failed to load orders. Please try again later."])
     );
   }
 }

@@ -12,55 +12,56 @@ import { Worker } from "./WorkerModal";
  * Main entry point - routes to correct interface based on user role
  */
 export async function displayWorkerPage(
-    contentContainer: HTMLElement,
-    isLoggedIn: boolean,
-    workerId: string | number
+  contentContainer: HTMLElement,
+  isLoggedIn: boolean,
+  workerId: string | number
 ): Promise<void> {
-    const userState = getState("user") as string | { userid?: string | number } | null;
-    const authState = getState("auth") as { user?: string | number; userid?: string | number } | null;
-    const currentUser = typeof userState === "string"
-        ? userState
-        : (userState?.userid ?? authState?.userid ?? authState?.user ?? null);
-    
-    // Fetch worker to check ownership
-    let worker: Worker | null = null;
-    try {
-        worker = (await getWorker(workerId)) as Worker;
-    } catch (_e) {
-        contentContainer.replaceChildren(
-            createElement("p", { class: "error-msg" }, ["⚠️ Failed to load worker profile."])
-        );
-        return;
-    }
+  const userState = getState("user") as string | { userid?: string | number } | null;
+  const authState = getState("auth") as { user?: string | number; userid?: string | number } | null;
+  const currentUser =
+    typeof userState === "string"
+      ? userState
+      : (userState?.userid ?? authState?.userid ?? authState?.user ?? null);
 
-    if (!worker) {
-        contentContainer.replaceChildren(
-            createElement("p", { class: "error-msg" }, ["⚠️ Worker profile not found."])
-        );
-        return;
-    }
+  // Fetch worker to check ownership
+  let worker: Worker | null = null;
+  try {
+    worker = (await getWorker(workerId)) as Worker;
+  } catch (_e) {
+    contentContainer.replaceChildren(
+      createElement("p", { class: "error-msg" }, ["⚠️ Failed to load worker profile."])
+    );
+    return;
+  }
 
-    // Route based on ownership
-    if (worker.userid === currentUser) {
-        // Worker viewing their own profile - show management interface
-        await displayManageWorkerProfile(contentContainer, isLoggedIn, workerId, worker);
-    } else {
-        // Other user viewing this worker - show hirer interface
-        await displayWorkerProfile(contentContainer, isLoggedIn, workerId, worker);
-    }
+  if (!worker) {
+    contentContainer.replaceChildren(
+      createElement("p", { class: "error-msg" }, ["⚠️ Worker profile not found."])
+    );
+    return;
+  }
+
+  // Route based on ownership
+  if (worker.userid === currentUser) {
+    // Worker viewing their own profile - show management interface
+    await displayManageWorkerProfile(contentContainer, isLoggedIn, workerId, worker);
+  } else {
+    // Other user viewing this worker - show hirer interface
+    await displayWorkerProfile(contentContainer, isLoggedIn, workerId, worker);
+  }
 }
 
 export function displayCreateBaitoProfile(
-    isLoggedIn: boolean,
-    contentContainer: HTMLElement
+  isLoggedIn: boolean,
+  contentContainer: HTMLElement
 ): Promise<void> | void {
-    return displayCreateOrEditBaitoProfile(isLoggedIn, contentContainer, "create");
+  return displayCreateOrEditBaitoProfile(isLoggedIn, contentContainer, "create");
 }
 
 export function displayEditBaitoProfile(
-    isLoggedIn: boolean,
-    contentContainer: HTMLElement,
-    workerId: string | number
+  isLoggedIn: boolean,
+  contentContainer: HTMLElement,
+  workerId: string | number
 ): Promise<void> | void {
-    return displayCreateOrEditBaitoProfile(isLoggedIn, contentContainer, "edit", workerId);
+  return displayCreateOrEditBaitoProfile(isLoggedIn, contentContainer, "edit", workerId);
 }

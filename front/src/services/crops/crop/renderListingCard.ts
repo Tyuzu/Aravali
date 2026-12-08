@@ -36,17 +36,22 @@ export function renderListingCard(listing: CropListingItem): HTMLElement {
         click: (event: Event): void => {
           event.preventDefault();
           navigate(farmUrl);
-        }
-      }
+        },
+      },
     },
     [listing.farmName ?? "Unknown farm"]
   );
 
   // 3. Cart Handler (delegated to controller)
   const handleAddToCart = async (): Promise<void> => {
-    await addToCartController(listing.cropid as string | number, quantityCtrl.getQuantity, quantityCtrl.setDisabled, (resp: unknown) => {
-      console.debug("Cart updated:", resp);
-    });
+    await addToCartController(
+      listing.cropid as string | number,
+      quantityCtrl.getQuantity,
+      quantityCtrl.setDisabled,
+      (resp: unknown) => {
+        console.debug("Cart updated:", resp);
+      }
+    );
   };
 
   // 4. Integrated Button Component
@@ -54,25 +59,21 @@ export function renderListingCard(listing: CropListingItem): HTMLElement {
     title: "Add To Cart",
     id: "a2c-crop",
     events: { click: handleAddToCart },
-    classes: "buttonx"
+    classes: "buttonx",
   });
 
   // 5. Structure Assembly
-  return createElement(
-    "div",
-    { class: "listing-card" },
-    [
-      farmLink,
-      createElement("p", {}, [`Location: ${listing.location ?? "N/A"}`]),
-      createElement("p", {}, [`Breed: ${listing.breed ?? "N/A"}`]),
-      createElement("p", {}, [
-        `Price: ₹${listing.pricePerKg !== undefined ? listing.pricePerKg.toLocaleString("en-IN") : "N/A"} per kg`
-      ]),
-      createElement("label", {}, ["Quantity (kg):"]),
-      quantityWrapper,
-      addToCartButton
-    ]
-  ) as HTMLElement;
+  return createElement("div", { class: "listing-card" }, [
+    farmLink,
+    createElement("p", {}, [`Location: ${listing.location ?? "N/A"}`]),
+    createElement("p", {}, [`Breed: ${listing.breed ?? "N/A"}`]),
+    createElement("p", {}, [
+      `Price: ₹${listing.pricePerKg !== undefined ? listing.pricePerKg.toLocaleString("en-IN") : "N/A"} per kg`,
+    ]),
+    createElement("label", {}, ["Quantity (kg):"]),
+    quantityWrapper,
+    addToCartButton,
+  ]) as HTMLElement;
 }
 
 export default renderListingCard;

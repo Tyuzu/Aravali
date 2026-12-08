@@ -1,10 +1,6 @@
 import type { CartData, CartItem } from "./cart.types.js";
 import { getCartItemIdentity, groupCartByCategory, inferCartItemType } from "./cart.normalizers.js";
-import {
-  getCart,
-  removeCartItem,
-  updateCartItem
-} from "./cartAPI.js";
+import { getCart, removeCartItem, updateCartItem } from "./cartAPI.js";
 
 interface PendingQuantityUpdate {
   timerId: number;
@@ -50,8 +46,12 @@ export class CartStore {
     const original = structuredClone(this.data);
     const categoryItems = this.data[item.category];
     if (categoryItems) {
-      this.data[item.category] = categoryItems.filter(candidate => getCartItemIdentity(candidate) !== identity);
-      if (this.data[item.category].length === 0) {delete this.data[item.category];}
+      this.data[item.category] = categoryItems.filter(
+        (candidate) => getCartItemIdentity(candidate) !== identity
+      );
+      if (this.data[item.category].length === 0) {
+        delete this.data[item.category];
+      }
       this.emit();
     }
 
@@ -61,7 +61,7 @@ export class CartStore {
         itemType: inferCartItemType(item.category, item.itemType),
         category: item.category,
         entityId: item.entityId,
-        entityType: item.entityType
+        entityType: item.entityType,
       });
     } catch (error) {
       this.data = original;
@@ -73,7 +73,9 @@ export class CartStore {
   setQuantity(item: CartItem, quantity: number): void {
     const identity = getCartItemIdentity(item);
     const liveItem = this.findByIdentity(identity);
-    if (!liveItem) {return;}
+    if (!liveItem) {
+      return;
+    }
 
     liveItem.quantity = Math.max(1, Math.min(99, quantity));
     this.emit();
@@ -81,7 +83,7 @@ export class CartStore {
   }
 
   async flushPendingUpdates(): Promise<void> {
-    const updates = [...this.pending.values()].map(pending => {
+    const updates = [...this.pending.values()].map((pending) => {
       window.clearTimeout(pending.timerId);
       this.pending.delete(getCartItemIdentity(pending.item));
       return this.persistQuantity(pending.item);
@@ -107,12 +109,14 @@ export class CartStore {
   }
 
   private findByIdentity(identity: string): CartItem | undefined {
-    return this.getItems().find(item => getCartItemIdentity(item) === identity);
+    return this.getItems().find((item) => getCartItemIdentity(item) === identity);
   }
 
   private cancelPending(identity: string): void {
     const pending = this.pending.get(identity);
-    if (!pending) {return;}
+    if (!pending) {
+      return;
+    }
     window.clearTimeout(pending.timerId);
     this.pending.delete(identity);
   }
@@ -137,7 +141,7 @@ export class CartStore {
         category: item.category,
         quantity: item.quantity,
         entityId: item.entityId,
-        entityType: item.entityType
+        entityType: item.entityType,
       });
     } catch (error) {
       // Revert only this item. The latest server state cannot be assumed.
@@ -147,7 +151,9 @@ export class CartStore {
   }
 
   private emit(): void {
-    for (const listener of this.listeners) {listener(this.data);}
+    for (const listener of this.listeners) {
+      listener(this.data);
+    }
   }
 }
 

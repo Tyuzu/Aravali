@@ -1,11 +1,7 @@
 import { createElement } from "../../../components/createElement.js";
 import { navigate } from "../../../routes/navigate.js";
 import Button, { ButtonOptions } from "../../../components/base/Button.js";
-import {
-  resolveImagePath,
-  PictureType,
-  EntityType
-} from "../../../utils/imagePaths.js";
+import { resolveImagePath, PictureType, EntityType } from "../../../utils/imagePaths.js";
 import Imagex from "../../../components/base/Imagex.js";
 
 // ---------- Interfaces ----------
@@ -63,20 +59,16 @@ export function FarmCard(
   const farmId = String(farm?.id || farm?.farmid || "");
 
   const img = Imagex({
-    src: resolveImagePath(
-      EntityType.FARM,
-      PictureType.THUMB,
-      farm?.photo
-    ),
+    src: resolveImagePath(EntityType.FARM, PictureType.THUMB, farm?.photo),
     alt: farm?.name || "Farm",
-    classes: "farm__image"
+    classes: "farm__image",
   });
 
   const headerChildren: HTMLElement[] = [
     createElement("h3", {}, [farm?.name || "Unnamed Farm"]) as HTMLElement,
     createElement("p", { class: "farm__location" }, [
-      farm?.location || "Unknown location"
-    ]) as HTMLElement
+      farm?.location || "Unknown location",
+    ]) as HTMLElement,
   ];
 
   if (isLoggedIn && typeof toggleFavorite === "function") {
@@ -85,7 +77,7 @@ export function FarmCard(
       title: isFav ? "❤️" : "🤍",
       id: `fav-${farmId}`,
       events: { click: () => toggleFavorite(farmId) },
-      classes: `farm__fav-btn ${isFav ? "is-favorite" : ""}`.trim()
+      classes: `farm__fav-btn ${isFav ? "is-favorite" : ""}`.trim(),
     });
     headerChildren.unshift(favButton);
   }
@@ -95,25 +87,21 @@ export function FarmCard(
 
   const meta = createElement("div", { class: "farm__meta" }, [
     createElement("p", {}, [`Owner: ${farm?.owner || "N/A"}`]),
-    createElement("p", {}, [farm?.description || "No description"])
+    createElement("p", {}, [farm?.description || "No description"]),
   ]);
 
-  const cropsSection = createElement(
-    "div",
-    { class: "farm__crops-preview" },
-    [
-      createElement("h4", {}, ["Crops"]),
-      createCropList(farm?.crops)
-    ]
-  );
+  const cropsSection = createElement("div", { class: "farm__crops-preview" }, [
+    createElement("h4", {}, ["Crops"]),
+    createCropList(farm?.crops),
+  ]);
 
   const actions = createElement("div", { class: "farm__actions" }, [
     Button({
       title: "View",
       id: `farm-${farmId}`,
       events: { click: () => navigate(`/farm/${farmId}`) },
-      classes: "farm__button"
-    })
+      classes: "farm__button",
+    }),
   ]);
 
   return createElement("div", { class: "farm__card" }, [
@@ -122,7 +110,7 @@ export function FarmCard(
     badges,
     meta,
     cropsSection,
-    actions
+    actions,
   ]) as HTMLElement;
 }
 
@@ -133,17 +121,13 @@ export function createCropList(crops?: Crop[]): HTMLElement {
 
   const cropCards = items.map((crop) => {
     const img = Imagex({
-      src: resolveImagePath(
-        EntityType.CROP,
-        PictureType.THUMB,
-        crop?.banner
-      ),
+      src: resolveImagePath(EntityType.CROP, PictureType.THUMB, crop?.banner),
       alt: crop?.name || "Crop",
-      classes: "crop__image"
+      classes: "crop__image",
     });
 
     const infoChildren: HTMLElement[] = [
-      createElement("strong", {}, [crop?.name || "Unnamed"]) as HTMLElement
+      createElement("strong", {}, [crop?.name || "Unnamed"]) as HTMLElement,
     ];
 
     if (crop?.outOfStock) {
@@ -156,11 +140,7 @@ export function createCropList(crops?: Crop[]): HTMLElement {
       );
     }
 
-    const cropInfo = createElement(
-      "div",
-      { class: "crop__info" },
-      infoChildren
-    );
+    const cropInfo = createElement("div", { class: "crop__info" }, infoChildren);
 
     return createElement("div", { class: "crop__card" }, [img, cropInfo]);
   });
@@ -189,33 +169,31 @@ export function createFarmBadges(farm?: Farm): HTMLElement {
 // ---------- Sidebar Sections ----------
 
 export function renderFeaturedFarm(container: HTMLElement, farm?: Farm): void {
-  if (!farm) {return;}
+  if (!farm) {
+    return;
+  }
 
   const farmId = String(farm?.id || farm?.farmid || "");
 
   const section = createElement("section", { class: "farm__featured" }, [
     createElement("h3", {}, ["🌟 Featured Farm"]),
     Imagex({
-      src: resolveImagePath(
-        EntityType.FARM,
-        PictureType.THUMB,
-        farm?.photo
-      ),
+      src: resolveImagePath(EntityType.FARM, PictureType.THUMB, farm?.photo),
       alt: farm?.name || "Farm",
-      classes: "farm__featured-photo"
+      classes: "farm__featured-photo",
     }),
     createElement("h4", {}, [farm?.name || "Unnamed Farm"]),
     createElement("p", {}, [farm?.location || "Unknown location"]),
     createElement("p", {}, [farm?.description || "No description provided."]),
     createElement("p", { class: "farm__featured-rating" }, [
-      `⭐ ${typeof farm?.avgRating === "number" ? farm.avgRating.toFixed(1) : "N/A"} (${farm?.reviewCount || 0} reviews)`
+      `⭐ ${typeof farm?.avgRating === "number" ? farm.avgRating.toFixed(1) : "N/A"} (${farm?.reviewCount || 0} reviews)`,
     ]),
     Button({
       title: "View",
       id: `featured-${farmId}`,
       events: { click: () => navigate(`/farm/${farmId}`) },
-      classes: "farm__button"
-    })
+      classes: "farm__button",
+    }),
   ]);
 
   container.append(section);
@@ -227,26 +205,26 @@ export function renderCTAFarm(container: HTMLElement): void {
       title: "Buy Tools",
       id: "buytools-crp-btn",
       events: { click: () => navigate("/tools") },
-      classes: "buttonx"
+      classes: "buttonx",
     }),
     Button({
       title: "Chats",
       id: "chatss-frm-btn",
       events: { click: () => navigate("/merechats") },
-      classes: "buttonx"
+      classes: "buttonx",
     }),
     Button({
       title: "Bazaar Bhav",
       id: "bazarbhav-frm-btn",
       events: { click: () => navigate("/bazarbhav") },
-      classes: "buttonx"
+      classes: "buttonx",
     }),
     Button({
       title: "Create Farm",
       id: "crt-frm-btn",
       events: { click: () => navigate("/create-farm") },
-      classes: "buttonx"
-    })
+      classes: "buttonx",
+    }),
   ]);
 
   container.append(section);
@@ -256,7 +234,7 @@ export function renderWeatherWidget(container: HTMLElement): void {
   const section = createElement("section", { class: "farm__weather" }, [
     createElement("h3", {}, ["🌤 Weather"]),
     createElement("p", {}, ["Today: Sunny, 28°C"]),
-    createElement("p", {}, ["Tomorrow: Light rain, 26°C"])
+    createElement("p", {}, ["Tomorrow: Light rain, 26°C"]),
   ]);
 
   container.append(section);
@@ -267,7 +245,9 @@ export function renderFarmStats(container: HTMLElement, farms: Farm[] = []): voi
   const crops = new Set<string>();
 
   for (const farm of farms) {
-    if (farm?.location) {locations.add(farm.location);}
+    if (farm?.location) {
+      locations.add(farm.location);
+    }
     (farm?.crops || []).forEach((c) => c?.name && crops.add(c.name));
   }
 
@@ -275,7 +255,7 @@ export function renderFarmStats(container: HTMLElement, farms: Farm[] = []): voi
     createElement("h3", {}, ["📊 Farm Stats"]),
     createElement("p", {}, [`Total Farms: ${farms.length}`]),
     createElement("p", {}, [`Locations: ${locations.size}`]),
-    createElement("p", {}, [`Unique Crops: ${crops.size}`])
+    createElement("p", {}, [`Unique Crops: ${crops.size}`]),
   ]);
 
   container.append(section);

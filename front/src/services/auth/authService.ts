@@ -1,14 +1,9 @@
-import {
-  setState,
-  clearState,
-  subscribe,
-  getState
-} from "../../state/state.js";
+import { setState, clearState, subscribe, getState } from "../../state/state.js";
 import {
   validateInputs,
   isValidUsername,
   isValidEmail,
-  isValidPassword
+  isValidPassword,
 } from "../../utils/utils.js";
 import { fetchProfile } from "../profile/fetchProfile.js";
 import Notify from "../../components/ui/Notify.js";
@@ -22,7 +17,7 @@ import {
   normalizeRoles,
   parseJwt,
   cancelScheduledRefresh,
-  scheduleBackgroundRefresh
+  scheduleBackgroundRefresh,
 } from "../../api/apiAuth.js";
 import type {
   AuthResponseData,
@@ -30,7 +25,7 @@ import type {
   ExtractedAuthPayload,
   LoginPayload,
   RawUserRecord,
-  SignupPayload
+  SignupPayload,
 } from "./types.js";
 
 /* =========================================================
@@ -38,11 +33,7 @@ import type {
 ========================================================= */
 
 function updateAdminState(roles: unknown): void {
-  const normalizedRoles = Array.isArray(roles)
-    ? roles
-    : typeof roles === "string"
-    ? [roles]
-    : [];
+  const normalizedRoles = Array.isArray(roles) ? roles : typeof roles === "string" ? [roles] : [];
   const isAdmin = normalizedRoles.includes("admin");
 
   if (typeof document !== "undefined") {
@@ -57,7 +48,10 @@ updateAdminState(getState("roles"));
    HELPERS
 ========================================================= */
 
-function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): ExtractedAuthPayload {
+function extractAuthPayload(
+  response: AuthResponseData,
+  fallbackUsername = ""
+): ExtractedAuthPayload {
   const data = response?.data && typeof response.data === "object" ? response.data : response;
   const token = response?.token ?? response?.Token ?? data?.token ?? data?.Token;
 
@@ -67,7 +61,8 @@ function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): 
 
   const jwt = parseJwt(token);
   const claims = extractJwtClaims(token);
-  const userId = response?.userid ?? response?.UserID ?? data?.userid ?? data?.UserID ?? claims.userId;
+  const userId =
+    response?.userid ?? response?.UserID ?? data?.userid ?? data?.UserID ?? claims.userId;
   const username = response?.username ?? data?.username ?? jwt?.username ?? fallbackUsername ?? "";
   const roles = normalizeRoles(
     response?.roles ?? response?.role ?? data?.roles ?? data?.role ?? claims.roles
@@ -76,21 +71,24 @@ function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): 
     response?.permissions ?? data?.permissions ?? claims.permissions
   );
 
-  const rawUser = response?.user && typeof response.user === "object"
-    ? response.user
-    : data?.user && typeof data.user === "object"
-      ? data.user
-      : null;
+  const rawUser =
+    response?.user && typeof response.user === "object"
+      ? response.user
+      : data?.user && typeof data.user === "object"
+        ? data.user
+        : null;
 
   const user: AuthUser = rawUser
     ? {
         ...rawUser,
-        userid: String(rawUser.id ?? rawUser.userid ?? rawUser.userId ?? rawUser.userID ?? userId ?? ""),
-        username: String(rawUser.username ?? username)
+        userid: String(
+          rawUser.id ?? rawUser.userid ?? rawUser.userId ?? rawUser.userID ?? userId ?? ""
+        ),
+        username: String(rawUser.username ?? username),
       }
     : {
         userid: userId || undefined,
-        username: username || ""
+        username: username || "",
       };
 
   return {
@@ -106,8 +104,8 @@ function extractAuthPayload(response: AuthResponseData, fallbackUsername = ""): 
       user,
       roles,
       permissions,
-      loading: false
-    }
+      loading: false,
+    },
   };
 }
 
@@ -124,18 +122,18 @@ export async function signup(payload: SignupPayload = {}): Promise<boolean> {
     {
       value: username,
       validator: isValidUsername,
-      message: t("auth.validation.username", {}, "Username must be between 3 and 20 characters.")
+      message: t("auth.validation.username", {}, "Username must be between 3 and 20 characters."),
     },
     {
       value: email,
       validator: isValidEmail,
-      message: t("auth.validation.email", {}, "Please enter a valid email.")
+      message: t("auth.validation.email", {}, "Please enter a valid email."),
     },
     {
       value: password,
       validator: isValidPassword,
-      message: t("auth.validation.password", {}, "Password must be at least 6 characters long.")
-    }
+      message: t("auth.validation.password", {}, "Password must be at least 6 characters long."),
+    },
   ]);
 
   const hasErrors = Array.isArray(errors)
@@ -147,7 +145,7 @@ export async function signup(payload: SignupPayload = {}): Promise<boolean> {
     Notify(errorMessage, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return false;
   }
@@ -160,19 +158,16 @@ export async function signup(payload: SignupPayload = {}): Promise<boolean> {
     Notify(t("auth.signup.success", {}, "Signup successful! You can now log in."), {
       type: "success",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return true;
   } catch (error) {
-    const message = error instanceof Error
-      ? error.message
-      : typeof error === "string"
-        ? error
-        : "Signup failed.";
+    const message =
+      error instanceof Error ? error.message : typeof error === "string" ? error : "Signup failed.";
     Notify(message, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return false;
   } finally {
@@ -194,7 +189,7 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
     Notify(t("auth.login.requiredFields", {}, "Username and password are required."), {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return false;
   }
@@ -202,23 +197,26 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
   const hideSpinner = LoadingSpinner();
 
   try {
-    const response = await loginUser(username, password) as AuthResponseData;
+    const response = (await loginUser(username, password)) as AuthResponseData;
     const authPayload = extractAuthPayload(response, username);
 
-    setState({
-      token: authPayload.token,
-      user: authPayload.user,
-      userid: authPayload.userId,
-      username: authPayload.username,
-      roles: authPayload.roles,
-      permissions: authPayload.permissions,
-      auth: authPayload.auth
-    }, { persist: true });
+    setState(
+      {
+        token: authPayload.token,
+        user: authPayload.user,
+        userid: authPayload.userId,
+        username: authPayload.username,
+        roles: authPayload.roles,
+        permissions: authPayload.permissions,
+        auth: authPayload.auth,
+      },
+      { persist: true }
+    );
 
     scheduleBackgroundRefresh();
 
     try {
-      const profile = await fetchProfile() as RawUserRecord | null;
+      const profile = (await fetchProfile()) as RawUserRecord | null;
       if (profile) {
         setState({ userProfile: profile }, { persist: true });
 
@@ -234,22 +232,31 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
 
         const currentUser = getState("user") as AuthUser | null;
         if (currentUser && typeof currentUser === "object") {
-          setState({
-            user: {
-              ...currentUser,
-              ...profile,
-              userid: currentUser.userid ?? (getState("userid") as string | null) ?? undefined,
-              username: (profile.username as string) ?? currentUser.username ?? (getState("username") as string)
-            }
-          }, { persist: true });
+          setState(
+            {
+              user: {
+                ...currentUser,
+                ...profile,
+                userid: currentUser.userid ?? (getState("userid") as string | null) ?? undefined,
+                username:
+                  (profile.username as string) ??
+                  currentUser.username ??
+                  (getState("username") as string),
+              },
+            },
+            { persist: true }
+          );
         }
       }
     } catch {
-      Notify(t("auth.login.profileLoadIssue", {}, "Logged in, but profile details could not be loaded."), {
-        type: "info",
-        duration: 3000,
-        dismissible: true
-      });
+      Notify(
+        t("auth.login.profileLoadIssue", {}, "Logged in, but profile details could not be loaded."),
+        {
+          type: "info",
+          duration: 3000,
+          dismissible: true,
+        }
+      );
     }
     return true;
   } catch (error) {
@@ -257,7 +264,7 @@ export async function login(payload: LoginPayload = {}): Promise<boolean> {
     Notify(message, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return false;
   } finally {
@@ -293,8 +300,8 @@ export function silentLogout(broadcast = true): void {
     window.dispatchEvent(
       new CustomEvent("auth:logout", {
         detail: {
-          broadcast: true
-        }
+          broadcast: true,
+        },
       })
     );
   }

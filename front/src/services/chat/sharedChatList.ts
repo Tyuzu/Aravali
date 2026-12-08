@@ -44,11 +44,7 @@ export interface RenderSharedChatListOptions<T = GenericChat, UserType = string 
   loginText?: string;
   emptyText?: string;
   fetchChats: () => Promise<T[] | null | undefined>;
-  renderChat: (
-    targetView: HTMLElement,
-    chat: T,
-    context: RenderChatContext<UserType>
-  ) => void;
+  renderChat: (targetView: HTMLElement, chat: T, context: RenderChatContext<UserType>) => void;
   getChatId?: (chat: T) => string | number | undefined;
   getOtherUser?: (chat: T, currentUser: UserType) => string;
   getLastMessage?: (chat: T) => string;
@@ -64,9 +60,7 @@ interface ItemClickHandler {
    UTILITY HELPERS
 ========================================================= */
 
-function formatTimestamp(
-  timestamp: string | number | Date | undefined
-): string {
+function formatTimestamp(timestamp: string | number | Date | undefined): string {
   if (!timestamp || timestamp === "0001-01-01T00:00:00Z") {
     return "";
   }
@@ -78,7 +72,7 @@ function formatTimestamp(
 
   return date.toLocaleTimeString([], {
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -99,7 +93,7 @@ function extractCurrentUserId(): string | number {
     return rawUser ?? "";
   }
 
-  return (typeof userState === "string" || typeof userState === "number") ? userState : "";
+  return typeof userState === "string" || typeof userState === "number" ? userState : "";
 }
 
 function createChatListItem<T = GenericChat, UserType = string | number>(
@@ -124,12 +118,12 @@ function createChatListItem<T = GenericChat, UserType = string | number>(
           e.preventDefault();
           onClick(e);
         }
-      }) as EventListener
-    }
+      }) as EventListener,
+    },
   }) as HTMLLIElement;
 
   const avatar = createElement("div", { class: "chat-avatar" }, [
-    String(otherUser).charAt(0).toUpperCase() || "?"
+    String(otherUser).charAt(0).toUpperCase() || "?",
   ]);
 
   const info = createElement("div", { class: "chat-info" });
@@ -159,17 +153,16 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
       ? ((chat as GenericChat).participants as (string | number)[])
       : [];
 
-    const otherParticipants = participants.filter(
-      (user) => String(user) !== String(currentUser)
-    );
+    const otherParticipants = participants.filter((user) => String(user) !== String(currentUser));
 
     return otherParticipants.join(", ") || "Unknown";
   },
-  getLastMessage = (chat) =>
-    (chat as GenericChat)?.lastMessage?.text?.trim() || "No messages yet",
-  getTimestamp = (chat) => (chat as GenericChat)?.lastMessage?.timestamp
+  getLastMessage = (chat) => (chat as GenericChat)?.lastMessage?.text?.trim() || "No messages yet",
+  getTimestamp = (chat) => (chat as GenericChat)?.lastMessage?.timestamp,
 }: RenderSharedChatListOptions<T, UserType>): Promise<void> {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
   container.replaceChildren();
 
   if (!isLoggedIn) {
@@ -182,18 +175,18 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
   const wrapper = createElement("div", { class: "chat-wrapper" });
   const sidebar = createElement("div", { class: "chat-sidebar" });
   const sidebarHeader = createElement("div", { class: "chat-sidebar-header" }, [
-    createElement("strong", { class: "chat-sidebar-title" }, ["Chats"])
+    createElement("strong", { class: "chat-sidebar-title" }, ["Chats"]),
   ]);
   const searchInput = createElement("input", {
     class: "chat-search",
     type: "search",
     placeholder: "Search conversations",
-    "aria-label": "Search conversations"
+    "aria-label": "Search conversations",
   }) as HTMLInputElement;
   const list = createElement("ul", {
     class: "chat-list",
     role: "listbox",
-    "aria-label": "Chat list"
+    "aria-label": "Chat list",
   });
   const chatView = createElement("div", { class: "chat-view" }) as HTMLElement;
 
@@ -214,9 +207,7 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
     const currentUser = extractCurrentUserId() as UserType;
 
     if (!Array.isArray(chats) || chats.length === 0) {
-      list.appendChild(
-        createElement("li", { class: "no-chats", role: "option" }, [emptyText])
-      );
+      list.appendChild(createElement("li", { class: "no-chats", role: "option" }, [emptyText]));
       return;
     }
 
@@ -254,7 +245,7 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
 
       itemClickHandlers.push({
         element: chatItem,
-        trigger: () => selectThisItem(chatItem)
+        trigger: () => selectThisItem(chatItem),
       });
     });
 

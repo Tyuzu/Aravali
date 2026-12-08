@@ -41,7 +41,9 @@ export async function reportBaito(baitoId: string | number, payload: unknown) {
 }
 
 export async function fetchRelated(category: string, exclude: string | number) {
-  return await apiFetch(`/baitos/related?category=${encodeURIComponent(category)}&exclude=${exclude}`);
+  return await apiFetch(
+    `/baitos/related?category=${encodeURIComponent(category)}&exclude=${exclude}`
+  );
 }
 
 export async function listWorkers(page = 1, limit = 5000) {
@@ -95,5 +97,5 @@ export default {
   createProfile,
   updateProfile,
   getBookingsForWorker,
-  getSlots
+  getSlots,
 };

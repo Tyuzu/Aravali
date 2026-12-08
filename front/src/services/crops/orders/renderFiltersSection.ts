@@ -21,9 +21,7 @@ export function renderFiltersSection(onApplyFilters: (filters: OrderFilters) => 
       { value: "paid", label: "Paid" },
       { value: "delivered", label: "Delivered" },
       { value: "rejected", label: "Rejected" },
-    ].map((opt) =>
-      createElement("option", { value: opt.value }, [opt.label])
-    )
+    ].map((opt) => createElement("option", { value: opt.value }, [opt.label]))
   ) as HTMLSelectElement;
 
   const paymentStatusSelect = createElement(
@@ -34,9 +32,7 @@ export function renderFiltersSection(onApplyFilters: (filters: OrderFilters) => 
       { value: "paid", label: "Paid" },
       { value: "pending", label: "Pending" },
       { value: "unpaid", label: "Unpaid" },
-    ].map((opt) =>
-      createElement("option", { value: opt.value }, [opt.label])
-    )
+    ].map((opt) => createElement("option", { value: opt.value }, [opt.label]))
   ) as HTMLSelectElement;
 
   const dateInput = createElement("input", {

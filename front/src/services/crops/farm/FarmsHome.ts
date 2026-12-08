@@ -7,13 +7,9 @@ import {
   renderWeatherWidget,
   renderFarmStats,
   Farm,
-  ToggleFavoriteCallback
+  ToggleFavoriteCallback,
 } from "./farmListHelpers.js";
-import {
-  createFilterControls,
-  applyFiltersAndSort,
-  FilterState
-} from "./farmFilters.js";
+import { createFilterControls, applyFiltersAndSort, FilterState } from "./farmFilters.js";
 import { createMainLayout } from "../../../components/layout/mainLayout.js";
 import { createAsideContent } from "../../../components/layout/asideLayout.js";
 import { getState, setState } from "../../../state/state";
@@ -60,7 +56,7 @@ function createInitialState(): AppState {
     minRating: 0,
     maxRating: 5,
     sortBy: "",
-    sortDir: ""
+    sortDir: "",
   };
 }
 
@@ -88,7 +84,7 @@ function getTopRated(farms: Farm[], limit = 3): Farm[] {
 
 async function fetchFarms(page: number): Promise<Farm[]> {
   try {
-    const res = await fetchFarmList(page, PAGE_SIZE) as FetchFarmsResponse;
+    const res = (await fetchFarmList(page, PAGE_SIZE)) as FetchFarmsResponse;
     return Array.isArray(res?.farms) ? res.farms : [];
   } catch (error) {
     console.error("Failed to fetch farms:", error);
@@ -112,21 +108,21 @@ function Grid(isLoggedIn: boolean, toggleFavorite: ToggleFavoriteCallback): Grid
       container.replaceChildren();
 
       if (!farms.length) {
-        container.append(
-          createElement("p", { class: "farm__empty-message" }, ["No farms found."])
-        );
+        container.append(createElement("p", { class: "farm__empty-message" }, ["No farms found."]));
         return;
       }
 
       renderFarmCards(farms, container, isLoggedIn, toggleFavorite);
-    }
+    },
   };
 }
 
 // ---------- Sidebar Helper Builders ----------
 
 function buildFavoritesContent(isLoggedIn: boolean, stateRef: AppState): HTMLElement | null {
-  if (!isLoggedIn) {return null;}
+  if (!isLoggedIn) {
+    return null;
+  }
 
   const farmIndex = indexFarmsById(stateRef.farms);
 
@@ -161,7 +157,7 @@ function buildRatingsContent(farms: Farm[]): HTMLElement {
     wrapper.append(
       createElement("div", { class: "rating" }, [
         createElement("strong", {}, [f.name || "Unnamed Farm"]),
-        createElement("span", { class: "rating-stars" }, [stars])
+        createElement("span", { class: "rating-stars" }, [stars]),
       ])
     );
   });
@@ -171,7 +167,7 @@ function buildRatingsContent(farms: Farm[]): HTMLElement {
 
 function buildMapContent(): HTMLElement {
   return createElement("div", { class: "farm__map-placeholder" }, [
-    "Map integration point"
+    "Map integration point",
   ]) as HTMLElement;
 }
 
@@ -210,8 +206,12 @@ function Sidebar(isLoggedIn: boolean, stateRef: AppState): SidebarController {
       { title: "Farm Map", content: buildMapContent(), className: "farm__map" },
       featuredContainer.hasChildNodes() && { title: "Featured Farm", content: featuredContainer },
       statsContainer.hasChildNodes() && { title: "Directory Stats", content: statsContainer },
-      favoritesContent && { title: "Favorites", content: favoritesContent, className: "farm__favorites" },
-      ratingsContent && { title: "Top Rated", content: ratingsContent, className: "farm__ratings" }
+      favoritesContent && {
+        title: "Favorites",
+        content: favoritesContent,
+        className: "farm__favorites",
+      },
+      ratingsContent && { title: "Top Rated", content: ratingsContent, className: "farm__ratings" },
     ].filter(Boolean) as Array<{ title?: string; content: HTMLElement; className?: string }>;
 
     const asideContent = createAsideContent({
@@ -221,26 +221,29 @@ function Sidebar(isLoggedIn: boolean, stateRef: AppState): SidebarController {
       page: "farms-list",
       adPosition: "aside",
       adOptions: {
-        layout: "vertical"
+        layout: "vertical",
       },
-      asContainer: true
+      asContainer: true,
     });
 
     // Safely update contents of persistent container element
-    const childToAppend = asideContent instanceof Node ? asideContent : (asideContent as any)?.container;
+    const childToAppend =
+      asideContent instanceof Node ? asideContent : (asideContent as any)?.container;
     container.replaceChildren(childToAppend || asideContent);
   }
 
   return {
     container,
-    render
+    render,
   };
 }
 
 // ---------- Main Entry ----------
 
 export async function displayFarms(content: HTMLElement | null, loggedIn: boolean): Promise<void> {
-  if (!content) {return;}
+  if (!content) {
+    return;
+  }
 
   content.replaceChildren();
 
@@ -285,14 +288,14 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
     asideContent: sidebar.container,
     pageClass: "farm-page",
     showMainAd: true,
-    mainAdPlacement: "top"
+    mainAdPlacement: "top",
   });
 
   const pageContainer = createElement("div", { class: "farmspage" }, [layout]);
   content.append(pageContainer);
 
   const observer = new IntersectionObserver(onIntersect, {
-    rootMargin: "200px"
+    rootMargin: "200px",
   });
 
   observer.observe(sentinel);
@@ -301,7 +304,9 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
   commit();
 
   async function loadNextPage(): Promise<void> {
-    if (state.isLoading || !state.hasMore) {return;}
+    if (state.isLoading || !state.hasMore) {
+      return;
+    }
 
     state.isLoading = true;
     const batch = await fetchFarms(state.page);
@@ -322,7 +327,9 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
   }
 
   async function onIntersect(entries: IntersectionObserverEntry[]): Promise<void> {
-    if (!entries.some((e) => e.isIntersecting)) {return;}
+    if (!entries.some((e) => e.isIntersecting)) {
+      return;
+    }
 
     const prevCount = state.farms.length;
     await loadNextPage();

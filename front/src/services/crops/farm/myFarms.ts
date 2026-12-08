@@ -30,12 +30,14 @@ export interface MyFarmApiResponse {
  * @param container - Root DOM element to mount the view onto.
  */
 export async function displayMyFarm(container: HTMLElement | null): Promise<void> {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   container.replaceChildren();
 
   const page = createElement("div", { class: "my-farms-page" }, [
-    createElement("h2", {}, ["My Farm"])
+    createElement("h2", {}, ["My Farm"]),
   ]) as HTMLElement;
 
   const content = createElement("div", { class: "my-farm-content" }) as HTMLElement;
@@ -48,9 +50,7 @@ export async function displayMyFarm(container: HTMLElement | null): Promise<void
 
     if (!res?.success || !res?.farm) {
       content.appendChild(
-        createElement("p", {}, [
-          res?.message || "You do not own any farms yet."
-        ])
+        createElement("p", {}, [res?.message || "You do not own any farms yet."])
       );
       return;
     }
@@ -62,11 +62,7 @@ export async function displayMyFarm(container: HTMLElement | null): Promise<void
       createElement("div", { class: "farm-header" }, [
         createElement("h3", {}, [farm.name || "Unnamed Farm"]),
         createElement("p", {}, [farm.location || "No location"]),
-        createElement("p", {}, [
-          farm.practice
-            ? `Practice: ${farm.practice}`
-            : "Practice: N/A"
-        ])
+        createElement("p", {}, [farm.practice ? `Practice: ${farm.practice}` : "Practice: N/A"]),
       ])
     );
 
@@ -79,18 +75,16 @@ export async function displayMyFarm(container: HTMLElement | null): Promise<void
               {},
               crops.map((crop) =>
                 createElement("li", {}, [
-                  `${crop.name || "Unnamed"} • ${crop.quantity ?? 0} ${crop.unit || ""} • ₹${Number(crop.price || 0).toFixed(2)}/${crop.unit || "unit"}`
+                  `${crop.name || "Unnamed"} • ${crop.quantity ?? 0} ${crop.unit || ""} • ₹${Number(crop.price || 0).toFixed(2)}/${crop.unit || "unit"}`,
                 ])
               )
             )
-          : createElement("p", {}, ["No crops listed yet."])
+          : createElement("p", {}, ["No crops listed yet."]),
       ])
     );
   } catch (err) {
     console.error("Failed to load farm:", err);
 
-    content.appendChild(
-      createElement("p", {}, ["Failed to load your farm."])
-    );
+    content.appendChild(createElement("p", {}, ["Failed to load your farm."]));
   }
 }

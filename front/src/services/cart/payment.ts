@@ -1,4 +1,3 @@
- 
 import { createElement } from "../../components/createElement.js";
 import { showPaymentModal } from "../pay/pay.js";
 import Notify from "../../components/ui/Notify.js";
@@ -55,15 +54,13 @@ interface OrderData {
 const formatINR = (value: number): string =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "INR"
+    currency: "INR",
   }).format(value);
 
 const toRupees = (paise?: number): number => (paise || 0) / 100;
 
 const flattenItems = (items: OrderItem[] | Record<string, OrderItem[]> = []): OrderItem[] =>
-  Array.isArray(items)
-    ? items
-    : Object.values(items || {}).flat();
+  Array.isArray(items) ? items : Object.values(items || {}).flat();
 
 function groupByCategory(items: OrderItem[] = []): Record<string, OrderItem[]> {
   return items.reduce((acc: Record<string, OrderItem[]>, item) => {
@@ -83,7 +80,7 @@ function groupByCategory(items: OrderItem[] = []): Record<string, OrderItem[]> {
       quantity: item.quantity,
       category: item.category,
       entityId: item.entityId,
-      entityType: item.entityType
+      entityType: item.entityType,
     });
 
     return acc;
@@ -95,7 +92,7 @@ function groupByCategory(items: OrderItem[] = []): Record<string, OrderItem[]> {
 function renderItems(items: OrderItem[] | Record<string, OrderItem[]>): HTMLElement {
   const list = createElement("ul", {});
 
-  flattenItems(items).forEach(item => {
+  flattenItems(items).forEach((item) => {
     const price = toRupees(item.price);
     // FIXED: Calculate total in integer paise first to prevent floating point variations
     const total = toRupees((item.price || 0) * (item.quantity || 0));
@@ -104,7 +101,7 @@ function renderItems(items: OrderItem[] | Record<string, OrderItem[]>): HTMLElem
     list.append(
       createElement("li", {}, [
         `${name} – ${item.quantity} × ${formatINR(price)} = `,
-        createElement("strong", {}, [formatINR(total)])
+        createElement("strong", {}, [formatINR(total)]),
       ])
     );
   });
@@ -123,18 +120,12 @@ function renderTotalsFromBackend(order: OrderData): HTMLElement {
     createElement("div", {}, [`Subtotal: ${formatINR(subtotal)}`]),
 
     ...(discount > 0
-      ? [
-          createElement(
-            "div",
-            { class: "discount-line" },
-            [`Discount: −${formatINR(discount)}`]
-          )
-        ]
+      ? [createElement("div", { class: "discount-line" }, [`Discount: −${formatINR(discount)}`])]
       : []),
 
     createElement("div", {}, [`Tax: ${formatINR(tax)}`]),
     createElement("div", {}, [`Delivery: ${formatINR(delivery)}`]),
-    createElement("div", { class: "total-line" }, [`Total: ${formatINR(total)}`])
+    createElement("div", { class: "total-line" }, [`Total: ${formatINR(total)}`]),
   ]);
 }
 
@@ -144,7 +135,9 @@ async function ensureProfileReadyForInvoice(): Promise<boolean> {
   let profile = (getState("userProfile") || {}) as Record<string, unknown>;
 
   const hasName = !!String(profile?.name || profile?.fullName || "").trim();
-  const hasPhone = !!String(profile?.phone_number || profile?.phone || profile?.mobile || "").trim();
+  const hasPhone = !!String(
+    profile?.phone_number || profile?.phone || profile?.mobile || ""
+  ).trim();
 
   if (!hasName || !hasPhone) {
     try {
@@ -159,19 +152,29 @@ async function ensureProfileReadyForInvoice(): Promise<boolean> {
   }
 
   const finalName = String(profile?.name || profile?.fullName || "").trim();
-  const finalPhone = String(profile?.phone_number || profile?.phone || profile?.mobile || "").trim();
+  const finalPhone = String(
+    profile?.phone_number || profile?.phone || profile?.mobile || ""
+  ).trim();
 
   return Boolean(finalName && finalPhone);
 }
 
-async function createOrder({ items, address, couponCode }: { items: OrderItem[]; address?: string; couponCode?: string }): Promise<OrderData & { orderid: string | number; total: number }> {
+async function createOrder({
+  items,
+  address,
+  couponCode,
+}: {
+  items: OrderItem[];
+  address?: string;
+  couponCode?: string;
+}): Promise<OrderData & { orderid: string | number; total: number }> {
   const payload: OrderPayload = {
     address,
     items: groupByCategory(items),
-    coupon: couponCode || null
+    coupon: couponCode || null,
   };
 
-  const res = await createCartOrder(payload) as CartApiResponse & {
+  const res = (await createCartOrder(payload)) as CartApiResponse & {
     farmOrders?: OrderData[];
     order?: OrderData;
   };
@@ -191,7 +194,7 @@ async function createOrder({ items, address, couponCode }: { items: OrderItem[];
   return {
     ...order,
     orderid: orderId,
-    total: order?.total || order?.totalAmount || 0
+    total: order?.total || order?.totalAmount || 0,
   };
 }
 
@@ -201,22 +204,20 @@ async function processPayment(orderId: string | number, total: number): Promise<
     paymentType: "purchase",
     entityType: "order",
     entityId: orderId,
-    entityName: "Order"
+    entityName: "Order",
   });
 }
 
 /* ────────────────────── Main Entry ────────────────────── */
 
 export function displayPayment(container: HTMLElement, sessionData: SessionData = {}): void {
-  container.replaceChildren(
-    createElement("h2", {}, ["Order Summary"])
-  );
+  container.replaceChildren(createElement("h2", {}, ["Order Summary"]));
 
   let items = flattenItems(sessionData.items);
   let createdOrder: (OrderData & { orderid: string | number; total: number }) | null = null; // FIXED: State variable to track an already created order tracking reference
 
   if (sessionData.category) {
-    items = items.filter(item => item.category === sessionData.category);
+    items = items.filter((item) => item.category === sessionData.category);
   }
 
   container.append(
@@ -233,14 +234,16 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
     title: "Pay & Place Order",
     id: "confirm-order-btn",
     events: { click: () => handleConfirm() },
-    classes: "primary-button"
+    classes: "primary-button",
   });
 
   container.append(confirmBtn);
 
   async function handleConfirm() {
-    if (confirmBtn.hasAttribute("disabled") || (confirmBtn as HTMLButtonElement).disabled) {return;}
-    
+    if (confirmBtn.hasAttribute("disabled") || (confirmBtn as HTMLButtonElement).disabled) {
+      return;
+    }
+
     (confirmBtn as HTMLButtonElement).disabled = true;
     confirmBtn.textContent = "Processing…";
 
@@ -250,18 +253,16 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
         createdOrder = await createOrder({
           items,
           address: sessionData.address,
-          couponCode: sessionData.couponCode
+          couponCode: sessionData.couponCode,
         });
       }
 
-      totalsContainer.replaceChildren(
-        renderTotalsFromBackend(createdOrder)
-      );
+      totalsContainer.replaceChildren(renderTotalsFromBackend(createdOrder));
 
       if ((createdOrder.discount || 0) > 0) {
         Notify(`Discount applied: ${formatINR(toRupees(createdOrder.discount))}`, {
           type: "success",
-          duration: 2000
+          duration: 2000,
         });
       }
 
@@ -280,14 +281,10 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
         console.warn("Failed to clear cart after successful payment:", clearError);
       }
 
-      const successContainer = createElement(
-        "div",
-        { class: "success-message" },
-        [
-          createElement("h3", {}, ["Order placed successfully"]),
-          createElement("p", {}, [`Order ID: ${createdOrder.orderid}`])
-        ]
-      );
+      const successContainer = createElement("div", { class: "success-message" }, [
+        createElement("h3", {}, ["Order placed successfully"]),
+        createElement("p", {}, [`Order ID: ${createdOrder.orderid}`]),
+      ]);
 
       const printBtn = Button({
         title: "Print Invoice",
@@ -297,30 +294,32 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
             const profileReady = await ensureProfileReadyForInvoice();
 
             if (!profileReady) {
-              Notify("Please add your name and phone number to your profile before printing an invoice.", {
-                type: "warning",
-                duration: 5000,
-                dismissible: true
-              });
+              Notify(
+                "Please add your name and phone number to your profile before printing an invoice.",
+                {
+                  type: "warning",
+                  duration: 5000,
+                  dismissible: true,
+                }
+              );
               await navigate("/profile");
               return;
             }
 
             printInvoice(createdOrder!, items);
-          }
+          },
         },
-        classes: "secondary-button"
+        classes: "secondary-button",
       });
 
       successContainer.append(printBtn);
       container.replaceChildren(successContainer);
-      
     } catch (err: unknown) {
       console.error("Checkout process error:", err);
 
       Notify(err instanceof Error ? err.message : "Order processing failed", {
         type: "error",
-        duration: 4000
+        duration: 4000,
       });
 
       (confirmBtn as HTMLButtonElement).disabled = false;

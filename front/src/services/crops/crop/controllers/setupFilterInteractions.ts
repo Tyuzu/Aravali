@@ -2,7 +2,12 @@ import Notify from "../../../../components/ui/Notify";
 import type { SetupFilterInteractionsParams } from "../types";
 import { debounce } from "./utils";
 
-export function setupFilterInteractions({ filterForm, toggleFiltersBtn, listings, onFiltered }: SetupFilterInteractionsParams): void {
+export function setupFilterInteractions({
+  filterForm,
+  toggleFiltersBtn,
+  listings,
+  onFiltered,
+}: SetupFilterInteractionsParams): void {
   const inputs = {
     location: filterForm.querySelector<HTMLInputElement>("#filter-location"),
     breed: filterForm.querySelector<HTMLInputElement>("#filter-breed"),
@@ -10,14 +15,23 @@ export function setupFilterInteractions({ filterForm, toggleFiltersBtn, listings
     maxPrice: filterForm.querySelector<HTMLInputElement>("#filter-max-price"),
     minQty: filterForm.querySelector<HTMLInputElement>("#filter-min-qty"),
     maxQty: filterForm.querySelector<HTMLInputElement>("#filter-max-qty"),
-    harvestDate: filterForm.querySelector<HTMLInputElement>("#filter-harvest")
+    harvestDate: filterForm.querySelector<HTMLInputElement>("#filter-harvest"),
   };
 
   const applyButton = filterForm.querySelector<HTMLButtonElement>("#apply-filters");
   const resetButton = filterForm.querySelector<HTMLButtonElement>("#reset-filters");
 
-  if (!inputs.location || !inputs.breed || !inputs.minPrice || !inputs.maxPrice ||
-    !inputs.minQty || !inputs.maxQty || !inputs.harvestDate || !applyButton || !resetButton) {
+  if (
+    !inputs.location ||
+    !inputs.breed ||
+    !inputs.minPrice ||
+    !inputs.maxPrice ||
+    !inputs.minQty ||
+    !inputs.maxQty ||
+    !inputs.harvestDate ||
+    !applyButton ||
+    !resetButton
+  ) {
     Notify("Unable to initialize crop filters.", { type: "error", dismissible: true });
     return;
   }
@@ -32,7 +46,7 @@ export function setupFilterInteractions({ filterForm, toggleFiltersBtn, listings
       maxPrice: parseFloat(validInputs.maxPrice.value) || null,
       minQty: parseFloat(validInputs.minQty.value) || null,
       maxQty: parseFloat(validInputs.maxQty.value) || null,
-      harvestDate: validInputs.harvestDate.value || null
+      harvestDate: validInputs.harvestDate.value || null,
     };
 
     if (filters.minPrice && filters.maxPrice && filters.minPrice > filters.maxPrice) {
@@ -45,8 +59,11 @@ export function setupFilterInteractions({ filterForm, toggleFiltersBtn, listings
     }
 
     const filteredListings = listings.filter((listing) => {
-      const locationMatch = !filters.location || (listing?.location || "").toLowerCase().includes(filters.location as string);
-      const breedMatch = !filters.breed || (listing?.breed || "").toLowerCase().includes(filters.breed as string);
+      const locationMatch =
+        !filters.location ||
+        (listing?.location || "").toLowerCase().includes(filters.location as string);
+      const breedMatch =
+        !filters.breed || (listing?.breed || "").toLowerCase().includes(filters.breed as string);
 
       const priceMatch =
         (!filters.minPrice || (listing?.pricePerKg ?? 0) >= filters.minPrice) &&
@@ -62,7 +79,8 @@ export function setupFilterInteractions({ filterForm, toggleFiltersBtn, listings
           harvestMatch = false;
         } else {
           const parsed = new Date(listing.harvestDate);
-          harvestMatch = !isNaN(parsed.getTime()) && parsed.toISOString().split("T")[0] === filters.harvestDate;
+          harvestMatch =
+            !isNaN(parsed.getTime()) && parsed.toISOString().split("T")[0] === filters.harvestDate;
         }
       }
 

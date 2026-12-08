@@ -4,7 +4,7 @@ import type {
   CartItem,
   CartMutationPayload,
   CouponValidation,
-  CheckoutSession
+  CheckoutSession,
 } from "./cart.types.js";
 
 export interface CheckoutPayload {
@@ -33,7 +33,10 @@ export async function clearCart(): Promise<CartApiResponse> {
   return apiFetch<CartApiResponse>("/cart", "DELETE");
 }
 
-export async function updateCartCategory(category: string, items: unknown): Promise<CartApiResponse> {
+export async function updateCartCategory(
+  category: string,
+  items: unknown
+): Promise<CartApiResponse> {
   return apiFetch<CartApiResponse>("/cart/update", "POST", { category, items });
 }
 
@@ -51,11 +54,13 @@ export async function validateCoupon(
     entityid: entityId,
     entitytype: entityType,
     entityids: entityIds,
-    entitytypes: entityTypes
+    entitytypes: entityTypes,
   });
 }
 
-export async function createCheckoutSession(payload: CheckoutPayload): Promise<CheckoutSession & CartApiResponse> {
+export async function createCheckoutSession(
+  payload: CheckoutPayload
+): Promise<CheckoutSession & CartApiResponse> {
   return apiFetch<CheckoutSession & CartApiResponse>("/checkout/session", "POST", payload);
 }
 
@@ -63,30 +68,57 @@ export async function getMyOrders(): Promise<unknown[]> {
   return apiFetch<unknown[]>("/order/mine", "GET");
 }
 
-export async function createCartOrder(payload: CheckoutPayload): Promise<CartApiResponse & Record<string, unknown>> {
+export async function createCartOrder(
+  payload: CheckoutPayload
+): Promise<CartApiResponse & Record<string, unknown>> {
   return apiFetch<CartApiResponse & Record<string, unknown>>("/order", "POST", payload);
 }
 
-export async function submitRefundRequest(orderId: string, reason: string): Promise<CartApiResponse> {
+export async function submitRefundRequest(
+  orderId: string,
+  reason: string
+): Promise<CartApiResponse> {
   return apiFetch<CartApiResponse>("/refunds/request", "POST", { order_id: orderId, reason });
 }
 
 export async function fetchMyRefunds(skip = 0, limit = 10): Promise<unknown[]> {
-  return apiFetch<unknown[]>(`/refunds/my-requests?skip=${Number(skip)}&limit=${Number(limit)}`, "GET");
+  return apiFetch<unknown[]>(
+    `/refunds/my-requests?skip=${Number(skip)}&limit=${Number(limit)}`,
+    "GET"
+  );
 }
 
-export async function approveRefundRequest(refundId: string, notes: string): Promise<CartApiResponse> {
-  return apiFetch<CartApiResponse>(`/refunds/${encodeURIComponent(refundId)}/approve`, "POST", { notes: notes.trim() });
+export async function approveRefundRequest(
+  refundId: string,
+  notes: string
+): Promise<CartApiResponse> {
+  return apiFetch<CartApiResponse>(`/refunds/${encodeURIComponent(refundId)}/approve`, "POST", {
+    notes: notes.trim(),
+  });
 }
 
-export async function rejectRefundRequest(refundId: string, notes: string): Promise<CartApiResponse> {
-  return apiFetch<CartApiResponse>(`/refunds/${encodeURIComponent(refundId)}/reject`, "POST", { notes: notes.trim() });
+export async function rejectRefundRequest(
+  refundId: string,
+  notes: string
+): Promise<CartApiResponse> {
+  return apiFetch<CartApiResponse>(`/refunds/${encodeURIComponent(refundId)}/reject`, "POST", {
+    notes: notes.trim(),
+  });
 }
 
-export async function getAdminRefunds(status = "", orderType = "", skip = 0, limit = 20): Promise<unknown[]> {
+export async function getAdminRefunds(
+  status = "",
+  orderType = "",
+  skip = 0,
+  limit = 20
+): Promise<unknown[]> {
   const params = new URLSearchParams({ skip: String(skip), limit: String(limit) });
-  if (status) {params.append("status", status);}
-  if (orderType) {params.append("order_type", orderType);}
+  if (status) {
+    params.append("status", status);
+  }
+  if (orderType) {
+    params.append("order_type", orderType);
+  }
   return apiFetch<unknown[]>(`/refunds/all?${params.toString()}`, "GET");
 }
 
@@ -105,5 +137,5 @@ export default {
   fetchMyRefunds,
   approveRefundRequest,
   rejectRefundRequest,
-  getAdminRefunds
+  getAdminRefunds,
 };

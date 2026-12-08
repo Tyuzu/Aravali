@@ -50,14 +50,10 @@ export function renderAvailabilityWidget(availability?: AvailabilitySchedule): H
       const dayName = day.charAt(0).toUpperCase() + day.slice(1);
       const hoursText = dayData.from && dayData.to ? `${dayData.from} - ${dayData.to}` : "Open";
       listItems.push(
-        createElement(
-          "li",
-          { class: "availability-item" },
-          [
-            createElement("span", { class: "day-name" }, [`${dayName}: `]),
-            createElement("span", { class: "day-hours" }, [hoursText])
-          ]
-        ) as HTMLElement
+        createElement("li", { class: "availability-item" }, [
+          createElement("span", { class: "day-name" }, [`${dayName}: `]),
+          createElement("span", { class: "day-hours" }, [hoursText]),
+        ]) as HTMLElement
       );
     }
   }
@@ -66,14 +62,10 @@ export function renderAvailabilityWidget(availability?: AvailabilitySchedule): H
     return null;
   }
 
-  return createElement(
-    "div",
-    { class: "availability-widget" },
-    [
-      createElement("strong", { class: "availability-title" }, ["🕒 Operating Hours"]),
-      createElement("ul", { class: "availability-list" }, listItems)
-    ]
-  ) as HTMLElement;
+  return createElement("div", { class: "availability-widget" }, [
+    createElement("strong", { class: "availability-title" }, ["🕒 Operating Hours"]),
+    createElement("ul", { class: "availability-list" }, listItems),
+  ]) as HTMLElement;
 }
 
 // ─────────── Farm details ───────────
@@ -84,7 +76,11 @@ export function renderFarmDetails(
 ): HTMLElement {
   const daysAgo = getAgeInDays(farm.updatedAt);
   const freshness =
-    daysAgo < 2 ? "🟢 Updated today" : daysAgo < 7 ? "🟡 Updated this week" : `🔴 Updated ${daysAgo} days ago`;
+    daysAgo < 2
+      ? "🟢 Updated today"
+      : daysAgo < 7
+        ? "🟡 Updated this week"
+        : `🔴 Updated ${daysAgo} days ago`;
 
   const actions: HTMLElement[] = [];
 
@@ -99,8 +95,8 @@ export function renderFarmDetails(
             if (typeof onEditFarm === "function") {
               onEditFarm(farm);
             }
-          }
-        }
+          },
+        },
       }),
       Button({
         title: "🗑️ Delete",
@@ -109,14 +105,19 @@ export function renderFarmDetails(
         events: {
           click: async () => {
             const ok = window.confirm?.(`Delete farm "${farm.name}"?`);
-            if (!ok) {return;}
+            if (!ok) {
+              return;
+            }
 
-            const res = await apiFetch<{ success: boolean }>(`/farms/farm/${farm.farmid}`, "DELETE");
+            const res = await apiFetch<{ success: boolean }>(
+              `/farms/farm/${farm.farmid}`,
+              "DELETE"
+            );
             if (res?.success) {
               navigate("/farms");
             }
-          }
-        }
+          },
+        },
       })
     );
   }
@@ -137,14 +138,14 @@ export function renderFarmDetails(
             {
               href: farm.social,
               target: "_blank",
-              rel: "noopener noreferrer"
+              rel: "noopener noreferrer",
             },
             ["Visit farm page"]
-          )
+          ),
         ])
       : null,
     createElement("p", {}, [freshness]),
-    actions.length ? createElement("div", { class: "farm-actions" }, actions) : null
+    actions.length ? createElement("div", { class: "farm-actions" }, actions) : null,
   ].filter((child): child is HTMLElement => child !== null);
 
   return createElement("div", { class: "farm-detail" }, detailChildren) as HTMLElement;
@@ -166,15 +167,11 @@ export function renderCropSummary(crops: Crop[] = []): HTMLElement {
       ? (crops.reduce((sum, crop) => sum + getFinalPrice(crop), 0) / total).toFixed(2)
       : "0.00";
 
-  return createElement(
-    "div",
-    { class: "crop-summary" },
-    [
-      createElement("p", {}, [`🌱 ${total} crops`]),
-      createElement("p", {}, [`📦 ${inStock} in stock`]),
-      createElement("p", {}, [`💸 Avg. Price: ₹${avgPrice}`])
-    ]
-  ) as HTMLElement;
+  return createElement("div", { class: "crop-summary" }, [
+    createElement("p", {}, [`🌱 ${total} crops`]),
+    createElement("p", {}, [`📦 ${inStock} in stock`]),
+    createElement("p", {}, [`💸 Avg. Price: ₹${avgPrice}`]),
+  ]) as HTMLElement;
 }
 
 // ─────────── Crop emoji distribution ───────────
@@ -191,11 +188,10 @@ export function renderCropEmojiMap(crops: Crop[] = []): HTMLElement {
     createElement("p", {}, [`${emoji[index % emoji.length]} ${name}: ${count}`])
   );
 
-  return createElement(
-    "div",
-    { class: "crop-distribution" },
-    [createElement("strong", {}, ["🗺️ Crop Distribution"]), ...items]
-  ) as HTMLElement;
+  return createElement("div", { class: "crop-distribution" }, [
+    createElement("strong", {}, ["🗺️ Crop Distribution"]),
+    ...items,
+  ]) as HTMLElement;
 }
 
 // ─────────── Sort dropdown ───────────
@@ -204,7 +200,7 @@ export function createSortDropdown(onChange: (val: string) => void = () => {}): 
     ["name", "Sort by Name"],
     ["price", "Sort by Price"],
     ["quantity", "Sort by Quantity"],
-    ["age", "Sort by Harvest Age"]
+    ["age", "Sort by Harvest Age"],
   ];
 
   const select = createElement(
@@ -260,7 +256,7 @@ function createCropBannerSection(crop: Crop, isCreator: boolean): HTMLElement {
     banneraltkey: `Banner for ${crop?.name || "Crop"}`,
     bannerentitytype: EntityType.CROP,
     stateentitykey: "crop",
-    bannerentityid: String(crop?.cropid || "")
+    bannerentityid: String(crop?.cropid || ""),
   }) as HTMLElement;
 }
 
@@ -283,13 +279,13 @@ function createCropCard(
     const daysUntilExpiry = -getAgeInDays(crop.expiryDate);
 
     if (daysUntilExpiry <= 0) {
-      expiryNotice = createElement("span", { class: "badge badge-expired" }, ["⚠️ Expired"]) as HTMLElement;
+      expiryNotice = createElement("span", { class: "badge badge-expired" }, [
+        "⚠️ Expired",
+      ]) as HTMLElement;
     } else if (daysUntilExpiry <= 2) {
-      expiryNotice = createElement(
-        "span",
-        { class: "badge badge-warning" },
-        [`⚠️ Expires in ${daysUntilExpiry} days`]
-      ) as HTMLElement;
+      expiryNotice = createElement("span", { class: "badge badge-warning" }, [
+        `⚠️ Expires in ${daysUntilExpiry} days`,
+      ]) as HTMLElement;
     }
   }
 
@@ -300,7 +296,7 @@ function createCropCard(
   const formatter = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   });
 
   return renderFarmCropCard(
@@ -317,18 +313,16 @@ function createCropCard(
 
 // ─────────── Price history ───────────
 function createPriceHistoryToggle(history: PriceHistory[]): HTMLElement {
-  const block = createElement(
-    "pre",
-    { class: "price-history hidden" },
-    [history.map((price) => `${price.date}: ₹${price.price}`).join("\n")]
-  ) as HTMLElement;
+  const block = createElement("pre", { class: "price-history hidden" }, [
+    history.map((price) => `${price.date}: ₹${price.price}`).join("\n"),
+  ]) as HTMLElement;
 
   const toggle = Button({
     title: "📈 Show Price History",
     classes: "buttonx",
     events: {
-      click: () => block.classList.toggle("hidden")
-    }
+      click: () => block.classList.toggle("hidden"),
+    },
   });
 
   return createElement("div", { class: "price-history-wrapper" }, [toggle, block]) as HTMLElement;
@@ -347,11 +341,21 @@ function createCreatorControls(
       events: {
         click: () => {
           editcon.replaceChildren();
-          if (typeof (window as unknown as { editCrop?: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void }).editCrop === "function") {
-            (window as unknown as { editCrop: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void }).editCrop(farmId, crop, editcon);
+          if (
+            typeof (
+              window as unknown as {
+                editCrop?: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void;
+              }
+            ).editCrop === "function"
+          ) {
+            (
+              window as unknown as {
+                editCrop: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void;
+              }
+            ).editCrop(farmId, crop, editcon);
           }
-        }
-      }
+        },
+      },
     }),
     Button({
       title: "🎟️ Add Coupon",
@@ -412,13 +416,19 @@ function createCreatorControls(
                   code: codeInput.value.trim(),
                   discount: Number(discountInput.value),
                   expiresAt,
-                  active: activeInput.checked
+                  active: activeInput.checked,
                 }
               );
-              Notify(`Coupon created for ${crop.name || "crop"}.`, { type: "success", dismissible: true });
+              Notify(`Coupon created for ${crop.name || "crop"}.`, {
+                type: "success",
+                dismissible: true,
+              });
               modalRef?.close();
             } catch (error: unknown) {
-              Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+              Notify(error instanceof Error ? error.message : "Failed to create coupon", {
+                type: "error",
+                dismissible: true,
+              });
               submitButton.disabled = false;
             }
           });
@@ -427,10 +437,10 @@ function createCreatorControls(
             title: `Add Coupon - ${crop.name || "Crop"}`,
             content: form,
             size: "small",
-            closeOnOverlayClick: true
+            closeOnOverlayClick: true,
           });
-        }
-      }
+        },
+      },
     }),
     Button({
       title: "🗑️ Delete",
@@ -438,7 +448,9 @@ function createCreatorControls(
       events: {
         click: async () => {
           const ok = window.confirm?.(`Delete crop "${crop.name}"?`);
-          if (!ok) {return;}
+          if (!ok) {
+            return;
+          }
 
           const res = await apiFetch<{ success: boolean }>(
             `/farms/farm/${farmId}/crops/${crop.cropid}`,
@@ -448,9 +460,9 @@ function createCreatorControls(
           if (res?.success) {
             editcon.replaceChildren(createElement("p", {}, ["❌ Crop deleted"]));
           }
-        }
-      }
-    })
+        },
+      },
+    }),
   ];
 }
 
@@ -465,14 +477,17 @@ export function createUserControls(
   let isAddingToCart = false;
 
   const rawStock = Number(crop?.quantity ?? 0);
-  const maxQty = Number.isFinite(rawStock) && rawStock > 0 ? Math.min(Math.floor(rawStock), MAX_CART_QUANTITY) : 0;
+  const maxQty =
+    Number.isFinite(rawStock) && rawStock > 0
+      ? Math.min(Math.floor(rawStock), MAX_CART_QUANTITY)
+      : 0;
 
   const display = createElement(
     "span",
     {
       class: "quantity-display",
       "aria-live": "polite",
-      "aria-label": "Selected quantity"
+      "aria-label": "Selected quantity",
     },
     [String(quantity)]
   ) as HTMLElement;
@@ -490,14 +505,16 @@ export function createUserControls(
     events: {
       click: (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) {return;}
+        if (isAddingToCart) {
+          return;
+        }
 
         if (quantity < maxQty) {
           quantity += 1;
           updateUI();
         }
-      }
-    }
+      },
+    },
   });
 
   const decBtn = Button({
@@ -506,13 +523,15 @@ export function createUserControls(
     events: {
       click: (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) {return;}
+        if (isAddingToCart) {
+          return;
+        }
         if (quantity > 1) {
           quantity -= 1;
           updateUI();
         }
-      }
-    }
+      },
+    },
   });
 
   const addBtn = Button({
@@ -522,8 +541,12 @@ export function createUserControls(
     events: {
       click: async (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) {return;}
-        if (maxQty < 1) {return;}
+        if (isAddingToCart) {
+          return;
+        }
+        if (maxQty < 1) {
+          return;
+        }
 
         if (!isValidCartQuantity(quantity)) {
           console.error("Invalid cart quantity:", quantity);
@@ -547,18 +570,20 @@ export function createUserControls(
             isLoggedIn: Boolean(getState("token")),
             onCartUpdated: (response: unknown) => {
               console.debug("Crop added to cart:", response);
-            }
+            },
           });
 
-          if (!success) {return;}
+          if (!success) {
+            return;
+          }
         } catch (error) {
           console.error("Failed to add crop to cart:", error);
         } finally {
           isAddingToCart = false;
           updateUI();
         }
-      }
-    }
+      },
+    },
   });
 
   updateUI();
@@ -566,14 +591,10 @@ export function createUserControls(
   const quantityRow = createElement("div", { class: "quantity-control" }, [
     decBtn,
     display,
-    incBtn
+    incBtn,
   ]) as HTMLElement;
 
-  return [
-    createElement("label", {}, ["Quantity:"]) as HTMLElement,
-    quantityRow,
-    addBtn
-  ];
+  return [createElement("label", {}, ["Quantity:"]) as HTMLElement, quantityRow, addBtn];
 }
 
 // ─────────── Sorting ───────────

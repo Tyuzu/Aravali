@@ -58,7 +58,7 @@ function formatINR(amount: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: 2
+    minimumFractionDigits: 2,
   }).format(amount);
 }
 
@@ -115,7 +115,10 @@ function readNestedString(record: Record<string, unknown> | undefined, keys: str
 
 /* ────────────────────── Main Print Processing ────────────────────── */
 
-export function printInvoice(order: InvoiceOrder, items: InvoiceItem[] | Record<string, InvoiceItem[]> = []): void {
+export function printInvoice(
+  order: InvoiceOrder,
+  items: InvoiceItem[] | Record<string, InvoiceItem[]> = []
+): void {
   if (!order || typeof order !== "object") {
     Notify("Invalid order data payload", { type: "error", duration: 3000 });
     return;
@@ -126,7 +129,7 @@ export function printInvoice(order: InvoiceOrder, items: InvoiceItem[] | Record<
   if (!invoiceWindow) {
     Notify("Pop-up blocked! Please allow windows to view invoice.", {
       type: "warning",
-      duration: 5000
+      duration: 5000,
     });
     return;
   }
@@ -135,7 +138,7 @@ export function printInvoice(order: InvoiceOrder, items: InvoiceItem[] | Record<
 
   // FIXED: Corrected line-item total calculation bug and escaped properties securely
   const itemRows = flattenedItems
-    .map(item => {
+    .map((item) => {
       const price = toRupees(item.price || 0);
       const quantity = Number(item.quantity) || 0;
       const unit = firstNonEmpty(
@@ -171,7 +174,10 @@ export function printInvoice(order: InvoiceOrder, items: InvoiceItem[] | Record<
     "Draft"
   );
   const currentProfile = (getState("userProfile") || {}) as Record<string, unknown>;
-  const userProfile = (order.user && typeof order.user === "object" ? order.user : {}) as Record<string, unknown>;
+  const userProfile = (order.user && typeof order.user === "object" ? order.user : {}) as Record<
+    string,
+    unknown
+  >;
   const fallbackProfile = {
     ...currentProfile,
     ...userProfile,

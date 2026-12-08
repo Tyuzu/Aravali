@@ -64,8 +64,8 @@ export async function displayMyOrders(
       throw new Error("Invalid format received from orders API.");
     }
 
-    const normalizedRecords = ordersData.filter(
-      (order): order is Record<string, unknown> => Boolean(order && typeof order === "object")
+    const normalizedRecords = ordersData.filter((order): order is Record<string, unknown> =>
+      Boolean(order && typeof order === "object")
     );
     state.orders = normalizeOrders(normalizedRecords as Record<string, unknown>[]);
     state.loading = false;
@@ -79,7 +79,9 @@ export async function displayMyOrders(
     container.replaceChildren(
       createElement("section", { class: "user-orders-page" }, [
         createElement("h2", {}, ["My Orders"]),
-        createElement("p", { class: "error-msg" }, ["Failed to load orders. Please try again later."]),
+        createElement("p", { class: "error-msg" }, [
+          "Failed to load orders. Please try again later.",
+        ]),
       ])
     );
   }

@@ -21,18 +21,16 @@ function getNumericValue(value: unknown): number {
 }
 
 function createPriceHistoryToggle(history: PriceHistory[]): HTMLElement {
-  const block = createElement(
-    "pre",
-    { class: "price-history hidden" },
-    [history.map((price) => `${price.date}: ₹${price.price}`).join("\n")]
-  ) as HTMLElement;
+  const block = createElement("pre", { class: "price-history hidden" }, [
+    history.map((price) => `${price.date}: ₹${price.price}`).join("\n"),
+  ]) as HTMLElement;
 
   const toggle = Button({
     title: "📈 Show Price History",
     classes: "buttonx",
     events: {
-      click: () => block.classList.toggle("hidden")
-    }
+      click: () => block.classList.toggle("hidden"),
+    },
   });
 
   return createElement("div", { class: "price-history-wrapper" }, [toggle, block]) as HTMLElement;
@@ -51,7 +49,11 @@ export function renderFarmCropCard(
     farmId: string | number,
     isLoggedIn: boolean
   ) => HTMLElement[],
-  createCreatorControls: (crop: Crop, farmId: string | number, editcon: HTMLElement) => HTMLElement[]
+  createCreatorControls: (
+    crop: Crop,
+    farmId: string | number,
+    editcon: HTMLElement
+  ) => HTMLElement[]
 ): HTMLElement {
   const harvestDate = crop?.HarvestDate || crop?.harvestDate;
   const harvestAge = harvestDate ? `${getAgeInDays(harvestDate)} days old` : "Unknown age";
@@ -62,13 +64,13 @@ export function renderFarmCropCard(
     const daysUntilExpiry = -getAgeInDays(crop.expiryDate);
 
     if (daysUntilExpiry <= 0) {
-      expiryNotice = createElement("span", { class: "badge badge-expired" }, ["⚠️ Expired"]) as HTMLElement;
+      expiryNotice = createElement("span", { class: "badge badge-expired" }, [
+        "⚠️ Expired",
+      ]) as HTMLElement;
     } else if (daysUntilExpiry <= 2) {
-      expiryNotice = createElement(
-        "span",
-        { class: "badge badge-warning" },
-        [`⚠️ Expires in ${daysUntilExpiry} days`]
-      ) as HTMLElement;
+      expiryNotice = createElement("span", { class: "badge badge-warning" }, [
+        `⚠️ Expires in ${daysUntilExpiry} days`,
+      ]) as HTMLElement;
     }
   }
 
@@ -87,7 +89,7 @@ export function renderFarmCropCard(
     discount: discountVal,
     farmName,
     cropid: crop?.cropid,
-    farmid: farmId
+    farmid: farmId,
   });
 
   const cardChildren = [
@@ -95,22 +97,20 @@ export function renderFarmCropCard(
       "div",
       { class: "crop-header" },
       [
-        createElement(
-          "h4",
-          { style: "display: inline-block; margin-right: 8px;" },
-          [crop?.name || "Crop"]
-        ),
+        createElement("h4", { style: "display: inline-block; margin-right: 8px;" }, [
+          crop?.name || "Crop",
+        ]),
         crop?.category
           ? createElement(
               "span",
               {
                 class: "badge-category",
                 style:
-                  "background: var(--color-fg); color: var(--color-bg); font-size: 11px; padding: 2px 8px; border-radius: 12px; text-transform: uppercase;"
+                  "background: var(--color-fg); color: var(--color-bg); font-size: 11px; padding: 2px 8px; border-radius: 12px; text-transform: uppercase;",
               },
               [crop.category]
             )
-          : null
+          : null,
       ].filter((child): child is HTMLElement => child !== null)
     ),
     createElement("p", {}, [`📦 Stock: ${crop?.quantity ?? 0} ${crop?.unit || ""}`]),
@@ -118,8 +118,10 @@ export function renderFarmCropCard(
     createElement("p", {}, [(crop?.quantity ?? 0) > 0 ? "✅ Available" : "❌ Out of Stock"]),
     expiryNotice,
     crop?.history && crop.history.length > 1 ? createPriceHistoryToggle(crop.history) : null,
-    ...controls
-  ].flat().filter((child): child is HTMLElement => child !== null);
+    ...controls,
+  ]
+    .flat()
+    .filter((child): child is HTMLElement => child !== null);
 
   card.append(...cardChildren);
   return card;
