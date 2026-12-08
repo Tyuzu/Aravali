@@ -28,6 +28,7 @@ import { accountRoutes } from "./modules/account.js";
 import { commerceRoutes } from "./modules/commerce.js";
 import { deliveryRoutes } from "./modules/delivery.js";
 import { legalRoutes } from "./modules/legal.js";
+import { docsRoutes } from "./modules/docs.js";
 import { errorRoutes } from "./modules/errors.js";
 
 /* =========================================================
@@ -108,6 +109,7 @@ const coreModuleRoutes: Route[] = [
   ...commerceRoutes,
   ...deliveryRoutes,
   ...legalRoutes,
+  ...docsRoutes,
   ...errorRoutes
 ];
 

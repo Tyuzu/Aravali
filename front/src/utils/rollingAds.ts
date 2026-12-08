@@ -88,8 +88,7 @@ function transitionToAd(container: HTMLElement, instance: AdInstance): void {
       "transitionend",
       function handleFade() {
         existingAdNode.removeEventListener("transitionend", handleFade);
-        container.innerHTML = "";
-        container.appendChild(newAdNode);
+        container.replaceChildren(newAdNode);
 
         // Force layout reflow processing to trigger entry animation
         void newAdNode.offsetWidth;
@@ -99,8 +98,7 @@ function transitionToAd(container: HTMLElement, instance: AdInstance): void {
       { once: true }
     );
   } else {
-    container.innerHTML = "";
-    container.appendChild(newAdNode);
+    container.replaceChildren(newAdNode);
     void newAdNode.offsetWidth;
     newAdNode.classList.remove("fade-out");
     newAdNode.classList.add("fade-in");

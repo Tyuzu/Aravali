@@ -272,7 +272,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
         ========================================================= */
 
     function renderCategoryFilters(serverCategories?: CategoryItem[]): void {
-        categoryFilterBar.innerHTML = "";
+        categoryFilterBar.replaceChildren();
         const categories = serverCategories || [
             { id: "all", label: "All" },
             { id: "property", label: "🏢 Properties" },
@@ -428,7 +428,7 @@ export async function displayGtaMap(container: HTMLElement, isLoggedIn: boolean,
         ========================================================= */
 
     async function renderMeasurementLayer(): Promise<void> {
-        svgMeasureLayer.innerHTML = "";
+        svgMeasureLayer.replaceChildren();
         if (!state.isMeasuring || state.measurePoints.length === 0) return;
 
         const p1 = state.measurePoints[0];

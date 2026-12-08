@@ -128,8 +128,7 @@ interface AdInstance {
     const msg = document.createElement("p");
     msg.className = "ad-placeholder-msg";
     msg.textContent = message;
-    container.innerHTML = "";
-    container.appendChild(msg);
+    container.replaceChildren(msg);
   }
 
   /**

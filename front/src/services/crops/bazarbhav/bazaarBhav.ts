@@ -403,7 +403,7 @@ function renderGrid(): void {
 export function displayBazarBhav(rootContainer: HTMLElement | null): void {
     if (!rootContainer) return;
     appContainer = rootContainer;
-    appContainer.innerHTML = "";
+    appContainer.replaceChildren();
     
     const dashboardHeader = createHeaderComponent();
     gridContainer = createElement("div", { class: `mp-grid-container layout-${state.view}` });

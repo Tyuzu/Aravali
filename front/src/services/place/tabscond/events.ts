@@ -46,7 +46,7 @@ function fetchAndDisplayEvents(
     page: number = 1,
     limit: number = 10
 ): void {
-    container.innerHTML = ''; // Clear old content
+    container.replaceChildren(); // Clear old content
 
     const endpoint = `/place/${placeid}/events?page=${page}&limit=${limit}`;
 
@@ -109,7 +109,7 @@ function updateEventFilterButtons(filterBar: HTMLElement, selectedCategory: stri
 }
 
 function renderEvents(container: HTMLElement, events: PlaceEvent[]): void {
-    container.innerHTML = ''; // Clear old events
+    container.replaceChildren(); // Clear old events
 
     const containerx = createElement('div', { class: "hvflex" }, []) as HTMLElement;
     container.appendChild(containerx);
@@ -168,7 +168,7 @@ function renderPaginationControls(
     rootContainer: HTMLElement,
     placeid: string | number
 ): void {
-    container.innerHTML = '';
+    container.replaceChildren();
     const totalPages = Math.ceil(total / limit);
 
     for (let i = 1; i <= totalPages; i++) {
@@ -178,7 +178,7 @@ function renderPaginationControls(
         btn.style.marginRight = '5px';
 
         btn.addEventListener('click', () => {
-            rootContainer.innerHTML = '';
+            rootContainer.replaceChildren();
             fetchAndDisplayEvents(rootContainer, placeid, i, limit);
         });
 
@@ -195,7 +195,7 @@ function openEventModal(event: PlaceEvent): void {
         return;
     }
 
-    content.innerHTML = ''; // Clear old content
+    content.replaceChildren(); // Clear old content
 
     const title = document.createElement('h2');
     title.textContent = event.title;

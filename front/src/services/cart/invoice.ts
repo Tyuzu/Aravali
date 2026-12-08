@@ -205,8 +205,7 @@ export function printInvoice(order: InvoiceOrder, items: InvoiceItem[] | Record<
     "-"
   );
 
-  invoiceWindow.document.write(`
-    <!DOCTYPE html>
+  const invoiceMarkup = `<!DOCTYPE html>
     <html lang="en">
       <head>
         <meta charset="utf-8">
@@ -335,10 +334,12 @@ export function printInvoice(order: InvoiceOrder, items: InvoiceItem[] | Record<
           });
         </script>
       </body>
-    </html>
-  `);
+    </html>`;
 
-  invoiceWindow.document.close();
+  const blob = new Blob([invoiceMarkup], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+
+  invoiceWindow.location.href = url;
 }
 
 export default printInvoice;

@@ -79,7 +79,7 @@ async function editPlaceForm(
           const selected = target.value;
           const subSelect = form.querySelector("#category") as HTMLSelectElement | null;
           if (!subSelect) return;
-          subSelect.innerHTML = "";
+          subSelect.replaceChildren();
           (categoryMap[selected] || []).forEach((sub) => {
             const opt = createElement("option", { value: sub }, [sub]);
             subSelect.appendChild(opt);

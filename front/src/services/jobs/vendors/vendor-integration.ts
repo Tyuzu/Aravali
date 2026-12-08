@@ -118,12 +118,10 @@ async function renderEventVendorSummary(eventId: string, container: HTMLElement,
             summary.appendChild(manageBtn);
         }
 
-        container.innerHTML = "";
-        container.appendChild(summary);
+        container.replaceChildren(summary);
     } catch (error) {
         console.error("Error loading vendors summary:", error);
-        container.innerHTML = "";
-        container.appendChild(createElement("p", {}, "Failed to load vendors."));
+        container.replaceChildren(createElement("p", {}, "Failed to load vendors."));
     }
 }
 
@@ -230,7 +228,7 @@ export async function showVendorProfile(userId: string, container: HTMLElement):
             return;
         }
 
-        container.innerHTML = "";
+        container.replaceChildren();
 
         if (!user || !user.is_vendor) {
             const registerBtn = createElement("button", {
@@ -346,13 +344,12 @@ export async function showVendorProfile(userId: string, container: HTMLElement):
         }
     } catch (error) {
         console.error("Error loading vendor profile:", error);
-        container.innerHTML = "";
-        container.appendChild(createElement("p", {}, "Error loading profile"));
+        container.replaceChildren(createElement("p", {}, "Failed to load profile"));
     }
 }
 
 async function refreshVendorRequests(container: HTMLElement): Promise<void> {
-    container.innerHTML = "";
+    container.replaceChildren();
 
     try {
         const response: any = await getMyVendorRequests();
@@ -692,7 +689,7 @@ export async function openEditVendorProfile(
             body.appendChild(actions);
 
             async function loadAvailability(): Promise<void> {
-                availabilityList.innerHTML = "Loading availability...";
+                availabilityList.textContent = "Loading availability...";
                 try {
                     const response: any = await fetchAvailability(vendorId!);
                     if (response?.success === false) {
@@ -701,12 +698,12 @@ export async function openEditVendorProfile(
 
                     const slots = response?.slots || [];
                     if (!slots.length) {
-                        availabilityList.innerHTML = "";
+                        availabilityList.textContent = "";
                         availabilityList.appendChild(createElement("p", {}, "No availability slots yet."));
                         return;
                     }
 
-                    availabilityList.innerHTML = "";
+                    availabilityList.replaceChildren();
                     for (const slot of slots) {
                         const removeBtn = createElement("button", {
                             type: "button",
@@ -739,8 +736,7 @@ export async function openEditVendorProfile(
                         availabilityList.appendChild(slotRow);
                     }
                 } catch (error) {
-                    availabilityList.innerHTML = "";
-                    availabilityList.appendChild(createElement("p", {}, "Failed to load availability."));
+                    availabilityList.replaceChildren(createElement("p", {}, "Failed to load availability."));
                     console.error("Error loading availability:", error);
                 }
             }
