@@ -47,15 +47,13 @@
 
 /* Actions */
 .media-actions,
-
-
 .delete-media-btn,
 .delete-fanmade-btn,
 .report-btn {
-  background-color: #e81123;
+  background-color: #000000;
   color: white;
   border: none;
-  padding: 0.4rem 0.8rem;
+  padding: 0.4rem;
   border-radius: 4px;
   cursor: pointer;
 }

@@ -62,6 +62,7 @@ async function displayReviews(
     reviewsContainer.append(
       Button({
         title: "Add Review",
+        classes: "buttonx",
         events: {
           click: () =>
             handleAddReview(actionContainer, entityType, entityId, () =>

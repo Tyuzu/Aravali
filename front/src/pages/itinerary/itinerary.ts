@@ -1,4 +1,4 @@
-
+import "../../../css/inistyles/itinerary.css";
 import { displayItinerary } from "../../services/itinerary/itineraryDisplay.js";
 
 export async function Itinerary(

@@ -201,7 +201,32 @@ function createInfoSection(eventData: EventDetailData, isCreator: boolean, isLog
         const editeventElement = document.getElementById("editevent") as HTMLElement;
         actions.push({ text: '✏ Edit Event', onClick: () => editEvent(isLoggedIn, eventData.eventid, editeventElement), classes: ['edit-btn', "buttonx"] });
         actions.push({ text: '🗑 Delete Event', onClick: () => deleteEvent(isLoggedIn, eventData.eventid), classes: ['delete-btn', 'buttonx'] });
-        actions.push({ text: '📊 View Analytics', onClick: () => viewEventAnalytics(evanacon, isLoggedIn, eventData.eventid), classes: ['analytics-btn', "buttonx"] });
+
+        let analyticsOpen = false;
+        actions.push({
+            text: '📊 View Analytics',
+            onClick: () => {
+                analyticsOpen = !analyticsOpen;
+
+                const analyticsButton = Array.from(actionButtonsContainer?.querySelectorAll("button") ?? [])
+                    .find((button) => button.classList.contains("view-analytics-btn")) as HTMLButtonElement | undefined;
+
+                if (analyticsOpen) {
+                    void viewEventAnalytics(evanacon, isLoggedIn, eventData.eventid);
+                    if (analyticsButton) {
+                        analyticsButton.textContent = "📊 Hide Analytics";
+                        analyticsButton.setAttribute("aria-expanded", "true");
+                    }
+                } else {
+                    evanacon.replaceChildren();
+                    if (analyticsButton) {
+                        analyticsButton.textContent = "📊 View Analytics";
+                        analyticsButton.setAttribute("aria-expanded", "false");
+                    }
+                }
+            },
+            classes: ['analytics-btn', 'view-analytics-btn', 'buttonx']
+        });
     }
     
     if (isLoggedIn) {
@@ -221,6 +246,13 @@ function createInfoSection(eventData: EventDetailData, isCreator: boolean, isLog
             events: { click: a.onClick }
         }))
     );
+
+    const analyticsButton = actionButtonsContainer.querySelector(".view-analytics-btn");
+    if (analyticsButton) {
+        analyticsButton.setAttribute("aria-controls", "event-analytics-panel");
+        analyticsButton.setAttribute("aria-expanded", "false");
+        evanacon.id = "event-analytics-panel";
+    }
 
     // Append metadata blocks cleanly
     eventInfo.append(

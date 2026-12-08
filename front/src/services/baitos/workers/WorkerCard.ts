@@ -63,7 +63,7 @@ export function HireWorkerCard(worker: Worker, isLoggedIn?: boolean): HTMLElemen
                 {
                     click: (e: MouseEvent) => {
                         e.stopPropagation();
-                        navigate(`/baitos/worker/${worker.baitoWorkerId}`);
+                        navigate(`/hire/worker/${worker.baitoWorkerId}`);
                     }
                 },
                 "buttonx btn-primary"
@@ -76,7 +76,7 @@ export function HireWorkerCard(worker: Worker, isLoggedIn?: boolean): HTMLElemen
     card.appendChild(photo);
     card.appendChild(details);
 
-    card.addEventListener("click", () => navigate(`/baitos/worker/${worker.baitoWorkerId}`));
+    card.addEventListener("click", () => navigate(`/hire/worker/${worker.baitoWorkerId}`));
 
     return card;
 }

@@ -160,6 +160,40 @@
   gap: 8px;
 }
 
+.worker-profile-aside ul li,
+.worker-profile-aside ul button,
+.worker-profile-aside > .back-btn {
+  width: 100%;
+}
+
+.worker-profile-aside ul button,
+.worker-profile-aside > .back-btn {
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md, 8px);
+  font: inherit;
+  font-weight: var(--font-weight-medium, 500);
+  cursor: pointer;
+}
+
+.worker-profile-aside ul button.secondary,
+.worker-profile-aside > .back-btn.secondary {
+  background: var(--color-bg-secondary, #f7f7f7);
+  color: var(--color-fg, #242424);
+  border: 1px solid var(--color-border, #e0e0e0);
+}
+
+.worker-profile-aside ul button.secondary:hover,
+.worker-profile-aside > .back-btn.secondary:hover {
+  background: var(--color-bg-tertiary, #ededed);
+  border-color: var(--color-border-hover, #c8c8c8);
+}
+
+.worker-profile-aside ul button:focus-visible,
+.worker-profile-aside > .back-btn:focus-visible {
+  outline: 2px solid var(--color-primary, #06f);
+  outline-offset: 2px;
+}
 
 /* ---------------- Bookings & States ---------------- */
 .booking-container {

@@ -35,7 +35,7 @@ export const baitoRoutes: AppRoute[] = [
   },
 
   {
-    path: "/baitos/hire",
+    path: "/hire",
     component: () =>
       import(
         "../../pages/baitos/hireWorkers.js"
@@ -107,7 +107,7 @@ export const baitoRoutes: AppRoute[] = [
   },
 
   {
-    path: "/baitos/worker/:id",
+    path: "/hire/worker/:id",
     component: () =>
       import(
         "../../pages/baitos/displayBaitoWorker.js"

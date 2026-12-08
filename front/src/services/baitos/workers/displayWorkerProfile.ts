@@ -96,7 +96,7 @@ export async function displayWorkerProfile(
     aside.replaceChildren(
         createElement("h3", {}, ["Actions"]),
         createElement("ul", {}, sidebarItems.map(item => createElement("li", {}, [item]))),
-        Button("← Back to List", "back-btn", { click: () => navigate("/baitos/hire") }, "secondary")
+        Button("← Back to List", "back-btn", { click: () => navigate("/hire") }, "secondary")
     );
 
     layout.append(main, aside);
@@ -210,14 +210,44 @@ function createSidebarActions(worker: Worker, isLoggedIn: boolean): HTMLElement[
     const items: HTMLElement[] = [];
 
     items.push(
-        Button("💬 Message", "", {
-            click: () => {
+        Button("💬 Message", "message-worker-btn", {
+            click: async (event: Event) => {
                 if (!isLoggedIn) {
-                    Notify("Login required", { type: "warning" });
+                    Notify("Please log in to message this worker.", { type: "warning", duration: 3000, dismissible: true });
                     return;
                 }
-                if (worker.userid) {
-                    meChat(worker.userid, "worker", worker.baitoWorkerId ?? "");
+
+                const workerUserId = typeof worker.userid === "object" && worker.userid !== null
+                    ? worker.userid.id ?? worker.userid.userid
+                    : worker.userid;
+
+                if (workerUserId === undefined || workerUserId === null || String(workerUserId).trim() === "") {
+                    Notify("Worker contact information is currently unavailable.", { type: "warning", duration: 3000, dismissible: true });
+                    return;
+                }
+
+                const userState = getState("user") as { userid?: string | number | { id?: string | number; userid?: string | number } } | null;
+                const currentUserId = typeof userState?.userid === "object" && userState.userid !== null
+                    ? userState.userid.id ?? userState.userid.userid
+                    : userState?.userid;
+
+                if (currentUserId !== undefined && String(currentUserId) === String(workerUserId)) {
+                    Notify("You cannot start a chat with yourself.", { type: "warning", duration: 3000, dismissible: true });
+                    return;
+                }
+
+                const button = event.currentTarget as HTMLButtonElement;
+                const originalText = button.textContent || "💬 Message";
+                button.disabled = true;
+                button.textContent = "Opening chat…";
+
+                try {
+                    await meChat(workerUserId, "worker", worker.baitoWorkerId ?? "");
+                } catch (error) {
+                    console.error("Failed to open worker chat", error);
+                    Notify("Failed to open the worker chat. Please try again.", { type: "error", duration: 3000, dismissible: true });
+                    button.disabled = false;
+                    button.textContent = originalText;
                 }
             }
         }, "secondary") as HTMLElement

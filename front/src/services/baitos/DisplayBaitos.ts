@@ -101,7 +101,7 @@ export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean)
                 }),
                 Button({
                     title: "Hire Workers",
-                    events: { click: () => navigate("/baitos/hire") },
+                    events: { click: () => navigate("/hire") },
                     classes: "buttonx secondary"
                 })
             ]

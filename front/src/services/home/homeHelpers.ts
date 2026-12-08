@@ -103,7 +103,7 @@ export function createNavWrapper(): HTMLElement {
     ["🌾", "Grocery", "/grocery"],
     ["🎫", "Events", "/events"],
     ["💼", "Baito", "/baitos"],
-    ["🧑‍💼", "Hire", "/baitos/hire"],
+    ["🧑‍💼", "Hire", "/hire"],
     ["📢", "Social", "/social"],
     ["📝", "Posts", "/posts"],
     ["🛍️", "Shop", "/products"],

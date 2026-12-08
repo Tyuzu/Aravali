@@ -323,7 +323,7 @@ export async function renderItineraryForm(container: HTMLElement, isLoggedIn: bo
   const daysContainer = createElement("div", { id: "daysContainer" }, []) as HTMLElement;
   form.append(daysContainer);
 
-  const addDayBtn = Button({titls:"Add Day", id:"add-day", events:{
+  const addDayBtn = Button({title:"Add Day", id:"add-day", events:{
     click: () => daysContainer.append(createDaySection())
   }, classes:"buttonx primary"}) as HTMLButtonElement;
 

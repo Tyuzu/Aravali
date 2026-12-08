@@ -238,7 +238,7 @@ export async function displayCreateOrEditBaitoProfile(
                 await updateProfile(workerId as string | number, payload);
                 Notify("Profile updated successfully!", { type: "success", duration: 3000, dismissible: true });
             }
-            navigate("/baitos/hire");
+            navigate("/hire");
         } catch (err: unknown) {
             Notify(`Error: ${err instanceof Error ? err.message : "Profile save failed."}`, { type: "error", duration: 3000, dismissible: true });
         } finally {

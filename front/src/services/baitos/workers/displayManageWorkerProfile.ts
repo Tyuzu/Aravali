@@ -167,7 +167,7 @@ export async function displayManageWorkerProfile(
                                     Notify("Deleting profile...", { type: "info" });
                                     await deleteWorker(worker!["baitoWorkerId"]);
                                     Notify("Profile deleted.", { type: "success" });
-                                    navigate("/baitos/hire");
+                                    navigate("/hire");
                                 } catch (err: unknown) {
                                     Notify("Failed to delete: " + (err instanceof Error ? err.message : "Unknown error"), { type: "error" });
                                 }

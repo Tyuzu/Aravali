@@ -3,6 +3,26 @@
   margin: auto;
   border-radius: 10px;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.main-tab-container,
+.main-tab-contents,
+.content-tab-container,
+.subcontent-tab-container,
+.content-tab-contents,
+.subcontent-tab-contents {
+  min-width: 0;
+  width: 100%;
+}
+
+.content-tab-buttons,
+.subcontent-tab-buttons,
+.main-tab-buttons {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .main-tab-buttons {
@@ -31,74 +51,64 @@
   color: white;
 }
 
+.tabs-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
-#feedpost-container ul {
+.tabs-content .entity-list,
+.tabs-content ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-#feedpost-container li {
+.tabs-content .entity-list-item,
+.tabs-content li {
   margin-bottom: 12px;
 }
 
-#feedpost-container div {
+.tabs-content .entity-list-item:last-child,
+.tabs-content li:last-child {
+  margin-bottom: 0;
+}
+
+.tabs-content .entity-card,
+.tabs-content .empty-state {
+  margin: 0;
   border: 1px solid #ccc;
   border-radius: 8px;
   padding: 16px;
   box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+  background: var(--color-surface, var(--color-bg-secondary));
+  color: var(--color-fg);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-#feedpost-container p {
+.tabs-content .empty-state {
+  text-align: left;
+}
+
+.tabs-content p {
   margin: 0 0 8px;
   font-size: 0.9rem;
 }
 
-#feedpost-container a {
+.tabs-content a {
   color: var(--color-btn-bg);
   text-decoration: none;
   font-weight: bold;
 }
 
-#feedpost-container a:hover {
+.tabs-content a:hover {
   text-decoration: underline;
 }
 
-.entity-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm, 12px);
-}
-
-.entity-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-md, 16px);
-  gap: var(--space-sm, 12px);
-}
-
-.entity-card-info {
-  margin: 0;
-  cursor: pointer;
-  font-size: var(--font-size-sm, 0.875rem);
-  color: var(--color-fg);
-  user-select: none;
-}
-
-.entity-card-info:hover {
-  color: var(--color-primary);
-}
-
-.entity-card-link {
-  color: var(--color-primary);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium, 500);
-}
-
-.entity-card-link:hover {
-  text-decoration: underline;
+.tab-button {
+  flex: 0 0 auto;
 }
