@@ -14,7 +14,7 @@ import {
   getProofOfDelivery,
   cancelDelivery,
   claimDelivery,
-  updateDeliveryStatus
+  updateDeliveryStatus,
 } from "../../services/deliveries/deliveriesApi.js";
 
 // Interface definitions
@@ -78,9 +78,8 @@ export async function displayDelivery(
   deliveryId: string | number,
   options: DisplayDeliveryOptions = {}
 ): Promise<void> {
-  const contentContainer = (container && typeof container === "object" && container.nodeType)
-    ? container
-    : null;
+  const contentContainer =
+    container && typeof container === "object" && container.nodeType ? container : null;
 
   if (!contentContainer) {
     console.error("displayDelivery: Missing DOM container element.");
@@ -97,8 +96,8 @@ export async function displayDelivery(
       title: "← Back to Deliveries",
       id: "btn-back-del",
       events: { click: () => navigate("/deliveries") },
-      classes: "buttonx secondary"
-    })
+      classes: "buttonx secondary",
+    }),
   ];
 
   if (userRole === "sender") {
@@ -107,7 +106,7 @@ export async function displayDelivery(
         title: "Create New Delivery",
         id: "btn-crt-del",
         events: { click: () => navigate("/delivery/create") },
-        classes: "buttonx primary"
+        classes: "buttonx primary",
       })
     );
   }
@@ -117,7 +116,7 @@ export async function displayDelivery(
       title: "Refresh View",
       id: "btn-refresh-del",
       events: { click: () => displayDelivery(container, deliveryId, options) },
-      classes: "buttonx primary"
+      classes: "buttonx primary",
     })
   );
 
@@ -127,7 +126,7 @@ export async function displayDelivery(
     layout: "vertical",
     width: 300,
     height: 250,
-    refreshInterval: 30000
+    refreshInterval: 30000,
   });
 
   const asideContent = createAsideContent({
@@ -136,31 +135,34 @@ export async function displayDelivery(
       {
         title: "Actions",
         content: actionsWrapper,
-        className: "aside-actions-section"
+        className: "aside-actions-section",
       },
       {
         content: sidebarAd,
-        className: "aside-ad-section"
-      }
+        className: "aside-ad-section",
+      },
     ],
     showAd: false, // Handled directly via custom section
-    page: PAGE_NAME
+    page: PAGE_NAME,
   });
 
   // --- 2. MAIN LAYOUT HEADER ---
   const mainHeader = [
     createElement("header", { class: "delivery-detail-header-row" }, [
-      createElement("h1", {}, [`Delivery Tracking & Details - Order #${deliveryId}`])
+      createElement("h1", {}, [`Delivery Tracking & Details - Order #${deliveryId}`]),
     ]),
     adspace("inbody", PAGE_NAME, {
-      layout: "horizontal", width: 728, height: 90, refreshInterval: 45000
-    })
+      layout: "horizontal",
+      width: 728,
+      height: 90,
+      refreshInterval: 45000,
+    }),
   ];
 
   const layout = createMainLayout({
     mainContent: mainHeader,
     asideContent,
-    pageClass: "delivery-detail-page"
+    pageClass: "delivery-detail-page",
   });
 
   contentContainer.append(layout);
@@ -173,8 +175,8 @@ export async function displayDelivery(
 
   const pageWrapper = createElement("div", { class: "delivery-details-container" }, [
     createElement("div", { class: "deliveries-loading", role: "status", "aria-live": "polite" }, [
-      "Fetching delivery details and live tracking..."
-    ])
+      "Fetching delivery details and live tracking...",
+    ]),
   ]);
 
   mainElement.append(pageWrapper);
@@ -186,20 +188,22 @@ export async function displayDelivery(
       fetchDeliveryTracking(deliveryId),
       fetchDeliveryEvents(deliveryId),
       fetchStatusHistory(deliveryId),
-      getProofOfDelivery(deliveryId)
+      getProofOfDelivery(deliveryId),
     ]);
 
     pageWrapper.replaceChildren();
 
     const item: DeliveryItem = itemRes.status === "fulfilled" ? itemRes.value : {};
     const tracking: DeliveryTracking = trackingRes.status === "fulfilled" ? trackingRes.value : {};
-    
+
     const eventsVal: any = eventsRes.status === "fulfilled" ? eventsRes.value : [];
     const events: DeliveryEvent[] = Array.isArray(eventsVal) ? eventsVal : eventsVal?.events || [];
-    
+
     const historyVal: any = historyRes.status === "fulfilled" ? historyRes.value : [];
-    const history: DeliveryEvent[] = Array.isArray(historyVal) ? historyVal : historyVal?.history || [];
-    
+    const history: DeliveryEvent[] = Array.isArray(historyVal)
+      ? historyVal
+      : historyVal?.history || [];
+
     const proof: ProofOfDelivery | null = proofRes.status === "fulfilled" ? proofRes.value : null;
 
     const currentStatus = (item.status || tracking.status || "CREATED").toUpperCase();
@@ -211,52 +215,72 @@ export async function displayDelivery(
     const steps = ["CREATED", "CLAIMED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"];
     const currentStepIndex = steps.indexOf(currentStatus);
 
-    const stepperNode = createElement("nav", {
-      class: "status-stepper-nav",
-      "aria-label": "Delivery progress"
-    }, [
-      createElement("ol", { class: "status-stepper" },
-        steps.map((step, idx) => {
-          const isCompleted = idx <= currentStepIndex && currentStatus !== "CANCELLED";
-          const isCurrent = idx === currentStepIndex && currentStatus !== "CANCELLED";
-          const stepClass = `stepper-step ${isCompleted ? "completed" : "pending"}`;
+    const stepperNode = createElement(
+      "nav",
+      {
+        class: "status-stepper-nav",
+        "aria-label": "Delivery progress",
+      },
+      [
+        createElement(
+          "ol",
+          { class: "status-stepper" },
+          steps.map((step, idx) => {
+            const isCompleted = idx <= currentStepIndex && currentStatus !== "CANCELLED";
+            const isCurrent = idx === currentStepIndex && currentStatus !== "CANCELLED";
+            const stepClass = `stepper-step ${isCompleted ? "completed" : "pending"}`;
 
-          const stepAttrs: Record<string, unknown> = { class: stepClass };
-          if (isCurrent) {stepAttrs["aria-current"] = "step";}
+            const stepAttrs: Record<string, unknown> = { class: stepClass };
+            if (isCurrent) {
+              stepAttrs["aria-current"] = "step";
+            }
 
-          return createElement("li", stepAttrs, [
-            createElement("span", { class: "step-label" }, [step.replace("_", " ")])
-          ]);
-        })
-      )
-    ]);
+            return createElement("li", stepAttrs, [
+              createElement("span", { class: "step-label" }, [step.replace("_", " ")]),
+            ]);
+          })
+        ),
+      ]
+    );
 
     // --- 5. MAP & LIVE GPS OVERVIEW ---
     const etaDate = tracking.eta ? new Date(tracking.eta) : null;
-    const mapContainer = createElement("section", {
-      class: "delivery-live-map",
-      "aria-label": "Live GPS tracking and map"
-    }, [
-      createElement("div", { class: "map-content" }, [
-        createElement("p", { class: "map-status-text" }, [
-          currentStatus === "IN_TRANSIT"
-            ? "🛰️ Live GPS Tracking Active (Courier en route)"
-            : "📍 Route Overview Map"
-        ]),
-        tracking.current_location
-          ? createElement("p", { class: "map-subtitle" }, [
-              "Current Loc: ",
-              createElement("span", { class: "coordinates" }, [`${tracking.current_location.lat}, ${tracking.current_location.lng}`])
-            ])
-          : "",
-        etaDate
-          ? createElement("p", { class: "map-subtitle" }, [
-              "ETA: ",
-              createElement("time", { datetime: etaDate.toISOString() }, [Datex(tracking.eta, true)])
-            ])
-          : ""
-      ].filter(Boolean))
-    ]);
+    const mapContainer = createElement(
+      "section",
+      {
+        class: "delivery-live-map",
+        "aria-label": "Live GPS tracking and map",
+      },
+      [
+        createElement(
+          "div",
+          { class: "map-content" },
+          [
+            createElement("p", { class: "map-status-text" }, [
+              currentStatus === "IN_TRANSIT"
+                ? "🛰️ Live GPS Tracking Active (Courier en route)"
+                : "📍 Route Overview Map",
+            ]),
+            tracking.current_location
+              ? createElement("p", { class: "map-subtitle" }, [
+                  "Current Loc: ",
+                  createElement("span", { class: "coordinates" }, [
+                    `${tracking.current_location.lat}, ${tracking.current_location.lng}`,
+                  ]),
+                ])
+              : "",
+            etaDate
+              ? createElement("p", { class: "map-subtitle" }, [
+                  "ETA: ",
+                  createElement("time", { datetime: etaDate.toISOString() }, [
+                    Datex(tracking.eta, true),
+                  ]),
+                ])
+              : "",
+          ].filter(Boolean)
+        ),
+      ]
+    );
 
     // --- 6. ROLE ACTIONS ---
     const actionsContainer = createElement("footer", { class: "delivery-card-actions" });
@@ -273,11 +297,13 @@ export async function displayDelivery(
                 Notify("Delivery claimed! Heading to pickup.", { type: "success" });
                 displayDelivery(container, deliveryId, options);
               } catch (err: unknown) {
-                Notify(err instanceof Error ? err.message : "Failed to claim delivery.", { type: "error" });
+                Notify(err instanceof Error ? err.message : "Failed to claim delivery.", {
+                  type: "error",
+                });
               }
-            }
+            },
           },
-          classes: "btn-primary"
+          classes: "btn-primary",
         });
         claimBtn.setAttribute("aria-label", `Claim delivery #${id} for ${payout}`);
         actionsContainer.append(claimBtn);
@@ -286,9 +312,9 @@ export async function displayDelivery(
           title: "Mark Package Picked Up",
           id: "btn-pickup",
           events: {
-            click: async () => handleStatusUpdate(id, "PICKED_UP", container, options)
+            click: async () => handleStatusUpdate(id, "PICKED_UP", container, options),
           },
-          classes: "btn-primary"
+          classes: "btn-primary",
         });
         pickupBtn.setAttribute("aria-label", `Mark package for delivery #${id} as picked up`);
         actionsContainer.append(pickupBtn);
@@ -297,9 +323,9 @@ export async function displayDelivery(
           title: "Start Transit to Dropoff",
           id: "btn-transit",
           events: {
-            click: async () => handleStatusUpdate(id, "IN_TRANSIT", container, options)
+            click: async () => handleStatusUpdate(id, "IN_TRANSIT", container, options),
           },
-          classes: "btn-primary"
+          classes: "btn-primary",
         });
         transitBtn.setAttribute("aria-label", `Start transit for delivery #${id}`);
         actionsContainer.append(transitBtn);
@@ -313,9 +339,9 @@ export async function displayDelivery(
               if (otp) {
                 await handleStatusUpdate(id, "DELIVERED", container, options, { otp });
               }
-            }
+            },
           },
-          classes: "btn-success"
+          classes: "btn-success",
         });
         completeBtn.setAttribute("aria-label", `Complete delivery #${id} with handover OTP`);
         actionsContainer.append(completeBtn);
@@ -334,12 +360,14 @@ export async function displayDelivery(
                 Notify("Delivery cancelled successfully", { type: "success" });
                 navigate("/deliveries");
               } catch (err: unknown) {
-                Notify(err instanceof Error ? err.message : "Failed to cancel delivery", { type: "error" });
+                Notify(err instanceof Error ? err.message : "Failed to cancel delivery", {
+                  type: "error",
+                });
               }
             }
-          }
+          },
         },
-        classes: "btn-danger"
+        classes: "btn-danger",
       });
       cancelBtn.setAttribute("aria-label", `Cancel delivery order #${id}`);
       actionsContainer.append(cancelBtn);
@@ -347,23 +375,37 @@ export async function displayDelivery(
 
     // --- 7. ACTIVITY LOGS ---
     const combinedLogs = [...history, ...events].sort(
-      (a, b) => new Date(b.created_at || b.timestamp || 0).getTime() - new Date(a.created_at || a.timestamp || 0).getTime()
+      (a, b) =>
+        new Date(b.created_at || b.timestamp || 0).getTime() -
+        new Date(a.created_at || a.timestamp || 0).getTime()
     );
 
-    const historyList = createElement("ol", { class: "tracking-history-list" },
+    const historyList = createElement(
+      "ol",
+      { class: "tracking-history-list" },
       combinedLogs.length === 0
         ? [createElement("li", { class: "empty-history" }, ["No status updates recorded yet."])]
         : combinedLogs.map((log) => {
             const rawTimestamp = log.created_at || log.timestamp || Date.now();
             const logDate = new Date(rawTimestamp);
 
-            return createElement("li", { class: "history-item" }, [
-              createElement("div", { class: "history-timestamp" }, [
-                createElement("time", { datetime: logDate.toISOString() }, [Datex(rawTimestamp, true)])
-              ]),
-              createElement("div", { class: "history-event" }, [log.status || log.event_type || "Event logged"]),
-              log.description ? createElement("div", { class: "history-desc" }, [log.description]) : ""
-            ].filter(Boolean));
+            return createElement(
+              "li",
+              { class: "history-item" },
+              [
+                createElement("div", { class: "history-timestamp" }, [
+                  createElement("time", { datetime: logDate.toISOString() }, [
+                    Datex(rawTimestamp, true),
+                  ]),
+                ]),
+                createElement("div", { class: "history-event" }, [
+                  log.status || log.event_type || "Event logged",
+                ]),
+                log.description
+                  ? createElement("div", { class: "history-desc" }, [log.description])
+                  : "",
+              ].filter(Boolean)
+            );
           })
     );
 
@@ -372,48 +414,65 @@ export async function displayDelivery(
     if (proof?.url) {
       const proofDate = proof.timestamp ? new Date(proof.timestamp) : null;
 
-      proofSection = createElement("section", {
-        class: "delivery-info-group proof-section",
-        "aria-labelledby": `proof-heading-${id}`
-      }, [
-        createElement("h3", { id: `proof-heading-${id}` }, ["Proof of Delivery"]),
-        createElement("figure", { class: "proof-content" }, [
-          Button({
-            title: "",
-            classes: "proof-image-btn",
-            events: { click: () => window.open(proof.url, "_blank") },
-            "aria-label": "Open proof of delivery photo in new tab",
-            type: "button"
-          }), // Alternative wrapper or image tag handled below via children pattern structure
-          createElement("figcaption", { class: "proof-details" }, [
-            proof.recipient_name
-              ? createElement("p", {}, [createElement("strong", {}, ["Received By: "]), proof.recipient_name])
-              : "",
-            proofDate
-              ? createElement("p", {}, [
-                  createElement("strong", {}, ["Signed At: "]),
-                  createElement("time", { datetime: proofDate.toISOString() }, [Datex(proof.timestamp, true)])
-                ])
-              : ""
-          ].filter(Boolean))
-        ])
-      ]);
-      
+      proofSection = createElement(
+        "section",
+        {
+          class: "delivery-info-group proof-section",
+          "aria-labelledby": `proof-heading-${id}`,
+        },
+        [
+          createElement("h3", { id: `proof-heading-${id}` }, ["Proof of Delivery"]),
+          createElement("figure", { class: "proof-content" }, [
+            Button({
+              title: "",
+              classes: "proof-image-btn",
+              events: { click: () => window.open(proof.url, "_blank") },
+              "aria-label": "Open proof of delivery photo in new tab",
+              type: "button",
+            }), // Alternative wrapper or image tag handled below via children pattern structure
+            createElement(
+              "figcaption",
+              { class: "proof-details" },
+              [
+                proof.recipient_name
+                  ? createElement("p", {}, [
+                      createElement("strong", {}, ["Received By: "]),
+                      proof.recipient_name,
+                    ])
+                  : "",
+                proofDate
+                  ? createElement("p", {}, [
+                      createElement("strong", {}, ["Signed At: "]),
+                      createElement("time", { datetime: proofDate.toISOString() }, [
+                        Datex(proof.timestamp, true),
+                      ]),
+                    ])
+                  : "",
+              ].filter(Boolean)
+            ),
+          ]),
+        ]
+      );
+
       // Fix proof image node injection inside figure properly matching original structure
       const figureEl = proofSection.querySelector("figure");
       if (figureEl) {
-        const imgBtn = createElement("button", {
-          type: "button",
-          class: "proof-image-btn",
-          "aria-label": "Open proof of delivery photo in new tab",
-          events: { click: () => window.open(proof.url, "_blank") }
-        }, [
-          createElement("img", {
-            src: proof.url,
-            alt: `Proof of Delivery photograph for order #${id}`,
-            class: "proof-image"
-          })
-        ]);
+        const imgBtn = createElement(
+          "button",
+          {
+            type: "button",
+            class: "proof-image-btn",
+            "aria-label": "Open proof of delivery photo in new tab",
+            events: { click: () => window.open(proof.url, "_blank") },
+          },
+          [
+            createElement("img", {
+              src: proof.url,
+              alt: `Proof of Delivery photograph for order #${id}`,
+              class: "proof-image",
+            }),
+          ]
+        );
         figureEl.prepend(imgBtn);
       }
     }
@@ -421,69 +480,123 @@ export async function displayDelivery(
     // --- 9. DETAILS CARD RENDER ---
     const createdAtDate = item.created_at ? new Date(item.created_at) : new Date();
 
-    const card = createElement("article", {
-      class: "delivery-details-card",
-      "aria-labelledby": `delivery-title-${id}`
-    }, [
-      createElement("header", { class: "delivery-card-header" }, [
-        createElement("h2", { id: `delivery-title-${id}` }, [`Delivery #${id}`]),
-        createElement("span", { class: statusClass }, [currentStatus])
-      ]),
-
-      stepperNode,
-      mapContainer,
-
-      createElement("div", { class: "delivery-card-body" }, [
-        createElement("section", { class: "delivery-info-group", "aria-labelledby": `pickup-heading-${id}` }, [
-          createElement("h3", { id: `pickup-heading-${id}` }, ["Pickup Details"]),
-          createElement("p", {}, [
-            createElement("strong", {}, ["Address: "]),
-            createElement("address", { class: "address-inline" }, [item.pickup_loc?.address || "N/A"])
-          ]),
-          createElement("p", {}, [createElement("strong", {}, ["Contact Person: "]), item.pickup_contact || "On site"])
+    const card = createElement(
+      "article",
+      {
+        class: "delivery-details-card",
+        "aria-labelledby": `delivery-title-${id}`,
+      },
+      [
+        createElement("header", { class: "delivery-card-header" }, [
+          createElement("h2", { id: `delivery-title-${id}` }, [`Delivery #${id}`]),
+          createElement("span", { class: statusClass }, [currentStatus]),
         ]),
 
-        createElement("section", { class: "delivery-info-group", "aria-labelledby": `dropoff-heading-${id}` }, [
-          createElement("h3", { id: `dropoff-heading-${id}` }, ["Dropoff Details"]),
-          createElement("p", {}, [
-            createElement("strong", {}, ["Address: "]),
-            createElement("address", { class: "address-inline" }, [item.dropoff_loc?.address || "N/A"])
-          ]),
-          createElement("p", {}, [createElement("strong", {}, ["Contact Person: "]), item.dropoff_contact || "Recipient"])
-        ]),
+        stepperNode,
+        mapContainer,
 
-        createElement("section", { class: "delivery-info-group", "aria-labelledby": `financials-heading-${id}` }, [
-          createElement("h3", { id: `financials-heading-${id}` }, ["Logistics & Financials"]),
-          createElement("p", {}, [createElement("strong", {}, ["Payout: "]), payout]),
-          createElement("p", {}, [createElement("strong", {}, ["Vehicle Req: "]), item.vehicle_type || "Standard"]),
-          createElement("p", {}, [
-            createElement("strong", {}, ["Created At: "]),
-            createElement("time", { datetime: createdAtDate.toISOString() }, [Datex(item.created_at || Date.now(), true)])
-          ])
-        ]),
+        createElement(
+          "div",
+          { class: "delivery-card-body" },
+          [
+            createElement(
+              "section",
+              { class: "delivery-info-group", "aria-labelledby": `pickup-heading-${id}` },
+              [
+                createElement("h3", { id: `pickup-heading-${id}` }, ["Pickup Details"]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Address: "]),
+                  createElement("address", { class: "address-inline" }, [
+                    item.pickup_loc?.address || "N/A",
+                  ]),
+                ]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Contact Person: "]),
+                  item.pickup_contact || "On site",
+                ]),
+              ]
+            ),
 
-        createElement("section", { class: "delivery-info-group", "aria-labelledby": `security-heading-${id}` }, [
-          createElement("h3", { id: `security-heading-${id}` }, ["Handover Security"]),
-          createElement("p", {}, [createElement("strong", {}, ["Delivery OTP Code: "]), item.handover_otp || "****"]),
-          createElement("p", {}, [createElement("strong", {}, ["Assigned Courier: "]), item.courier_name || (item.courier_id ? `#${item.courier_id}` : "Unassigned")])
-        ]),
+            createElement(
+              "section",
+              { class: "delivery-info-group", "aria-labelledby": `dropoff-heading-${id}` },
+              [
+                createElement("h3", { id: `dropoff-heading-${id}` }, ["Dropoff Details"]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Address: "]),
+                  createElement("address", { class: "address-inline" }, [
+                    item.dropoff_loc?.address || "N/A",
+                  ]),
+                ]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Contact Person: "]),
+                  item.dropoff_contact || "Recipient",
+                ]),
+              ]
+            ),
 
-        proofSection,
+            createElement(
+              "section",
+              { class: "delivery-info-group", "aria-labelledby": `financials-heading-${id}` },
+              [
+                createElement("h3", { id: `financials-heading-${id}` }, ["Logistics & Financials"]),
+                createElement("p", {}, [createElement("strong", {}, ["Payout: "]), payout]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Vehicle Req: "]),
+                  item.vehicle_type || "Standard",
+                ]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Created At: "]),
+                  createElement("time", { datetime: createdAtDate.toISOString() }, [
+                    Datex(item.created_at || Date.now(), true),
+                  ]),
+                ]),
+              ]
+            ),
 
-        createElement("section", { class: "delivery-info-group activity-history-group", "aria-labelledby": `activity-heading-${id}` }, [
-          createElement("h3", { id: `activity-heading-${id}` }, ["Activity & Tracking History"]),
-          historyList
-        ])
-      ].filter(Boolean)),
+            createElement(
+              "section",
+              { class: "delivery-info-group", "aria-labelledby": `security-heading-${id}` },
+              [
+                createElement("h3", { id: `security-heading-${id}` }, ["Handover Security"]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Delivery OTP Code: "]),
+                  item.handover_otp || "****",
+                ]),
+                createElement("p", {}, [
+                  createElement("strong", {}, ["Assigned Courier: "]),
+                  item.courier_name || (item.courier_id ? `#${item.courier_id}` : "Unassigned"),
+                ]),
+              ]
+            ),
 
-      actionsContainer
-    ]);
+            proofSection,
+
+            createElement(
+              "section",
+              {
+                class: "delivery-info-group activity-history-group",
+                "aria-labelledby": `activity-heading-${id}`,
+              },
+              [
+                createElement("h3", { id: `activity-heading-${id}` }, [
+                  "Activity & Tracking History",
+                ]),
+                historyList,
+              ]
+            ),
+          ].filter(Boolean)
+        ),
+
+        actionsContainer,
+      ]
+    );
 
     pageWrapper.appendChild(card);
   } catch (err: unknown) {
     pageWrapper.replaceChildren(
       createElement("div", { class: "deliveries-error", role: "alert" }, [
-        err instanceof Error ? err.message : "Failed to load delivery details."
+        err instanceof Error ? err.message : "Failed to load delivery details.",
       ])
     );
   }
@@ -501,7 +614,9 @@ async function handleStatusUpdate(
     Notify(`Delivery status updated to ${newStatus}`, { type: "success" });
     displayDelivery(container, deliveryId, options);
   } catch (err: unknown) {
-    Notify(err instanceof Error ? err.message : `Failed to update status to ${newStatus}`, { type: "error" });
+    Notify(err instanceof Error ? err.message : `Failed to update status to ${newStatus}`, {
+      type: "error",
+    });
   }
 }
 

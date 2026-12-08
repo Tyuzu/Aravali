@@ -19,7 +19,9 @@ export async function fetchHashtagTopPosts(
   page: number = 0,
   limit: number = 20
 ): Promise<HashtagPostItem[]> {
-  return await apiFetch<HashtagPostItem[]>(`/hashtags/hashtag/${hashtag}/top?page=${page}&limit=${limit}`);
+  return await apiFetch<HashtagPostItem[]>(
+    `/hashtags/hashtag/${hashtag}/top?page=${page}&limit=${limit}`
+  );
 }
 
 export async function fetchHashtagLatestPosts(
@@ -27,7 +29,9 @@ export async function fetchHashtagLatestPosts(
   page: number = 0,
   limit: number = 20
 ): Promise<HashtagPostItem[]> {
-  return await apiFetch<HashtagPostItem[]>(`/hashtags/hashtag/${hashtag}/latest?page=${page}&limit=${limit}`);
+  return await apiFetch<HashtagPostItem[]>(
+    `/hashtags/hashtag/${hashtag}/latest?page=${page}&limit=${limit}`
+  );
 }
 
 export async function fetchHashtagPeople(
@@ -35,7 +39,9 @@ export async function fetchHashtagPeople(
   page: number = 0,
   limit: number = 20
 ): Promise<HashtagUserItem[]> {
-  return await apiFetch<HashtagUserItem[]>(`/hashtags/hashtag/${hashtag}/people?page=${page}&limit=${limit}`);
+  return await apiFetch<HashtagUserItem[]>(
+    `/hashtags/hashtag/${hashtag}/people?page=${page}&limit=${limit}`
+  );
 }
 
 export async function fetchHashtagMedia(
@@ -43,5 +49,7 @@ export async function fetchHashtagMedia(
   page: number = 0,
   limit: number = 20
 ): Promise<HashtagPostItem[]> {
-  return await apiFetch<HashtagPostItem[]>(`/hashtags/hashtag/${hashtag}?page=${page}&limit=${limit}`);
+  return await apiFetch<HashtagPostItem[]>(
+    `/hashtags/hashtag/${hashtag}?page=${page}&limit=${limit}`
+  );
 }

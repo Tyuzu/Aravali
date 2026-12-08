@@ -17,292 +17,343 @@ import { adspace } from "../ads/newads.js";
 ========================================================= */
 
 export interface EventDetailData {
-    eventid: string | number;
-    title?: string;
-    name?: string;
-    status?: string;
-    date: string | Date;
-    description?: string;
-    category?: string;
-    banner?: string;
-    tags?: string[];
-    social_links?: Record<string, string>;
-    custom_fields?: Record<string, string | number>;
-    placename?: string;
-    placeid?: string | number;
-    [key: string]: unknown;
+  eventid: string | number;
+  title?: string;
+  name?: string;
+  status?: string;
+  date: string | Date;
+  description?: string;
+  category?: string;
+  banner?: string;
+  tags?: string[];
+  social_links?: Record<string, string>;
+  custom_fields?: Record<string, string | number>;
+  placename?: string;
+  placeid?: string | number;
+  [key: string]: unknown;
 }
 
 interface FieldConfigItem {
-    key: keyof EventDetailData;
-    label?: string;
-    tag: string;
-    classes: string[];
-    formatter?: (val: any) => any;
+  key: keyof EventDetailData;
+  label?: string;
+  tag: string;
+  classes: string[];
+  formatter?: (val: any) => any;
 }
 
 interface ActionItem {
-    text: string;
-    onClick: () => void | Promise<unknown>;
-    classes?: string[];
+  text: string;
+  onClick: () => void | Promise<unknown>;
+  classes?: string[];
 }
 
 // Config for displaying event details
 const fieldConfig: FieldConfigItem[] = [
-    { key: 'title', tag: 'h1', classes: ['event-title'] },
-    { key: 'status', tag: 'p', classes: ['event-status'] },
-    { key: 'date', tag: 'p', classes: ['event-date'], formatter: d => Datex(d) },
-    { key: 'description', tag: 'p', classes: ['event-description'] },
+  { key: "title", tag: "h1", classes: ["event-title"] },
+  { key: "status", tag: "p", classes: ["event-status"] },
+  { key: "date", tag: "p", classes: ["event-date"], formatter: (d) => Datex(d) },
+  { key: "description", tag: "p", classes: ["event-description"] },
 ];
 
 const getEventColorClass = (type?: string): string => {
-    switch (type?.toLowerCase()) {
-        case 'concert': return 'color-concert';
-        case 'workshop': return 'color-workshop';
-        case 'sports': return 'color-sports';
-        case 'meetup': return 'color-meetup';
-        case 'festival': return 'color-festival';
-        default: return 'color-default';
-    }
+  switch (type?.toLowerCase()) {
+    case "concert":
+      return "color-concert";
+    case "workshop":
+      return "color-workshop";
+    case "sports":
+      return "color-sports";
+    case "meetup":
+      return "color-meetup";
+    case "festival":
+      return "color-festival";
+    default:
+      return "color-default";
+  }
 };
 
 const createDetailItems = (config: FieldConfigItem[], data: EventDetailData): HTMLElement => {
-    const details = createElement("div", { class: "eventpage-details" }) as HTMLElement;
-    config.forEach(({ key, label, tag, classes, formatter }) => {
-        let value: unknown = data[key];
-        if (value === undefined || value === null || value === "") {
-            return;
-        }
-        if (formatter) {
-            value = formatter(value);
-        }
-        const child = label ? `${label}: ${String(value)}` : String(value);
-        details.appendChild(createElement(tag, { class: classes.join(" ") }, [child]));
-    });
-    return details;
+  const details = createElement("div", { class: "eventpage-details" }) as HTMLElement;
+  config.forEach(({ key, label, tag, classes, formatter }) => {
+    let value: unknown = data[key];
+    if (value === undefined || value === null || value === "") {
+      return;
+    }
+    if (formatter) {
+      value = formatter(value);
+    }
+    const child = label ? `${label}: ${String(value)}` : String(value);
+    details.appendChild(createElement(tag, { class: classes.join(" ") }, [child]));
+  });
+  return details;
 };
 
 const createTags = (tags?: string[]): HTMLElement | null => {
-    if (!tags?.length) {return null;}
-    const container = createElement("div", { class: "event-tags" }) as HTMLElement;
-    tags.forEach(tag => container.appendChild(createElement("span", { class: 'event-tag' }, [`#${tag}`])));
-    return container;
+  if (!tags?.length) {
+    return null;
+  }
+  const container = createElement("div", { class: "event-tags" }) as HTMLElement;
+  tags.forEach((tag) =>
+    container.appendChild(createElement("span", { class: "event-tag" }, [`#${tag}`]))
+  );
+  return container;
 };
 
 const createSocialLinks = (links?: Record<string, string>): HTMLElement | null => {
-    if (!links || Object.keys(links).length === 0) {return null;}
-    const container = createElement("div", { class: "event-social-links" }) as HTMLElement;
-    Object.entries(links).forEach(([platform, url]) => {
-        container.appendChild(createElement("a", { href: url, class: "social-link", target: "_blank", rel: "noopener" }, [platform]));
-    });
-    return container;
+  if (!links || Object.keys(links).length === 0) {
+    return null;
+  }
+  const container = createElement("div", { class: "event-social-links" }) as HTMLElement;
+  Object.entries(links).forEach(([platform, url]) => {
+    container.appendChild(
+      createElement("a", { href: url, class: "social-link", target: "_blank", rel: "noopener" }, [
+        platform,
+      ])
+    );
+  });
+  return container;
 };
 
 const createCustomFields = (fields?: Record<string, string | number>): HTMLElement | null => {
-    if (!fields || Object.keys(fields).length === 0) {return null;}
-    const container = createElement("div", { class: "event-custom-fields" }) as HTMLElement;
-    Object.entries(fields).forEach(([field, value]) => {
-        container.appendChild(createElement('p', { class: 'custom-field' }, [`${field}: ${value}`]));
-    });
-    return container;
+  if (!fields || Object.keys(fields).length === 0) {
+    return null;
+  }
+  const container = createElement("div", { class: "event-custom-fields" }) as HTMLElement;
+  Object.entries(fields).forEach(([field, value]) => {
+    container.appendChild(createElement("p", { class: "custom-field" }, [`${field}: ${value}`]));
+  });
+  return container;
 };
 
 // Save/unsave functionality
 const getSavedEvents = (): (string | number)[] => {
-    try {
-        return JSON.parse(localStorage.getItem("saved_events") || "[]");
-    } catch {
-        return [];
-    }
+  try {
+    return JSON.parse(localStorage.getItem("saved_events") || "[]");
+  } catch {
+    return [];
+  }
 };
 
 const toggleSaveEvent = (id: string | number): void => {
-    let saved = getSavedEvents();
-    if (saved.includes(id)) {
-        saved = saved.filter(eid => eid !== id);
-    } else {
-        saved.push(id);
-    }
-    localStorage.setItem("saved_events", JSON.stringify(saved));
+  let saved = getSavedEvents();
+  if (saved.includes(id)) {
+    saved = saved.filter((eid) => eid !== id);
+  } else {
+    saved.push(id);
+  }
+  localStorage.setItem("saved_events", JSON.stringify(saved));
 };
 
 const createSaveButton = (eventid: string | number): HTMLElement => {
-    const fillStar = createIconButton({ svgMarkup: starFilledSVG, classSuffix: "" });
-    const emptyStar = createIconButton({ svgMarkup: starEmptySVG, classSuffix: "" });
-    const isInitiallySaved = getSavedEvents().includes(eventid);
+  const fillStar = createIconButton({ svgMarkup: starFilledSVG, classSuffix: "" });
+  const emptyStar = createIconButton({ svgMarkup: starEmptySVG, classSuffix: "" });
+  const isInitiallySaved = getSavedEvents().includes(eventid);
 
-    const icon = createElement(
-        "span",
-        {
-            title: "Save Event",
-            role: "button",
-            tabindex: "0",
-            class: "logoicon",
-            events: {
-                click: () => {
-                    toggleSaveEvent(eventid);
-                    const nowSaved = getSavedEvents().includes(eventid);
-                    icon.replaceChildren(nowSaved ? fillStar : emptyStar);
-                }
-            }
+  const icon = createElement(
+    "span",
+    {
+      title: "Save Event",
+      role: "button",
+      tabindex: "0",
+      class: "logoicon",
+      events: {
+        click: () => {
+          toggleSaveEvent(eventid);
+          const nowSaved = getSavedEvents().includes(eventid);
+          icon.replaceChildren(nowSaved ? fillStar : emptyStar);
         },
-        [isInitiallySaved ? fillStar : emptyStar]
-    ) as HTMLElement;
+      },
+    },
+    [isInitiallySaved ? fillStar : emptyStar]
+  ) as HTMLElement;
 
-    return icon;
+  return icon;
 };
 
 // Countdown Helper
 const createCountdown = (eventDate: string | Date): HTMLElement | null => {
-    const msLeft = new Date(eventDate).getTime() - Date.now();
-    if (msLeft <= 0) {
-        return null;
-    }
-    const days = Math.floor(msLeft / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((msLeft / (1000 * 60 * 60)) % 24);
-    
-    const text = days > 0 ? `Starts in ${days} day(s)` : `Starts in ${hours} hour(s)`;
-    return createElement("p", { class: "event-countdown" }, [text]);
+  const msLeft = new Date(eventDate).getTime() - Date.now();
+  if (msLeft <= 0) {
+    return null;
+  }
+  const days = Math.floor(msLeft / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((msLeft / (1000 * 60 * 60)) % 24);
+
+  const text = days > 0 ? `Starts in ${days} day(s)` : `Starts in ${hours} hour(s)`;
+  return createElement("p", { class: "event-countdown" }, [text]);
 };
 
 // Place link
-const createPlaceLink = (placename: string, placeid: string | number): HTMLElement => 
-    createElement('p', { class: 'event-place-link' }, [
-        createElement('a', { href: `/place/${placeid}` }, [createElement('strong', {}, [`📍 Place: ${placename}`])])
-    ]) as HTMLElement;
+const createPlaceLink = (placename: string, placeid: string | number): HTMLElement =>
+  createElement("p", { class: "event-place-link" }, [
+    createElement("a", { href: `/place/${placeid}` }, [
+      createElement("strong", {}, [`📍 Place: ${placename}`]),
+    ]),
+  ]) as HTMLElement;
 
 /** Banner section */
 function createEventBannerSection(eventdata: EventDetailData, isCreator: boolean): HTMLElement {
-    return Bannerx({
-        isCreator: isCreator,
-        bannerkey: eventdata.banner,
-        banneraltkey: `Banner for ${eventdata.name || eventdata.title || "Event"}`,
-        bannerentitytype: EntityType.EVENT,
-        stateentitykey: "event",
-        bannerentityid: eventdata.eventid
-    }) as HTMLElement;
+  return Bannerx({
+    isCreator: isCreator,
+    bannerkey: eventdata.banner,
+    banneraltkey: `Banner for ${eventdata.name || eventdata.title || "Event"}`,
+    bannerentitytype: EntityType.EVENT,
+    stateentitykey: "event",
+    bannerentityid: eventdata.eventid,
+  }) as HTMLElement;
 }
 
 // Info section
-function createInfoSection(eventData: EventDetailData, isCreator: boolean, isLoggedIn: boolean): HTMLElement {
-    const eventInfo = createElement("div", { class: "event-info" }) as HTMLElement;
-    const topRow = createElement("div", { class: "event-header-row" }) as HTMLElement;
-    
-    const detailBlock = createDetailItems(fieldConfig, eventData);
-    const saveBtn = createSaveButton(eventData.eventid);
-    const countdown = createCountdown(eventData.date);
+function createInfoSection(
+  eventData: EventDetailData,
+  isCreator: boolean,
+  isLoggedIn: boolean
+): HTMLElement {
+  const eventInfo = createElement("div", { class: "event-info" }) as HTMLElement;
+  const topRow = createElement("div", { class: "event-header-row" }) as HTMLElement;
 
-    topRow.append(detailBlock, saveBtn);
+  const detailBlock = createDetailItems(fieldConfig, eventData);
+  const saveBtn = createSaveButton(eventData.eventid);
+  const countdown = createCountdown(eventData.date);
 
-    const actions: ActionItem[] = [];
-    const evanacon = createElement("div", {}, []) as HTMLElement;
-    const editPlaceholder = createEditPlaceholder();
+  topRow.append(detailBlock, saveBtn);
 
-    if (isLoggedIn && isCreator) {
-        actions.push({ text: '✏ Edit Event', onClick: () => editEvent(isLoggedIn, eventData.eventid, editPlaceholder), classes: ['edit-btn', "buttonx"] });
-        actions.push({ text: '🗑 Delete Event', onClick: () => deleteEvent(isLoggedIn, eventData.eventid), classes: ['delete-btn', 'buttonx'] });
+  const actions: ActionItem[] = [];
+  const evanacon = createElement("div", {}, []) as HTMLElement;
+  const editPlaceholder = createEditPlaceholder();
 
-        let analyticsOpen = false;
-        actions.push({
-            text: '📊 View Analytics',
-            onClick: () => {
-                analyticsOpen = !analyticsOpen;
+  if (isLoggedIn && isCreator) {
+    actions.push({
+      text: "✏ Edit Event",
+      onClick: () => editEvent(isLoggedIn, eventData.eventid, editPlaceholder),
+      classes: ["edit-btn", "buttonx"],
+    });
+    actions.push({
+      text: "🗑 Delete Event",
+      onClick: () => deleteEvent(isLoggedIn, eventData.eventid),
+      classes: ["delete-btn", "buttonx"],
+    });
 
-                const analyticsButton = Array.from(actionButtonsContainer?.querySelectorAll("button") ?? [])
-                    .find((button) => button.classList.contains("view-analytics-btn")) as HTMLButtonElement | undefined;
+    let analyticsOpen = false;
+    actions.push({
+      text: "📊 View Analytics",
+      onClick: () => {
+        analyticsOpen = !analyticsOpen;
 
-                if (analyticsOpen) {
-                    void viewEventAnalytics(evanacon, isLoggedIn, eventData.eventid);
-                    if (analyticsButton) {
-                        analyticsButton.textContent = "📊 Hide Analytics";
-                        analyticsButton.setAttribute("aria-expanded", "true");
-                    }
-                } else {
-                    evanacon.replaceChildren();
-                    if (analyticsButton) {
-                        analyticsButton.textContent = "📊 View Analytics";
-                        analyticsButton.setAttribute("aria-expanded", "false");
-                    }
-                }
-            },
-            classes: ['analytics-btn', 'view-analytics-btn', 'buttonx']
-        });
-    }
-    
-    if (isLoggedIn) {
-        actions.push({
-            text: isCreator ? 'Hire Vendors' : 'List Yourself as Vendor',
-            onClick: () => hireVendors(evanacon, isCreator, isLoggedIn, String(eventData.eventid)),
-            classes: ['analytics-btn', "buttonx"]
-        });
-    } else {
-        actions.push({ text: 'Report Event', onClick: () => reportEntity(String(eventData.eventid), 'event'), classes: ['report-btn', 'buttonx'] });
-    }
+        const analyticsButton = Array.from(
+          actionButtonsContainer?.querySelectorAll("button") ?? []
+        ).find((button) => button.classList.contains("view-analytics-btn")) as
+          | HTMLButtonElement
+          | undefined;
 
-    const actionButtonsContainer = createElement("div", { class: "event-actions" }, 
-        actions.map(a => Button({
-            title: a.text,
-            classes: a.classes?.join(" "),
-            events: { click: a.onClick }
-        }))
-    );
+        if (analyticsOpen) {
+          void viewEventAnalytics(evanacon, isLoggedIn, eventData.eventid);
+          if (analyticsButton) {
+            analyticsButton.textContent = "📊 Hide Analytics";
+            analyticsButton.setAttribute("aria-expanded", "true");
+          }
+        } else {
+          evanacon.replaceChildren();
+          if (analyticsButton) {
+            analyticsButton.textContent = "📊 View Analytics";
+            analyticsButton.setAttribute("aria-expanded", "false");
+          }
+        }
+      },
+      classes: ["analytics-btn", "view-analytics-btn", "buttonx"],
+    });
+  }
 
-    const analyticsButton = actionButtonsContainer.querySelector(".view-analytics-btn");
-    if (analyticsButton) {
-        analyticsButton.setAttribute("aria-controls", "event-analytics-panel");
-        analyticsButton.setAttribute("aria-expanded", "false");
-        evanacon.id = "event-analytics-panel";
-    }
+  if (isLoggedIn) {
+    actions.push({
+      text: isCreator ? "Hire Vendors" : "List Yourself as Vendor",
+      onClick: () => hireVendors(evanacon, isCreator, isLoggedIn, String(eventData.eventid)),
+      classes: ["analytics-btn", "buttonx"],
+    });
+  } else {
+    actions.push({
+      text: "Report Event",
+      onClick: () => reportEntity(String(eventData.eventid), "event"),
+      classes: ["report-btn", "buttonx"],
+    });
+  }
 
-    // Append metadata blocks cleanly
-    eventInfo.append(
-        topRow,
-        ...(countdown ? [countdown] : []),
-        ...(eventData.tags?.length ? [createTags(eventData.tags) as HTMLElement] : []),
-        ...(eventData.social_links ? [createSocialLinks(eventData.social_links) as HTMLElement] : []),
-        ...(eventData.custom_fields ? [createCustomFields(eventData.custom_fields) as HTMLElement] : []),
-        ...(eventData.placename && eventData.placeid ? [createPlaceLink(eventData.placename, eventData.placeid)] : []),
-        actionButtonsContainer,
-        editPlaceholder
-    );
+  const actionButtonsContainer = createElement(
+    "div",
+    { class: "event-actions" },
+    actions.map((a) =>
+      Button({
+        title: a.text,
+        classes: a.classes?.join(" "),
+        events: { click: a.onClick },
+      })
+    )
+  );
 
-    eventInfo.appendChild(evanacon);
-    return eventInfo;
+  const analyticsButton = actionButtonsContainer.querySelector(".view-analytics-btn");
+  if (analyticsButton) {
+    analyticsButton.setAttribute("aria-controls", "event-analytics-panel");
+    analyticsButton.setAttribute("aria-expanded", "false");
+    evanacon.id = "event-analytics-panel";
+  }
+
+  // Append metadata blocks cleanly
+  eventInfo.append(
+    topRow,
+    ...(countdown ? [countdown] : []),
+    ...(eventData.tags?.length ? [createTags(eventData.tags) as HTMLElement] : []),
+    ...(eventData.social_links ? [createSocialLinks(eventData.social_links) as HTMLElement] : []),
+    ...(eventData.custom_fields
+      ? [createCustomFields(eventData.custom_fields) as HTMLElement]
+      : []),
+    ...(eventData.placename && eventData.placeid
+      ? [createPlaceLink(eventData.placename, eventData.placeid)]
+      : []),
+    actionButtonsContainer,
+    editPlaceholder
+  );
+
+  eventInfo.appendChild(evanacon);
+  return eventInfo;
 }
 
 function createEditPlaceholder(): HTMLElement {
-    return createElement("div", { class: "eventedit", id: "editevent" }) as HTMLElement;
+  return createElement("div", { class: "eventedit", id: "editevent" }) as HTMLElement;
 }
 
 export async function displayEventDetails(
-    content: HTMLElement, 
-    eventData: EventDetailData, 
-    isCreator: boolean, 
-    isLoggedIn: boolean
+  content: HTMLElement,
+  eventData: EventDetailData,
+  isCreator: boolean,
+  isLoggedIn: boolean
 ): Promise<void> {
-    content.replaceChildren();
-    const wrapper = createElement("div", { class: `event-wrapper ${getEventColorClass(eventData.category)}` }) as HTMLElement;
-    const card = createElement("div", { class: "eventx-card hvflex" }) as HTMLElement;
+  content.replaceChildren();
+  const wrapper = createElement("div", {
+    class: `event-wrapper ${getEventColorClass(eventData.category)}`,
+  }) as HTMLElement;
+  const card = createElement("div", { class: "eventx-card hvflex" }) as HTMLElement;
 
-    card.append(createEventBannerSection(eventData, isCreator));
-    card.append(createInfoSection(eventData, isCreator, isLoggedIn));
+  card.append(createEventBannerSection(eventData, isCreator));
+  card.append(createInfoSection(eventData, isCreator, isLoggedIn));
 
-    wrapper.appendChild(card);
+  wrapper.appendChild(card);
 
-    content.appendChild(
-        adspace("inbody", "events", {
-            layout: "horizontal",
-            width: 728,
-            height: 90,
-            refreshInterval: 45000,
-        })
-    );
-    content.appendChild(wrapper);
-    content.appendChild(createElement("div", { id: "edittabs" }, []));
+  content.appendChild(
+    adspace("inbody", "events", {
+      layout: "horizontal",
+      width: 728,
+      height: 90,
+      refreshInterval: 45000,
+    })
+  );
+  content.appendChild(wrapper);
+  content.appendChild(createElement("div", { id: "edittabs" }, []));
 }
 
 // Delete Event
 async function deleteEvent(isLoggedIn: boolean, eventId: string | number): Promise<void> {
-    if (!isLoggedIn) {return;}
-    void eventId;
+  if (!isLoggedIn) {
+    return;
+  }
+  void eventId;
 }

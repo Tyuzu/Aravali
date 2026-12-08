@@ -126,10 +126,7 @@ export function createNavWrapper(): HTMLElement {
         tabIndex: 0,
         "aria-label": label,
       },
-      [
-        createElement("span", {}, [emoji]),
-        createElement("span", {}, [label]),
-      ]
+      [createElement("span", {}, [emoji]), createElement("span", {}, [label])]
     );
 
     const activate = () => navigate(href);
@@ -195,25 +192,18 @@ export function createAuthForms(): HTMLElement {
   }
 
   const buildForm = ({ id, title, fields, handler }: FormConfig) => {
-    const form = createElement(
-      "form",
-      { id, class: "create-section auth-form" },
-      [
-        createElement("h3", {}, [title]),
-        ...fields,
-        createElement("button", { type: "submit" }, [title]),
-      ]
-    );
+    const form = createElement("form", { id, class: "create-section auth-form" }, [
+      createElement("h3", {}, [title]),
+      ...fields,
+      createElement("button", { type: "submit" }, [title]),
+    ]);
 
     form.addEventListener("submit", handler);
     return form;
   };
 
   const renderLoggedIn = (username?: string) =>
-    createElement("div", { class: "logged-info" }, [
-      "You are logged in as ",
-      username || "user",
-    ]);
+    createElement("div", { class: "logged-info" }, ["You are logged in as ", username || "user"]);
 
   const renderForms = () =>
     createElement("div", { class: "auth-forms" }, [
@@ -267,9 +257,7 @@ export function createAuthForms(): HTMLElement {
     const token = getState("token");
     const username = getState("username");
 
-    wrapper.replaceChildren(
-      token ? renderLoggedIn(username) : renderForms()
-    );
+    wrapper.replaceChildren(token ? renderLoggedIn(username) : renderForms());
   }
 
   // Only subscribe once

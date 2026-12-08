@@ -56,7 +56,7 @@ const dict = {
      Accessibility
   --------------------------*/
   "chat.back": "Back",
-  "chat.loading": "Loading…"
+  "chat.loading": "Loading…",
 } as const;
 
 /* ───────────────────────────────────────── */
@@ -76,7 +76,7 @@ export type TranslationParams = Record<string, string | number>;
 /**
  * Translates a key using the dictionary.
  * Supports string interpolation for placeholders like `{param}`.
- * 
+ *
  * @param key - The key from the translation dictionary
  * @param params - Optional parameters to interpolate into the string
  * @returns The translated string or the key itself if not found

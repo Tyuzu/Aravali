@@ -10,12 +10,7 @@ import {
   normalizeOrderId,
   OrderData,
 } from "./orderHelpers.js";
-import {
-  markOrderDelivered,
-  markOrderPaid,
-  rejectOrder,
-  acceptOrder,
-} from "./orderUtils.js";
+import { markOrderDelivered, markOrderPaid, rejectOrder, acceptOrder } from "./orderUtils.js";
 
 function canAccept(status: unknown): boolean {
   return String(status || "").toLowerCase() === "pending";
@@ -38,7 +33,10 @@ type RefreshCallback = () => void;
 type ContactHandler = (contact: string) => void;
 type ActionHandler = (orderId: string | number) => Promise<void>;
 
-export function renderOrdersTable(orderList: OrderData[], onRefresh?: RefreshCallback): HTMLElement {
+export function renderOrdersTable(
+  orderList: OrderData[],
+  onRefresh?: RefreshCallback
+): HTMLElement {
   const handleContact: ContactHandler = (contact) => contactBuyer(contact);
 
   const handleAccepted: ActionHandler = async (orderId) => {
@@ -91,13 +89,16 @@ export function renderOrdersTable(orderList: OrderData[], onRefresh?: RefreshCal
 
   const bodyRows =
     orderList.length === 0
-      ? [
-          createElement("tr", {}, [
-            createElement("td", { colspan: 13 }, ["No orders found."]),
-          ]),
-        ]
+      ? [createElement("tr", {}, [createElement("td", { colspan: 13 }, ["No orders found."])])]
       : orderList.map((order) =>
-          buildOrderTableRow(order, handleContact, handleAccepted, handleMarkedPaid, handleDelivered, handleReject)
+          buildOrderTableRow(
+            order,
+            handleContact,
+            handleAccepted,
+            handleMarkedPaid,
+            handleDelivered,
+            handleReject
+          )
         );
 
   return createElement("table", { class: "orders-table" }, [
@@ -137,79 +138,87 @@ function buildOrderTableRow(
     createElement("td", {}, [farmName]),
     createElement("td", {}, [cropName]),
     createElement("td", {}, [quantity ? `${quantity}${unit ? ` ${unit}` : ""}` : "—"]),
-    createElement("td", {}, [formatOrderDate(getOrderValue(order, "orderDate", "createdAt", "created_at"))]),
-    createElement("td", {}, [formatOrderDate(getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt"))]),
+    createElement("td", {}, [
+      formatOrderDate(getOrderValue(order, "orderDate", "createdAt", "created_at")),
+    ]),
+    createElement("td", {}, [
+      formatOrderDate(getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt")),
+    ]),
     createElement("td", {}, [address]),
     createElement("td", { class: `payment-status ${paymentClass}` }, [payment]),
     createElement("td", { class: `order-status ${statusClass}` }, [status]),
-    createElement("td", { class: "action-buttons" }, [
-      Button({
-        title: "Contact",
-        id: `contact-${orderId}`,
-        events: {
-          click: (e: Event) => {
-            e.stopPropagation();
-            onContact(contact);
+    createElement(
+      "td",
+      { class: "action-buttons" },
+      [
+        Button({
+          title: "Contact",
+          id: `contact-${orderId}`,
+          events: {
+            click: (e: Event) => {
+              e.stopPropagation();
+              onContact(contact);
+            },
           },
-        },
-        classes: "small-button buttonx",
-      }),
+          classes: "small-button buttonx",
+        }),
 
-      canAccept(order.status)
-        ? Button({
-            title: "Accept",
-            id: `accept-${orderId}`,
-            events: {
-              click: (e: Event) => {
-                e.stopPropagation();
-                onAccepted(orderId);
+        canAccept(order.status)
+          ? Button({
+              title: "Accept",
+              id: `accept-${orderId}`,
+              events: {
+                click: (e: Event) => {
+                  e.stopPropagation();
+                  onAccepted(orderId);
+                },
               },
-            },
-            classes: "small-button buttonx",
-          })
-        : null,
+              classes: "small-button buttonx",
+            })
+          : null,
 
-      canMarkPaid(order.status)
-        ? Button({
-            title: "Mark Paid",
-            id: `markpaid-${orderId}`,
-            events: {
-              click: (e: Event) => {
-                e.stopPropagation();
-                onMarkedPaid(orderId);
+        canMarkPaid(order.status)
+          ? Button({
+              title: "Mark Paid",
+              id: `markpaid-${orderId}`,
+              events: {
+                click: (e: Event) => {
+                  e.stopPropagation();
+                  onMarkedPaid(orderId);
+                },
               },
-            },
-            classes: "small-button buttonx",
-          })
-        : null,
+              classes: "small-button buttonx",
+            })
+          : null,
 
-      canDeliver(order.status)
-        ? Button({
-            title: "Delivered",
-            id: `deliver-${orderId}`,
-            events: {
-              click: (e: Event) => {
-                e.stopPropagation();
-                onDelivered(orderId);
+        canDeliver(order.status)
+          ? Button({
+              title: "Delivered",
+              id: `deliver-${orderId}`,
+              events: {
+                click: (e: Event) => {
+                  e.stopPropagation();
+                  onDelivered(orderId);
+                },
               },
-            },
-            classes: "small-button buttonx",
-          })
-        : null,
+              classes: "small-button buttonx",
+            })
+          : null,
 
-      canReject(order.status)
-        ? Button({
-            title: "Reject",
-            id: `reject-${orderId}`,
-            events: {
-              click: (e: Event) => {
-                e.stopPropagation();
-                onReject(orderId);
+        canReject(order.status)
+          ? Button({
+              title: "Reject",
+              id: `reject-${orderId}`,
+              events: {
+                click: (e: Event) => {
+                  e.stopPropagation();
+                  onReject(orderId);
+                },
               },
-            },
-            classes: "small-button buttonx",
-          })
-        : null,
-    ].filter(Boolean)),
+              classes: "small-button buttonx",
+            })
+          : null,
+      ].filter(Boolean)
+    ),
   ]);
 }

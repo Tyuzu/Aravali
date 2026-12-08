@@ -15,7 +15,7 @@ export interface NavContainerElement extends HTMLElement {
 const navItems: NavItem[] = [
   { label: "Overview", href: "/dash/overview", active: true },
   { label: "Analytics", href: "/dash/analytics" },
-  { label: "Settings", href: "/dash/settings" }
+  { label: "Settings", href: "/dash/settings" },
 ];
 
 const targetContainer = document.getElementById("secnav");
@@ -26,7 +26,7 @@ if (targetContainer) {
   if (existingChild?._cleanupDrag) {
     existingChild._cleanupDrag();
   }
-  
+
   targetContainer.replaceChildren();
 
   // Create and append the draggable secondary navigation

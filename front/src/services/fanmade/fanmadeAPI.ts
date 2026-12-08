@@ -4,7 +4,7 @@ import {
   uploadFiles,
   cancelUpload,
   cancelAllUploads,
-  type MediaItem
+  type MediaItem,
 } from "../media/api/mediaApi.js";
 
 const fanmadeApi = createMediaApi("fanmade");

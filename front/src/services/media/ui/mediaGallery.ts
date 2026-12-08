@@ -3,7 +3,14 @@ import "../../../../css/subpages/media.css";
 import { createElement } from "../../../components/createElement.js";
 import { fetchMedia } from "../api/mediaApi.js";
 import { showMediaUploadForm } from "./mediaUploadForm.js";
-import { lazyMediaObserver, clear, groupMedia, createAddMediaButton, createMediaActions, confirmDelete } from "../mediaCommon.js";
+import {
+  lazyMediaObserver,
+  clear,
+  groupMedia,
+  createAddMediaButton,
+  createMediaActions,
+  confirmDelete,
+} from "../mediaCommon.js";
 import { resolveImagePath, PictureType, EntityType } from "../../../utils/imagePaths.js";
 import Imagex from "../../../components/base/Imagex.js";
 import { handleTranslationToggle } from "./translate.js";
@@ -50,18 +57,29 @@ function getFileType(media: MediaItem): MediaType {
   const ext = (media?.extn || "").toLowerCase();
 
   // Check type property
-  if (typeStr.startsWith("image")) {return "image";}
-  if (typeStr.startsWith("video")) {return "video";}
+  if (typeStr.startsWith("image")) {
+    return "image";
+  }
+  if (typeStr.startsWith("video")) {
+    return "video";
+  }
 
   // Check mimeType property
-  if (mimeStr.startsWith("image/")) {return "image";}
-  if (mimeStr.startsWith("video/")) {return "video";}
+  if (mimeStr.startsWith("image/")) {
+    return "image";
+  }
+  if (mimeStr.startsWith("video/")) {
+    return "video";
+  }
 
   // Check extensions
   if (/\.(mp4|webm|ogg)$/i.test(urlStr) || [".mp4", ".webm", ".ogg"].includes(ext)) {
     return "video";
   }
-  if (/\.(jpg|jpeg|png|gif|webp)$/i.test(urlStr) || [".jpg", ".jpeg", ".png", ".gif", ".webp"].includes(ext)) {
+  if (
+    /\.(jpg|jpeg|png|gif|webp)$/i.test(urlStr) ||
+    [".jpg", ".jpeg", ".png", ".gif", ".webp"].includes(ext)
+  ) {
     return "image";
   }
 
@@ -86,12 +104,14 @@ function buildMediaFragment(
     const wrapper = createElement("div", { class: `${prefix}-group` });
 
     group.forEach((media, i) => {
-      if (!media.url && !media.mediaid) {return;}
+      if (!media.url && !media.mediaid) {
+        return;
+      }
 
       const mediaType = getFileType(media);
       const figure = createElement("figure", {
         class: `${prefix}-item`,
-        "data-id": String(media.mediaid)
+        "data-id": String(media.mediaid),
       });
 
       const resourceName = String(media.url || media.mediaid || "");
@@ -101,14 +121,19 @@ function buildMediaFragment(
       const thumbFileName = `${baseResourceName}.jpg`;
       const photoFileName = `${baseResourceName}.png`;
 
-      const thumbSrc = resolveImagePath(
-        String(entityType),
-        PictureType.THUMB,
-        thumbFileName
-      );
+      const thumbSrc = resolveImagePath(String(entityType), PictureType.THUMB, thumbFileName);
 
       const captionText = media.caption ?? "";
-      const mediaEl = buildMediaElement(media, thumbSrc, baseResourceName, ".png", i, prefix, mediaType, String(entityType));
+      const mediaEl = buildMediaElement(
+        media,
+        thumbSrc,
+        baseResourceName,
+        ".png",
+        i,
+        prefix,
+        mediaType,
+        String(entityType)
+      );
       const caption = createElement("figcaption", { class: `${prefix}-caption` }, [captionText]);
 
       const translation = buildTranslationSection(captionText);
@@ -161,7 +186,7 @@ function buildMediaElement(
     const img = Imagex({
       "data-src": thumbSrc,
       classes: `${prefix}-img`,
-      "data-index": String(index)
+      "data-index": String(index),
     });
 
     img.addEventListener("click", () => Sightbox(fullImgSrc || thumbSrc, "image"));
@@ -179,7 +204,7 @@ function buildMediaElement(
     const img = Imagex({
       "data-src": thumbSrc,
       classes: `${prefix}-img`,
-      "data-index": String(index)
+      "data-index": String(index),
     });
 
     // Observe video thumbnail for lazy loading
@@ -188,9 +213,17 @@ function buildMediaElement(
     // Lazy load video player directly into Lightbox on click
     img.addEventListener("click", async () => {
       try {
-        const videoPlayer = await generateVideoPlayer(videoSrc, thumbSrc, [], [], String(media.mediaid));
+        const videoPlayer = await generateVideoPlayer(
+          videoSrc,
+          thumbSrc,
+          [],
+          [],
+          String(media.mediaid)
+        );
         if (videoPlayer) {
-          const container = createElement("div", { class: "lightbox-video-container" }, [videoPlayer]);
+          const container = createElement("div", { class: "lightbox-video-container" }, [
+            videoPlayer,
+          ]);
           LightBox(container);
         }
       } catch (err: unknown) {
@@ -202,7 +235,7 @@ function buildMediaElement(
   }
 
   return createElement("div", { class: `${prefix}-unsupported` }, [
-    `Unsupported media type: ${type}`
+    `Unsupported media type: ${type}`,
   ]);
 }
 
@@ -210,18 +243,20 @@ function buildMediaElement(
    TRANSLATION TOGGLE BUILDER
 ------------------------------------------------------ */
 function buildTranslationSection(captionText: string): [HTMLElement, HTMLElement] | null {
-  if (!captionText) {return null;}
+  if (!captionText) {
+    return null;
+  }
 
   const translationBox = createElement("div", {
     class: "translation-container",
-    style: "display:none;"
+    style: "display:none;",
   });
 
   const toggle = createElement(
     "span",
     {
       class: "translate-toggle",
-      "data-state": "original"
+      "data-state": "original",
     },
     ["See Translation"]
   );
@@ -284,8 +319,6 @@ export async function displayMedia(
     list.append(frag);
   } catch (err: unknown) {
     console.error("Media fetch error:", err);
-    loader.replaceWith(
-      createElement("p", { class: "error" }, ["Failed to load media."])
-    );
+    loader.replaceWith(createElement("p", { class: "error" }, ["Failed to load media."]));
   }
 }

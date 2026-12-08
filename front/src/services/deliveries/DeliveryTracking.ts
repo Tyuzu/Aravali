@@ -9,7 +9,7 @@ import {
   fetchDeliveryTracking,
   fetchDeliveryEvents,
   fetchStatusHistory,
-  getProofOfDelivery
+  getProofOfDelivery,
 } from "../../services/deliveries/deliveriesApi.js";
 
 // Interface definitions
@@ -48,9 +48,8 @@ export async function DeliveryTracking(
   deliveryId: string | number,
   isLoggedIn?: boolean
 ): Promise<void> {
-  const contentContainer = (container && typeof container === "object" && container.nodeType)
-    ? container
-    : null;
+  const contentContainer =
+    container && typeof container === "object" && container.nodeType ? container : null;
 
   if (!contentContainer) {
     console.error("DeliveryTracking: Missing DOM container element.");
@@ -66,14 +65,14 @@ export async function DeliveryTracking(
       title: "← Back to Deliveries",
       id: "btn-back",
       events: { click: () => navigate("/deliveries") },
-      classes: "buttonx secondary"
+      classes: "buttonx secondary",
     }),
     Button({
       title: "Refresh Status",
       id: "btn-refresh",
       events: { click: () => DeliveryTracking(container, deliveryId, isLoggedIn) },
-      classes: "buttonx primary"
-    })
+      classes: "buttonx primary",
+    }),
   ];
 
   const actionsWrapper = createElement("div", { class: "aside-actions-group" }, actionButtons);
@@ -82,7 +81,7 @@ export async function DeliveryTracking(
     layout: "vertical",
     width: 300,
     height: 250,
-    refreshInterval: 30000
+    refreshInterval: 30000,
   });
 
   const asideContent = createAsideContent({
@@ -91,31 +90,34 @@ export async function DeliveryTracking(
       {
         title: "Actions",
         content: actionsWrapper,
-        className: "aside-actions-section"
+        className: "aside-actions-section",
       },
       {
         content: sidebarAd,
-        className: "aside-ad-section"
-      }
+        className: "aside-ad-section",
+      },
     ],
     showAd: false, // Handled directly via custom section
-    page: PAGE_NAME
+    page: PAGE_NAME,
   });
 
   // --- MAIN LAYOUT HEADER ---
   const mainHeader = [
     createElement("div", { class: "tracking-header-title" }, [
-      createElement("h1", {}, [`Live Tracking - Order #${deliveryId}`])
+      createElement("h1", {}, [`Live Tracking - Order #${deliveryId}`]),
     ]),
     adspace("inbody", PAGE_NAME, {
-      layout: "horizontal", width: 728, height: 90, refreshInterval: 45000
-    })
+      layout: "horizontal",
+      width: 728,
+      height: 90,
+      refreshInterval: 45000,
+    }),
   ];
 
   const layout = createMainLayout({
     mainContent: mainHeader,
     asideContent,
-    pageClass: "delivery-tracking-page"
+    pageClass: "delivery-tracking-page",
   });
 
   contentContainer.append(layout);
@@ -127,7 +129,7 @@ export async function DeliveryTracking(
   }
 
   const pageWrapper = createElement("div", { class: "tracking-container" }, [
-    createElement("div", { class: "tracking-loading" }, ["Fetching tracking details..."])
+    createElement("div", { class: "tracking-loading" }, ["Fetching tracking details..."]),
   ]);
 
   mainElement.append(pageWrapper);
@@ -138,17 +140,20 @@ export async function DeliveryTracking(
       fetchDeliveryTracking(deliveryId),
       fetchDeliveryEvents(deliveryId),
       fetchStatusHistory(deliveryId),
-      getProofOfDelivery(deliveryId)
+      getProofOfDelivery(deliveryId),
     ]);
 
-    const tracking: DeliveryTrackingData = trackingData.status === "fulfilled" ? trackingData.value : {};
-    
+    const tracking: DeliveryTrackingData =
+      trackingData.status === "fulfilled" ? trackingData.value : {};
+
     const eventsVal: any = eventsData.status === "fulfilled" ? eventsData.value : [];
     const events: DeliveryEvent[] = Array.isArray(eventsVal) ? eventsVal : eventsVal?.events || [];
-    
+
     const historyVal: any = statusHistory.status === "fulfilled" ? statusHistory.value : [];
-    const history: DeliveryEvent[] = Array.isArray(historyVal) ? historyVal : historyVal?.history || [];
-    
+    const history: DeliveryEvent[] = Array.isArray(historyVal)
+      ? historyVal
+      : historyVal?.history || [];
+
     const proof: ProofOfDelivery | null = proofData.status === "fulfilled" ? proofData.value : null;
 
     pageWrapper.replaceChildren();
@@ -159,7 +164,9 @@ export async function DeliveryTracking(
     const steps = ["CREATED", "DISPATCHED", "IN_TRANSIT", "DELIVERED"];
     const currentStepIndex = steps.indexOf(currentStatus);
 
-    const stepper = createElement("div", { class: "tracking-stepper" },
+    const stepper = createElement(
+      "div",
+      { class: "tracking-stepper" },
       steps.map((step, idx) => {
         const isCompleted = idx <= currentStepIndex && currentStatus !== "CANCELLED";
         const stepClass = `stepper-step ${isCompleted ? "completed" : "pending"}`;
@@ -171,32 +178,36 @@ export async function DeliveryTracking(
     const summaryPanel = createElement("div", { class: "tracking-summary-panel" }, [
       createElement("div", { class: "summary-row" }, [
         createElement("span", { class: "label" }, ["Current Status:"]),
-        createElement("span", { class: `status-badge status-${currentStatus.toLowerCase()}` }, [currentStatus])
+        createElement("span", { class: `status-badge status-${currentStatus.toLowerCase()}` }, [
+          currentStatus,
+        ]),
       ]),
       createElement("div", { class: "summary-row" }, [
         createElement("span", { class: "label" }, ["Current Coordinates:"]),
         createElement("span", { class: "value" }, [
           tracking.current_location
             ? `${tracking.current_location.lat}, ${tracking.current_location.lng}`
-            : "Awaiting location lock..."
-        ])
+            : "Awaiting location lock...",
+        ]),
       ]),
       createElement("div", { class: "summary-row" }, [
         createElement("span", { class: "label" }, ["Estimated Arrival:"]),
         createElement("span", { class: "value" }, [
-          tracking.eta ? Datex(tracking.eta, true) : "Calculating ETA..."
-        ])
-      ])
+          tracking.eta ? Datex(tracking.eta, true) : "Calculating ETA...",
+        ]),
+      ]),
     ]);
 
     // --- 3. LIVE MAP PLACEHOLDER ---
     const mapSection = createElement("div", { class: "tracking-map-wrapper" }, [
       createElement("div", { class: "map-content" }, [
         createElement("p", { class: "map-title" }, [
-          currentStatus === "IN_TRANSIT" ? "🛰️ Live GPS Tracking Active" : "📍 Route Map Overview"
+          currentStatus === "IN_TRANSIT" ? "🛰️ Live GPS Tracking Active" : "📍 Route Map Overview",
         ]),
-        createElement("span", { class: "map-subtitle" }, ["Interactive map view centered on target destination."])
-      ])
+        createElement("span", { class: "map-subtitle" }, [
+          "Interactive map view centered on target destination.",
+        ]),
+      ]),
     ]);
 
     // --- 4. COMBINED TIMELINE & ACTIVITY LOGS ---
@@ -208,19 +219,23 @@ export async function DeliveryTracking(
       );
     } else {
       const combinedLogs = [...history, ...events].sort(
-        (a, b) => new Date(b.created_at || b.timestamp || 0).getTime() - new Date(a.created_at || a.timestamp || 0).getTime()
+        (a, b) =>
+          new Date(b.created_at || b.timestamp || 0).getTime() -
+          new Date(a.created_at || a.timestamp || 0).getTime()
       );
 
       combinedLogs.forEach((log) => {
         historyList.appendChild(
           createElement("div", { class: "history-item" }, [
             createElement("div", { class: "history-timestamp" }, [
-              Datex(log.created_at || log.timestamp || Date.now(), true)
+              Datex(log.created_at || log.timestamp || Date.now(), true),
             ]),
             createElement("div", { class: "history-event" }, [
-              log.status || log.event_type || "Event logged"
+              log.status || log.event_type || "Event logged",
             ]),
-            log.description ? createElement("div", { class: "history-desc" }, [log.description]) : ""
+            log.description
+              ? createElement("div", { class: "history-desc" }, [log.description])
+              : "",
           ])
         );
       });
@@ -228,7 +243,7 @@ export async function DeliveryTracking(
 
     const historySection = createElement("div", { class: "tracking-section" }, [
       createElement("h3", { class: "section-title" }, ["Activity History"]),
-      historyList
+      historyList,
     ]);
 
     // --- 5. PROOF OF DELIVERY PANEL ---
@@ -241,24 +256,44 @@ export async function DeliveryTracking(
             src: proof.url,
             alt: "Proof of Delivery",
             class: "proof-image",
-            events: { click: () => window.open(proof.url, "_blank") }
+            events: { click: () => window.open(proof.url, "_blank") },
           }),
-          createElement("div", { class: "proof-details" }, [
-            proof.recipient_name ? createElement("p", {}, [createElement("strong", {}, ["Received By: "]), proof.recipient_name]) : "",
-            proof.timestamp ? createElement("p", {}, [createElement("strong", {}, ["Signed At: "]), Datex(proof.timestamp, true)]) : "",
-            proof.notes ? createElement("p", { class: "proof-notes" }, [createElement("strong", {}, ["Notes: "]), proof.notes]) : ""
-          ].filter(Boolean))
-        ])
+          createElement(
+            "div",
+            { class: "proof-details" },
+            [
+              proof.recipient_name
+                ? createElement("p", {}, [
+                    createElement("strong", {}, ["Received By: "]),
+                    proof.recipient_name,
+                  ])
+                : "",
+              proof.timestamp
+                ? createElement("p", {}, [
+                    createElement("strong", {}, ["Signed At: "]),
+                    Datex(proof.timestamp, true),
+                  ])
+                : "",
+              proof.notes
+                ? createElement("p", { class: "proof-notes" }, [
+                    createElement("strong", {}, ["Notes: "]),
+                    proof.notes,
+                  ])
+                : "",
+            ].filter(Boolean)
+          ),
+        ]),
       ]);
     }
 
     pageWrapper.append(stepper, summaryPanel, mapSection, historySection);
-    if (proofSection) {pageWrapper.append(proofSection);}
-
+    if (proofSection) {
+      pageWrapper.append(proofSection);
+    }
   } catch (err: unknown) {
     pageWrapper.replaceChildren(
       createElement("div", { class: "tracking-error" }, [
-        err instanceof Error ? err.message : "Failed to load live tracking data."
+        err instanceof Error ? err.message : "Failed to load live tracking data.",
       ])
     );
   }

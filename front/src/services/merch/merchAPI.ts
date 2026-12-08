@@ -18,8 +18,13 @@ export interface MerchApiResponse<T = unknown> {
   [key: string]: unknown;
 }
 
-export async function fetchMerchById(merchId: string | number): Promise<MerchApiResponse<MerchItem>> {
-  return await apiFetch<MerchApiResponse<MerchItem>>(`/merch/${encodeURIComponent(String(merchId))}`, "GET");
+export async function fetchMerchById(
+  merchId: string | number
+): Promise<MerchApiResponse<MerchItem>> {
+  return await apiFetch<MerchApiResponse<MerchItem>>(
+    `/merch/${encodeURIComponent(String(merchId))}`,
+    "GET"
+  );
 }
 
 export async function fetchMerchForEntity(
@@ -47,7 +52,11 @@ export async function updateMerchItem(
   merchId: string | number,
   payload: Record<string, unknown>
 ): Promise<MerchApiResponse> {
-  return await apiFetch<MerchApiResponse>(`/merch/${entityType}/${eventId}/${merchId}`, "PUT", payload);
+  return await apiFetch<MerchApiResponse>(
+    `/merch/${entityType}/${eventId}/${merchId}`,
+    "PUT",
+    payload
+  );
 }
 
 export async function deleteMerchItem(
@@ -63,7 +72,10 @@ export async function fetchMerchDetails(
   eventId: string | number,
   merchId: string | number
 ): Promise<MerchApiResponse<MerchItem>> {
-  return await apiFetch<MerchApiResponse<MerchItem>>(`/merch/${entityType}/${eventId}/${merchId}`, "GET");
+  return await apiFetch<MerchApiResponse<MerchItem>>(
+    `/merch/${entityType}/${eventId}/${merchId}`,
+    "GET"
+  );
 }
 
 export async function confirmMerchPurchase(
@@ -72,7 +84,11 @@ export async function confirmMerchPurchase(
   merchId: string | number,
   payload: Record<string, unknown>
 ): Promise<MerchApiResponse> {
-  return await apiFetch<MerchApiResponse>(`/merch/${entityType}/${entityId}/${merchId}/confirm-purchase`, "POST", payload);
+  return await apiFetch<MerchApiResponse>(
+    `/merch/${entityType}/${entityId}/${merchId}/confirm-purchase`,
+    "POST",
+    payload
+  );
 }
 
 export async function addMerchandise(
@@ -104,9 +120,10 @@ export async function addMerchandise(
 
     const upload = uploads[0];
     if (!upload || "error" in upload) {
-      const uploadError = upload && "error" in upload && typeof upload.error === "string"
-        ? upload.error
-        : "Merch image upload failed.";
+      const uploadError =
+        upload && "error" in upload && typeof upload.error === "string"
+          ? upload.error
+          : "Merch image upload failed.";
       throw new Error(uploadError);
     }
 

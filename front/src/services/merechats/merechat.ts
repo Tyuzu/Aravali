@@ -68,15 +68,12 @@ export async function displayChats(
     },
     getChatId: (chat: ChatItem): string | number => chat?.chatid,
     getOtherUser: (chat: ChatItem, currentUser: string | number): string => {
-      const participants = Array.isArray(chat?.participants)
-        ? chat.participants
-        : [];
+      const participants = Array.isArray(chat?.participants) ? chat.participants : [];
 
-      return participants.filter(p => p !== currentUser).join(", ") || t("chat.unknown");
+      return participants.filter((p) => p !== currentUser).join(", ") || t("chat.unknown");
     },
     getLastMessage: (chat: ChatItem): string =>
       chat?.lastMessage?.text?.trim() || t("chat.no_messages"),
-    getTimestamp: (chat: ChatItem): string | number | undefined =>
-      chat?.lastMessage?.timestamp
+    getTimestamp: (chat: ChatItem): string | number | undefined => chat?.lastMessage?.timestamp,
   });
 }

@@ -24,7 +24,10 @@ export async function fetchMenuByPlace(placeId: string | number): Promise<MenuIt
   return await apiFetch<MenuItem[]>(`/places/menu/${placeId}`);
 }
 
-export async function fetchMenuItem(placeId: string | number, menuId: string | number): Promise<MenuItem> {
+export async function fetchMenuItem(
+  placeId: string | number,
+  menuId: string | number
+): Promise<MenuItem> {
   return await apiFetch<MenuItem>(`/places/menu/${placeId}/${menuId}`);
 }
 
@@ -43,11 +46,17 @@ export async function updateMenuItem(
   return await apiFetch<ApiResponse>(`/places/menu/${placeId}/${menuId}`, "PUT", payload);
 }
 
-export async function deleteMenuItem(placeId: string | number, menuId: string | number): Promise<ApiResponse> {
+export async function deleteMenuItem(
+  placeId: string | number,
+  menuId: string | number
+): Promise<ApiResponse> {
   return await apiFetch<ApiResponse>(`/places/menu/${placeId}/${menuId}`, "DELETE");
 }
 
-export async function getMenuStock(placeId: string | number, menuId: string | number): Promise<StockResponse> {
+export async function getMenuStock(
+  placeId: string | number,
+  menuId: string | number
+): Promise<StockResponse> {
   return await apiFetch<StockResponse>(`/places/menu/${placeId}/${menuId}/stock`);
 }
 
@@ -56,5 +65,9 @@ export async function confirmMenuPurchase(
   menuId: string | number,
   payload: Record<string, unknown>
 ): Promise<ApiResponse> {
-  return await apiFetch<ApiResponse>(`/places/menu/${placeId}/${menuId}/confirm-purchase`, "POST", payload);
+  return await apiFetch<ApiResponse>(
+    `/places/menu/${placeId}/${menuId}/confirm-purchase`,
+    "POST",
+    payload
+  );
 }

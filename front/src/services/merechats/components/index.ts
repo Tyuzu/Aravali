@@ -43,10 +43,7 @@ export interface NormalizedMessage {
 /* -------------------------
    Normalize Message
 --------------------------*/
-function normalizeMessage(
-  msg: RawMessage,
-  currentUser?: string | User | null
-): NormalizedMessage {
+function normalizeMessage(msg: RawMessage, currentUser?: string | User | null): NormalizedMessage {
   const currentUserId =
     typeof currentUser === "object" && currentUser !== null
       ? currentUser.id || currentUser.userid
@@ -65,9 +62,7 @@ function normalizeMessage(
     id: String(msg.messageid || msg.id || ""),
     senderLabel: String(msg.userid || msg.senderName || msg.sender || "Unknown"),
     isMine,
-    content: msg.deleted
-      ? "[deleted]"
-      : String(msg.content || "").trim(),
+    content: msg.deleted ? "[deleted]" : String(msg.content || "").trim(),
     isDeleted: !!msg.deleted,
     hasMedia: !!msg.media,
     edited: !!msg.editedAt,
@@ -76,9 +71,9 @@ function normalizeMessage(
       createdAt && !isNaN(createdAt.getTime())
         ? createdAt.toLocaleTimeString(undefined, {
             hour: "2-digit",
-            minute: "2-digit"
+            minute: "2-digit",
           })
-        : ""
+        : "",
   };
 }
 
@@ -90,7 +85,7 @@ function getMessageClasses(data: NormalizedMessage): string {
     "message-item",
     data.isMine ? "mine" : "theirs",
     data.isDeleted && "deleted",
-    data.hasMedia && "attachment"
+    data.hasMedia && "attachment",
   ]
     .filter((cls): cls is string => Boolean(cls))
     .join(" ");
@@ -101,42 +96,20 @@ function getMessageClasses(data: NormalizedMessage): string {
 --------------------------*/
 function renderHeader(data: NormalizedMessage, msg: RawMessage): ReturnType<typeof createElement> {
   const children = [
-    createElement(
-      "span",
-      { class: "msg-sender", tabIndex: "0" },
-      [data.senderLabel]
-    ),
+    createElement("span", { class: "msg-sender", tabIndex: "0" }, [data.senderLabel]),
 
-    createElement(
-      "span",
-      { class: "msg-time" },
-      [data.time]
-    ),
+    createElement("span", { class: "msg-time" }, [data.time]),
 
-    data.edited
-      ? createElement(
-          "span",
-          { class: "msg-edited" },
-          [" (edited)"]
-        )
-      : null,
+    data.edited ? createElement("span", { class: "msg-edited" }, [" (edited)"]) : null,
 
     renderMenu(msg),
 
     data.status
-      ? createElement(
-          "span",
-          { class: "msg-status" },
-          [data.status === "read" ? "✓✓" : "✓"]
-        )
-      : null
+      ? createElement("span", { class: "msg-status" }, [data.status === "read" ? "✓✓" : "✓"])
+      : null,
   ].filter(Boolean);
 
-  return createElement(
-    "div",
-    { class: "msg-header" },
-    children
-  );
+  return createElement("div", { class: "msg-header" }, children);
 }
 
 /* -------------------------
@@ -146,10 +119,7 @@ function renderBody(data: NormalizedMessage, msg: RawMessage): ReturnType<typeof
   const nodes: Array<Node | string | number | HTMLElement> = [];
 
   if (data.content) {
-    const text =
-      data.content.length > 300
-        ? data.content.slice(0, 300) + "…"
-        : data.content;
+    const text = data.content.length > 300 ? data.content.slice(0, 300) + "…" : data.content;
 
     nodes.push(text);
   }
@@ -159,11 +129,7 @@ function renderBody(data: NormalizedMessage, msg: RawMessage): ReturnType<typeof
     nodes.push(mediaNode);
   }
 
-  return createElement(
-    "div",
-    { class: "msg-content" },
-    nodes
-  );
+  return createElement("div", { class: "msg-content" }, nodes);
 }
 
 /* -------------------------
@@ -174,17 +140,13 @@ export function renderMessage(msg: RawMessage): ReturnType<typeof createElement>
   const data = normalizeMessage(msg, user);
 
   const avatar = renderAvatar(msg as any, {
-    isMine: data.isMine
+    isMine: data.isMine,
   });
 
-  const body = createElement(
-    "div",
-    { class: "msg-body" },
-    [
-      renderHeader(data, msg),
-      renderBody(data, msg)
-    ]
-  );
+  const body = createElement("div", { class: "msg-body" }, [
+    renderHeader(data, msg),
+    renderBody(data, msg),
+  ]);
 
   return createElement(
     "div",
@@ -193,7 +155,7 @@ export function renderMessage(msg: RawMessage): ReturnType<typeof createElement>
       dataset: { id: data.id },
       role: "article",
       tabIndex: "0",
-      "aria-label": `Message at ${data.time}`
+      "aria-label": `Message at ${data.time}`,
     },
     [avatar, body]
   );

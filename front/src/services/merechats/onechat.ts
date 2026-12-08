@@ -10,7 +10,7 @@ import {
   setMessageContainer,
   mountMessage,
   PendingMessage,
-  ChatMessage
+  ChatMessage,
 } from "./chatSocket.js";
 import { throttle } from "../../utils/deutils.js";
 import { merechatFetch } from "./api.js";
@@ -92,7 +92,7 @@ export function sendMessage(
     messageid: clientId,
     sender: user?.userid ?? "",
     content,
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
   };
 
   const el = mountMessage(optimistic, { container: targetContainer });
@@ -240,15 +240,17 @@ export async function displayOneChat(
   const headerChildren: HTMLElement[] = [];
 
   if (onBack) {
-    headerChildren.push(Button({
-      title: t("chat.back"),
-      classes: "chat-back-button",
-      type: "button",
-      "aria-label": t("chat.back"),
-      events: {
-        click: onBack as EventListener
-      }
-    }));
+    headerChildren.push(
+      Button({
+        title: t("chat.back"),
+        classes: "chat-back-button",
+        type: "button",
+        "aria-label": t("chat.back"),
+        events: {
+          click: onBack as EventListener,
+        },
+      })
+    );
   }
 
   headerChildren.push(
@@ -264,7 +266,7 @@ export async function displayOneChat(
       class: "chat-messages",
       role: "log",
       "aria-live": "polite",
-      dataset: { chatid: String(chatid) }
+      dataset: { chatid: String(chatid) },
     }) as HTMLElement;
   }
 
@@ -275,29 +277,34 @@ export async function displayOneChat(
     class: "chat-input",
     autocomplete: "off",
     autocapitalize: "sentences",
-    enterkeyhint: "send" // Sets action key on native mobile keyboard to "Send"
+    enterkeyhint: "send", // Sets action key on native mobile keyboard to "Send"
   }) as HTMLInputElement;
 
   const fileInput = createElement("input", {
     type: "file",
     style: "display:none",
     accept: "image/*",
-    multiple: "true"
+    multiple: "true",
   }) as HTMLInputElement;
 
   const uploadBtn = Button({
     title: t("chat.upload"),
     id: "",
-    events: { click: (e: Event) => { e.preventDefault(); fileInput.click(); } },
-    classes: "chat-btn chat-upload-btn"
+    events: {
+      click: (e: Event) => {
+        e.preventDefault();
+        fileInput.click();
+      },
+    },
+    classes: "chat-btn chat-upload-btn",
   });
 
-  fileInput.addEventListener("change", () =>
-    uploadAttachment(String(chatid), fileInput)
-  );
+  fileInput.addEventListener("change", () => uploadAttachment(String(chatid), fileInput));
 
   const handleSend = (e?: Event): void => {
-    if (e) {e.preventDefault();} // Handles both button taps and form submits
+    if (e) {
+      e.preventDefault();
+    } // Handles both button taps and form submits
     const txt = input.value.trim();
     if (txt) {
       sendMessage(chatid, txt, messages);
@@ -309,7 +316,7 @@ export async function displayOneChat(
   const sendBtn = Button({
     title: t("chat.send"),
     id: "",
-    classes: "chat-btn chat-send-btn"
+    classes: "chat-btn chat-send-btn",
   });
   sendBtn.type = "submit";
 
@@ -318,7 +325,7 @@ export async function displayOneChat(
     "form",
     {
       class: "chat-footer",
-      events: { submit: handleSend }
+      events: { submit: handleSend },
     },
     [uploadBtn, fileInput, input, sendBtn]
   );

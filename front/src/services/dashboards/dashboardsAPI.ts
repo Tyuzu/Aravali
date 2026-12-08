@@ -5,5 +5,5 @@ export async function getFarmDashboard(): Promise<any> {
 }
 
 export default {
-  getFarmDashboard
+  getFarmDashboard,
 };

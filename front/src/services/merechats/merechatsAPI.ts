@@ -32,16 +32,31 @@ export async function fetchChatMessages(chatId: string | number): Promise<any> {
   return await merechatFetch(`/merechats/chat/${encodeURIComponent(String(chatId))}/messages`);
 }
 
-export async function sendChatMessage(chatId: string | number, content: string, clientId?: string): Promise<any> {
-  return await merechatFetch(`/merechats/chat/${encodeURIComponent(String(chatId))}/message`, "POST", JSON.stringify({ content, clientId }));
+export async function sendChatMessage(
+  chatId: string | number,
+  content: string,
+  clientId?: string
+): Promise<any> {
+  return await merechatFetch(
+    `/merechats/chat/${encodeURIComponent(String(chatId))}/message`,
+    "POST",
+    JSON.stringify({ content, clientId })
+  );
 }
 
 export async function updateMessage(messageId: string | number, content: string): Promise<any> {
-  return await merechatFetch(`/merechats/messages/${encodeURIComponent(String(messageId))}`, "PUT", JSON.stringify({ content }));
+  return await merechatFetch(
+    `/merechats/messages/${encodeURIComponent(String(messageId))}`,
+    "PUT",
+    JSON.stringify({ content })
+  );
 }
 
 export async function deleteMessage(messageId: string | number): Promise<any> {
-  return await merechatFetch(`/merechats/messages/${encodeURIComponent(String(messageId))}`, "DELETE");
+  return await merechatFetch(
+    `/merechats/messages/${encodeURIComponent(String(messageId))}`,
+    "DELETE"
+  );
 }
 
 export interface UnreadChatCount {
@@ -54,8 +69,5 @@ export async function fetchUnreadChatCounts(): Promise<UnreadChatCount[]> {
 }
 
 export async function markChatAsRead(chatId: string | number): Promise<void> {
-  await merechatFetch(
-    `/merechats/chat/${encodeURIComponent(String(chatId))}/read`,
-    "POST"
-  );
+  await merechatFetch(`/merechats/chat/${encodeURIComponent(String(chatId))}/read`, "POST");
 }

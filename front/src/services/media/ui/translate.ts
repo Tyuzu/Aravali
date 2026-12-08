@@ -5,7 +5,7 @@ import Notify from "../../../components/ui/Notify.js";
     TRANSLATION HELPERS
 ------------------------------------------------------ */
 export async function translateText(text: string): Promise<string> {
-  await new Promise(r => setTimeout(r, 300)); // simulate delay
+  await new Promise((r) => setTimeout(r, 300)); // simulate delay
   return `[Translated] ${text}`;
 }
 

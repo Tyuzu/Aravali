@@ -11,9 +11,11 @@ export interface MapOptions {
 }
 
 export function displayDynamicMap(container: HTMLElement, options: MapOptions): void {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
   const mapEl = createElement("div", { class: "dynamic-map-placeholder" }, [
-    createElement("p", {}, ["Map placeholder"])
+    createElement("p", {}, ["Map placeholder"]),
   ]) as HTMLElement;
   container.appendChild(mapEl);
 }

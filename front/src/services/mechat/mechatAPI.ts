@@ -13,6 +13,6 @@ export async function startMeChat(
   return await mereFetch<ChatResponse>("/merechats/start", "POST", {
     participants,
     entityType,
-    entityId
+    entityId,
   });
 }

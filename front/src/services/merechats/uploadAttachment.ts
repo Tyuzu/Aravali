@@ -49,7 +49,7 @@ export const UploadStore = {
   update(id: string, updates: Partial<UploadStoreState>): void {
     this.state[id] = {
       ...this.state[id],
-      ...updates
+      ...updates,
     };
   },
 
@@ -58,7 +58,7 @@ export const UploadStore = {
       this.controllers[id].abort();
       delete this.controllers[id];
     }
-  }
+  },
 };
 
 /* ───────────────────────────────────────── */
@@ -80,7 +80,7 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
 
     UploadStore.update(u.id, {
       status: "uploading",
-      progress: 0
+      progress: 0,
     });
 
     xhr.upload.onprogress = (e: ProgressEvent) => {
@@ -88,7 +88,7 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
         const percent = Math.round((e.loaded / e.total) * 100);
 
         UploadStore.update(u.id, {
-          progress: percent
+          progress: percent,
         });
 
         // Trigger individual callback if supplied by call-site
@@ -107,7 +107,7 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
 
           UploadStore.update(u.id, {
             status: "done",
-            progress: 100
+            progress: 100,
           });
 
           resolve(Array.isArray(data) ? data[0] : data);
@@ -120,9 +120,7 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
 
       UploadStore.update(u.id, { status: "error" });
 
-      const error: CustomError = new Error(
-        xhr.responseText || xhr.statusText || "Upload failed"
-      );
+      const error: CustomError = new Error(xhr.responseText || xhr.statusText || "Upload failed");
 
       error.status = xhr.status;
       reject(error);
@@ -153,11 +151,13 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
 
 export async function uploadAttachment(chatid: string, fileInput: HTMLInputElement): Promise<void> {
   const files = Array.from(fileInput.files || []);
-  if (files.length === 0) {return;}
+  if (files.length === 0) {
+    return;
+  }
 
   const maxBytes = 10 * 1024 * 1024;
-  const validFiles = files.filter(file =>
-    file.type.startsWith("image/") && file.size <= maxBytes
+  const validFiles = files.filter(
+    (file) => file.type.startsWith("image/") && file.size <= maxBytes
   );
 
   if (validFiles.length === 0) {
@@ -176,30 +176,35 @@ export async function uploadAttachment(chatid: string, fileInput: HTMLInputEleme
       entityId: chatid,
       concurrency: 3,
       retry: 1,
-      key: "photo"
+      key: "photo",
     });
 
     for (let index = 0; index < uploaded.length; index++) {
       const result = uploaded[index];
-      if (!result || "error" in result) {continue;}
+      if (!result || "error" in result) {
+        continue;
+      }
 
       const filename = String(result.filename || result.url || "").trim();
-      if (!filename) {continue;}
+      if (!filename) {
+        continue;
+      }
 
       const sourceFile = validFiles[index];
-      const extension = String(result.extension || result.extn || filename.match(/\.[^.]+$/)?.[0] || "");
+      const extension = String(
+        result.extension || result.extn || filename.match(/\.[^.]+$/)?.[0] || ""
+      );
       const form = new FormData();
       form.append("mediaid", String(result.mediaid || result.id || filename));
       form.append("savedname", filename);
       form.append("extn", extension);
-      form.append("mimeType", sourceFile?.type || (filename.match(/\.png$/i) ? "image/png" : "image/jpeg"));
+      form.append(
+        "mimeType",
+        sourceFile?.type || (filename.match(/\.png$/i) ? "image/png" : "image/jpeg")
+      );
       form.append("fileSize", String(sourceFile?.size || result.size || 0));
 
-      await merechatFetch(
-        `/merechats/chat/${encodeURIComponent(chatid)}/upload`,
-        "POST",
-        form
-      );
+      await merechatFetch(`/merechats/chat/${encodeURIComponent(chatid)}/upload`, "POST", form);
     }
 
     fileInput.value = "";

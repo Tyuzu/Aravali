@@ -33,21 +33,19 @@ const jobCategoryMap: Record<string, string[]> = {
   Construction: ["Laborer", "Carpenter", "Painter"],
   IT: ["Support", "Junior Developer", "Web Admin"],
   Office: ["Clerical", "Assistant", "Reception"],
-  Other: ["General Help", "Seasonal", "Misc"]
+  Other: ["General Help", "Seasonal", "Misc"],
 };
 
 // --- Utility: populate select options ---
 function populateSelect(select: HTMLSelectElement, options: string[], selected: string = ""): void {
   select.replaceChildren();
 
-  const placeholder = createElement(
-    "option",
-    { value: "", disabled: true, selected: true },
-    ["Select role type"]
-  );
+  const placeholder = createElement("option", { value: "", disabled: true, selected: true }, [
+    "Select role type",
+  ]);
   select.appendChild(placeholder);
 
-  options.forEach(opt => {
+  options.forEach((opt) => {
     const o = createElement("option", { value: opt }, [opt]);
     select.appendChild(o);
   });
@@ -66,7 +64,10 @@ function validateHirePayload(data: JobPayload): boolean {
 
 // --- Build form with category + subcategory ---
 function buildHireForm(): HTMLFormElement {
-  const form = createElement("form", { id: "hire-job-form", class: "create-section" }) as HTMLFormElement;
+  const form = createElement("form", {
+    id: "hire-job-form",
+    class: "create-section",
+  }) as HTMLFormElement;
 
   // Category select
   const categoryGroup = createFormGroup({
@@ -75,7 +76,7 @@ function buildHireForm(): HTMLFormElement {
     id: "job-category-main",
     required: true,
     placeholder: "Select a category",
-    options: Object.keys(jobCategoryMap).map(k => ({ value: k, label: k }))
+    options: Object.keys(jobCategoryMap).map((k) => ({ value: k, label: k })),
   });
 
   // Subcategory select (role)
@@ -85,30 +86,32 @@ function buildHireForm(): HTMLFormElement {
     id: "job-category-sub",
     required: true,
     placeholder: "Select role type",
-    options: []
+    options: [],
   });
 
   const otherFields = [
     { label: "Title", type: "text", id: "job-title", placeholder: "Job Title", required: true },
-    { label: "Description", type: "textarea", id: "job-description", placeholder: "Job Description", required: true },
+    {
+      label: "Description",
+      type: "textarea",
+      id: "job-description",
+      placeholder: "Job Description",
+      required: true,
+    },
     { label: "Location", type: "text", id: "job-location", placeholder: "Location" },
-    { label: "Wage", type: "text", id: "job-wage", placeholder: "Wage" }
+    { label: "Wage", type: "text", id: "job-wage", placeholder: "Wage" },
   ];
 
-  const groups = otherFields.map(f => createFormGroup(f));
+  const groups = otherFields.map((f) => createFormGroup(f));
 
-  form.append(
-    categoryGroup,
-    roleGroup,
-    ...groups
-  );
+  form.append(categoryGroup, roleGroup, ...groups);
 
   const submitBtn = Button({
     title: "Create Job",
     type: "submit",
-    classes: "buttonx btn-primary"
+    classes: "buttonx btn-primary",
   });
-  
+
   form.appendChild(submitBtn);
 
   return form;
@@ -149,7 +152,11 @@ function buildListViewToggle(onChange: (mode: ViewMode) => void): HTMLElement {
   return toggleWrapper;
 }
 
-export function jobsHire(container: HTMLElement, entityType: string, entityId: string | number): void {
+export function jobsHire(
+  container: HTMLElement,
+  entityType: string,
+  entityId: string | number
+): void {
   const form = buildHireForm();
 
   const subSelect = form.querySelector("#job-category-sub") as HTMLSelectElement;
@@ -171,7 +178,7 @@ export function jobsHire(container: HTMLElement, entityType: string, entityId: s
     title: "Hire a Job",
     content: form,
     size: "medium",
-    closeOnOverlayClick: true
+    closeOnOverlayClick: true,
   });
 
   form.addEventListener("submit", async (e: Event) => {
@@ -179,11 +186,13 @@ export function jobsHire(container: HTMLElement, entityType: string, entityId: s
 
     const jobData: JobPayload = {
       category: (form.querySelector("#job-category-main") as HTMLSelectElement)?.value.trim() || "",
-      subcategory: (form.querySelector("#job-category-sub") as HTMLSelectElement)?.value.trim() || "",
+      subcategory:
+        (form.querySelector("#job-category-sub") as HTMLSelectElement)?.value.trim() || "",
       title: (form.querySelector("#job-title") as HTMLInputElement)?.value.trim() || "",
-      description: (form.querySelector("#job-description") as HTMLTextAreaElement)?.value.trim() || "",
+      description:
+        (form.querySelector("#job-description") as HTMLTextAreaElement)?.value.trim() || "",
       location: (form.querySelector("#job-location") as HTMLInputElement)?.value.trim() || "",
-      wage: (form.querySelector("#job-wage") as HTMLInputElement)?.value.trim() || ""
+      wage: (form.querySelector("#job-wage") as HTMLInputElement)?.value.trim() || "",
     };
 
     if (!validateHirePayload(jobData)) {
@@ -199,7 +208,7 @@ export function jobsHire(container: HTMLElement, entityType: string, entityId: s
 
       const wrapper = container.querySelector(".places-wrapper");
       if (wrapper) {
-          const card = buildCard(newJob as any);
+        const card = buildCard(newJob as any);
         if (card) {
           wrapper.appendChild(card);
         }
@@ -208,7 +217,10 @@ export function jobsHire(container: HTMLElement, entityType: string, entityId: s
       Notify("Job created successfully!", { type: "success", duration: 3000 });
       closeModal();
     } catch (err: unknown) {
-      Notify(`Error creating job: ${err instanceof Error ? err.message : "Unknown error"}`, { type: "error", duration: 5000 });
+      Notify(`Error creating job: ${err instanceof Error ? err.message : "Unknown error"}`, {
+        type: "error",
+        duration: 5000,
+      });
     }
   });
 }
@@ -238,8 +250,8 @@ export async function displayPlaceJobs(
       id: "hire-btn",
       classes: "buttonx btn-primary",
       events: {
-        click: () => jobsHire(container, entityType, entityId)
-      }
+        click: () => jobsHire(container, entityType, entityId),
+      },
     });
     elements.push(hireBtn);
   }
@@ -251,15 +263,13 @@ export async function displayPlaceJobs(
     const jobs = Array.isArray(response?.jobs) ? response.jobs : [];
 
     if (jobs.length === 0) {
-      jobsContainer.appendChild(
-        createElement("p", { class: "no-jobs" }, ["No jobs yet."])
-      );
+      jobsContainer.appendChild(createElement("p", { class: "no-jobs" }, ["No jobs yet."]));
       return;
     }
 
     const fragment = document.createDocumentFragment();
     jobs.forEach((job: JobItem) => {
-        const card = buildCard(job as any);
+      const card = buildCard(job as any);
       if (card) {
         fragment.appendChild(card);
       }

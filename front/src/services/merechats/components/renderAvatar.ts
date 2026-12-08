@@ -10,7 +10,10 @@ interface RenderAvatarOptions {
   isMine: boolean;
 }
 
-export function renderAvatar(msg: Message, { isMine }: RenderAvatarOptions): ReturnType<typeof Imagex> | null {
+export function renderAvatar(
+  msg: Message,
+  { isMine }: RenderAvatarOptions
+): ReturnType<typeof Imagex> | null {
   if (isMine || !msg.sender) {
     return null;
   }
@@ -18,12 +21,8 @@ export function renderAvatar(msg: Message, { isMine }: RenderAvatarOptions): Ret
   return Imagex(
     {
       classes: "avatar",
-      src: resolveImagePath(
-        EntityType.USER,
-        PictureType.THUMB,
-        String(msg.sender)
-      ),
-      alt: `${msg.sender}'s avatar`
+      src: resolveImagePath(EntityType.USER, PictureType.THUMB, String(msg.sender)),
+      alt: `${msg.sender}'s avatar`,
     },
     []
   );

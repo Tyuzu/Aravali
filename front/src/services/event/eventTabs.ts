@@ -10,243 +10,270 @@ import { EntityType, PictureType, resolveImagePath } from "../../utils/imagePath
 // --- Type Definitions / Interfaces ---
 
 export interface FAQItem {
-    id: string | number;
-    question: string;
-    answer: string;
+  id: string | number;
+  question: string;
+  answer: string;
 }
 
 export interface LostAndFoundItem {
-    id: string | number;
-    type: "lost" | "found";
-    name: string;
-    description: string;
-    reportedBy: string;
+  id: string | number;
+  type: "lost" | "found";
+  name: string;
+  description: string;
+  reportedBy: string;
 }
 
 export interface LivestreamAngle {
-    name: string;
-    url: string;
+  name: string;
+  url: string;
 }
 
 export interface LivestreamResponse {
-    angles: LivestreamAngle[];
+  angles: LivestreamAngle[];
 }
 
 // --- Tab Renderers ---
 
 async function displayEventReviews(
-    reviewsContainer: HTMLElement,
-    eventId: string | number,
-    isCreator: boolean,
-    isLoggedIn: boolean
+  reviewsContainer: HTMLElement,
+  eventId: string | number,
+  isCreator: boolean,
+  isLoggedIn: boolean
 ): Promise<void> {
-    displayReviews(reviewsContainer, isCreator, isLoggedIn, "event", eventId);
+  displayReviews(reviewsContainer, isCreator, isLoggedIn, "event", eventId);
 }
 
 async function displayEventVenue(
-    venueList: HTMLElement,
-    _isLoggedIn: boolean,
-    _eventID: string | number,
-    seatingplan: string
+  venueList: HTMLElement,
+  _isLoggedIn: boolean,
+  _eventID: string | number,
+  seatingplan: string
 ): Promise<void> {
-    const imgx = resolveImagePath(EntityType.EVENT, PictureType.SEATING, seatingplan);
-    venueList.appendChild(Imagex({ src: imgx, alt: "Event seating plan layout" }));
+  const imgx = resolveImagePath(EntityType.EVENT, PictureType.SEATING, seatingplan);
+  venueList.appendChild(Imagex({ src: imgx, alt: "Event seating plan layout" }));
 }
 
 async function displayEventFAQ(
-    faqContainer: HTMLElement,
-    isCreator: boolean,
-    eventId: string | number
+  faqContainer: HTMLElement,
+  isCreator: boolean,
+  eventId: string | number
 ): Promise<void> {
-    let faqs: FAQItem[] = [];
-    try {
-        const response = await fetchFaqsForEvent(eventId);
-        faqs = Array.isArray(response) ? response : [];
-    } catch (err) {
-        console.error("Failed to load FAQs:", err);
-        const msg = createElement("p", { class: "error-message" }, ["Error loading FAQs."]);
-        faqContainer.replaceChildren(msg);
-        return;
-    }
-    displayEventFAQs(isCreator, faqContainer, eventId, faqs as any);
+  let faqs: FAQItem[] = [];
+  try {
+    const response = await fetchFaqsForEvent(eventId);
+    faqs = Array.isArray(response) ? response : [];
+  } catch (err) {
+    console.error("Failed to load FAQs:", err);
+    const msg = createElement("p", { class: "error-message" }, ["Error loading FAQs."]);
+    faqContainer.replaceChildren(msg);
+    return;
+  }
+  displayEventFAQs(isCreator, faqContainer, eventId, faqs as any);
 }
 
 async function displayLostAndFound(
-    lnfContainer: HTMLElement,
-    isCreator: boolean,
-    eventId: string | number
+  lnfContainer: HTMLElement,
+  isCreator: boolean,
+  eventId: string | number
 ): Promise<void> {
-    lnfContainer.replaceChildren();
-    
-    const header = createElement("div", { class: "lnf-header" }, [
-        createElement("h2", {}, ["Lost And Found"]),
-        createElement("p", {}, ["Did anyone lose or find something? Report it below."])
-    ]);
-    lnfContainer.appendChild(header);
+  lnfContainer.replaceChildren();
 
-    // Container for buttons + form
-    const actionsContainer = createElement("div", { id: "lostFoundActions", class: "lnf-actions-container" }, []) as HTMLElement;
-    lnfContainer.appendChild(actionsContainer);
+  const header = createElement("div", { class: "lnf-header" }, [
+    createElement("h2", {}, ["Lost And Found"]),
+    createElement("p", {}, ["Did anyone lose or find something? Report it below."]),
+  ]);
+  lnfContainer.appendChild(header);
 
-    // Form section
-    const formSection = createElement("div", { id: "lostFoundForm", class: "lnf-form-section" }, []) as HTMLElement;
+  // Container for buttons + form
+  const actionsContainer = createElement(
+    "div",
+    { id: "lostFoundActions", class: "lnf-actions-container" },
+    []
+  ) as HTMLElement;
+  lnfContainer.appendChild(actionsContainer);
 
-    // Helper: show form
-    function showForm(type: "lost" | "found"): void {
-        formSection.replaceChildren();
-        formSection.appendChild(createElement("h3", {}, [`Report ${type === "lost" ? "Lost" : "Found"} Item`]));
+  // Form section
+  const formSection = createElement(
+    "div",
+    { id: "lostFoundForm", class: "lnf-form-section" },
+    []
+  ) as HTMLElement;
 
-        const nameInput = createElement("input", { type: "text", placeholder: "Item name", class: "input-field" }) as HTMLInputElement;
-        const descInput = createElement("textarea", { placeholder: "Description", class: "textarea-field" }) as HTMLTextAreaElement;
+  // Helper: show form
+  function showForm(type: "lost" | "found"): void {
+    formSection.replaceChildren();
+    formSection.appendChild(
+      createElement("h3", {}, [`Report ${type === "lost" ? "Lost" : "Found"} Item`])
+    );
 
-        const submitBtn = Button({
-            title: "Submit Report",
-            classes: "buttonx primary",
-            events: {
-                click: async () => {
-                    const name = nameInput.value.trim();
-                    const description = descInput.value.trim();
-                    if (!name) {
-                        alert("Item name is required.");
-                        return;
-                    }
+    const nameInput = createElement("input", {
+      type: "text",
+      placeholder: "Item name",
+      class: "input-field",
+    }) as HTMLInputElement;
+    const descInput = createElement("textarea", {
+      placeholder: "Description",
+      class: "textarea-field",
+    }) as HTMLTextAreaElement;
 
-                    const newItem = { type, name, description };
-                    try {
-                        await createLostAndFoundItem(eventId, newItem);
-                        await displayLostAndFound(lnfContainer, isCreator, eventId);
-                    } catch (_err) {
-                        alert("Failed to add item. Please try again.");
-                    }
-                }
-            }
-        });
+    const submitBtn = Button({
+      title: "Submit Report",
+      classes: "buttonx primary",
+      events: {
+        click: async () => {
+          const name = nameInput.value.trim();
+          const description = descInput.value.trim();
+          if (!name) {
+            alert("Item name is required.");
+            return;
+          }
 
-        formSection.append(nameInput, descInput, submitBtn);
-    }
-
-    // Action buttons
-    const btnLost = Button({
-        title: "I lost something",
-        id: "btnLost",
-        classes: "buttonx primary",
-        events: { click: () => showForm("lost") }
+          const newItem = { type, name, description };
+          try {
+            await createLostAndFoundItem(eventId, newItem);
+            await displayLostAndFound(lnfContainer, isCreator, eventId);
+          } catch (_err) {
+            alert("Failed to add item. Please try again.");
+          }
+        },
+      },
     });
 
-    const btnFound = Button({
-        title: "I found something",
-        id: "btnFound",
-        classes: "buttonx primary",
-        events: { click: () => showForm("found") }
+    formSection.append(nameInput, descInput, submitBtn);
+  }
+
+  // Action buttons
+  const btnLost = Button({
+    title: "I lost something",
+    id: "btnLost",
+    classes: "buttonx primary",
+    events: { click: () => showForm("lost") },
+  });
+
+  const btnFound = Button({
+    title: "I found something",
+    id: "btnFound",
+    classes: "buttonx primary",
+    events: { click: () => showForm("found") },
+  });
+
+  actionsContainer.append(btnLost, btnFound, formSection);
+
+  // Fetch and render existing items
+  let items: LostAndFoundItem[] = [];
+  try {
+    items = await fetchLostAndFoundForEvent(eventId);
+  } catch (_err) {
+    lnfContainer.appendChild(
+      createElement("p", { class: "error-message" }, ["Failed to load reported items."])
+    );
+    return;
+  }
+
+  const itemsList = createElement(
+    "div",
+    { id: "lostFoundItems", class: "lnf-items-list" },
+    []
+  ) as HTMLElement;
+  if (items.length === 0) {
+    itemsList.appendChild(createElement("p", { class: "muted-text" }, ["No items reported yet."]));
+  } else {
+    items.forEach((item) => {
+      const itemEl = createElement("div", { class: "lnf-item-card", "data-id": String(item.id) }, [
+        createElement("h4", {}, [`[${item.type.toUpperCase()}] ${item.name}`]),
+        createElement("p", {}, [`Description: ${item.description}`]),
+        createElement("small", {}, [`Reported by: ${item.reportedBy || "Anonymous"}`]),
+      ]);
+      itemsList.appendChild(itemEl);
     });
-
-    actionsContainer.append(btnLost, btnFound, formSection);
-
-    // Fetch and render existing items
-    let items: LostAndFoundItem[] = [];
-    try {
-        items = await fetchLostAndFoundForEvent(eventId);
-    } catch (_err) {
-        lnfContainer.appendChild(createElement("p", { class: "error-message" }, ["Failed to load reported items."]));
-        return;
-    }
-
-    const itemsList = createElement("div", { id: "lostFoundItems", class: "lnf-items-list" }, []) as HTMLElement;
-    if (items.length === 0) {
-        itemsList.appendChild(createElement("p", { class: "muted-text" }, ["No items reported yet."]));
-    } else {
-        items.forEach(item => {
-            const itemEl = createElement("div", { class: "lnf-item-card", "data-id": String(item.id) }, [
-                createElement("h4", {}, [`[${item.type.toUpperCase()}] ${item.name}`]),
-                createElement("p", {}, [`Description: ${item.description}`]),
-                createElement("small", {}, [`Reported by: ${item.reportedBy || "Anonymous"}`])
-            ]);
-            itemsList.appendChild(itemEl);
-        });
-    }
-    lnfContainer.appendChild(itemsList);
+  }
+  lnfContainer.appendChild(itemsList);
 }
 
 async function displayContactDetails(
-    container: HTMLElement,
-    _isCreator: boolean,
-    _contacts: unknown
+  container: HTMLElement,
+  _isCreator: boolean,
+  _contacts: unknown
 ): Promise<void> {
-    container.replaceChildren(
-        createElement('h2', {}, ["Contact Details"]),
-        createElement('p', {}, ["Reach out to event organizers or support teams for assistance."])
-    );
+  container.replaceChildren(
+    createElement("h2", {}, ["Contact Details"]),
+    createElement("p", {}, ["Reach out to event organizers or support teams for assistance."])
+  );
 }
 
 async function displayLivestream(
-    divcontainer: HTMLElement,
-    eventId: string | number,
-    isLoggedIn: boolean
+  divcontainer: HTMLElement,
+  eventId: string | number,
+  isLoggedIn: boolean
 ): Promise<void> {
-    await displayEventLiveStream(divcontainer, eventId, isLoggedIn);
+  await displayEventLiveStream(divcontainer, eventId, isLoggedIn);
 }
 
 async function displayEventLiveStream(
-    divcontainer: HTMLElement,
-    eventId: string | number,
-    isLoggedIn: boolean
+  divcontainer: HTMLElement,
+  eventId: string | number,
+  isLoggedIn: boolean
 ): Promise<void> {
-    divcontainer.replaceChildren();
+  divcontainer.replaceChildren();
 
-    if (!isLoggedIn) {
-        divcontainer.appendChild(createElement("p", { class: "auth-warning" }, ["Please log in to watch the livestream."]));
-        return;
+  if (!isLoggedIn) {
+    divcontainer.appendChild(
+      createElement("p", { class: "auth-warning" }, ["Please log in to watch the livestream."])
+    );
+    return;
+  }
+
+  divcontainer.appendChild(createElement("h2", {}, ["Livestream"]));
+
+  try {
+    const response = await fetch(`${API_URL}/livestream/${eventId}`);
+
+    if (response.status === 404) {
+      divcontainer.appendChild(createElement("p", {}, ["No livestream available for this event."]));
+      return;
     }
 
-    divcontainer.appendChild(createElement('h2', {}, ["Livestream"]));
+    const data: LivestreamResponse = await response.json();
+    const angles = data.angles;
 
-    try {
-        const response = await fetch(`${API_URL}/livestream/${eventId}`);
-
-        if (response.status === 404) {
-            divcontainer.appendChild(createElement("p", {}, ["No livestream available for this event."]));
-            return;
-        }
-
-        const data: LivestreamResponse = await response.json();
-        const angles = data.angles;
-
-        if (!angles || !angles.length) {
-            divcontainer.appendChild(createElement("p", {}, ["No livestream angles available."]));
-            return;
-        }
-
-        // Create video element
-        const video = document.createElement("video");
-        video.controls = true;
-        video.autoplay = true;
-        video.className = "livestream-video-player";
-        divcontainer.appendChild(video);
-
-        // Create angle selection dropdown
-        const angleSelector = document.createElement("select");
-        angleSelector.className = "livestream-angle-selector";
-        angles.forEach((angle) => {
-            const option = document.createElement("option");
-            option.value = angle.url;
-            option.textContent = angle.name;
-            angleSelector.appendChild(option);
-        });
-
-        angleSelector.onchange = () => {
-            video.src = angleSelector.value;
-            video.play();
-        };
-
-        divcontainer.appendChild(angleSelector);
-
-        // Initialize with first angle
-        video.src = angles[0].url;
-        video.play();
-    } catch (err) {
-        console.error("Failed to load livestream:", err);
-        divcontainer.appendChild(createElement("p", { class: "error-message" }, ["Error loading livestream feed."]));
+    if (!angles || !angles.length) {
+      divcontainer.appendChild(createElement("p", {}, ["No livestream angles available."]));
+      return;
     }
+
+    // Create video element
+    const video = document.createElement("video");
+    video.controls = true;
+    video.autoplay = true;
+    video.className = "livestream-video-player";
+    divcontainer.appendChild(video);
+
+    // Create angle selection dropdown
+    const angleSelector = document.createElement("select");
+    angleSelector.className = "livestream-angle-selector";
+    angles.forEach((angle) => {
+      const option = document.createElement("option");
+      option.value = angle.url;
+      option.textContent = angle.name;
+      angleSelector.appendChild(option);
+    });
+
+    angleSelector.onchange = () => {
+      video.src = angleSelector.value;
+      video.play();
+    };
+
+    divcontainer.appendChild(angleSelector);
+
+    // Initialize with first angle
+    video.src = angles[0].url;
+    video.play();
+  } catch (err) {
+    console.error("Failed to load livestream:", err);
+    divcontainer.appendChild(
+      createElement("p", { class: "error-message" }, ["Error loading livestream feed."])
+    );
+  }
 }
 
 export { displayEventVenue, displayEventFAQ, displayEventReviews, displayLivestream };

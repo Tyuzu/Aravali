@@ -125,18 +125,11 @@ export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Pr
 
     const activeTabId = localStorage.getItem("dash-active-tab") || "overview";
 
-    const tabUI = createTabs(
-      tabs,
-      "farmdash-tabs",
-      activeTabId,
-      (newTabId: string) => {
-        localStorage.setItem("dash-active-tab", newTabId);
-      }
-    );
+    const tabUI = createTabs(tabs, "farmdash-tabs", activeTabId, (newTabId: string) => {
+      localStorage.setItem("dash-active-tab", newTabId);
+    });
 
-    content.appendChild(
-      createElement("div", { class: "farmdashpage" }, [tabUI])
-    );
+    content.appendChild(createElement("div", { class: "farmdashpage" }, [tabUI]));
   } catch (error) {
     console.error("Dashboard access check failed:", error);
     content.appendChild(
@@ -166,10 +159,7 @@ function renderOverviewTab(container: HTMLElement): void {
       container.replaceChildren();
 
       if (!response?.success || !response?.farm) {
-        renderOverviewFallback(
-          container,
-          response?.message || "Farm not found."
-        );
+        renderOverviewFallback(container, response?.message || "Farm not found.");
         return;
       }
 
@@ -181,17 +171,11 @@ function renderOverviewTab(container: HTMLElement): void {
       container.appendChild(buildRevenueSection(dashboard.revenue || {}));
       container.appendChild(buildOrdersSection(dashboard.orders || {}));
       container.appendChild(buildAlertsSection(dashboard.alerts || []));
-      container.appendChild(
-        buildRecommendationsSection(dashboard.recommendations || [])
-      );
-      container.appendChild(
-        buildTopCropsSection(dashboard.topCrops || [])
-      );
+      container.appendChild(buildRecommendationsSection(dashboard.recommendations || []));
+      container.appendChild(buildTopCropsSection(dashboard.topCrops || []));
       container.appendChild(
         buildRecentOrdersSection(
-          Array.isArray(dashboard.recentOrders)
-            ? dashboard.recentOrders
-            : []
+          Array.isArray(dashboard.recentOrders) ? dashboard.recentOrders : []
         )
       );
       container.appendChild(buildCropSection(crops));
@@ -217,15 +201,9 @@ function buildStatsSummary(farm: FarmData, dashboard: DashboardData): HTMLElemen
   const stats = dashboard.stats || {};
 
   return createElement("div", { class: "stats-summary" }, [
-    createElement("div", { class: "stat-card" }, [
-      `Farm: ${farm.name || "Unnamed Farm"}`,
-    ]),
-    createElement("div", { class: "stat-card" }, [
-      `Health Score: ${stats.healthScore ?? 0}%`,
-    ]),
-    createElement("div", { class: "stat-card" }, [
-      `Total Crops: ${inventory.totalCrops ?? 0}`,
-    ]),
+    createElement("div", { class: "stat-card" }, [`Farm: ${farm.name || "Unnamed Farm"}`]),
+    createElement("div", { class: "stat-card" }, [`Health Score: ${stats.healthScore ?? 0}%`]),
+    createElement("div", { class: "stat-card" }, [`Total Crops: ${inventory.totalCrops ?? 0}`]),
     createElement("div", { class: "stat-card" }, [
       `Inventory Qty: ${inventory.totalQuantity ?? 0}`,
     ]),
@@ -235,9 +213,7 @@ function buildStatsSummary(farm: FarmData, dashboard: DashboardData): HTMLElemen
     createElement("div", { class: "stat-card" }, [
       `Featured Crops: ${inventory.featuredCrops ?? 0}`,
     ]),
-    createElement("div", { class: "stat-card" }, [
-      `Low Stock: ${inventory.lowStockCount ?? 0}`,
-    ]),
+    createElement("div", { class: "stat-card" }, [`Low Stock: ${inventory.lowStockCount ?? 0}`]),
     createElement("div", { class: "stat-card" }, [
       `Out of Stock: ${inventory.outOfStockCount ?? 0}`,
     ]),
@@ -262,24 +238,12 @@ function buildOrdersSection(orders: DashboardData["orders"] & {}): HTMLElement {
   return createElement("div", { class: "dashboard-section" }, [
     createElement("h3", {}, ["Orders"]),
     createElement("div", { class: "stats-summary" }, [
-      createElement("div", { class: "stat-card" }, [
-        `Pending: ${orders?.pending ?? 0}`,
-      ]),
-      createElement("div", { class: "stat-card" }, [
-        `Delivered: ${orders?.delivered ?? 0}`,
-      ]),
-      createElement("div", { class: "stat-card" }, [
-        `Today's Orders: ${orders?.today ?? 0}`,
-      ]),
-      createElement("div", { class: "stat-card" }, [
-        `Customers: ${orders?.customers ?? 0}`,
-      ]),
-      createElement("div", { class: "stat-card" }, [
-        `Total Orders: ${orders?.total ?? 0}`,
-      ]),
-      createElement("div", { class: "stat-card" }, [
-        `Cancelled: ${orders?.cancelled ?? 0}`,
-      ]),
+      createElement("div", { class: "stat-card" }, [`Pending: ${orders?.pending ?? 0}`]),
+      createElement("div", { class: "stat-card" }, [`Delivered: ${orders?.delivered ?? 0}`]),
+      createElement("div", { class: "stat-card" }, [`Today's Orders: ${orders?.today ?? 0}`]),
+      createElement("div", { class: "stat-card" }, [`Customers: ${orders?.customers ?? 0}`]),
+      createElement("div", { class: "stat-card" }, [`Total Orders: ${orders?.total ?? 0}`]),
+      createElement("div", { class: "stat-card" }, [`Cancelled: ${orders?.cancelled ?? 0}`]),
     ]),
   ]);
 }
@@ -290,17 +254,15 @@ function buildAlertsSection(alerts: AlertItem[]): HTMLElement {
     alerts.length === 0
       ? createElement("p", {}, ["No active alerts"])
       : createElement(
-        "ul",
-        { class: "dashboard-alerts" },
-        alerts.map((alert) =>
-          createElement("li", { class: `alert-${alert.severity || "info"}` }, [
-            createElement("strong", {}, [
-              `${(alert.severity || "info").toUpperCase()}: `,
-            ]),
-            alert.message || "Unknown alert",
-          ])
-        )
-      ),
+          "ul",
+          { class: "dashboard-alerts" },
+          alerts.map((alert) =>
+            createElement("li", { class: `alert-${alert.severity || "info"}` }, [
+              createElement("strong", {}, [`${(alert.severity || "info").toUpperCase()}: `]),
+              alert.message || "Unknown alert",
+            ])
+          )
+        ),
   ]);
 }
 
@@ -310,12 +272,10 @@ function buildRecommendationsSection(recommendations: string[]): HTMLElement {
     recommendations.length === 0
       ? createElement("p", {}, ["No recommendations"])
       : createElement(
-        "ul",
-        {},
-        recommendations.map((item) =>
-          createElement("li", {}, [item])
-        )
-      ),
+          "ul",
+          {},
+          recommendations.map((item) => createElement("li", {}, [item]))
+        ),
   ]);
 }
 
@@ -325,14 +285,14 @@ function buildTopCropsSection(crops: CropItem[]): HTMLElement {
     crops.length === 0
       ? createElement("p", {}, ["No crop data"])
       : createElement(
-        "ul",
-        {},
-        crops.map((crop) =>
-          createElement("li", {}, [
-            `${crop.name || "Unnamed Crop"} • ${crop.quantity ?? 0} ${crop.unit || ""} • ₹${formatMoney(crop.value)}`,
-          ])
-        )
-      ),
+          "ul",
+          {},
+          crops.map((crop) =>
+            createElement("li", {}, [
+              `${crop.name || "Unnamed Crop"} • ${crop.quantity ?? 0} ${crop.unit || ""} • ₹${formatMoney(crop.value)}`,
+            ])
+          )
+        ),
   ]);
 }
 
@@ -342,28 +302,24 @@ function buildRecentOrdersSection(orders: OrderItem[]): HTMLElement {
     orders.length === 0
       ? createElement("p", {}, ["No recent orders"])
       : createElement(
-        "ul",
-        {},
-        orders.map((order) =>
-          createElement("li", {}, [
-            `${order.orderId || order.id || "Unknown"} • ${order.status || "Unknown"} • ₹${formatMoney(order.total)}`,
-          ])
-        )
-      ),
+          "ul",
+          {},
+          orders.map((order) =>
+            createElement("li", {}, [
+              `${order.orderId || order.id || "Unknown"} • ${order.status || "Unknown"} • ₹${formatMoney(order.total)}`,
+            ])
+          )
+        ),
   ]);
 }
 
 function buildCropSection(crops: CropItem[]): HTMLElement {
-  const section = createElement(
-    "div",
-    { class: "crop-distribution dashboard-section" },
-    [createElement("h3", {}, ["Current Inventory"])]
-  );
+  const section = createElement("div", { class: "crop-distribution dashboard-section" }, [
+    createElement("h3", {}, ["Current Inventory"]),
+  ]);
 
   if (!crops.length) {
-    section.appendChild(
-      createElement("p", {}, ["No crops listed yet."])
-    );
+    section.appendChild(createElement("p", {}, ["No crops listed yet."]));
     return section;
   }
 
@@ -385,21 +341,11 @@ function buildCropSection(crops: CropItem[]): HTMLElement {
 function buildFarmExtra(farm: FarmData): HTMLElement {
   return createElement("div", { class: "farm-extra dashboard-section" }, [
     createElement("h3", {}, ["Farm Information"]),
-    createElement("p", {}, [
-      `Location: ${farm.location || "N/A"}`,
-    ]),
-    createElement("p", {}, [
-      `Practice: ${farm.practice || "N/A"}`,
-    ]),
-    createElement("p", {}, [
-      `Contact: ${farm.contact || "N/A"}`,
-    ]),
-    createElement("p", {}, [
-      `Owner: ${farm.owner || "N/A"}`,
-    ]),
-    createElement("p", {}, [
-      `Description: ${farm.description || "N/A"}`,
-    ]),
+    createElement("p", {}, [`Location: ${farm.location || "N/A"}`]),
+    createElement("p", {}, [`Practice: ${farm.practice || "N/A"}`]),
+    createElement("p", {}, [`Contact: ${farm.contact || "N/A"}`]),
+    createElement("p", {}, [`Owner: ${farm.owner || "N/A"}`]),
+    createElement("p", {}, [`Description: ${farm.description || "N/A"}`]),
     buildAvailability(farm.availability),
   ]);
 }
@@ -429,10 +375,7 @@ function buildAvailability(availability?: FarmAvailability): HTMLElement {
 
     list.appendChild(createElement("li", {}, [text]));
   }
-  return createElement("div", {}, [
-    createElement("h4", {}, ["Availability"]),
-    list,
-  ]);
+  return createElement("div", {}, [createElement("h4", {}, ["Availability"]), list]);
 }
 
 function renderOverviewFallback(container: HTMLElement, message: string): void {

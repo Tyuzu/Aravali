@@ -5,33 +5,41 @@ import { fetchEventById } from "./api.js";
 
 /** Create a new event */
 function createEvent(isLoggedIn: boolean, container: HTMLElement): void {
-    // Simply generate a blank form
-    generateEventForm(isLoggedIn, container);
+  // Simply generate a blank form
+  generateEventForm(isLoggedIn, container);
 }
 
 /** Edit an existing event */
 async function editEvent(
-    isLoggedIn: boolean, 
-    eventId: string | number, 
-    container: HTMLElement
+  isLoggedIn: boolean,
+  eventId: string | number,
+  container: HTMLElement
 ): Promise<void> {
-    if (!isLoggedIn) {
-        Notify("Please log in to edit an event.", { type: "warning", duration: 3000, dismissible: true });
-        navigate("/login");
-        return;
-    }
+  if (!isLoggedIn) {
+    Notify("Please log in to edit an event.", {
+      type: "warning",
+      duration: 3000,
+      dismissible: true,
+    });
+    navigate("/login");
+    return;
+  }
 
-    try {
-        if (!container) {
-            throw new Error("Edit form container was not found.");
-        }
-        const eventData: EventFormInputData = await fetchEventById(eventId);
-        generateEventForm(isLoggedIn, container, eventData);
-    } catch (error: unknown) {
-        console.error("Error fetching event data:", error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        Notify(`Error loading event: ${errorMessage}`, { type: "error", duration: 3000, dismissible: true });
+  try {
+    if (!container) {
+      throw new Error("Edit form container was not found.");
     }
+    const eventData: EventFormInputData = await fetchEventById(eventId);
+    generateEventForm(isLoggedIn, container, eventData);
+  } catch (error: unknown) {
+    console.error("Error fetching event data:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    Notify(`Error loading event: ${errorMessage}`, {
+      type: "error",
+      duration: 3000,
+      dismissible: true,
+    });
+  }
 }
 
 export { createEvent, editEvent };

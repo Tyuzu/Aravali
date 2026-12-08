@@ -21,9 +21,9 @@ export async function RenderAudioPost(
     poster,
     controls: true,
     muted: false,
-    className: 'post-audio',
+    className: "post-audio",
     lyricsData: Array.isArray(lyrics) ? (lyrics as any[]) : [],
-    resolutions: resolution
+    resolutions: resolution,
   });
 
   container.appendChild(audio);

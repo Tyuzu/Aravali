@@ -13,7 +13,7 @@ export interface MenuMessagePayload {
 
 /**
  * Renders the context menu element for a chat message.
- * 
+ *
  * @param msg - The message data object
  * @returns The container DOM element or null if invalid/deleted
  */
@@ -27,8 +27,8 @@ export function renderMenu(msg: MenuMessagePayload): HTMLElement | null {
     typeof msg.messageid === "string" && msg.messageid.trim()
       ? msg.messageid
       : typeof msg.messageid === "number"
-      ? String(msg.messageid)
-      : null;
+        ? String(msg.messageid)
+        : null;
 
   return createElement("div", { class: "msg-menu" }, [
     (() => {
@@ -39,18 +39,25 @@ export function renderMenu(msg: MenuMessagePayload): HTMLElement | null {
           click: (e: Event) => {
             const mouseEvent = e as MouseEvent;
             mouseEvent.stopPropagation();
-          }
-        }
+          },
+        },
       });
 
       const items = [
         messageId && { text: "Edit", onClick: () => handleEdit(messageId) },
         messageId && { text: "Delete", onClick: () => handleDelete(messageId) },
-        msg.content && { text: "Copy", onClick: () => { if (msg.content) {navigator.clipboard.writeText(msg.content);} } }
+        msg.content && {
+          text: "Copy",
+          onClick: () => {
+            if (msg.content) {
+              navigator.clipboard.writeText(msg.content);
+            }
+          },
+        },
       ].filter(Boolean) as any[];
 
       return createDropdownMenu("msg-menu", "Message menu", items, toggle as HTMLElement);
-    })()
+    })(),
   ]) as HTMLElement;
 }
 

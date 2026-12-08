@@ -7,49 +7,57 @@ import { UploadStore } from "../store/uploadStore.js";
 ========================= */
 
 export interface MediaItem {
-    mediaid: string | number;
-    creatorid?: string | number;
-    url?: string;
-    type?: "image" | "video" | string;
-    caption?: string;
-    captionlang?: string;
-    extn?: string;
-    [key: string]: unknown;
+  mediaid: string | number;
+  creatorid?: string | number;
+  url?: string;
+  type?: "image" | "video" | string;
+  caption?: string;
+  captionlang?: string;
+  extn?: string;
+  [key: string]: unknown;
 }
 
 export interface MediaUploadResult {
-    filename?: string;
-    key?: string;
-    url?: string;
-    id?: string | number;
-    [key: string]: unknown;
+  filename?: string;
+  key?: string;
+  url?: string;
+  id?: string | number;
+  [key: string]: unknown;
 }
 
 export interface UploadItem {
-    id: string;
-    file: File;
-    entityType: string;
-    entityId?: string | number;
-    key?: string;
+  id: string;
+  file: File;
+  entityType: string;
+  entityId?: string | number;
+  key?: string;
 }
 
 export interface UploadOptions {
-    entityType?: string;
-    entityId?: string | number;
-    concurrency?: number;
-    retry?: number;
-    key?: string | ((file: File) => string);
+  entityType?: string;
+  entityId?: string | number;
+  concurrency?: number;
+  retry?: number;
+  key?: string | ((file: File) => string);
 }
 
 export interface QueueResult {
-    error?: string;
-    [key: string]: unknown;
+  error?: string;
+  [key: string]: unknown;
 }
 
 export interface MediaApi {
-    fetchMedia: <T = unknown>(entityType: string, entityId: string | number) => Promise<T>;
-    deleteMedia: <T = unknown>(mediaId: string | number, entityType: string, entityId: string | number) => Promise<T>;
-    postMedia: <T = unknown>(entityType: string, entityId: string | number, payload: unknown) => Promise<T>;
+  fetchMedia: <T = unknown>(entityType: string, entityId: string | number) => Promise<T>;
+  deleteMedia: <T = unknown>(
+    mediaId: string | number,
+    entityType: string,
+    entityId: string | number
+  ) => Promise<T>;
+  postMedia: <T = unknown>(
+    entityType: string,
+    entityId: string | number,
+    payload: unknown
+  ) => Promise<T>;
 }
 
 /* =========================
@@ -57,9 +65,13 @@ export interface MediaApi {
 ========================= */
 
 function getFileTypeKey(file: File): string {
-    if (file.type.startsWith("image/")) {return "image";}
-    if (file.type.startsWith("video/")) {return "video";}
-    return "file";
+  if (file.type.startsWith("image/")) {
+    return "image";
+  }
+  if (file.type.startsWith("video/")) {
+    return "video";
+  }
+  return "file";
 }
 
 /* =========================
@@ -67,34 +79,27 @@ function getFileTypeKey(file: File): string {
 ========================= */
 
 export function createMediaApi(service = "media"): MediaApi {
-    return {
-        async fetchMedia<T = unknown>(entityType: string, entityId: string | number): Promise<T> {
-            return await apiFetch<T>(`/${service}/${entityType}/${entityId}`);
-        },
+  return {
+    async fetchMedia<T = unknown>(entityType: string, entityId: string | number): Promise<T> {
+      return await apiFetch<T>(`/${service}/${entityType}/${entityId}`);
+    },
 
-        async deleteMedia<T = unknown>(
-            mediaId: string | number,
-            entityType: string,
-            entityId: string | number
-        ): Promise<T> {
-            return await apiFetch<T>(
-                `/${service}/${entityType}/${entityId}/${mediaId}`,
-                "DELETE"
-            );
-        },
+    async deleteMedia<T = unknown>(
+      mediaId: string | number,
+      entityType: string,
+      entityId: string | number
+    ): Promise<T> {
+      return await apiFetch<T>(`/${service}/${entityType}/${entityId}/${mediaId}`, "DELETE");
+    },
 
-        async postMedia<T = unknown>(
-            entityType: string,
-            entityId: string | number,
-            payload: unknown
-        ): Promise<T> {
-            return await apiFetch<T>(
-                `/${service}/${entityType}/${entityId}`,
-                "POST",
-                payload
-            );
-        }
-    };
+    async postMedia<T = unknown>(
+      entityType: string,
+      entityId: string | number,
+      payload: unknown
+    ): Promise<T> {
+      return await apiFetch<T>(`/${service}/${entityType}/${entityId}`, "POST", payload);
+    },
+  };
 }
 
 const defaultApi = createMediaApi("media");
@@ -108,81 +113,81 @@ export const postMedia = defaultApi.postMedia.bind(defaultApi);
 ========================= */
 
 export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
-    return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
 
-        UploadStore.controllers[u.id] = xhr;
+    UploadStore.controllers[u.id] = xhr;
 
-        const formData = new FormData();
-        // Fallback dynamically to getFileTypeKey(u.file) if u.key is not provided
-        const key = (u.key || getFileTypeKey(u.file)).toLowerCase();
+    const formData = new FormData();
+    // Fallback dynamically to getFileTypeKey(u.file) if u.key is not provided
+    const key = (u.key || getFileTypeKey(u.file)).toLowerCase();
 
-        formData.append(key, u.file);
-        formData.append("entityType", u.entityType);
-        formData.append("entityId", String(u.entityId || ""));
+    formData.append(key, u.file);
+    formData.append("entityType", u.entityType);
+    formData.append("entityId", String(u.entityId || ""));
 
-        UploadStore.update(u.id, {
-            status: "uploading",
-            progress: 0
-        });
-
-        xhr.upload.onprogress = (e: ProgressEvent) => {
-            if (e.lengthComputable) {
-                UploadStore.update(u.id, {
-                    progress: Math.round((e.loaded / e.total) * 100)
-                });
-            }
-        };
-
-        xhr.onload = () => {
-            delete UploadStore.controllers[u.id];
-
-            if (xhr.status >= 200 && xhr.status < 300) {
-                try {
-                    const data = JSON.parse(xhr.responseText);
-
-                    UploadStore.update(u.id, {
-                        status: "done",
-                        progress: 100
-                    });
-
-                    resolve(Array.isArray(data) ? data[0] : data);
-                } catch {
-                    UploadStore.update(u.id, { status: "error" });
-                    reject(new Error("Invalid FILEDROP response"));
-                }
-                return;
-            }
-
-            UploadStore.update(u.id, { status: "error" });
-
-            const error = new Error(
-                xhr.responseText || xhr.statusText || "Upload failed"
-            ) as Error & { status?: number };
-
-            error.status = xhr.status;
-            reject(error);
-        };
-
-        xhr.onerror = () => {
-            UploadStore.update(u.id, { status: "error" });
-            reject(new Error("Network error"));
-        };
-
-        xhr.onabort = () => {
-            UploadStore.update(u.id, { status: "canceled" });
-            reject(new Error("Upload canceled"));
-        };
-
-        xhr.open("POST", FILEDROP_URL);
-
-        const token = getState("token");
-        if (token) {
-            xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-        }
-
-        xhr.send(formData);
+    UploadStore.update(u.id, {
+      status: "uploading",
+      progress: 0,
     });
+
+    xhr.upload.onprogress = (e: ProgressEvent) => {
+      if (e.lengthComputable) {
+        UploadStore.update(u.id, {
+          progress: Math.round((e.loaded / e.total) * 100),
+        });
+      }
+    };
+
+    xhr.onload = () => {
+      delete UploadStore.controllers[u.id];
+
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText);
+
+          UploadStore.update(u.id, {
+            status: "done",
+            progress: 100,
+          });
+
+          resolve(Array.isArray(data) ? data[0] : data);
+        } catch {
+          UploadStore.update(u.id, { status: "error" });
+          reject(new Error("Invalid FILEDROP response"));
+        }
+        return;
+      }
+
+      UploadStore.update(u.id, { status: "error" });
+
+      const error = new Error(xhr.responseText || xhr.statusText || "Upload failed") as Error & {
+        status?: number;
+      };
+
+      error.status = xhr.status;
+      reject(error);
+    };
+
+    xhr.onerror = () => {
+      UploadStore.update(u.id, { status: "error" });
+      reject(new Error("Network error"));
+    };
+
+    xhr.onabort = () => {
+      UploadStore.update(u.id, { status: "canceled" });
+      reject(new Error("Upload canceled"));
+    };
+
+    xhr.open("POST", FILEDROP_URL);
+
+    const token = getState("token");
+    if (token) {
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    }
+
+    xhr.send(formData);
+  });
 }
 
 /* =========================
@@ -190,60 +195,59 @@ export function uploadFile(u: UploadItem): Promise<MediaUploadResult> {
 ========================= */
 
 async function runUploadQueue<T>(
-    items: UploadItem[],
-    worker: (item: UploadItem) => Promise<T>,
-    concurrency = 3
+  items: UploadItem[],
+  worker: (item: UploadItem) => Promise<T>,
+  concurrency = 3
 ): Promise<(T | QueueResult)[]> {
-    const results: (T | QueueResult)[] = new Array(items.length);
-    let index = 0;
+  const results: (T | QueueResult)[] = new Array(items.length);
+  let index = 0;
 
-    async function next(): Promise<void> {
-        if (index >= items.length) {return;}
-
-        const currentIndex = index++;
-        const item = items[currentIndex];
-
-        try {
-            results[currentIndex] = await worker(item);
-        } catch (err) {
-            const error = err as Error;
-            results[currentIndex] = {
-                error: error.message || String(err)
-            };
-        }
-
-        return next();
+  async function next(): Promise<void> {
+    if (index >= items.length) {
+      return;
     }
 
-    const workers = Array.from({ length: concurrency }, () => next());
-    await Promise.all(workers);
+    const currentIndex = index++;
+    const item = items[currentIndex];
 
-    return results;
+    try {
+      results[currentIndex] = await worker(item);
+    } catch (err) {
+      const error = err as Error;
+      results[currentIndex] = {
+        error: error.message || String(err),
+      };
+    }
+
+    return next();
+  }
+
+  const workers = Array.from({ length: concurrency }, () => next());
+  await Promise.all(workers);
+
+  return results;
 }
 
 /* =========================
    Retry Wrapper
 ========================= */
 
-async function uploadWithRetry(
-    item: UploadItem,
-    retries = 2
-): Promise<MediaUploadResult> {
-    try {
-        return await uploadFile(item);
-    } catch (err) {
-        const error = err as Error & { status?: number };
+async function uploadWithRetry(item: UploadItem, retries = 2): Promise<MediaUploadResult> {
+  try {
+    return await uploadFile(item);
+  } catch (err) {
+    const error = err as Error & { status?: number };
 
-        if (error.status === 401 || error.status === 403) {
-            throw error;
-        }
-
-        if (retries > 0) {
-            return uploadWithRetry(item, retries - 1);
-        }
-
-        throw error;
+    if (error.status === 401 || error.status === 403) {
+      throw error;
     }
+
+    if (retries > 0) {
+      return uploadWithRetry(item, retries - 1);
+    }
+
+    throw error;
+  }
 }
 
 /* =========================
@@ -251,41 +255,35 @@ async function uploadWithRetry(
 ========================= */
 
 export async function uploadFiles(
-    files: FileList | File[],
-    options: UploadOptions = {}
+  files: FileList | File[],
+  options: UploadOptions = {}
 ): Promise<(MediaUploadResult | QueueResult)[]> {
-    const {
-        entityType = "media",
-        entityId = "",
-        concurrency = 3,
-        retry = 0,
-        key
-    } = options;
+  const { entityType = "media", entityId = "", concurrency = 3, retry = 0, key } = options;
 
-    const items: UploadItem[] = Array.from(files).map((file) => {
-        const id = crypto.randomUUID();
+  const items: UploadItem[] = Array.from(files).map((file) => {
+    const id = crypto.randomUUID();
 
-        UploadStore.update(id, {
-            fileName: file.name,
-            progress: 0,
-            status: "queued"
-        });
-
-        return {
-            id,
-            file,
-            entityType,
-            entityId,
-            key: typeof key === "function" ? key(file) : key || getFileTypeKey(file)
-        };
+    UploadStore.update(id, {
+      fileName: file.name,
+      progress: 0,
+      status: "queued",
     });
 
-    const worker =
-        retry > 0
-            ? (item: UploadItem) => uploadWithRetry(item, retry)
-            : (item: UploadItem) => uploadFile(item);
+    return {
+      id,
+      file,
+      entityType,
+      entityId,
+      key: typeof key === "function" ? key(file) : key || getFileTypeKey(file),
+    };
+  });
 
-    return runUploadQueue(items, worker, concurrency);
+  const worker =
+    retry > 0
+      ? (item: UploadItem) => uploadWithRetry(item, retry)
+      : (item: UploadItem) => uploadFile(item);
+
+  return runUploadQueue(items, worker, concurrency);
 }
 
 /* =========================
@@ -295,19 +293,19 @@ export async function uploadFiles(
 type ControllersMap = Record<string, XMLHttpRequest | undefined>;
 
 export function cancelUpload(id: string): void {
-    const xhr = (UploadStore.controllers as ControllersMap)[id];
+  const xhr = (UploadStore.controllers as ControllersMap)[id];
 
-    if (xhr) {
-        xhr.abort();
-    }
+  if (xhr) {
+    xhr.abort();
+  }
 }
 
 export function cancelAllUploads(): void {
-    const controllers = UploadStore.controllers as ControllersMap;
+  const controllers = UploadStore.controllers as ControllersMap;
 
-    Object.values(controllers).forEach((xhr) => {
-        if (xhr) {
-            xhr.abort();
-        }
-    });
+  Object.values(controllers).forEach((xhr) => {
+    if (xhr) {
+      xhr.abort();
+    }
+  });
 }

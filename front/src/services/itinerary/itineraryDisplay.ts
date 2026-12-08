@@ -12,7 +12,7 @@ import {
   deleteItineraryRequest,
   forkItineraryRequest,
   publishItineraryRequest,
-  type ItineraryApiItem
+  type ItineraryApiItem,
 } from "./api.js";
 
 interface Visit {
@@ -57,14 +57,12 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
   clear(root);
 
   if (!isLoggedIn) {
-    root.append(
-      createElement("p", {}, ["Please log in to view and manage your itineraries."])
-    );
+    root.append(createElement("p", {}, ["Please log in to view and manage your itineraries."]));
     return;
   }
 
   const rightPane = createElement("div", { class: "itinerary-right" }, [
-    createElement("p", {}, ["Select an itinerary to see details here."])
+    createElement("p", {}, ["Select an itinerary to see details here."]),
   ]) as HTMLElement;
 
   const listDiv = createElement("div", {}, []) as HTMLElement;
@@ -77,11 +75,11 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
           title: "Create Itinerary",
           id: "create-itinerary",
           events: { click: () => navigate("/create-itinerary") },
-          classes: "itinerary-create-btn"
+          classes: "itinerary-create-btn",
         }),
-        listDiv
+        listDiv,
       ]),
-      rightPane
+      rightPane,
     ])
   );
 
@@ -93,7 +91,9 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
     setListMessage("Loading…");
     try {
       const resp = await fetchItineraries();
-      const items = Array.isArray(resp) ? (resp as ItineraryApiItem[]) : ((resp as { data?: ItineraryApiItem[] })?.data || []);
+      const items = Array.isArray(resp)
+        ? (resp as ItineraryApiItem[])
+        : (resp as { data?: ItineraryApiItem[] })?.data || [];
       renderList(items as Itinerary[]);
     } catch (_err) {
       setListMessage("Error loading itineraries.");
@@ -104,7 +104,9 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
     setListMessage("Searching…");
     try {
       const resp = await searchItinerariesApi(qs);
-      const items = Array.isArray(resp) ? (resp as ItineraryApiItem[]) : ((resp as { data?: ItineraryApiItem[] })?.data || []);
+      const items = Array.isArray(resp)
+        ? (resp as ItineraryApiItem[])
+        : (resp as { data?: ItineraryApiItem[] })?.data || [];
       renderList(items as Itinerary[]);
     } catch (_err) {
       setListMessage("Error searching itineraries.");
@@ -127,7 +129,7 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
     }
 
     const ul = createElement("ul", { class: "itinerary-list" }, []) as HTMLElement;
-    items.forEach(it => ul.append(createListItem(it)));
+    items.forEach((it) => ul.append(createListItem(it)));
     listDiv.append(ul);
   }
 
@@ -138,44 +140,59 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
 
     const li = createElement("li", { class: "itinerary-list-item" }, [
       createElement("strong", {}, [it.name || "Untitled"]),
-      createElement("span", {}, [` (${it.status || "Unknown"}) `])
+      createElement("span", {}, [` (${it.status || "Unknown"}) `]),
     ]) as HTMLElement;
 
     li.append(
       Button({
-        title: "View", id: `view-${itineraryId}`, events: {
-          click: () => openViewModal(itineraryId)
-        }, classes: "itinerary-btn secondary"
+        title: "View",
+        id: `view-${itineraryId}`,
+        events: {
+          click: () => openViewModal(itineraryId),
+        },
+        classes: "itinerary-btn secondary",
       }),
 
       Button({
-        title: "Fork", id: `fork-${itineraryId}`, events: {
-          click: () => forkItinerary(itineraryId)
-        }, classes: "itinerary-btn secondary"
+        title: "Fork",
+        id: `fork-${itineraryId}`,
+        events: {
+          click: () => forkItinerary(itineraryId),
+        },
+        classes: "itinerary-btn secondary",
       })
     );
 
     if (isCreator) {
       li.append(
         Button({
-          title: "Edit", id: `edit-${itineraryId}`, events: {
-            click: () => editItinerary(rightPane, true, itineraryId)
-          }, classes: "itinerary-btn"
+          title: "Edit",
+          id: `edit-${itineraryId}`,
+          events: {
+            click: () => editItinerary(rightPane, true, itineraryId),
+          },
+          classes: "itinerary-btn",
         }),
 
         Button({
-          title: "Delete", id: `del-${itineraryId}`, events: {
-            click: () => deleteItinerary(itineraryId)
-          }, classes: "itinerary-btn danger"
+          title: "Delete",
+          id: `del-${itineraryId}`,
+          events: {
+            click: () => deleteItinerary(itineraryId),
+          },
+          classes: "itinerary-btn danger",
         })
       );
 
       if (!it.published) {
         li.append(
           Button({
-            title: "Publish", id: `pub-${itineraryId}`, events: {
-              click: () => publishItinerary(itineraryId)
-            }, classes: "itinerary-btn success"
+            title: "Publish",
+            id: `pub-${itineraryId}`,
+            events: {
+              click: () => publishItinerary(itineraryId),
+            },
+            classes: "itinerary-btn success",
           })
         );
       }
@@ -190,10 +207,11 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
     const modalResult = Modal({
       title: "Loading…",
       content: createElement("p", {}, ["Loading itinerary…"]),
-      size: "large"
+      size: "large",
     });
 
-    const dialog = modalResult.dialog || (modalResult as unknown as { container?: HTMLElement }).container;
+    const dialog =
+      modalResult.dialog || (modalResult as unknown as { container?: HTMLElement }).container;
     const body = dialog?.querySelector(".modal-body") as HTMLElement | null;
 
     if (!body) {
@@ -202,7 +220,8 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
 
     try {
       const resp = await fetchItineraryById(id);
-      const it = ((resp as { data?: ItineraryApiItem })?.data ?? (resp as ItineraryApiItem)) as Itinerary;
+      const it = ((resp as { data?: ItineraryApiItem })?.data ??
+        (resp as ItineraryApiItem)) as Itinerary;
       clear(body);
       body.append(renderDetails(it));
     } catch {
@@ -219,15 +238,13 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
       createElement("h2", { class: "itinerary-title" }, [it.name || "Untitled"]),
       createElement("div", { class: "itinerary-meta" }, [
         createElement("span", { class: `status ${statusClass}` }, [
-          `Status: ${it.status || "N/A"}`
+          `Status: ${it.status || "N/A"}`,
         ]),
-        createElement("span", {}, [
-          `Dates: ${it.start_date || "?"} → ${it.end_date || "?"}`
-        ])
+        createElement("span", {}, [`Dates: ${it.start_date || "?"} → ${it.end_date || "?"}`]),
       ]),
       createElement("p", { class: "itinerary-description" }, [
-        it.description || "No description provided."
-      ])
+        it.description || "No description provided.",
+      ]),
     ]) as HTMLElement;
 
     if (!days.length) {
@@ -239,9 +256,7 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
       const visits = Array.isArray(day.visits) ? [...day.visits] : [];
 
       const dayBlock = createElement("div", { class: "day-block" }, [
-        createElement("h3", { class: "day-heading" }, [
-          `Day ${i + 1} — ${day.date || "Unknown"}`
-        ])
+        createElement("h3", { class: "day-heading" }, [`Day ${i + 1} — ${day.date || "Unknown"}`]),
       ]) as HTMLElement;
 
       if (!visits.length) {
@@ -256,28 +271,20 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
       const timeline = createElement("div", { class: "timeline" }, []) as HTMLElement;
 
       visits.forEach((v, idx) => {
-        const validTime = Boolean(
-          v.start_time &&
-          v.end_time &&
-          v.start_time < v.end_time
-        );
+        const validTime = Boolean(v.start_time && v.end_time && v.start_time < v.end_time);
 
         const visitCard = createElement(
           "div",
           {
-            class: `timeline-item ${validTime ? "" : "invalid"}`
+            class: `timeline-item ${validTime ? "" : "invalid"}`,
           },
           [
             createElement("div", { class: "timeline-time" }, [
-              validTime
-                ? `${v.start_time} – ${v.end_time}`
-                : "Invalid time range"
+              validTime ? `${v.start_time} – ${v.end_time}` : "Invalid time range",
             ]),
             createElement("div", { class: "timeline-content" }, [
-              createElement("strong", {}, [
-                v.location || "Unknown location"
-              ])
-            ])
+              createElement("strong", {}, [v.location || "Unknown location"]),
+            ]),
           ]
         );
 
@@ -287,11 +294,9 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
         const nextVisit = visits[idx + 1];
         if (nextVisit && nextVisit.transport) {
           timeline.append(
-            createElement(
-              "div",
-              { class: "timeline-transport" },
-              [`Transport: ${nextVisit.transport}`]
-            )
+            createElement("div", { class: "timeline-transport" }, [
+              `Transport: ${nextVisit.transport}`,
+            ])
           );
         }
       });
@@ -330,12 +335,14 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
       createElement("input", { name: "start_date", placeholder: "Start Date (YYYY-MM-DD)" }),
       createElement("input", { name: "location", placeholder: "Location" }),
       createElement("input", { name: "status", placeholder: "Status (Draft/Confirmed)" }),
-      createElement("button", { type: "submit" }, ["Search"])
+      createElement("button", { type: "submit" }, ["Search"]),
     ]) as HTMLFormElement;
 
-    form.addEventListener("submit", e => {
+    form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const qs = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+      const qs = new URLSearchParams(
+        new FormData(form) as unknown as Record<string, string>
+      ).toString();
       searchItinerariesList(qs);
     });
 

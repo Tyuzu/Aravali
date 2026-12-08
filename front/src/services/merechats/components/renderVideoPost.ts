@@ -13,7 +13,7 @@ export interface VideoPlayerOptions {
 
 /**
  * Renders multiple video player elements into a specified container.
- * 
+ *
  * @param container - Target HTML container element where videos will be appended
  * @param videos - Array of video identifiers or filenames
  * @param _id - Optional identifier parameter
@@ -26,23 +26,15 @@ function RenderVideoPost(
   ext: string = ""
 ): void {
   videos.forEach((v: string) => {
-    const src: string = resolveImagePath(
-      EntityType.CHAT,
-      PictureType.VIDEO,
-      v + ext
-    );
+    const src: string = resolveImagePath(EntityType.CHAT, PictureType.VIDEO, v + ext);
 
-    const poster: string = resolveImagePath(
-      EntityType.CHAT,
-      PictureType.THUMB,
-      `${v}.jpg`
-    );
+    const poster: string = resolveImagePath(EntityType.CHAT, PictureType.THUMB, `${v}.jpg`);
 
     const videoOptions: VideoPlayerOptions = {
       src,
       poster,
       controls: true,
-      muted: true
+      muted: true,
     };
 
     const video = VideoPlayer(videoOptions, v) as HTMLElement;

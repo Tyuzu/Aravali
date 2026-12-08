@@ -20,7 +20,7 @@ export interface MediaMessagePayload {
 
 /**
  * Renders media content (images, videos, audio) for a message.
- * 
+ *
  * @param msg - The message data object
  * @returns The container DOM element or null if no media exists
  */
@@ -70,9 +70,7 @@ export function renderMedia(msg: MediaMessagePayload): HTMLElement | null {
     }
   } catch (e) {
     console.error("renderMedia:", e);
-    container.appendChild(
-      createElement("div", { class: "media-error" }, ["[media error]"])
-    );
+    container.appendChild(createElement("div", { class: "media-error" }, ["[media error]"]));
   }
 
   return container.children.length > 0 ? container : null;

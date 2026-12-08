@@ -12,5 +12,8 @@ export async function fetchHomeCards(
   skip: number,
   limit: number
 ): Promise<HomeCardItem[]> {
-  return await apiFetch<HomeCardItem[]>(`/homecards?category=${encodeURIComponent(category)}&skip=${skip}&limit=${limit}`, "GET");
+  return await apiFetch<HomeCardItem[]>(
+    `/homecards?category=${encodeURIComponent(category)}&skip=${skip}&limit=${limit}`,
+    "GET"
+  );
 }

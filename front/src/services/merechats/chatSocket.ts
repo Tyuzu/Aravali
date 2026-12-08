@@ -1,17 +1,7 @@
-import {
-  getState,
-  setState,
-  MERE_WS
-} from "../../state/state.js";
-import {
-  buildWebSocketUrl
-} from "../../config/envConfig.js";
-import {
-  renderMessage
-} from "./components/index.js";
-import {
-  playSoundAlert
-} from "../notifications/soundAlerts.js";
+import { getState, setState, MERE_WS } from "../../state/state.js";
+import { buildWebSocketUrl } from "../../config/envConfig.js";
+import { renderMessage } from "./components/index.js";
+import { playSoundAlert } from "../notifications/soundAlerts.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces                       */
@@ -139,7 +129,7 @@ export const ChatState = (() => {
         currentChatId = null;
       }
     },
-    getChatId: (): string | null => currentChatId
+    getChatId: (): string | null => currentChatId,
   };
 })();
 
@@ -177,11 +167,13 @@ function normalizeId(msg: ChatMessage): string {
  * Normalizes incoming network structures onto the internal client schema
  */
 function normalizeMessagePayload(data: ChatMessage | WSPacket): ChatMessage {
-  if (!data) {return {};}
+  if (!data) {
+    return {};
+  }
   return {
     ...data,
     messageid: data.messageid || data.id,
-    content: data.content || (data as ChatMessage).text || (data as ChatMessage).message || ""
+    content: data.content || (data as ChatMessage).text || (data as ChatMessage).message || "",
   };
 }
 
@@ -189,13 +181,17 @@ function normalizeMessagePayload(data: ChatMessage | WSPacket): ChatMessage {
  * Smoothly scrolls message viewport down, taking un-rendered media heights into account
  */
 function scrollToBottom(container: HTMLElement | null): void {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
 
   // Safe calculation for immediate render heights
   container.scrollTop = container.scrollHeight;
 
   // Detect heavy media assets inside the newly appended element and trigger a re-scroll after loading
-  const mediaElements = container.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video");
+  const mediaElements = container.querySelectorAll<HTMLImageElement | HTMLVideoElement>(
+    "img, video"
+  );
   mediaElements.forEach((media) => {
     if (media instanceof HTMLImageElement && !media.complete) {
       media.addEventListener(
@@ -215,15 +211,10 @@ function scrollToBottom(container: HTMLElement | null): void {
 
 export function mountMessage(
   msg: ChatMessage,
-  {
-    pending = false,
-    container = getMessageContainer()
-  }: MountMessageOptions = {}
+  { pending = false, container = getMessageContainer() }: MountMessageOptions = {}
 ): HTMLElement | null {
   const targetContainer =
-    container ||
-    getMessageContainer() ||
-    document.querySelector<HTMLElement>(".chat-messages");
+    container || getMessageContainer() || document.querySelector<HTMLElement>(".chat-messages");
 
   if (!targetContainer) {
     return null;
@@ -240,7 +231,7 @@ export function mountMessage(
 
   const node = renderMessage({
     ...normalized,
-    pending
+    pending,
   }) as HTMLElement;
 
   node.id = domId;
@@ -317,7 +308,7 @@ function joinChatRoom(socket: WebSocket | null, chatid: string | number | null):
       socket.send(
         JSON.stringify({
           type: "join",
-          chatid
+          chatid,
         })
       );
     } catch {
@@ -363,8 +354,7 @@ export function connectWebSocket(): void {
   const existing = ChatState.getSocket();
   if (
     existing &&
-    (existing.readyState === WebSocket.OPEN ||
-      existing.readyState === WebSocket.CONNECTING)
+    (existing.readyState === WebSocket.OPEN || existing.readyState === WebSocket.CONNECTING)
   ) {
     const chatid = ChatState.getChatId();
     if (existing.readyState === WebSocket.OPEN) {
@@ -394,7 +384,7 @@ export function connectWebSocket(): void {
       socket.send(
         JSON.stringify({
           type: "presence",
-          online: true
+          online: true,
         })
       );
     }
@@ -453,7 +443,7 @@ function handleWSMessage(rawData: WSPacket): void {
 
       playSoundAlert({
         type: "message",
-        chatId: String(chatid)
+        chatId: String(chatid),
       });
 
       // Handle message targeting other non-active feeds
@@ -467,13 +457,10 @@ function handleWSMessage(rawData: WSPacket): void {
           Notification.permission === "granted"
         ) {
           try {
-            new Notification(
-              data.senderName || data.username || "New message",
-              {
-                body: data.content || "",
-                icon: "/favicon.ico"
-              }
-            );
+            new Notification(data.senderName || data.username || "New message", {
+              body: data.content || "",
+              icon: "/favicon.ico",
+            });
           } catch {
             // Notifications may be blocked by browser permissions.
           }
@@ -487,11 +474,13 @@ function handleWSMessage(rawData: WSPacket): void {
       if (serverId && serverId !== "undefined") {
         try {
           const socket = ChatState.getSocket();
-          socket?.send(JSON.stringify({
-            type: "read",
-            chatid,
-            messageId: serverId
-          }));
+          socket?.send(
+            JSON.stringify({
+              type: "read",
+              chatid,
+              messageId: serverId,
+            })
+          );
         } catch {
           // Read acknowledgments are retryable and can be omitted transiently.
         }

@@ -8,13 +8,13 @@ import { startMeChat } from "./api.js";
 ========================= */
 
 export interface ChatResponse {
-    chatid: string | number;
-    [key: string]: unknown;
+  chatid: string | number;
+  [key: string]: unknown;
 }
 
 export interface UserState {
-    userid: string | number;
-    [key: string]: unknown;
+  userid: string | number;
+  [key: string]: unknown;
 }
 
 /* =========================
@@ -22,27 +22,26 @@ export interface UserState {
 ========================= */
 
 export async function meChat(
-    otherUserId: string | number,
-    entityType: string,
-    entityId: string | number
+  otherUserId: string | number,
+  entityType: string,
+  entityId: string | number
 ): Promise<void> {
-    const user = getState("user") as UserState | undefined;
-    const userId = user?.userid;
+  const user = getState("user") as UserState | undefined;
+  const userId = user?.userid;
 
-    if (!userId || !otherUserId) {
-        return;
-    }
+  if (!userId || !otherUserId) {
+    return;
+  }
 
-    if (entityType === "user") {
-        await userNewChatInit(String(otherUserId));
-        return;
-    } 
-        const participants = [userId, otherUserId];
+  if (entityType === "user") {
+    await userNewChatInit(String(otherUserId));
+    return;
+  }
+  const participants = [userId, otherUserId];
 
-        const chat = await startMeChat(participants, entityType, entityId);
+  const chat = await startMeChat(participants, entityType, entityId);
 
-        if (chat?.chatid) {
-            navigate(`/merechats/${chat.chatid}`);
-        }
-    
+  if (chat?.chatid) {
+    navigate(`/merechats/${chat.chatid}`);
+  }
 }

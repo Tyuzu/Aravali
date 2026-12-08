@@ -27,15 +27,21 @@ export interface ItineraryApiItem {
   [key: string]: unknown;
 }
 
-export async function fetchItineraries(): Promise<ItineraryApiItem[] | { data?: ItineraryApiItem[]; [key: string]: unknown }> {
+export async function fetchItineraries(): Promise<
+  ItineraryApiItem[] | { data?: ItineraryApiItem[]; [key: string]: unknown }
+> {
   return await apiFetch("/itineraries");
 }
 
-export async function searchItinerariesApi(queryString: string): Promise<ItineraryApiItem[] | { data?: ItineraryApiItem[]; [key: string]: unknown }> {
+export async function searchItinerariesApi(
+  queryString: string
+): Promise<ItineraryApiItem[] | { data?: ItineraryApiItem[]; [key: string]: unknown }> {
   return await apiFetch(`/itineraries/search?${queryString}`);
 }
 
-export async function fetchItineraryById(id: string | number): Promise<ItineraryApiItem | { data?: ItineraryApiItem; [key: string]: unknown }> {
+export async function fetchItineraryById(
+  id: string | number
+): Promise<ItineraryApiItem | { data?: ItineraryApiItem; [key: string]: unknown }> {
   return await apiFetch(`/itineraries/all/${id}`);
 }
 
@@ -43,7 +49,10 @@ export async function createItineraryRequest(payload: Record<string, unknown>): 
   return await apiFetch("/itineraries", "POST", payload);
 }
 
-export async function updateItineraryRequest(id: string | number, payload: Record<string, unknown>): Promise<any> {
+export async function updateItineraryRequest(
+  id: string | number,
+  payload: Record<string, unknown>
+): Promise<any> {
   return await apiFetch(`/itineraries/${id}`, "PUT", payload);
 }
 

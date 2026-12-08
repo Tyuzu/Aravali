@@ -31,7 +31,10 @@ interface ImageCardData {
   description?: string;
   href: string;
 }
-function createImageCard({ banner, title, description, href }: ImageCardData, entitytype: EntityType): HTMLElement {
+function createImageCard(
+  { banner, title, description, href }: ImageCardData,
+  entitytype: EntityType
+): HTMLElement {
   const safeTitle = title || "Untitled";
   const imgSrc = resolveImagePath(entitytype, PictureType.THUMB, banner);
 
@@ -71,7 +74,10 @@ function createImageCard({ banner, title, description, href }: ImageCardData, en
 function createCardSection() {
   const cardGrid = createElement("div", { class: "card-grid" }, []);
   const loadMoreWrapper = createElement("div", { class: "load-more-wrap" }, []);
-  const pagingState: Record<string, { skip: number; limit: number; done: boolean; loading: boolean }> = {};
+  const pagingState: Record<
+    string,
+    { skip: number; limit: number; done: boolean; loading: boolean }
+  > = {};
   const DEFAULT_LIMIT = 20;
 
   const fetchPage = async (category: string, skip: number, limit: number) =>
@@ -87,7 +93,10 @@ function createCardSection() {
         click: () => renderCardsPage(category, false),
       },
     });
-  const renderCardsPage = async (category: CategoryKey, initial: boolean = false): Promise<void> => {
+  const renderCardsPage = async (
+    category: CategoryKey,
+    initial: boolean = false
+  ): Promise<void> => {
     if (!pagingState[category]) {
       pagingState[category] = { skip: 0, limit: DEFAULT_LIMIT, done: false, loading: false };
     }
@@ -124,9 +133,7 @@ function createCardSection() {
       }
 
       const fragment = document.createDocumentFragment();
-      data.forEach((c) =>
-        fragment.append(createImageCard(c, getEntityByCategory(category)))
-      );
+      data.forEach((c) => fragment.append(createImageCard(c, getEntityByCategory(category))));
       cardGrid.append(fragment);
 
       state.skip += data.length;

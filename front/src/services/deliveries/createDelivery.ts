@@ -15,9 +15,12 @@ export async function CreateDelivery(
   container?: HTMLElement | null,
   isLoggedIn?: boolean | HTMLElement | null
 ): Promise<void> {
-  const contentContainer = (container && typeof container === "object" && container.nodeType)
-    ? container
-    : ((isLoggedIn && typeof isLoggedIn === "object" && (isLoggedIn as HTMLElement).nodeType) ? (isLoggedIn as HTMLElement) : null);
+  const contentContainer =
+    container && typeof container === "object" && container.nodeType
+      ? container
+      : isLoggedIn && typeof isLoggedIn === "object" && (isLoggedIn as HTMLElement).nodeType
+        ? (isLoggedIn as HTMLElement)
+        : null;
 
   if (!contentContainer) {
     console.error("CreateDelivery: Missing DOM container element.");
@@ -32,13 +35,17 @@ export async function CreateDelivery(
     const formElement = e.target as HTMLFormElement;
 
     // Validate form inputs programmatically before sending network requests
-    const inputs = Array.from(formElement.querySelectorAll("input, textarea, select")) as ValidatableElement[];
+    const inputs = Array.from(
+      formElement.querySelectorAll("input, textarea, select")
+    ) as ValidatableElement[];
     let isFormValid = true;
 
     inputs.forEach((input) => {
       if (typeof input.validate === "function") {
         const isValid = input.validate();
-        if (!isValid) {isFormValid = false;}
+        if (!isValid) {
+          isFormValid = false;
+        }
       }
     });
 
@@ -53,13 +60,13 @@ export async function CreateDelivery(
       pickup_loc: {
         address: formData.get("pickupAddress") as string,
         lat: parseFloat((formData.get("pickupLat") as string) || "0"),
-        lng: parseFloat((formData.get("pickupLng") as string) || "0")
+        lng: parseFloat((formData.get("pickupLng") as string) || "0"),
       },
       dropoff_loc: {
         address: formData.get("dropoffAddress") as string,
         lat: parseFloat((formData.get("dropoffLat") as string) || "0"),
-        lng: parseFloat((formData.get("dropoffLng") as string) || "0")
-      }
+        lng: parseFloat((formData.get("dropoffLng") as string) || "0"),
+      },
     };
 
     try {
@@ -79,16 +86,24 @@ export async function CreateDelivery(
 
   const validateAddress = (val: unknown): string | null => {
     const strVal = String(val || "");
-    if (!strVal.trim()) {return "Address is required.";}
-    if (strVal.trim().length < 5) {return "Address must be at least 5 characters long.";}
+    if (!strVal.trim()) {
+      return "Address is required.";
+    }
+    if (strVal.trim().length < 5) {
+      return "Address must be at least 5 characters long.";
+    }
     return null;
   };
 
   // Reusable latitude/longitude validator callback
   const validateCoordinate = (val: unknown): string | null => {
-    if (val === "" || val === null || val === undefined) {return null;} // Optional field
+    if (val === "" || val === null || val === undefined) {
+      return null;
+    } // Optional field
     const num = Number(val);
-    if (isNaN(num)) {return "Must be a valid number.";}
+    if (isNaN(num)) {
+      return "Must be a valid number.";
+    }
     return null;
   };
 
@@ -103,7 +118,7 @@ export async function CreateDelivery(
     placeholder: "Enter pickup location...",
     required: true,
     validator: validateAddress,
-    validationTrigger: "both"
+    validationTrigger: "both",
   });
 
   const pickupLatGroup = createFormGroup({
@@ -113,7 +128,7 @@ export async function CreateDelivery(
     label: "Pickup Latitude (Optional)",
     placeholder: "e.g. 37.7749",
     validator: validateCoordinate,
-    additionalProps: { step: "any" }
+    additionalProps: { step: "any" },
   });
 
   const pickupLngGroup = createFormGroup({
@@ -123,7 +138,7 @@ export async function CreateDelivery(
     label: "Pickup Longitude (Optional)",
     placeholder: "e.g. -122.4194",
     validator: validateCoordinate,
-    additionalProps: { step: "any" }
+    additionalProps: { step: "any" },
   });
 
   // Dropoff Fields
@@ -136,7 +151,7 @@ export async function CreateDelivery(
     required: true,
     validator: validateAddress,
     validationTrigger: "both",
-    additionalProps: { rows: "3" }
+    additionalProps: { rows: "3" },
   });
 
   const dropoffLatGroup = createFormGroup({
@@ -146,7 +161,7 @@ export async function CreateDelivery(
     label: "Dropoff Latitude (Optional)",
     placeholder: "e.g. 37.7749",
     validator: validateCoordinate,
-    additionalProps: { step: "any" }
+    additionalProps: { step: "any" },
   });
 
   const dropoffLngGroup = createFormGroup({
@@ -156,7 +171,7 @@ export async function CreateDelivery(
     label: "Dropoff Longitude (Optional)",
     placeholder: "e.g. -122.4194",
     validator: validateCoordinate,
-    additionalProps: { step: "any" }
+    additionalProps: { step: "any" },
   });
 
   // Submit Button using the object-configuration syntax
@@ -164,39 +179,41 @@ export async function CreateDelivery(
     title: "Submit Delivery Order",
     id: "btn-submit-delivery",
     classes: "btn-primary",
-    attributes: { type: "submit" }
+    attributes: { type: "submit" },
   });
 
   // Assemble Form DOM tree
-  const form = createElement("form", {
-    class: "delivery-form",
-    events: { submit: handleSubmit }
-  }, [
-    createElement("h2", {}, ["Schedule New Delivery"]),
+  const form = createElement(
+    "form",
+    {
+      class: "delivery-form",
+      events: { submit: handleSubmit },
+    },
+    [
+      createElement("h2", {}, ["Schedule New Delivery"]),
 
-    // Pickup Details Section
-    pickupAddressGroup,
-    createElement("div", { class: "form-row" }, [
-      pickupLatGroup,
-      pickupLngGroup
-    ]),
+      // Pickup Details Section
+      pickupAddressGroup,
+      createElement("div", { class: "form-row" }, [pickupLatGroup, pickupLngGroup]),
 
-    // Dropoff Details Section
-    dropoffAddressGroup,
-    createElement("div", { class: "form-row" }, [
-      dropoffLatGroup,
-      dropoffLngGroup
-    ]),
+      // Dropoff Details Section
+      dropoffAddressGroup,
+      createElement("div", { class: "form-row" }, [dropoffLatGroup, dropoffLngGroup]),
 
-    submitButton
-  ]);
+      submitButton,
+    ]
+  );
 
   const pageWrapper = createElement("div", { class: "create-section" }, [
-    createElement("button", {
-      class: "back-link",
-      events: { click: () => history.back() }
-    }, ["← Back"]),
-    form
+    createElement(
+      "button",
+      {
+        class: "back-link",
+        events: { click: () => history.back() },
+      },
+      ["← Back"]
+    ),
+    form,
   ]);
 
   contentContainer.appendChild(pageWrapper);

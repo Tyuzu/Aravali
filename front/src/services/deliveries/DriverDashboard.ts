@@ -12,7 +12,7 @@ import {
   setDriverOffline,
   sendGPSLocation,
   fetchActiveDeliveries,
-  updateDeliveryStatus
+  updateDeliveryStatus,
 } from "../../services/deliveries/deliveriesApi.js";
 
 // Interface definitions for API payloads and objects
@@ -56,10 +56,12 @@ export function stopGpsTracker(): void {
   }
 }
 
-export async function DriverDashboard(container: HTMLElement | null, isLoggedIn: boolean): Promise<void> {
-  const contentContainer = (container && typeof container === "object" && container.nodeType)
-    ? container
-    : null;
+export async function DriverDashboard(
+  container: HTMLElement | null,
+  isLoggedIn: boolean
+): Promise<void> {
+  const contentContainer =
+    container && typeof container === "object" && container.nodeType ? container : null;
 
   if (!contentContainer) {
     console.error("DriverDashboard: Missing DOM container element.");
@@ -78,45 +80,51 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
       title: "Available Jobs Feed",
       id: "btn-jobs-feed",
       events: { click: () => navigate("/deliveries/available") },
-      classes: "buttonx primary"
+      classes: "buttonx primary",
     }),
     Button({
       title: "Earnings History",
       id: "btn-earnings",
       events: { click: () => navigate("/driver/earnings") },
-      classes: "buttonx secondary"
+      classes: "buttonx secondary",
     }),
     Button({
       title: "SOS / Support",
       id: "btn-support",
       events: { click: () => alert("Connecting to Dispatcher...") },
-      classes: "buttonx danger"
+      classes: "buttonx danger",
     }),
     adspace("aside", PAGE_NAME, {
-      layout: "vertical", width: 300, height: 250, refreshInterval: 30000
-    })
+      layout: "vertical",
+      width: 300,
+      height: 250,
+      refreshInterval: 30000,
+    }),
   ];
 
   const asideContent = createAsideContent({
     title: "Driver Controls",
     children: asideChildren,
-    showAd: false
+    showAd: false,
   });
 
   // --- MAIN LAYOUT HEADER ---
   const mainHeader = [
     createElement("header", { class: "driver-dashboard-header" }, [
-      createElement("h1", {}, ["Courier Console & Tracking"])
+      createElement("h1", {}, ["Courier Console & Tracking"]),
     ]),
     adspace("inbody", PAGE_NAME, {
-      layout: "horizontal", width: 728, height: 90, refreshInterval: 45000
-    })
+      layout: "horizontal",
+      width: 728,
+      height: 90,
+      refreshInterval: 45000,
+    }),
   ];
 
   const layout = createMainLayout({
     mainContent: mainHeader,
     asideContent,
-    pageClass: "driver-dashboard-page"
+    pageClass: "driver-dashboard-page",
   });
 
   contentContainer.append(layout);
@@ -128,16 +136,24 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
   }
 
   // State Indicators
-  const statusIndicator = createElement("span", {
-    class: "driver-status-badge offline",
-    id: "duty-status-badge"
-  }, ["OFFLINE"]);
+  const statusIndicator = createElement(
+    "span",
+    {
+      class: "driver-status-badge offline",
+      id: "duty-status-badge",
+    },
+    ["OFFLINE"]
+  );
 
-  const locationReadout = createElement("div", {
-    class: "gps-readout",
-    role: "status",
-    "aria-live": "polite"
-  }, ["GPS Idle"]);
+  const locationReadout = createElement(
+    "div",
+    {
+      class: "gps-readout",
+      role: "status",
+      "aria-live": "polite",
+    },
+    ["GPS Idle"]
+  );
 
   // Start High-Accuracy Position Tracking
   const startGpsTracker = (): void => {
@@ -146,7 +162,9 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
       return;
     }
 
-    if (activeWatchId !== null) {return;}
+    if (activeWatchId !== null) {
+      return;
+    }
 
     activeWatchId = navigator.geolocation.watchPosition(
       async (position) => {
@@ -154,7 +172,7 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
           lat: position.coords.latitude,
           lng: position.coords.longitude,
           heading: position.coords.heading || 0,
-          speed: position.coords.speed || 0
+          speed: position.coords.speed || 0,
         };
 
         try {
@@ -201,57 +219,78 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
             Notify("Driver status set to Online", { type: "success" });
           }
         } catch (err: unknown) {
-          Notify(err instanceof Error ? err.message : "Failed to update driver status", { type: "error" });
+          Notify(err instanceof Error ? err.message : "Failed to update driver status", {
+            type: "error",
+          });
         } finally {
           (toggleStatusBtn as HTMLButtonElement).disabled = false;
         }
-      }
+      },
     },
-    classes: "btn-primary"
+    classes: "btn-primary",
   });
 
   toggleStatusBtn.setAttribute("aria-label", "Switch duty status to online");
 
   // Shift Performance Metrics
-  const metricsBar = createElement("section", {
-    class: "driver-metrics-bar",
-    "aria-label": "Shift Performance Metrics"
-  }, [
-    createMetricCard("Today's Earnings", "$142.50"),
-    createMetricCard("Completed", "6 Jobs"),
-    createMetricCard("Rating", "4.95 ★")
-  ]);
+  const metricsBar = createElement(
+    "section",
+    {
+      class: "driver-metrics-bar",
+      "aria-label": "Shift Performance Metrics",
+    },
+    [
+      createMetricCard("Today's Earnings", "$142.50"),
+      createMetricCard("Completed", "6 Jobs"),
+      createMetricCard("Rating", "4.95 ★"),
+    ]
+  );
 
-  const activeJobsContainer = createElement("div", {
-    class: "active-jobs-list",
-    role: "feed",
-    "aria-live": "polite",
-    "aria-label": "Assigned active deliveries feed"
-  }, [
-    createElement("div", { class: "loading", role: "status" }, ["Loading active assignments..."])
-  ]);
+  const activeJobsContainer = createElement(
+    "div",
+    {
+      class: "active-jobs-list",
+      role: "feed",
+      "aria-live": "polite",
+      "aria-label": "Assigned active deliveries feed",
+    },
+    [createElement("div", { class: "loading", role: "status" }, ["Loading active assignments..."])]
+  );
 
   const dashboardWrapper = createElement("div", { class: "driver-dashboard" }, [
     metricsBar,
-    createElement("section", {
-      class: "driver-control-card",
-      "aria-labelledby": "status-card-title"
-    }, [
-      createElement("h2", { id: "status-card-title", class: "card-title" }, ["Location & Duty Status"]),
-      createElement("div", { class: "status-row", "aria-live": "polite", "aria-atomic": "true" }, [
-        createElement("strong", { id: "duty-label" }, ["Duty Status: "]),
-        statusIndicator
-      ]),
-      createElement("div", { class: "action-row" }, [toggleStatusBtn]),
-      locationReadout
-    ]),
-    createElement("section", {
-      class: "active-jobs-card",
-      "aria-labelledby": "active-jobs-title"
-    }, [
-      createElement("h2", { id: "active-jobs-title", class: "card-title" }, ["Active Deliveries"]),
-      activeJobsContainer
-    ])
+    createElement(
+      "section",
+      {
+        class: "driver-control-card",
+        "aria-labelledby": "status-card-title",
+      },
+      [
+        createElement("h2", { id: "status-card-title", class: "card-title" }, [
+          "Location & Duty Status",
+        ]),
+        createElement(
+          "div",
+          { class: "status-row", "aria-live": "polite", "aria-atomic": "true" },
+          [createElement("strong", { id: "duty-label" }, ["Duty Status: "]), statusIndicator]
+        ),
+        createElement("div", { class: "action-row" }, [toggleStatusBtn]),
+        locationReadout,
+      ]
+    ),
+    createElement(
+      "section",
+      {
+        class: "active-jobs-card",
+        "aria-labelledby": "active-jobs-title",
+      },
+      [
+        createElement("h2", { id: "active-jobs-title", class: "card-title" }, [
+          "Active Deliveries",
+        ]),
+        activeJobsContainer,
+      ]
+    ),
   ]);
 
   mainElement.append(dashboardWrapper);
@@ -260,13 +299,15 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
   const loadDeliveries = async (): Promise<void> => {
     try {
       const activeRes: any = await fetchActiveDeliveries();
-      const activeDeliveries: DeliveryJob[] = Array.isArray(activeRes) ? activeRes : activeRes?.deliveries || [];
+      const activeDeliveries: DeliveryJob[] = Array.isArray(activeRes)
+        ? activeRes
+        : activeRes?.deliveries || [];
       activeJobsContainer.replaceChildren();
 
       if (activeDeliveries.length === 0) {
         activeJobsContainer.append(
           createElement("p", { class: "empty-jobs", role: "status" }, [
-            "No active delivery tasks assigned. Go online or check the Available Jobs feed!"
+            "No active delivery tasks assigned. Go online or check the Available Jobs feed!",
           ])
         );
         return;
@@ -284,7 +325,7 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
           title: "Navigate Map",
           id: `btn-nav-${jobId}`,
           events: { click: () => window.open(navUrl, "_blank") },
-          classes: "buttonx secondary"
+          classes: "buttonx secondary",
         });
         navBtn.setAttribute("aria-label", `Navigate to dropoff address for Job ${jobId}`);
 
@@ -294,7 +335,9 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
           events: {
             click: async () => {
               const otp = prompt("Enter Handover Verification OTP:");
-              if (!otp) {return;}
+              if (!otp) {
+                return;
+              }
 
               try {
                 (completeBtn as HTMLButtonElement).disabled = true;
@@ -302,49 +345,58 @@ export async function DriverDashboard(container: HTMLElement | null, isLoggedIn:
                 Notify("Delivery completed successfully!", { type: "success" });
                 await loadDeliveries(); // Re-fetch list instead of whole view re-render
               } catch (err: unknown) {
-                Notify(err instanceof Error ? err.message : "Verification failed.", { type: "error" });
+                Notify(err instanceof Error ? err.message : "Verification failed.", {
+                  type: "error",
+                });
                 (completeBtn as HTMLButtonElement).disabled = false;
               }
-            }
+            },
           },
-          classes: "buttonx primary"
+          classes: "buttonx primary",
         });
         completeBtn.setAttribute("aria-label", `Complete handover for Job ${jobId}`);
 
-        const card = createElement("article", {
-          class: "job-item-card",
-          "aria-labelledby": `job-heading-${jobId}`
-        }, [
-          createElement("header", { class: "job-header-row" }, [
-            createElement("h3", { id: `job-heading-${jobId}`, class: "job-title" }, [`Job #${jobId}`]),
-            createElement("span", { class: `job-status-text status-${jobStatus.toLowerCase()}` }, [jobStatus])
-          ]),
-          createElement("dl", { class: "job-details-list" }, [
-            createElement("div", { class: "job-detail-item" }, [
-              createElement("dt", {}, ["Pickup:"]),
-              createElement("dd", {}, [
-                createElement("address", { class: "address-inline" }, [pickupAddr])
-              ])
+        const card = createElement(
+          "article",
+          {
+            class: "job-item-card",
+            "aria-labelledby": `job-heading-${jobId}`,
+          },
+          [
+            createElement("header", { class: "job-header-row" }, [
+              createElement("h3", { id: `job-heading-${jobId}`, class: "job-title" }, [
+                `Job #${jobId}`,
+              ]),
+              createElement(
+                "span",
+                { class: `job-status-text status-${jobStatus.toLowerCase()}` },
+                [jobStatus]
+              ),
             ]),
-            createElement("div", { class: "job-detail-item" }, [
-              createElement("dt", {}, ["Dropoff:"]),
-              createElement("dd", {}, [
-                createElement("address", { class: "address-inline" }, [dropoffAddr])
-              ])
-            ])
-          ]),
-          createElement("footer", { class: "job-actions-row" }, [
-            navBtn,
-            completeBtn
-          ])
-        ]);
+            createElement("dl", { class: "job-details-list" }, [
+              createElement("div", { class: "job-detail-item" }, [
+                createElement("dt", {}, ["Pickup:"]),
+                createElement("dd", {}, [
+                  createElement("address", { class: "address-inline" }, [pickupAddr]),
+                ]),
+              ]),
+              createElement("div", { class: "job-detail-item" }, [
+                createElement("dt", {}, ["Dropoff:"]),
+                createElement("dd", {}, [
+                  createElement("address", { class: "address-inline" }, [dropoffAddr]),
+                ]),
+              ]),
+            ]),
+            createElement("footer", { class: "job-actions-row" }, [navBtn, completeBtn]),
+          ]
+        );
 
         activeJobsContainer.append(card);
       });
     } catch (err) {
       activeJobsContainer.replaceChildren(
         createElement("p", { class: "error-text", role: "alert" }, [
-          "Could not load active driver details."
+          "Could not load active driver details.",
         ])
       );
     }
@@ -370,8 +422,8 @@ function createMetricCard(label: string, value: string): HTMLElement {
   return createElement("div", { class: "metric-card" }, [
     createElement("dl", {}, [
       createElement("dt", { class: "metric-label" }, [label]),
-      createElement("dd", { class: "metric-value" }, [value])
-    ])
+      createElement("dd", { class: "metric-value" }, [value]),
+    ]),
   ]);
 }
 

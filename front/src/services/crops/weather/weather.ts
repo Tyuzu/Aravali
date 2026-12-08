@@ -62,10 +62,7 @@ export function renderWeatherDetails(): HTMLElement {
           events: { click: load },
         });
 
-        section.replaceChildren(
-          createElement("p", {}, ["Unable to load weather"]),
-          retryBtn
-        );
+        section.replaceChildren(createElement("p", {}, ["Unable to load weather"]), retryBtn);
       });
   };
 

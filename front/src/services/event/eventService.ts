@@ -6,7 +6,13 @@ import { fetchEventById, fetchEventMerch } from "./api.js";
 import Notify from "../../components/ui/Notify.js";
 
 import { displayEventDetails, EventDetailData } from "./displayEventDetails.js";
-import { displayEventVenue, displayEventFAQ, displayEventReviews, displayLostAndFound, displayContactDetails } from "./eventTabs.js";
+import {
+  displayEventVenue,
+  displayEventFAQ,
+  displayEventReviews,
+  displayLostAndFound,
+  displayContactDetails,
+} from "./eventTabs.js";
 import { editEvent } from "./creadit.js";
 import { displayTickets } from "../tickets/displayTickets.js";
 import { displayMerchandise } from "../merch/merchUI.js";
@@ -18,179 +24,200 @@ import { displayEventNews } from "./eventMoreTabs.js";
 // --- Type Definitions / Interfaces ---
 
 export interface EventData extends Omit<EventDetailData, "id" | "eventid"> {
-    id: string | number;
-    eventid: string | number;
-    creatorid?: string | number;
-    date: string | Date;
-    seating?: unknown;
-    contactInfo?: unknown;
-    success?: boolean;
-    error?: string;
-    [key: string]: unknown;
+  id: string | number;
+  eventid: string | number;
+  creatorid?: string | number;
+  date: string | Date;
+  seating?: unknown;
+  contactInfo?: unknown;
+  success?: boolean;
+  error?: string;
+  [key: string]: unknown;
 }
 
 export interface TabItem {
-    title: string;
-    id: string;
-    render: (container: HTMLElement) => void | Promise<void>;
+  title: string;
+  id: string;
+  render: (container: HTMLElement) => void | Promise<void>;
 }
 
 // --- Helper Functions ---
 
 async function displayEventMerchTab(
-    container: HTMLElement, 
-    eventID: string | number, 
-    isCreator: boolean, 
-    isLoggedIn: boolean
+  container: HTMLElement,
+  eventID: string | number,
+  isCreator: boolean,
+  isLoggedIn: boolean
 ): Promise<void> {
-    try {
-        const response = await fetchEventMerch(eventID);
-        const merchItems = response?.data ?? [];
+  try {
+    const response = await fetchEventMerch(eventID);
+    const merchItems = response?.data ?? [];
 
-        const holder = createElement("div", { id: "edittabs" }, []);
-        container.append(holder);
+    const holder = createElement("div", { id: "edittabs" }, []);
+    container.append(holder);
 
-        displayMerchandise(
-            container,
-            "event",
-            eventID,
-            isCreator,
-            isLoggedIn,
-            merchItems
-        );
-    } catch (err) {
-        console.error("Error loading merch:", err);
-        const msg = createElement("p", { class: "error-message" }, ["Error loading merchandise."]);
-        container.replaceChildren(msg);
-    }
+    displayMerchandise(container, "event", eventID, isCreator, isLoggedIn, merchItems);
+  } catch (err) {
+    console.error("Error loading merch:", err);
+    const msg = createElement("p", { class: "error-message" }, ["Error loading merchandise."]);
+    container.replaceChildren(msg);
+  }
 }
 
-const getEventStatus = (eventDate: string | Date): "ongoing" | "active" => 
-    new Date(eventDate) <= new Date() ? "ongoing" : "active";
+const getEventStatus = (eventDate: string | Date): "ongoing" | "active" =>
+  new Date(eventDate) <= new Date() ? "ongoing" : "active";
 
 const createVenue = async (
-    container: HTMLElement, 
-    eventId: string | number, 
-    seating: unknown, 
-    isLoggedIn: boolean
+  container: HTMLElement,
+  eventId: string | number,
+  seating: unknown,
+  isLoggedIn: boolean
 ): Promise<void> => {
-    const venueContainer = createElement('div', { id: 'event-venue', class: 'venue-container' }) as HTMLElement;
-    const seatingValue = typeof seating === "string"
-        ? seating
-        : seating != null
-            ? JSON.stringify(seating)
-            : "";
+  const venueContainer = createElement("div", {
+    id: "event-venue",
+    class: "venue-container",
+  }) as HTMLElement;
+  const seatingValue =
+    typeof seating === "string" ? seating : seating != null ? JSON.stringify(seating) : "";
 
-    await displayEventVenue(venueContainer, isLoggedIn, eventId, seatingValue);
-    container.appendChild(venueContainer);
+  await displayEventVenue(venueContainer, isLoggedIn, eventId, seatingValue);
+  container.appendChild(venueContainer);
 };
 
 // --- Core Functions ---
 
 // Fetch Event Data with Validation
 async function fetchEventData(eventId: string | number): Promise<EventData> {
-    const eventData = await fetchEventById(eventId);
+  const eventData = await fetchEventById(eventId);
 
-    if (!eventData) {
-        throw new Error("No event data received from server.");
-    }
+  if (!eventData) {
+    throw new Error("No event data received from server.");
+  }
 
-    if (eventData.success === false) {
-        throw new Error(`Failed to load event: ${eventData.error ?? "Unknown error"}`);
-    }
+  if (eventData.success === false) {
+    throw new Error(`Failed to load event: ${eventData.error ?? "Unknown error"}`);
+  }
 
-    // Ensure eventid is normalized
-    if (!eventData.eventid && eventData.id) {
-        eventData.eventid = eventData.id;
-    }
+  // Ensure eventid is normalized
+  if (!eventData.eventid && eventData.id) {
+    eventData.eventid = eventData.id;
+  }
 
-    return eventData as EventData;
+  return eventData as EventData;
 }
 
 // Setup Event Tabs based on Event Status
 const setupTabs = (
-    eventData: EventData, 
-    eventId: string | number, 
-    isCreator: boolean, 
-    isLoggedIn: boolean
+  eventData: EventData,
+  eventId: string | number,
+  isCreator: boolean,
+  isLoggedIn: boolean
 ): TabItem[] => {
-    const tabs: TabItem[] = [];
-    const status = getEventStatus(eventData.date);
+  const tabs: TabItem[] = [];
+  const status = getEventStatus(eventData.date);
 
-    if (status === "active") {
-        tabs.push(
-            { title: "Tickets", id: "tickets-tab", render: (c) => displayTickets(c, eventId, isCreator, isLoggedIn) },
-            { title: "FAQ", id: "faq-tab", render: (c) => displayEventFAQ(c, isCreator, eventId) },
-            { title: "Merchandise", id: "merch-tab", render: (c) => displayEventMerchTab(c, eventId, isCreator, isLoggedIn) },
-            { title: "News", id: "news-tab", render: (c) => displayEventNews(c, eventId, isLoggedIn) },
-        );
-    } else {
-        tabs.push(
-            { title: "Reviews", id: "reviews-tab", render: (c) => displayEventReviews(c, eventId, isCreator, isLoggedIn) },
-            { title: "Media", id: "media-tab", render: (c) => displayMedia(c, "event", eventId, isLoggedIn) },
-            { title: "Lost & Found", id: "lnf-tab", render: (c) => displayLostAndFound(c, isCreator, eventId) },
-            { title: "Contact", id: "contact-tab", render: (c) => displayContactDetails(c, isCreator, eventData.contactInfo) }
-        );
-    }
+  if (status === "active") {
+    tabs.push(
+      {
+        title: "Tickets",
+        id: "tickets-tab",
+        render: (c) => displayTickets(c, eventId, isCreator, isLoggedIn),
+      },
+      { title: "FAQ", id: "faq-tab", render: (c) => displayEventFAQ(c, isCreator, eventId) },
+      {
+        title: "Merchandise",
+        id: "merch-tab",
+        render: (c) => displayEventMerchTab(c, eventId, isCreator, isLoggedIn),
+      },
+      { title: "News", id: "news-tab", render: (c) => displayEventNews(c, eventId, isLoggedIn) }
+    );
+  } else {
+    tabs.push(
+      {
+        title: "Reviews",
+        id: "reviews-tab",
+        render: (c) => displayEventReviews(c, eventId, isCreator, isLoggedIn),
+      },
+      {
+        title: "Media",
+        id: "media-tab",
+        render: (c) => displayMedia(c, "event", eventId, isLoggedIn),
+      },
+      {
+        title: "Lost & Found",
+        id: "lnf-tab",
+        render: (c) => displayLostAndFound(c, isCreator, eventId),
+      },
+      {
+        title: "Contact",
+        id: "contact-tab",
+        render: (c) => displayContactDetails(c, isCreator, eventData.contactInfo),
+      }
+    );
+  }
 
-    return tabs;
+  return tabs;
 };
 
 async function displayEvent(
-    isLoggedIn: boolean, 
-    eventId: string | number, 
-    content: HTMLElement
+  isLoggedIn: boolean,
+  eventId: string | number,
+  content: HTMLElement
 ): Promise<void> {
-    const container = createElement('div', { class: "eventpage" }, []) as HTMLElement;
-    content.appendChild(container);
+  const container = createElement("div", { class: "eventpage" }, []) as HTMLElement;
+  content.appendChild(container);
 
-    try {
-        const eventData = await fetchEventData(eventId);
-        const userState = getState("user");
-        const currentUserId = String(
-            getState("userid")
-            ?? (typeof userState === "string" ? userState : "")
-            ?? (typeof userState === "object" && userState ? userState.userid : "")
-            ?? ""
-        );
-        const eventCreatorId = String(eventData.creatorid ?? "");
-        const isCreator = Boolean(isLoggedIn && currentUserId && eventCreatorId && currentUserId === eventCreatorId);
+  try {
+    const eventData = await fetchEventData(eventId);
+    const userState = getState("user");
+    const currentUserId = String(
+      getState("userid") ??
+        (typeof userState === "string" ? userState : "") ??
+        (typeof userState === "object" && userState ? userState.userid : "") ??
+        ""
+    );
+    const eventCreatorId = String(eventData.creatorid ?? "");
+    const isCreator = Boolean(
+      isLoggedIn && currentUserId && eventCreatorId && currentUserId === eventCreatorId
+    );
 
-        await displayEventDetails(container, eventData, isCreator, isLoggedIn);
+    await displayEventDetails(container, eventData, isCreator, isLoggedIn);
 
-        if (eventData?.seating) {
-            const seatingData = typeof eventData.seating === "string"
-                ? eventData.seating
-                : eventData.seating != null
-                    ? JSON.stringify(eventData.seating)
-                    : "";
+    if (eventData?.seating) {
+      const seatingData =
+        typeof eventData.seating === "string"
+          ? eventData.seating
+          : eventData.seating != null
+            ? JSON.stringify(eventData.seating)
+            : "";
 
-            if (seatingData) {
-                container.appendChild(showSeatingBanner({ ...eventData, seating: seatingData }, isCreator));
-            }
-        }
-
-        const tabs = setupTabs(eventData, eventId, isCreator, isLoggedIn);
-        const tabUI = createTabs(tabs, `event-tabs:${eventId}`, null, (_newTabId) => {});
-        container.appendChild(tabUI);
-
-        if (eventData?.seating) {
-            await createVenue(container, eventId, eventData.seating, isLoggedIn);
-        }
-
-    } catch (error: unknown) {
-        container.replaceChildren();
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        container.appendChild(
-            createElement("h1", { class: "error-title" }, [`Error loading event details: ${errorMessage}`])
-        );
-        Notify("Failed to load event details. Please try again later.", { type: "error", duration: 3000, dismissible: true });
+      if (seatingData) {
+        container.appendChild(showSeatingBanner({ ...eventData, seating: seatingData }, isCreator));
+      }
     }
+
+    const tabs = setupTabs(eventData, eventId, isCreator, isLoggedIn);
+    const tabUI = createTabs(tabs, `event-tabs:${eventId}`, null, (_newTabId) => {});
+    container.appendChild(tabUI);
+
+    if (eventData?.seating) {
+      await createVenue(container, eventId, eventData.seating, isLoggedIn);
+    }
+  } catch (error: unknown) {
+    container.replaceChildren();
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    container.appendChild(
+      createElement("h1", { class: "error-title" }, [
+        `Error loading event details: ${errorMessage}`,
+      ])
+    );
+    Notify("Failed to load event details. Please try again later.", {
+      type: "error",
+      duration: 3000,
+      dismissible: true,
+    });
+  }
 }
 
 // --- Exports ---
-export {
-    editEvent,
-    fetchEventData,
-    displayEvent,
-};
+export { editEvent, fetchEventData, displayEvent };

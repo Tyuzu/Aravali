@@ -3,7 +3,12 @@ import Button from "../../components/base/Button.js";
 import { createElement } from "../../components/createElement.js";
 import Notify from "../../components/ui/Notify.js";
 import { navigate } from "../../routes/navigate.js";
-import { createItineraryRequest, updateItineraryRequest, fetchItineraryById, type ItineraryApiItem } from "./api.js";
+import {
+  createItineraryRequest,
+  updateItineraryRequest,
+  fetchItineraryById,
+  type ItineraryApiItem,
+} from "./api.js";
 
 let dayCount = 0;
 
@@ -71,13 +76,20 @@ function clearFormError(form: HTMLElement): void {
   }
 }
 
-function createInputField({ name, type, placeholder, required, id, label, value, classes }: InputFieldConfig): HTMLElement {
+function createInputField({
+  name,
+  type,
+  placeholder,
+  required,
+  id,
+  label,
+  value,
+  classes,
+}: InputFieldConfig): HTMLElement {
   const group = createElement("div", { class: "form-group" }, []) as HTMLElement;
 
   if (label) {
-    group.append(
-      createElement("label", { for: id }, [label])
-    );
+    group.append(createElement("label", { for: id }, [label]));
   }
 
   const input =
@@ -104,12 +116,12 @@ function createInputField({ name, type, placeholder, required, id, label, value,
 
 function createTransportDropdown(selected?: string): HTMLElement {
   const group = createElement("div", { class: "form-group transport-group" }, [
-    createElement("label", {}, ["Transport from previous stop"])
+    createElement("label", {}, ["Transport from previous stop"]),
   ]) as HTMLElement;
 
   const select = createElement("select", { class: "transport-mode" }, []) as HTMLSelectElement;
 
-  ["airplane", "car", "train", "walking", "other"].forEach(v => {
+  ["airplane", "car", "train", "walking", "other"].forEach((v) => {
     const opt = createElement("option", { value: v }, [v]) as HTMLOptionElement;
     if (selected === v) {
       opt.selected = true;
@@ -128,10 +140,14 @@ function createVisitEntry(daySection: HTMLElement, visit: Visit = {}): void {
   const idx = visitsContainer.children.length;
   const dayIndexAttr = daySection.dataset.dayIndex || "0";
 
-  const entry = createElement("div", {
-    class: "visit-entry",
-    "data-visit-index": String(idx)
-  }, []) as HTMLElement;
+  const entry = createElement(
+    "div",
+    {
+      class: "visit-entry",
+      "data-visit-index": String(idx),
+    },
+    []
+  ) as HTMLElement;
 
   if (idx > 0) {
     entry.append(createTransportDropdown(visit.transport));
@@ -145,7 +161,7 @@ function createVisitEntry(daySection: HTMLElement, visit: Visit = {}): void {
       label: "Start Time",
       required: true,
       value: visit.start_time,
-      classes: "start-time"
+      classes: "start-time",
     }),
     createInputField({
       name: "end_time",
@@ -154,7 +170,7 @@ function createVisitEntry(daySection: HTMLElement, visit: Visit = {}): void {
       label: "End Time",
       required: true,
       value: visit.end_time,
-      classes: "end-time"
+      classes: "end-time",
     }),
     createInputField({
       name: "location",
@@ -163,14 +179,17 @@ function createVisitEntry(daySection: HTMLElement, visit: Visit = {}): void {
       label: "Location",
       required: true,
       value: visit.location,
-      classes: "visit-location"
+      classes: "visit-location",
     })
   );
 
   const rmButton = Button({
-    title: "Remove visit", id: "rm-visit", events: {
-      click: () => visitsContainer.removeChild(entry)
-    }, classes: "buttonx secondary"
+    title: "Remove visit",
+    id: "rm-visit",
+    events: {
+      click: () => visitsContainer.removeChild(entry),
+    },
+    classes: "buttonx secondary",
   }) as HTMLButtonElement;
 
   entry.append(rmButton);
@@ -181,10 +200,14 @@ function createVisitEntry(daySection: HTMLElement, visit: Visit = {}): void {
 
 function createDaySection(day: Day = {}): HTMLElement {
   const idx = dayCount++;
-  const dayDiv = createElement("div", {
-    class: "day-section",
-    "data-day-index": String(idx)
-  }, []) as HTMLElement;
+  const dayDiv = createElement(
+    "div",
+    {
+      class: "day-section",
+      "data-day-index": String(idx),
+    },
+    []
+  ) as HTMLElement;
 
   dayDiv.append(
     createElement("h3", {}, [`Day ${idx + 1}`]),
@@ -195,25 +218,35 @@ function createDaySection(day: Day = {}): HTMLElement {
       label: "Date",
       required: true,
       value: day.date,
-      classes: "day-date"
+      classes: "day-date",
     })
   );
 
   const visitsContainer = createElement("div", { class: "visits-container" }, []) as HTMLElement;
   dayDiv.append(visitsContainer);
 
-  const addVisitBtn = Button({title:"Add visit", id:"add-visit", events:{
-    click: () => createVisitEntry(dayDiv)
-  }, classes:"buttonx"}) as HTMLButtonElement;
+  const addVisitBtn = Button({
+    title: "Add visit",
+    id: "add-visit",
+    events: {
+      click: () => createVisitEntry(dayDiv),
+    },
+    classes: "buttonx",
+  }) as HTMLButtonElement;
 
-  const rmDayBtn = Button({title:"Remove Day", id:"rm-day", events:{
-    click: () => dayDiv.remove()
-  }, classes:"buttonx secondary"}) as HTMLButtonElement;
+  const rmDayBtn = Button({
+    title: "Remove Day",
+    id: "rm-day",
+    events: {
+      click: () => dayDiv.remove(),
+    },
+    classes: "buttonx secondary",
+  }) as HTMLButtonElement;
 
   dayDiv.append(addVisitBtn, rmDayBtn);
 
   if (Array.isArray(day.visits) && day.visits.length) {
-    day.visits.forEach(v => createVisitEntry(dayDiv, v));
+    day.visits.forEach((v) => createVisitEntry(dayDiv, v));
   } else {
     createVisitEntry(dayDiv);
   }
@@ -225,12 +258,12 @@ function createDaySection(day: Day = {}): HTMLElement {
 
 function createStatusDropdown(selected?: string): HTMLElement {
   const group = createElement("div", { class: "form-group" }, [
-    createElement("label", { for: "status" }, ["Status"])
+    createElement("label", { for: "status" }, ["Status"]),
   ]) as HTMLElement;
 
   const select = createElement("select", { id: "status", name: "status" }, []) as HTMLSelectElement;
 
-  ["draft", "confirmed"].forEach(v => {
+  ["draft", "confirmed"].forEach((v) => {
     const opt = createElement("option", { value: v }, [v]) as HTMLOptionElement;
     if (selected === v) {
       opt.selected = true;
@@ -244,10 +277,14 @@ function createStatusDropdown(selected?: string): HTMLElement {
 
 /* ---------- payload ---------- */
 
-function buildPayload(form: HTMLFormElement, daysContainer: HTMLElement, itineraryId?: string | number) {
+function buildPayload(
+  form: HTMLFormElement,
+  daysContainer: HTMLElement,
+  itineraryId?: string | number
+) {
   const days: Day[] = [];
 
-  daysContainer.querySelectorAll(".day-section").forEach(dayDiv => {
+  daysContainer.querySelectorAll(".day-section").forEach((dayDiv) => {
     const dateInput = dayDiv.querySelector(".day-date") as HTMLInputElement;
     const date = dateInput?.value;
     if (!date) {
@@ -255,7 +292,7 @@ function buildPayload(form: HTMLFormElement, daysContainer: HTMLElement, itinera
     }
 
     const visits: Visit[] = [];
-    dayDiv.querySelectorAll(".visit-entry").forEach(v => {
+    dayDiv.querySelectorAll(".visit-entry").forEach((v) => {
       const locInput = v.querySelector(".visit-location") as HTMLInputElement;
       const startInput = v.querySelector(".start-time") as HTMLInputElement;
       const endInput = v.querySelector(".end-time") as HTMLInputElement;
@@ -294,13 +331,18 @@ function buildPayload(form: HTMLFormElement, daysContainer: HTMLElement, itinera
     start_date: elements.start_date?.value || "",
     end_date: elements.end_date?.value || "",
     status: elements.status?.value || "draft",
-    days
+    days,
   };
 }
 
 /* ---------- render ---------- */
 
-export async function renderItineraryForm(container: HTMLElement, isLoggedIn: boolean, mode: string = "create", itinerary?: Itinerary): Promise<void> {
+export async function renderItineraryForm(
+  container: HTMLElement,
+  isLoggedIn: boolean,
+  mode: string = "create",
+  itinerary?: Itinerary
+): Promise<void> {
   clearNode(container);
 
   if (!isLoggedIn) {
@@ -314,35 +356,70 @@ export async function renderItineraryForm(container: HTMLElement, isLoggedIn: bo
 
   form.append(
     createElement("h2", {}, [mode === "edit" ? "Edit Itinerary" : "Create Itinerary"]),
-    createInputField({ name: "name", id: "name", type: "text", label: "Name", required: true, value: itinerary?.name }),
-    createInputField({ name: "description", id: "description", type: "textarea", label: "Description", required: true, value: itinerary?.description }),
-    createInputField({ name: "start_date", id: "start_date", type: "date", label: "Start Date", required: true, value: itinerary?.start_date }),
-    createInputField({ name: "end_date", id: "end_date", type: "date", label: "End Date", required: true, value: itinerary?.end_date })
+    createInputField({
+      name: "name",
+      id: "name",
+      type: "text",
+      label: "Name",
+      required: true,
+      value: itinerary?.name,
+    }),
+    createInputField({
+      name: "description",
+      id: "description",
+      type: "textarea",
+      label: "Description",
+      required: true,
+      value: itinerary?.description,
+    }),
+    createInputField({
+      name: "start_date",
+      id: "start_date",
+      type: "date",
+      label: "Start Date",
+      required: true,
+      value: itinerary?.start_date,
+    }),
+    createInputField({
+      name: "end_date",
+      id: "end_date",
+      type: "date",
+      label: "End Date",
+      required: true,
+      value: itinerary?.end_date,
+    })
   );
 
   const daysContainer = createElement("div", { id: "daysContainer" }, []) as HTMLElement;
   form.append(daysContainer);
 
-  const addDayBtn = Button({title:"Add Day", id:"add-day", events:{
-    click: () => daysContainer.append(createDaySection())
-  }, classes:"buttonx primary"}) as HTMLButtonElement;
+  const addDayBtn = Button({
+    title: "Add Day",
+    id: "add-day",
+    events: {
+      click: () => daysContainer.append(createDaySection()),
+    },
+    classes: "buttonx primary",
+  }) as HTMLButtonElement;
 
   form.append(addDayBtn);
 
   if (Array.isArray(itinerary?.days) && itinerary.days.length) {
-    itinerary.days.forEach(d => daysContainer.append(createDaySection(d)));
+    itinerary.days.forEach((d) => daysContainer.append(createDaySection(d)));
   } else {
     daysContainer.append(createDaySection());
   }
 
-  const submitBtn = Button({title:(mode === "edit" ? "Update" : "Create"), id:"submit-it", events:{}, classes:"buttonx primary"}) as HTMLButtonElement;
+  const submitBtn = Button({
+    title: mode === "edit" ? "Update" : "Create",
+    id: "submit-it",
+    events: {},
+    classes: "buttonx primary",
+  }) as HTMLButtonElement;
 
-  form.append(
-    createStatusDropdown(itinerary?.status || "draft"),
-    submitBtn
-  );
+  form.append(createStatusDropdown(itinerary?.status || "draft"), submitBtn);
 
-  form.addEventListener("submit", async e => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearFormError(form);
 
@@ -359,15 +436,14 @@ export async function renderItineraryForm(container: HTMLElement, isLoggedIn: bo
         return;
       }
 
-      const url = mode === "edit"
-        ? `/itineraries/${itinerary?.itineraryid}`
-        : "/itineraries";
+      const url = mode === "edit" ? `/itineraries/${itinerary?.itineraryid}` : "/itineraries";
 
       const method = mode === "edit" ? "PUT" : "POST";
 
-      const response = mode === "edit"
-        ? await updateItineraryRequest(itinerary?.itineraryid ?? "", payload)
-        : await createItineraryRequest(payload);
+      const response =
+        mode === "edit"
+          ? await updateItineraryRequest(itinerary?.itineraryid ?? "", payload)
+          : await createItineraryRequest(payload);
 
       if (!response) {
         throw new Error("Server returned an empty response.");
@@ -376,7 +452,6 @@ export async function renderItineraryForm(container: HTMLElement, isLoggedIn: bo
       Notify("Successfully updated ", { type: "success" });
 
       navigate("/itinerary");
-
     } catch (err: unknown) {
       console.error(err);
       const errorMessage = err instanceof Error ? err.message : "An unexpected error occurred.";
@@ -393,32 +468,30 @@ export function createItinerary(container: HTMLElement, isLoggedIn: boolean): vo
   renderItineraryForm(container, isLoggedIn, "create");
 }
 
-export async function editItinerary(container: HTMLElement, isLoggedIn: boolean, id: string | number): Promise<void> {
+export async function editItinerary(
+  container: HTMLElement,
+  isLoggedIn: boolean,
+  id: string | number
+): Promise<void> {
   clearNode(container);
 
   try {
     const response = await fetchItineraryById(id);
-    const it = ((response as { data?: ItineraryApiItem })?.data ?? (response as ItineraryApiItem)) as Itinerary;
+    const it = ((response as { data?: ItineraryApiItem })?.data ??
+      (response as ItineraryApiItem)) as Itinerary;
 
     if (!it) {
       throw new Error("Itinerary not found.");
     }
 
     renderItineraryForm(container, isLoggedIn, "edit", it);
-
   } catch (err: unknown) {
     console.error(err);
 
-    container.append(
-      createElement("p", { class: "error-text" }, [
-        "Failed to load itinerary."
-      ])
-    );
+    container.append(createElement("p", { class: "error-text" }, ["Failed to load itinerary."]));
 
     setTimeout(() => {
-      window.dispatchEvent(
-        new CustomEvent("navigate", { detail: "/itinerary" })
-      );
+      window.dispatchEvent(new CustomEvent("navigate", { detail: "/itinerary" }));
     }, 2000);
   }
 }
