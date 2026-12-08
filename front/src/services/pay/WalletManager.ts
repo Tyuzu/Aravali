@@ -22,7 +22,9 @@ export interface WalletManagerInstance {
 
 function parseAmountToPaise(value: string): Paise {
   const amount = Number(value);
-  if (Number.isNaN(amount) || amount <= 0) {return 0 as Paise;}
+  if (Number.isNaN(amount) || amount <= 0) {
+    return 0 as Paise;
+  }
   return toPaise(amount);
 }
 
@@ -34,7 +36,7 @@ export function WalletManager(): WalletManagerInstance {
   let currentIdempotencyKey: string = uuidv4();
 
   const balanceEl = createElement("div", { id: "wallet-balance", class: "balance-display" }, [
-    "Loading balance..."
+    "Loading balance...",
   ]);
 
   const handleBalanceChange = () => {
@@ -55,12 +57,12 @@ export function WalletManager(): WalletManagerInstance {
     id: "topup-amount",
     placeholder: "Enter amount in INR",
     min: "1",
-    step: "0.01"
+    step: "0.01",
   }) as HTMLInputElement;
 
   const methodSelect = createElement("select", { id: "topup-method" }, [
     createElement("option", { value: "card" }, ["Credit/Debit Card"]),
-    createElement("option", { value: "upi" }, ["UPI Ecosystem"])
+    createElement("option", { value: "upi" }, ["UPI Ecosystem"]),
   ]) as HTMLSelectElement;
 
   const topupBtn = Button({
@@ -96,8 +98,8 @@ export function WalletManager(): WalletManagerInstance {
         } finally {
           topupBtn.disabled = false;
         }
-      }
-    }
+      },
+    },
   }) as HTMLButtonElement;
 
   async function loadBalance(): Promise<void> {
@@ -127,9 +129,9 @@ export function WalletManager(): WalletManagerInstance {
     element: createElement("div", { id: "wallet-manager", class: "wallet-card" }, [
       createElement("h3", { class: "wallet-section-title" }, ["Account Balance"]),
       balanceEl,
-      createElement("div", { class: "wallet-form" }, [amountInput, methodSelect, topupBtn])
+      createElement("div", { class: "wallet-form" }, [amountInput, methodSelect, topupBtn]),
     ]),
     loadBalance,
-    destroy
+    destroy,
   };
 }

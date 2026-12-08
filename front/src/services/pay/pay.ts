@@ -7,7 +7,7 @@ import {
   createPaymentIntent,
   recordPaymentSuccess,
   payWallet,
-  payCashOnDelivery as submitCashOnDeliveryApi
+  payCashOnDelivery as submitCashOnDeliveryApi,
 } from "./api.js";
 import type {
   PaymentMethod,
@@ -16,7 +16,7 @@ import type {
   PaymentType,
   ShowPaymentModalParams,
   StripePaymentParams,
-  ValidationResult
+  ValidationResult,
 } from "./types.js";
 
 // Global ambient declaration for Stripe JS SDK
@@ -33,18 +33,26 @@ declare global {
 const FUNDABLE_ENTITIES: string[] = ["artist", "farmer", "creator", "donation", "funding"];
 
 const PAYMENT_RULES: PaymentRules = {
-  funding: { 
+  funding: {
     allowedEntities: FUNDABLE_ENTITIES,
-    methods: ["card", "wallet"] 
+    methods: ["card", "wallet"],
   },
   purchase: {
     allowedEntities: [
-      "order", "cart", "menu", "booking", "product",
-      "ticket", "merch", "crop", "service", "farm"
+      "order",
+      "cart",
+      "menu",
+      "booking",
+      "product",
+      "ticket",
+      "merch",
+      "crop",
+      "service",
+      "farm",
     ],
     // methods: ["card", "wallet", "cash_on_delivery"]
-    methods: ["cash_on_delivery"]
-  }
+    methods: ["cash_on_delivery"],
+  },
 };
 
 function validatePaymentConfig(paymentType: PaymentType, entityType: string): ValidationResult {
@@ -56,7 +64,10 @@ function validatePaymentConfig(paymentType: PaymentType, entityType: string): Va
     return { valid: false, error: `Unknown payment type: ${paymentType}` };
   }
   if (!rules.allowedEntities.includes(entityType)) {
-    return { valid: false, error: `Entity type "${entityType}" not supported for ${paymentType} payments` };
+    return {
+      valid: false,
+      error: `Entity type "${entityType}" not supported for ${paymentType} payments`,
+    };
   }
   return { valid: true };
 }
@@ -66,11 +77,16 @@ function validatePaymentConfig(paymentType: PaymentType, entityType: string): Va
 /* ───────────────────────────────────────── */
 
 function createMessageElement(): HTMLElement {
-  return createElement("div", { class: "payment-error-msg", style: "color: var(--error, red); margin-top: 8px;" });
+  return createElement("div", {
+    class: "payment-error-msg",
+    style: "color: var(--error, red); margin-top: 8px;",
+  });
 }
 
 function setMessage(element: HTMLElement | null, text: string): void {
-  if (element) {element.textContent = text;}
+  if (element) {
+    element.textContent = text;
+  }
 }
 
 // Placeholder fallbacks for alternate processing pipelines
@@ -85,7 +101,7 @@ async function payViaWallet(data: StripePaymentParams): Promise<PaymentResult> {
       paymentType: data.paymentType ?? "purchase",
       entityType: data.entityType,
       entityId: data.entityId,
-      method: "wallet"
+      method: "wallet",
     });
 
     if (result?.success) {
@@ -110,14 +126,22 @@ async function processCashOnDelivery(data: StripePaymentParams): Promise<Payment
     const result = await submitCashOnDeliveryApi({
       paymentType: data.paymentType ?? "purchase",
       entityType: data.entityType,
-      entityId: data.entityId
+      entityId: data.entityId,
     });
 
     if (result?.success) {
-      return { success: true, method: "cash_on_delivery", message: result.message || "Cash on delivery accepted." };
+      return {
+        success: true,
+        method: "cash_on_delivery",
+        message: result.message || "Cash on delivery accepted.",
+      };
     }
 
-    return { success: false, error: result?.message || "Cash on delivery was unavailable.", message: result?.message || "Cash on delivery was unavailable." };
+    return {
+      success: false,
+      error: result?.message || "Cash on delivery was unavailable.",
+      message: result?.message || "Cash on delivery was unavailable.",
+    };
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Cash on delivery failed.";
     console.error("Cash on delivery error:", error);
@@ -134,11 +158,14 @@ let stripePromise: Promise<any> | null = null;
 function loadStripeJs(key: string): Promise<any> {
   if (!stripePromise) {
     stripePromise = new Promise((resolve, reject) => {
-      if (window.Stripe) {return resolve(window.Stripe(key));}
+      if (window.Stripe) {
+        return resolve(window.Stripe(key));
+      }
       const script = document.createElement("script");
       script.src = "https://js.stripe.com/v3/";
       script.async = true;
-      script.onload = () => window.Stripe ? resolve(window.Stripe(key)) : reject(new Error("Stripe failed to init"));
+      script.onload = () =>
+        window.Stripe ? resolve(window.Stripe(key)) : reject(new Error("Stripe failed to init"));
       script.onerror = () => reject(new Error("Failed to load Stripe script"));
       document.head.appendChild(script);
     });
@@ -155,16 +182,20 @@ async function payViaStripe({
   entityType,
   entityId,
   amount,
-  currency = "usd"
+  currency = "usd",
 }: StripePaymentParams): Promise<PaymentResult> {
   const validation = validatePaymentConfig(paymentType, entityType);
-  if (!validation.valid) {return { success: false, error: validation.error };}
+  if (!validation.valid) {
+    return { success: false, error: validation.error };
+  }
 
   let paymentAmount = amount;
   if (paymentType === "funding") {
     if (paymentAmount === undefined) {
       const input = window.prompt("Enter funding amount (USD):", "10");
-      if (input === null) {return { success: false, error: "Funding cancelled" };}
+      if (input === null) {
+        return { success: false, error: "Funding cancelled" };
+      }
       const parsedAmount = Number(input);
       if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
         return { success: false, error: "Enter a valid funding amount" };
@@ -188,18 +219,25 @@ async function payViaStripe({
       entityType,
       entityId,
       amount: paymentAmount,
-      currency
+      currency,
     });
-    if (!res?.clientSecret) {throw new Error("Missing client secret from gateway");}
+    if (!res?.clientSecret) {
+      throw new Error("Missing client secret from gateway");
+    }
     clientSecret = res.clientSecret;
   } catch (err: unknown) {
     console.error("Initialization error:", err);
-    return { success: false, error: err instanceof Error ? err.message : "Failed to initialize secure checkout panel" };
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to initialize secure checkout panel",
+    };
   }
 
   let isSettled = false;
   let resolveResult: (value: PaymentResult) => void;
-  const resultPromise = new Promise<PaymentResult>(r => { resolveResult = r; });
+  const resultPromise = new Promise<PaymentResult>((r) => {
+    resolveResult = r;
+  });
 
   const safeResolve = (result: PaymentResult) => {
     if (!isSettled) {
@@ -212,16 +250,17 @@ async function payViaStripe({
     title: paymentType === "funding" ? "Support Creator" : "Complete Secure Payment",
     size: "small",
     returnDataOnClose: false,
-    content: () => createElement("div", { id: "stripe-checkout-wrapper" }, [
-      createElement("div", { id: "payment-element-mount" }),
-      createElement("div", { class: "payment-message" })
-    ]),
+    content: () =>
+      createElement("div", { id: "stripe-checkout-wrapper" }, [
+        createElement("div", { id: "payment-element-mount" }),
+        createElement("div", { class: "payment-message" }),
+      ]),
     onOpen: async () => {
       const wrapper = document.getElementById("stripe-checkout-wrapper") as HTMLElement;
       const msgEl = wrapper.querySelector(".payment-message") as HTMLElement;
 
       try {
-        elementsInstance = stripe.elements({ clientSecret, appearance: { theme: 'stripe' } });
+        elementsInstance = stripe.elements({ clientSecret, appearance: { theme: "stripe" } });
         const paymentElement = elementsInstance.create("payment", { layout: "tabs" });
         paymentElement.mount("#payment-element-mount");
 
@@ -238,45 +277,53 @@ async function payViaStripe({
                 const { error, paymentIntent } = await stripe.confirmPayment({
                   elements: elementsInstance,
                   confirmParams: { return_url: `${window.location.origin}/payment-confirm` },
-                  redirect: "if_required"
+                  redirect: "if_required",
                 });
 
-                if (error) {throw error;}
+                if (error) {
+                  throw error;
+                }
 
                 await recordPaymentSuccess({
                   paymentType,
                   entityType,
                   entityId,
                   paymentIntentId: paymentIntent.id,
-                  amount: paymentAmount
+                  amount: paymentAmount,
                 });
 
                 msgEl.textContent = "Payment Verified Successfully!";
                 safeResolve({ success: true, paymentIntentId: paymentIntent.id, method: "card" });
                 setTimeout(() => modal.close(), 500);
               } catch (err: unknown) {
-                msgEl.textContent = err instanceof Error ? err.message : "Payment transaction processing failed.";
+                msgEl.textContent =
+                  err instanceof Error ? err.message : "Payment transaction processing failed.";
                 payBtn.disabled = false;
               }
-            }
-          }
+            },
+          },
         });
 
         wrapper.appendChild(payBtn);
       } catch (err: unknown) {
         msgEl.textContent = "Failed to load secure payment elements.";
-        safeResolve({ success: false, error: err instanceof Error ? err.message : "Failed to load secure payment elements." });
+        safeResolve({
+          success: false,
+          error: err instanceof Error ? err.message : "Failed to load secure payment elements.",
+        });
       }
     },
     onClose: () => {
       if (elementsInstance) {
-        try { elementsInstance.getElement('payment')?.destroy(); } catch (_error) {
+        try {
+          elementsInstance.getElement("payment")?.destroy();
+        } catch (_error) {
           // Element cleanup can fail after Stripe has already disposed it.
         }
         elementsInstance = null;
       }
       safeResolve({ success: false, error: "Window closed by customer" });
-    }
+    },
   });
 
   return resultPromise;
@@ -290,7 +337,7 @@ async function showPaymentModal({
   paymentType = "purchase",
   entityType,
   entityId,
-  entityName
+  entityName,
 }: ShowPaymentModalParams): Promise<PaymentResult> {
   const validation = validatePaymentConfig(paymentType, entityType);
 
@@ -306,7 +353,7 @@ async function showPaymentModal({
   const paymentHandlers: Record<PaymentMethod, () => Promise<PaymentResult>> = {
     card: () => payViaStripe({ paymentType, entityType, entityId }),
     wallet: () => payViaWallet({ paymentType, entityType, entityId }),
-    cash_on_delivery: () => processCashOnDelivery({ paymentType, entityType, entityId })
+    cash_on_delivery: () => processCashOnDelivery({ paymentType, entityType, entityId }),
   };
 
   const confirmBtn = Button({
@@ -314,7 +361,9 @@ async function showPaymentModal({
     classes: "buttonx",
     events: {
       click: async () => {
-        const selectedInput = document.querySelector("input[name=paymethod]:checked") as HTMLInputElement | null;
+        const selectedInput = document.querySelector(
+          "input[name=paymethod]:checked"
+        ) as HTMLInputElement | null;
         const method = selectedInput?.value as PaymentMethod | undefined;
 
         if (!method) {
@@ -352,13 +401,16 @@ async function showPaymentModal({
           }
         } catch (err: unknown) {
           console.error("Payment processing error:", err);
-          setMessage(messageEl, err instanceof Error ? err.message : "An unexpected error occurred");
+          setMessage(
+            messageEl,
+            err instanceof Error ? err.message : "An unexpected error occurred"
+          );
         } finally {
           confirmBtn.disabled = false;
           confirmBtn.textContent = originalText;
         }
-      }
-    }
+      },
+    },
   });
 
   modalRef = Modal({
@@ -370,15 +422,15 @@ async function showPaymentModal({
             type: "radio",
             name: "paymethod",
             value: method,
-            checked: index === 0
+            checked: index === 0,
           }),
-          ` ${method.replaceAll("_", " ").toUpperCase()}`
+          ` ${method.replaceAll("_", " ").toUpperCase()}`,
         ])
       ),
-      messageEl
+      messageEl,
     ]),
     actions: () => confirmBtn,
-    returnDataOnClose: true
+    returnDataOnClose: true,
   });
 
   return modalRef.closed;

@@ -15,11 +15,10 @@ import Notify from "../../components/ui/Notify.js";
 /**
  * Display the profile content in the profile section container
  */
-async function displayProfile(
-  isLoggedIn: boolean,
-  content: HTMLElement | null
-): Promise<void> {
-  if (!content) {return;}
+async function displayProfile(isLoggedIn: boolean, content: HTMLElement | null): Promise<void> {
+  if (!content) {
+    return;
+  }
 
   const renderProfileIntoContent = (profile: any) => {
     const profileElement = renderProfile(profile, isLoggedIn, displayUserProfileData);
@@ -43,7 +42,11 @@ async function displayProfile(
     const profile = await fetchProfile();
 
     if (profile) {
-      const shouldRefresh = !cachedProfile || profile.username !== cachedProfile.username || profile.userid !== cachedProfile.userid || profile.updatedAt !== cachedProfile.updatedAt;
+      const shouldRefresh =
+        !cachedProfile ||
+        profile.username !== cachedProfile.username ||
+        profile.userid !== cachedProfile.userid ||
+        profile.updatedAt !== cachedProfile.updatedAt;
       if (shouldRefresh) {
         renderProfileIntoContent(profile);
       }
@@ -73,7 +76,7 @@ async function deleteProfile(): Promise<void> {
     Notify("Please log in to delete your profile.", {
       type: "warning",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return;
   }
@@ -82,7 +85,9 @@ async function deleteProfile(): Promise<void> {
     "Are you sure you want to delete your profile? This action cannot be undone."
   );
 
-  if (!confirmDelete) {return;}
+  if (!confirmDelete) {
+    return;
+  }
 
   try {
     await deleteProfileRequest();
@@ -90,7 +95,7 @@ async function deleteProfile(): Promise<void> {
     Notify("Profile deleted successfully.", {
       type: "success",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
 
     logout();
@@ -99,7 +104,7 @@ async function deleteProfile(): Promise<void> {
     Notify(`Failed to delete profile: ${err.message || "Unknown error"}`, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
   }
 }

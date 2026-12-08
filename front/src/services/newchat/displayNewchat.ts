@@ -3,7 +3,11 @@ import { buildWebSocketUrl } from "../../config/envConfig.js";
 import { CHAT_WS, getState, setState } from "../../state/state.js";
 import { renderMessage } from "./renderMessage.js";
 import { setupFileUpload } from "./fileUpload.js";
-import { playSoundAlert, setChatSoundPreference, resolveSoundPreference } from "../notifications/soundAlerts.js";
+import {
+  playSoundAlert,
+  setChatSoundPreference,
+  resolveSoundPreference,
+} from "../notifications/soundAlerts.js";
 
 let activeSocket: WebSocket | null = null;
 let activeFullscreenCleanup: (() => void) | null = null;
@@ -35,37 +39,54 @@ export function displayNewChat(
   cleanupChat();
 
   const chatBox = createElement("div", {
-    class: "chat-box"
+    class: "chat-box",
   }) as HTMLElement;
 
-  const messageSoundPreference = resolveSoundPreference({ type: "message", chatId: String(chatid) }) as SoundPreference;
-  const notificationSoundPreference = resolveSoundPreference({ type: "notification", chatId: String(chatid) }) as SoundPreference;
-  const soundControls = createChatSoundControls(chatid, messageSoundPreference, notificationSoundPreference);
+  const messageSoundPreference = resolveSoundPreference({
+    type: "message",
+    chatId: String(chatid),
+  }) as SoundPreference;
+  const notificationSoundPreference = resolveSoundPreference({
+    type: "notification",
+    chatId: String(chatid),
+  }) as SoundPreference;
+  const soundControls = createChatSoundControls(
+    chatid,
+    messageSoundPreference,
+    notificationSoundPreference
+  );
 
-  const fullscreenButton = createElement("button", {
-    type: "button",
-    class: "chat-fullscreen-button",
-    "aria-label": "Enter fullscreen",
-    title: "Enter fullscreen",
-    events: {
-      click: ((event: Event) => {
-        event.preventDefault();
-        if (document.fullscreenElement) {
-          void document.exitFullscreen();
-        } else {
-          void chatBox.requestFullscreen?.().catch((error: unknown) => {
-            console.warn("Unable to enter chat fullscreen:", error);
-          });
-        }
-      }) as EventListener
-    }
-  }, ["⛶"]);
+  const fullscreenButton = createElement(
+    "button",
+    {
+      type: "button",
+      class: "chat-fullscreen-button",
+      "aria-label": "Enter fullscreen",
+      title: "Enter fullscreen",
+      events: {
+        click: ((event: Event) => {
+          event.preventDefault();
+          if (document.fullscreenElement) {
+            void document.exitFullscreen();
+          } else {
+            void chatBox.requestFullscreen?.().catch((error: unknown) => {
+              console.warn("Unable to enter chat fullscreen:", error);
+            });
+          }
+        }) as EventListener,
+      },
+    },
+    ["⛶"]
+  );
 
   const updateFullscreenState = (): void => {
     const isFullscreen = document.fullscreenElement === chatBox;
     chatBox.classList.toggle("chat-fullscreen", isFullscreen);
     fullscreenButton.textContent = isFullscreen ? "×" : "⛶";
-    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+    fullscreenButton.setAttribute(
+      "aria-label",
+      isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+    );
     fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
   };
 
@@ -74,30 +95,38 @@ export function displayNewChat(
     document.removeEventListener("fullscreenchange", updateFullscreenState);
   };
 
-  const headerActions = createElement("div", {
-    class: "chat-header-actions"
-  }, [soundControls, fullscreenButton]);
+  const headerActions = createElement(
+    "div",
+    {
+      class: "chat-header-actions",
+    },
+    [soundControls, fullscreenButton]
+  );
 
   const chatHeader = createElement("div", { class: "chat-header" }, [
-    createElement("button", {
-      type: "button",
-      class: "chat-back-button",
-      "aria-label": "Back to conversations",
-      events: {
-        click: (() => {
-          const wrapper = contentContainer.closest(".chat-wrapper");
-          wrapper?.classList.remove("show-chat");
-          contentContainer.replaceChildren();
-        }) as EventListener
-      }
-    }, ["← Back"]),
+    createElement(
+      "button",
+      {
+        type: "button",
+        class: "chat-back-button",
+        "aria-label": "Back to conversations",
+        events: {
+          click: (() => {
+            const wrapper = contentContainer.closest(".chat-wrapper");
+            wrapper?.classList.remove("show-chat");
+            contentContainer.replaceChildren();
+          }) as EventListener,
+        },
+      },
+      ["← Back"]
+    ),
     createElement("strong", { class: "chat-header-title" }, ["Conversation"]),
-    headerActions
+    headerActions,
   ]);
 
   const messagesContainer = createElement("div", {
     id: "messages",
-    class: "messages-container"
+    class: "messages-container",
   }) as HTMLElement;
 
   let socket: WebSocket | null = null;
@@ -106,48 +135,20 @@ export function displayNewChat(
     activeSocket = socket;
   }
 
-  const {
+  const { inputRow, inputField, sendButton } = createInputRow(socket);
+
+  const { fileInput, uploadButton, dropZone, progressBar } = createUploadElements();
+
+  const upcon = createElement("div", { class: "upcon" }, [
     inputRow,
-    inputField,
-    sendButton
-  } = createInputRow(socket);
-
-  const {
-    fileInput,
-    uploadButton,
-    dropZone,
-    progressBar
-  } = createUploadElements();
-
-  const upcon = createElement(
-    "div",
-    { class: "upcon" },
-    [
-      inputRow,
-      createElement(
-        "div",
-        { class: "attachment-row" },
-        [dropZone, fileInput, uploadButton]
-      ),
-      progressBar
-    ]
-  ) as HTMLElement;
+    createElement("div", { class: "attachment-row" }, [dropZone, fileInput, uploadButton]),
+    progressBar,
+  ]) as HTMLElement;
 
   if (!isLoggedIn) {
-    disableInputs([
-      inputField,
-      sendButton,
-      fileInput,
-      uploadButton
-    ]);
+    disableInputs([inputField, sendButton, fileInput, uploadButton]);
 
-    chatBox.append(
-      createElement(
-        "div",
-        { class: "login-warning" },
-        ["You are not logged in."]
-      )
-    );
+    chatBox.append(createElement("div", { class: "login-warning" }, ["You are not logged in."]));
   }
 
   chatBox.append(chatHeader, messagesContainer, upcon);
@@ -157,21 +158,9 @@ export function displayNewChat(
     return;
   }
 
-  setupSocketListeners(
-    socket,
-    messagesContainer,
-    currentUserId,
-    sendButton,
-    chatid
-  );
+  setupSocketListeners(socket, messagesContainer, currentUserId, sendButton, chatid);
 
-  setupFileUpload(
-    fileInput,
-    uploadButton,
-    dropZone,
-    chatid,
-    progressBar
-  );
+  setupFileUpload(fileInput, uploadButton, dropZone, chatid, progressBar);
 }
 
 export function cleanupChat(): void {
@@ -203,7 +192,7 @@ function createInputRow(socket: WebSocket | null): InputRowElements {
     type: "text",
     placeholder: "Type a message…",
     id: "messageInput",
-    class: "message-input"
+    class: "message-input",
   }) as HTMLInputElement;
 
   function sendMessage(): void {
@@ -213,17 +202,14 @@ function createInputRow(socket: WebSocket | null): InputRowElements {
       return;
     }
 
-    if (
-      !socket ||
-      socket.readyState !== WebSocket.OPEN
-    ) {
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
       return;
     }
 
     socket.send(
       JSON.stringify({
         action: "chat",
-        content
+        content,
       })
     );
 
@@ -244,22 +230,21 @@ function createInputRow(socket: WebSocket | null): InputRowElements {
       class: "send-button",
       disabled: true,
       events: {
-        click: sendMessage as EventListener
-      }
+        click: sendMessage as EventListener,
+      },
     },
     ["Send"]
   ) as HTMLButtonElement;
 
-  const inputRow = createElement(
-    "div",
-    { class: "input-row" },
-    [inputField, sendButton]
-  ) as HTMLElement;
+  const inputRow = createElement("div", { class: "input-row" }, [
+    inputField,
+    sendButton,
+  ]) as HTMLElement;
 
   return {
     inputRow,
     inputField,
-    sendButton
+    sendButton,
   };
 }
 
@@ -269,57 +254,89 @@ function createChatSoundControls(
   notificationPreference?: SoundPreference
 ): HTMLElement {
   const container = createElement("details", {
-    class: "chat-sound-controls"
+    class: "chat-sound-controls",
   }) as HTMLDetailsElement;
 
-  const summary = createElement("summary", {
-    class: "chat-sound-summary",
-    "aria-label": "Chat sound settings"
-  }, ["♫", createElement("span", {}, ["Sound"])]);
+  const summary = createElement(
+    "summary",
+    {
+      class: "chat-sound-summary",
+      "aria-label": "Chat sound settings",
+    },
+    ["♫", createElement("span", {}, ["Sound"])]
+  );
 
   container.append(summary);
 
   const buildOptions = (currentVal?: string): HTMLElement[] => [
-    createElement("option", { value: "default", ...(currentVal === "default" && { selected: true }) }, ["Default"]) as HTMLElement,
-    createElement("option", { value: "chime", ...(currentVal === "chime" && { selected: true }) }, ["Chime"]) as HTMLElement,
-    createElement("option", { value: "sharp", ...(currentVal === "sharp" && { selected: true }) }, ["Sharp"]) as HTMLElement
+    createElement(
+      "option",
+      { value: "default", ...(currentVal === "default" && { selected: true }) },
+      ["Default"]
+    ) as HTMLElement,
+    createElement("option", { value: "chime", ...(currentVal === "chime" && { selected: true }) }, [
+      "Chime",
+    ]) as HTMLElement,
+    createElement("option", { value: "sharp", ...(currentVal === "sharp" && { selected: true }) }, [
+      "Sharp",
+    ]) as HTMLElement,
   ];
 
-  const messageTone = createElement("label", {
-    class: "chat-sound-control"
-  }, [
-    "Message tone",
-    createElement("select", {
-      events: {
-        change: ((e: Event) => {
-          const target = e.target as HTMLSelectElement;
-          setChatSoundPreference(String(chatid), {
-            messageTone: target.value
-          });
-        }) as EventListener
-      }
-    }, buildOptions(messagePreference?.tone))
-  ]) as HTMLElement;
+  const messageTone = createElement(
+    "label",
+    {
+      class: "chat-sound-control",
+    },
+    [
+      "Message tone",
+      createElement(
+        "select",
+        {
+          events: {
+            change: ((e: Event) => {
+              const target = e.target as HTMLSelectElement;
+              setChatSoundPreference(String(chatid), {
+                messageTone: target.value,
+              });
+            }) as EventListener,
+          },
+        },
+        buildOptions(messagePreference?.tone)
+      ),
+    ]
+  ) as HTMLElement;
 
-  const notificationTone = createElement("label", {
-    class: "chat-sound-control"
-  }, [
-    "Notification tone",
-    createElement("select", {
-      events: {
-        change: ((e: Event) => {
-          const target = e.target as HTMLSelectElement;
-          setChatSoundPreference(String(chatid), {
-            notificationTone: target.value
-          });
-        }) as EventListener
-      }
-    }, buildOptions(notificationPreference?.tone))
-  ]) as HTMLElement;
+  const notificationTone = createElement(
+    "label",
+    {
+      class: "chat-sound-control",
+    },
+    [
+      "Notification tone",
+      createElement(
+        "select",
+        {
+          events: {
+            change: ((e: Event) => {
+              const target = e.target as HTMLSelectElement;
+              setChatSoundPreference(String(chatid), {
+                notificationTone: target.value,
+              });
+            }) as EventListener,
+          },
+        },
+        buildOptions(notificationPreference?.tone)
+      ),
+    ]
+  ) as HTMLElement;
 
-  const panel = createElement("div", {
-    class: "chat-sound-panel"
-  }, [messageTone, notificationTone]);
+  const panel = createElement(
+    "div",
+    {
+      class: "chat-sound-panel",
+    },
+    [messageTone, notificationTone]
+  );
 
   container.append(panel);
   return container;
@@ -330,14 +347,14 @@ function createUploadElements(): UploadElements {
     type: "file",
     accept: "image/*",
     class: "file-input",
-    multiple: true
+    multiple: true,
   }) as HTMLInputElement;
 
   const uploadButton = createElement(
     "button",
     {
       type: "button",
-      class: "upload-button"
+      class: "upload-button",
     },
     ["Upload"]
   ) as HTMLButtonElement;
@@ -374,8 +391,8 @@ function createUploadElements(): UploadElements {
             fileInput.files = e.dataTransfer.files;
             fileInput.dispatchEvent(new Event("change", { bubbles: true }));
           }
-        }) as EventListener
-      }
+        }) as EventListener,
+      },
     },
     ["Drag & drop files here or click to browse"]
   ) as HTMLElement;
@@ -385,20 +402,20 @@ function createUploadElements(): UploadElements {
     max: 100,
     class: "upload-progress",
     style: {
-      display: "none"
-    }
+      display: "none",
+    },
   }) as HTMLProgressElement;
 
   return {
     fileInput,
     uploadButton,
     dropZone,
-    progressBar
+    progressBar,
   };
 }
 
 function disableInputs(elements: (HTMLInputElement | HTMLButtonElement | null)[]): void {
-  elements.forEach(el => {
+  elements.forEach((el) => {
     if (el) {
       el.disabled = true;
     }
@@ -406,10 +423,7 @@ function disableInputs(elements: (HTMLInputElement | HTMLButtonElement | null)[]
 }
 
 function createWebSocket(chatid: string | number): WebSocket {
-  const url = buildWebSocketUrl(
-    CHAT_WS,
-    `/${encodeURIComponent(chatid)}`
-  );
+  const url = buildWebSocketUrl(CHAT_WS, `/${encodeURIComponent(chatid)}`);
 
   return new WebSocket(url);
 }
@@ -430,7 +444,7 @@ function setupSocketListeners(
       socket.send(
         JSON.stringify({
           action: "join",
-          chatid
+          chatid,
         })
       );
     }
@@ -445,7 +459,12 @@ function setupSocketListeners(
         break;
       case "history":
         data.messages.forEach((msg: unknown) => {
-          void renderMessage(msg as Parameters<typeof renderMessage>[0], messagesContainer, currentUserId, socket);
+          void renderMessage(
+            msg as Parameters<typeof renderMessage>[0],
+            messagesContainer,
+            currentUserId,
+            socket
+          );
         });
         break;
       default:
@@ -473,7 +492,7 @@ function setupSocketListeners(
       socket.send(
         JSON.stringify({
           action: "chat",
-          content
+          content,
         })
       );
 

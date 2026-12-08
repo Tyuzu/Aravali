@@ -57,7 +57,7 @@ export async function fetchRelatedPosts(
   const params = new URLSearchParams({
     postid: String(postId),
     category: category || "",
-    subcategory: subcategory || ""
+    subcategory: subcategory || "",
   });
 
   return await apiFetch<RelatedPostsResponse>(
@@ -79,5 +79,5 @@ export default {
   fetchPosts,
   fetchPostById,
   fetchRelatedPosts,
-  savePostRequest
+  savePostRequest,
 };

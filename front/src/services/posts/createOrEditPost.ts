@@ -43,11 +43,7 @@ export interface UploadContext {
 
 export interface BlockPlugin<T extends Block = Block> {
   create: () => T;
-  render: (
-    block: T,
-    update: (newBlock: T) => void,
-    uploadCtx?: UploadContext
-  ) => HTMLElement;
+  render: (block: T, update: (newBlock: T) => void, uploadCtx?: UploadContext) => HTMLElement;
   sanitize: (b: T) => T | null;
 }
 
@@ -105,17 +101,17 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
     create: () => ({ type: "text", content: "" }),
     render: (block, update) => {
       const input = createElement("textarea", { rows: "3" }, [
-        block.content || ""
+        block.content || "",
       ]) as HTMLTextAreaElement;
       input.setAttribute("name", "textin");
       input.addEventListener("input", () => update({ ...block, content: input.value }));
 
       return createElement("div", { class: "block block-text" }, [
         createElement("span", { class: "block-label" }, ["Text Block"]),
-        input
+        input,
       ]);
     },
-    sanitize: (b) => (b.content?.trim() ? b : null)
+    sanitize: (b) => (b.content?.trim() ? b : null),
   },
 
   image: {
@@ -123,11 +119,11 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
     render: (block, update, uploadCtx) => {
       const fileInput = createElement("input", {
         type: "file",
-        accept: "image/*"
+        accept: "image/*",
       }) as HTMLInputElement;
 
       const preview = createElement("img", {
-        class: "image-preview"
+        class: "image-preview",
       }) as HTMLImageElement;
 
       if (block.url) {
@@ -149,7 +145,7 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
 
         if (!file.type.startsWith("image/")) {
           Notify("Please upload a valid image file.", {
-            type: "error"
+            type: "error",
           });
           return;
         }
@@ -157,7 +153,7 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
         try {
           Notify("Uploading image...", {
             type: "info",
-            duration: 2000
+            duration: 2000,
           });
 
           const uploadedImage = await uploadFile({
@@ -165,7 +161,7 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
             file,
             key: getUploadKey(file),
             entityType: uploadCtx?.entityType || EntityType.BLOGPOST,
-            entityId: String(uploadCtx?.entityId || EntityType.BLOGPOST)
+            entityId: String(uploadCtx?.entityId || EntityType.BLOGPOST),
           });
 
           const imageKey =
@@ -187,7 +183,7 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
 
           update({
             ...block,
-            url: finalUrlOrKey
+            url: finalUrlOrKey,
           });
 
           if (/^https?:\/\//i.test(finalUrlOrKey)) {
@@ -206,7 +202,7 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
           const message = err instanceof Error ? err.message : "Unknown error";
 
           Notify(`Upload failed: ${message}`, {
-            type: "error"
+            type: "error",
           });
         }
       });
@@ -214,10 +210,10 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
       return createElement("div", { class: "block block-image" }, [
         createElement("span", { class: "block-label" }, ["Image Block"]),
         fileInput,
-        preview
+        preview,
       ]);
     },
-    sanitize: (b) => (String(b.url || "").trim() ? b : null)
+    sanitize: (b) => (String(b.url || "").trim() ? b : null),
   },
 
   code: {
@@ -226,27 +222,23 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
       const langInput = createElement("input", {
         type: "text",
         placeholder: "Language",
-        value: block.language || ""
+        value: block.language || "",
       }) as HTMLInputElement;
 
       const codeArea = createElement("textarea", { rows: "5" }, [
-        block.content || ""
+        block.content || "",
       ]) as HTMLTextAreaElement;
 
-      langInput.addEventListener("input", () =>
-        update({ ...block, language: langInput.value })
-      );
-      codeArea.addEventListener("input", () =>
-        update({ ...block, content: codeArea.value })
-      );
+      langInput.addEventListener("input", () => update({ ...block, language: langInput.value }));
+      codeArea.addEventListener("input", () => update({ ...block, content: codeArea.value }));
 
       return createElement("div", { class: "block block-code" }, [
         createElement("span", { class: "block-label" }, ["Code Block"]),
         langInput,
-        codeArea
+        codeArea,
       ]);
     },
-    sanitize: (b) => (b.content?.trim() ? b : null)
+    sanitize: (b) => (b.content?.trim() ? b : null),
   },
 
   video: {
@@ -255,18 +247,18 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
       const urlInput = createElement("input", {
         type: "text",
         placeholder: "Video URL",
-        value: block.url || ""
+        value: block.url || "",
       }) as HTMLInputElement;
 
       const captionInput = createElement("input", {
         type: "text",
         placeholder: "Caption",
-        value: block.caption || ""
+        value: block.caption || "",
       }) as HTMLInputElement;
 
       const preview = createElement("video", {
         controls: true,
-        class: "video-preview"
+        class: "video-preview",
       }) as HTMLVideoElement;
 
       if (block.url) {
@@ -286,11 +278,11 @@ const BlockPlugins: { [K in BlockType]: BlockPlugin<Extract<Block, { type: K }>>
         createElement("span", { class: "block-label" }, ["Video Block"]),
         urlInput,
         captionInput,
-        preview
+        preview,
       ]);
     },
-    sanitize: (b) => (b.url?.trim() ? b : null)
-  }
+    sanitize: (b) => (b.url?.trim() ? b : null),
+  },
 };
 
 /* ---------------------- POST TYPE PLUGINS ---------------------- */
@@ -298,34 +290,43 @@ const PostTypes: Record<string, PostTypeConfig> = {
   standard: {
     label: "Standard",
     availableBlocks: ["text", "image"],
-    fields: []
+    fields: [],
   },
   guide: {
     label: "Guide",
     availableBlocks: ["text", "image", "code"],
     fields: [
-      { id: "difficulty", label: "Difficulty", type: "select", options: ["Easy", "Medium", "Hard"] }
-    ]
+      {
+        id: "difficulty",
+        label: "Difficulty",
+        type: "select",
+        options: ["Easy", "Medium", "Hard"],
+      },
+    ],
   },
   tutorial: {
     label: "Tutorial",
     availableBlocks: ["text", "image", "code", "video"],
-    fields: [
-      { id: "duration", label: "Duration (mins)", type: "text", placeholder: "e.g. 20" }
-    ]
+    fields: [{ id: "duration", label: "Duration (mins)", type: "text", placeholder: "e.g. 20" }],
   },
   recipe: {
     label: "Recipe",
     availableBlocks: ["text", "image", "video"],
     fields: [
       { id: "servings", label: "Servings", type: "text", placeholder: "e.g. 4" },
-      { id: "cookTime", label: "Cook Time", type: "text", placeholder: "e.g. 30 mins" }
-    ]
-  }
+      { id: "cookTime", label: "Cook Time", type: "text", placeholder: "e.g. 30 mins" },
+    ],
+  },
 };
 
 /* ---------------------- HELPERS ---------------------- */
-function createSelectGroup({ id, label, value, options, required = false }: SelectGroupOptions): HTMLElement {
+function createSelectGroup({
+  id,
+  label,
+  value,
+  options,
+  required = false,
+}: SelectGroupOptions): HTMLElement {
   return createFormGroup({
     type: "select",
     id,
@@ -333,11 +334,17 @@ function createSelectGroup({ id, label, value, options, required = false }: Sele
     label,
     value,
     options,
-    required
+    required,
   });
 }
 
-function createTextGroup({ id, label, value, placeholder, required = false }: TextGroupOptions): HTMLElement {
+function createTextGroup({
+  id,
+  label,
+  value,
+  placeholder,
+  required = false,
+}: TextGroupOptions): HTMLElement {
   return createFormGroup({
     type: "text",
     id,
@@ -345,7 +352,7 @@ function createTextGroup({ id, label, value, placeholder, required = false }: Te
     label,
     value,
     placeholder,
-    required
+    required,
   });
 }
 
@@ -385,7 +392,9 @@ function createBlockManager(
       node.classList.remove("drag-over");
 
       const dataStr = e.dataTransfer?.getData("text/plain");
-      if (!dataStr) {return;}
+      if (!dataStr) {
+        return;
+      }
 
       const fromIndex = parseInt(dataStr, 10);
       if (Number.isNaN(fromIndex) || fromIndex === i) {
@@ -393,7 +402,9 @@ function createBlockManager(
       }
 
       const moved = blocks[fromIndex];
-      if (!moved) {return;}
+      if (!moved) {
+        return;
+      }
 
       blocks.splice(fromIndex, 1);
       blocks.splice(i, 0, moved);
@@ -429,8 +440,8 @@ function createBlockManager(
             blocks.splice(i, 1);
             render();
             sync();
-          }
-        }
+          },
+        },
       });
 
       node.appendChild(removeBtn);
@@ -469,7 +480,7 @@ function createBlockManager(
     getBlocks: () => blocks,
     getSanitizedBlocks,
     render,
-    sync
+    sync,
   };
 }
 
@@ -478,7 +489,7 @@ async function renderPostEditor({
   isLoggedIn,
   postId,
   contentContainer,
-  mode
+  mode,
 }: RenderPostEditorOptions): Promise<void> {
   if (!isLoggedIn) {
     contentContainer.replaceChildren(
@@ -494,9 +505,7 @@ async function renderPostEditor({
       const data = await fetchPostById(postId);
       existingPost = data?.post || null;
     } catch {
-      contentContainer.replaceChildren(
-        createElement("div", {}, ["Failed to load post."])
-      );
+      contentContainer.replaceChildren(createElement("div", {}, ["Failed to load post."]));
       return;
     }
   }
@@ -508,7 +517,7 @@ async function renderPostEditor({
     label: "Post Type",
     value: capitalize(normalizedType),
     options: Object.keys(PostTypes).map((t) => capitalize(t)),
-    required: true
+    required: true,
   });
 
   const titleGroup = createTextGroup({
@@ -516,7 +525,7 @@ async function renderPostEditor({
     label: "Title",
     value: existingPost?.title || "",
     placeholder: "Enter post title",
-    required: true
+    required: true,
   });
 
   const hashtagsGroup = createFormGroup({
@@ -525,7 +534,7 @@ async function renderPostEditor({
     name: "hashtags",
     label: "Hashtags",
     value: existingPost?.hashtags ? existingPost.hashtags.join(", ") : "",
-    placeholder: "e.g. javascript, webdev, tips"
+    placeholder: "e.g. javascript, webdev, tips",
   });
 
   const categoryMap: Record<string, string[]> = {
@@ -535,7 +544,7 @@ async function renderPostEditor({
     Food: ["Recipes", "Reviews", "Guides"],
     Travel: ["Destinations", "Tips", "Stories"],
     Review: ["Product", "Place", "Event"],
-    General: ["Misc"]
+    General: ["Misc"],
   };
 
   const categoryOptions = Object.keys(categoryMap);
@@ -546,15 +555,15 @@ async function renderPostEditor({
     label: "Category",
     value: defaultCategory,
     options: categoryOptions,
-    required: true
+    required: true,
   });
 
   const subcategoryGroup = createSelectGroup({
     id: "subcategory",
     label: "Subcategory",
-    value: existingPost?.subcategory || (categoryMap[defaultCategory]?.[0] || "Misc"),
+    value: existingPost?.subcategory || categoryMap[defaultCategory]?.[0] || "Misc",
     options: categoryMap[defaultCategory] || [],
-    required: true
+    required: true,
   });
 
   const categorySelect = categoryGroup.querySelector("select") as HTMLSelectElement | null;
@@ -576,7 +585,12 @@ async function renderPostEditor({
 
   const messageBox = createElement("div", { id: "message-box" });
   const blocksContainer = createElement("div", { class: "blocks-container" });
-  const blocksTextarea = createFormGroup({ type: "textarea", id: "blocks", label: "Blocks", value: "" });
+  const blocksTextarea = createFormGroup({
+    type: "textarea",
+    id: "blocks",
+    label: "Blocks",
+    value: "",
+  });
   blocksTextarea.style.display = "none";
 
   const assetEntityId =
@@ -586,14 +600,12 @@ async function renderPostEditor({
 
   const uploadCtx: UploadContext = {
     entityType: EntityType.BLOGPOST,
-    entityId: assetEntityId
+    entityId: assetEntityId,
   };
 
   const blockManager = createBlockManager(blocksContainer, blocksTextarea, uploadCtx);
   blockManager.setBlocks(
-    Array.isArray(existingPost?.blocks)
-      ? (existingPost.blocks as Block[])
-      : []
+    Array.isArray(existingPost?.blocks) ? (existingPost.blocks as Block[]) : []
   );
 
   const addBlockButtons = createElement("div", { class: "block-buttons" });
@@ -602,7 +614,9 @@ async function renderPostEditor({
     addBlockButtons.replaceChildren();
 
     const typeCfg = PostTypes[typeKey] || PostTypes["standard"];
-    if (!typeCfg?.availableBlocks) {return;}
+    if (!typeCfg?.availableBlocks) {
+      return;
+    }
 
     typeCfg.availableBlocks.forEach((bt) => {
       const btn = Button({
@@ -610,8 +624,8 @@ async function renderPostEditor({
         id: `add-${bt}`,
         classes: "buttonx",
         events: {
-          click: () => blockManager.addBlock(bt)
-        }
+          click: () => blockManager.addBlock(bt),
+        },
       });
 
       addBlockButtons.appendChild(btn);
@@ -634,9 +648,11 @@ async function renderPostEditor({
 
   function collectCurrentExtraFieldValues(): Record<string, string> {
     const values: Record<string, string> = {};
-    extraFieldsContainer.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("[name]").forEach((el) => {
-      values[el.name] = el.value;
-    });
+    extraFieldsContainer
+      .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("[name]")
+      .forEach((el) => {
+        values[el.name] = el.value;
+      });
     return values;
   }
 
@@ -645,7 +661,9 @@ async function renderPostEditor({
     extraFieldsContainer.replaceChildren();
 
     const cfg = PostTypes[typeKey] || PostTypes["standard"];
-    if (!cfg?.fields) {return;}
+    if (!cfg?.fields) {
+      return;
+    }
 
     cfg.fields.forEach((f) => {
       const fieldValue =
@@ -660,7 +678,7 @@ async function renderPostEditor({
         label: f.label,
         value: fieldValue,
         options: f.options || [],
-        placeholder: f.placeholder || ""
+        placeholder: f.placeholder || "",
       });
 
       extraFieldsContainer.appendChild(grp);
@@ -675,14 +693,19 @@ async function renderPostEditor({
     classes: "buttonx",
     events: {
       click: async () => {
-        const selectedType = (postTypeGroup.querySelector("select") as HTMLSelectElement)?.value || "";
+        const selectedType =
+          (postTypeGroup.querySelector("select") as HTMLSelectElement)?.value || "";
         const typeKey = selectedType.toLowerCase();
         const cfg = PostTypes[typeKey] || PostTypes["standard"];
-        if (!cfg?.fields) {return;}
+        if (!cfg?.fields) {
+          return;
+        }
 
         const title = (titleGroup.querySelector("input") as HTMLInputElement)?.value.trim() || "";
-        const category = (categoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";
-        const subcategory = (subcategoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";
+        const category =
+          (categoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";
+        const subcategory =
+          (subcategoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";
 
         const formData = new FormData();
         formData.append("type", typeKey);
@@ -690,7 +713,8 @@ async function renderPostEditor({
         formData.append("category", category);
         formData.append("subcategory", subcategory);
 
-        const rawTags = (hashtagsGroup.querySelector("input") as HTMLInputElement)?.value.trim() || "";
+        const rawTags =
+          (hashtagsGroup.querySelector("input") as HTMLInputElement)?.value.trim() || "";
         if (rawTags) {
           rawTags
             .split(",")
@@ -700,16 +724,15 @@ async function renderPostEditor({
         }
 
         cfg.fields.forEach((f) => {
-          const el = extraFieldsContainer.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${f.id}"]`);
+          const el = extraFieldsContainer.querySelector<HTMLInputElement | HTMLSelectElement>(
+            `[name="${f.id}"]`
+          );
           if (el && el.value.trim()) {
             formData.append(f.id, el.value.trim());
           }
         });
 
-        formData.append(
-          "blocks",
-          JSON.stringify(blockManager.getSanitizedBlocks(), null, 2)
-        );
+        formData.append("blocks", JSON.stringify(blockManager.getSanitizedBlocks(), null, 2));
 
         try {
           const res = await savePostRequest(formData, mode === "edit", postId);
@@ -720,12 +743,10 @@ async function renderPostEditor({
           }
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : "Unknown error";
-          messageBox.replaceChildren(
-            createElement("span", {}, ["Error: " + message])
-          );
+          messageBox.replaceChildren(createElement("span", {}, ["Error: " + message]));
         }
-      }
-    }
+      },
+    },
   });
 
   const form = createElement("div", { class: "post-editor" }, [
@@ -739,13 +760,13 @@ async function renderPostEditor({
     addBlockButtons,
     blocksTextarea,
     submitBtn,
-    messageBox
+    messageBox,
   ]);
 
   contentContainer.replaceChildren(
     createElement("div", { class: "create-section" }, [
       createElement("h2", {}, [`${capitalize(mode)} Post`]),
-      form
+      form,
     ])
   );
 }

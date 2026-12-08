@@ -27,8 +27,12 @@ let audioContext: AudioContext | null = null;
 if (typeof window !== "undefined") {
   const unlockAudio = () => {
     if (!audioContext) {
-      const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtor) {audioContext = new AudioCtor();}
+      const AudioCtor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtor) {
+        audioContext = new AudioCtor();
+      }
     }
     if (audioContext && audioContext.state === "suspended") {
       audioContext.resume();
@@ -70,17 +74,27 @@ export function setSoundSettings(partial: Partial<SoundSettings> = {}): SoundSet
   return updated;
 }
 
-export function setChatSoundPreference(chatId: string, preferences: Record<string, unknown> = {}): Record<string, unknown> {
-  if (!chatId) {return {};}
+export function setChatSoundPreference(
+  chatId: string,
+  preferences: Record<string, unknown> = {}
+): Record<string, unknown> {
+  if (!chatId) {
+    return {};
+  }
   const allChatSettings = getItem<Record<string, Record<string, unknown>>>(CHAT_SOUND_KEY, {});
   allChatSettings[chatId] = { ...allChatSettings[chatId], ...preferences };
   setItem(CHAT_SOUND_KEY, allChatSettings);
   return allChatSettings;
 }
 
-export function resolveSoundPreference({ type = "message", chatId }: SoundOptions = {}): { enabled: boolean; tone: string } {
+export function resolveSoundPreference({ type = "message", chatId }: SoundOptions = {}): {
+  enabled: boolean;
+  tone: string;
+} {
   const globalSettings = getSoundSettings();
-  const chatSettings = chatId ? getItem<Record<string, Record<string, unknown>>>(CHAT_SOUND_KEY, {})[chatId] || {} : {};
+  const chatSettings = chatId
+    ? getItem<Record<string, Record<string, unknown>>>(CHAT_SOUND_KEY, {})[chatId] || {}
+    : {};
 
   const toneKey = type === "notification" ? "notificationTone" : "messageTone";
   const enabledKey = type === "notification" ? "notificationEnabled" : "messageEnabled";

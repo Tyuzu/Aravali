@@ -20,10 +20,7 @@ export interface AsideSection {
 }
 
 // --- Main Export ---
-export async function displayPosts(
-  container: HTMLElement,
-  isLoggedIn: boolean
-): Promise<void> {
+export async function displayPosts(container: HTMLElement, isLoggedIn: boolean): Promise<void> {
   container.replaceChildren();
 
   const PAGE_NAME = "posts";
@@ -37,8 +34,8 @@ export async function displayPosts(
         id: "posts-create-btn",
         classes: "buttonx",
         events: {
-          click: (() => navigate("/create-post")) as EventListener
-        }
+          click: (() => navigate("/create-post")) as EventListener,
+        },
       })
     );
   }
@@ -53,7 +50,7 @@ export async function displayPosts(
     layout: "vertical",
     width: 300,
     height: 250,
-    refreshInterval: 30000
+    refreshInterval: 30000,
   });
 
   const sections: AsideSection[] = [];
@@ -62,20 +59,20 @@ export async function displayPosts(
     sections.push({
       title: "Actions",
       content: actionsWrapper,
-      className: "aside-actions-section"
+      className: "aside-actions-section",
     });
   }
 
   sections.push({
     content: sidebarAd,
-    className: "aside-ad-section"
+    className: "aside-ad-section",
   });
 
   const asideContent = createAsideContent({
     title: "Posts Overview",
     sections,
     showAd: false, // Handled directly via custom section to prevent duplication
-    page: PAGE_NAME
+    page: PAGE_NAME,
   });
 
   // ---------- MAIN HEADER & INBODY AD ----------
@@ -85,15 +82,15 @@ export async function displayPosts(
       layout: "horizontal",
       width: 728,
       height: 90,
-      refreshInterval: 45000
-    })
+      refreshInterval: 45000,
+    }),
   ];
 
   // ---------- LAYOUT ----------
   const layout = createMainLayout({
     mainContent: mainHeader,
     asideContent,
-    pageClass: "posts-page"
+    pageClass: "posts-page",
   });
 
   container.append(layout);
@@ -105,35 +102,43 @@ export async function displayPosts(
 
   const viewToggle = createElement("div", { class: "view-toggle" }, [
     createElement("button", { class: "active" }, ["🔳 Grid"]),
-    createElement("button", {}, ["📋 List"])
+    createElement("button", {}, ["📋 List"]),
   ]) as HTMLElement;
 
   const toggleBtns = [...viewToggle.querySelectorAll("button")] as HTMLButtonElement[];
   toggleBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextView: ViewMode = btn.textContent?.includes("List") ? "list" : "grid";
-      if (currentView === nextView) {return;}
+      if (currentView === nextView) {
+        return;
+      }
       currentView = nextView;
       list.classList.remove("grid", "list");
       list.classList.add(currentView);
-      toggleBtns.forEach((el) => el.classList.toggle("active", el.textContent?.includes(currentView === "grid" ? "Grid" : "List")));
+      toggleBtns.forEach((el) =>
+        el.classList.toggle(
+          "active",
+          el.textContent?.includes(currentView === "grid" ? "Grid" : "List")
+        )
+      );
     });
   });
 
   if (mainElement) {
     mainElement.append(viewToggle, list);
     mainElement.append(
-    adspace("inbody", PAGE_NAME, {
-      layout: "horizontal",
-      width: 728,
-      height: 90,
-      refreshInterval: 52000
-    }));
+      adspace("inbody", PAGE_NAME, {
+        layout: "horizontal",
+        width: 728,
+        height: 90,
+        refreshInterval: 52000,
+      })
+    );
   }
 
   try {
     const resp = (await fetchPosts(1, 100)) as PostsFetchResult | undefined;
-    
+
     let posts: Post[] = [];
     if (Array.isArray(resp)) {
       posts = resp;
@@ -153,7 +158,7 @@ export async function displayPosts(
             adspace("inlist", PAGE_NAME, {
               layout: "vertical",
               width: "100%",
-              height: 120
+              height: 120,
             })
           );
         }
@@ -163,7 +168,6 @@ export async function displayPosts(
     console.error("Failed to load posts", err);
     list.append(createElement("p", {}, ["Error loading posts."]));
   }
-
 }
 
 // ---------- CARD BUILDER ----------
@@ -181,28 +185,19 @@ function createPostCard(post: Post): HTMLElement {
 
   const postInfo = createElement("div", { class: "post-info" }, [
     createElement("h3", {}, [post.title || "Untitled"]),
-    createElement("p", {}, [
-      createElement("strong", {}, ["Category: "]),
-      post.category || "-"
-    ]),
+    createElement("p", {}, [createElement("strong", {}, ["Category: "]), post.category || "-"]),
     createElement("p", {}, [
       createElement("strong", {}, ["Subcategory: "]),
-      post.subcategory || "-"
+      post.subcategory || "-",
     ]),
     createElement("p", {}, [
       createElement("strong", {}, ["Posted on: "]),
-      post.createdAt ? Datex(post.createdAt) : "-"
+      post.createdAt ? Datex(post.createdAt) : "-",
     ]),
-    createElement("p", {}, [
-      createElement("strong", {}, ["By: "]),
-      post.username || "-"
-    ])
+    createElement("p", {}, [createElement("strong", {}, ["By: "]), post.username || "-"]),
   ]);
 
-  const card = createElement("div", { class: "post-card" }, [
-    postThumb,
-    postInfo
-  ]);
+  const card = createElement("div", { class: "post-card" }, [postThumb, postInfo]);
 
   const linkAttributes: ElementAttributes = {
     href: "#",
@@ -210,8 +205,8 @@ function createPostCard(post: Post): HTMLElement {
       click: ((e: Event) => {
         e.preventDefault();
         navigate(`/post/${encodeURIComponent(post.postid)}`);
-      }) as EventListener
-    }
+      }) as EventListener,
+    },
   };
 
   return createElement("a", linkAttributes, [card]);

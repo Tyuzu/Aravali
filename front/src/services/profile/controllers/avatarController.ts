@@ -33,10 +33,12 @@ export async function updateAvatar(): Promise<boolean> {
       stateEntityKey: "userProfile",
       previewElementId: "avatar-picture-preview",
       pictureType: PictureType.THUMB,
-      entityId: profile.userid
+      entityId: profile.userid,
     });
 
-    if (!response) {return false;}
+    if (!response) {
+      return false;
+    }
 
     const attachments: ImageAttachment[] = Array.isArray(response)
       ? response
@@ -50,12 +52,15 @@ export async function updateAvatar(): Promise<boolean> {
 
     if (avatarAttachment?.filename) {
       const currentProfile = (getState("userProfile") as UserProfile) || {};
-      setState({
-        userProfile: {
-          ...currentProfile,
-          avatar: avatarAttachment.filename
-        }
-      }, true);
+      setState(
+        {
+          userProfile: {
+            ...currentProfile,
+            avatar: avatarAttachment.filename,
+          },
+        },
+        true
+      );
     }
 
     return true;

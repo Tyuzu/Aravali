@@ -28,7 +28,7 @@ async function fetchPlaces(
     Notify(`Error fetching places: ${message}`, {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return null;
   }

@@ -37,7 +37,9 @@ export function WalletDashboard(): HTMLElement {
   const container = createElement("div", { id: "wallet-dashboard", class: "wallet-dashboard" });
 
   // Loading indicator while checking account status
-  const loadingEl = createElement("div", { class: "wallet-loading" }, ["Checking wallet account..."]);
+  const loadingEl = createElement("div", { class: "wallet-loading" }, [
+    "Checking wallet account...",
+  ]);
   container.appendChild(loadingEl);
 
   async function checkAndRender(): Promise<void> {
@@ -94,14 +96,16 @@ export function WalletDashboard(): HTMLElement {
             createBtn.disabled = false;
             createBtn.textContent = "Create Wallet Account";
           }
-        }
-      }
+        },
+      },
     }) as HTMLButtonElement;
 
     const createAccountCard = createElement("div", { class: "wallet-card empty-wallet-state" }, [
       createElement("h3", { class: "wallet-section-title" }, ["No Wallet Account Found"]),
-      createElement("p", { class: "wallet-description" }, ["Set up your wallet account to start sending, receiving, and managing funds."]),
-      createBtn
+      createElement("p", { class: "wallet-description" }, [
+        "Set up your wallet account to start sending, receiving, and managing funds.",
+      ]),
+      createBtn,
     ]);
 
     container.appendChild(createAccountCard);
@@ -111,19 +115,21 @@ export function WalletDashboard(): HTMLElement {
     const leftCol = createElement("div", { class: "wallet-left-col" });
 
     const walletManagerInstance = WalletManager() as WalletManagerInstance;
-    const walletManagerWrapper = createElement("section", { class: "wallet-section wallet-balance" }, [
-      walletManagerInstance.element
-    ]);
+    const walletManagerWrapper = createElement(
+      "section",
+      { class: "wallet-section wallet-balance" },
+      [walletManagerInstance.element]
+    );
 
     const transferWrapper = createElement("section", { class: "wallet-section wallet-transfer" }, [
-      WalletTransfer({ onBalanceChange: walletManagerInstance.loadBalance })
+      WalletTransfer({ onBalanceChange: walletManagerInstance.loadBalance }),
     ]);
 
     leftCol.append(walletManagerWrapper, transferWrapper);
 
     const rightCol = createElement("div", { class: "wallet-right-col" });
     const txnWrapper = createElement("section", { class: "wallet-section wallet-transactions" }, [
-      WalletTransactions({ onBalanceChange: walletManagerInstance.loadBalance })
+      WalletTransactions({ onBalanceChange: walletManagerInstance.loadBalance }),
     ]);
     rightCol.append(txnWrapper);
 

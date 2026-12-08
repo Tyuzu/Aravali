@@ -34,20 +34,15 @@ export async function displayChats(
     },
     getChatId: (chat: ChatItem) => chat?.chatid,
     getOtherUser: (chat: ChatItem, currentUser: string | number) => {
-      const otherUser = chat?.users?.find(
-        (user) => String(user) !== String(currentUser)
-      );
+      const otherUser = chat?.users?.find((user) => String(user) !== String(currentUser));
       return otherUser !== undefined ? String(otherUser) : "Unknown";
     },
-    getLastMessage: (chat: ChatItem) =>
-      chat?.lastMessage?.text?.trim() || "No messages yet",
-    getTimestamp: (chat: ChatItem) => chat?.lastMessage?.timestamp
+    getLastMessage: (chat: ChatItem) => chat?.lastMessage?.text?.trim() || "No messages yet",
+    getTimestamp: (chat: ChatItem) => chat?.lastMessage?.timestamp,
   });
 }
 
-export async function userNewChatInit(
-  targetUserId: string | number
-): Promise<void> {
+export async function userNewChatInit(targetUserId: string | number): Promise<void> {
   try {
     const currentUserId = getState("user")?.userid;
 
@@ -57,7 +52,7 @@ export async function userNewChatInit(
 
     const payload = {
       userA: currentUserId,
-      userB: targetUserId
+      userB: targetUserId,
     };
 
     const data = await initNewChat(payload);

@@ -9,7 +9,7 @@ import {
   updateNotice,
   deleteNotice,
   type Notice as ApiNotice,
-  type DeleteNoticeResponse as ApiDeleteNoticeResponse
+  type DeleteNoticeResponse as ApiDeleteNoticeResponse,
 } from "./api.js";
 
 /* ------------------------------------------------------
@@ -49,7 +49,7 @@ function openNoticeForm({
   entityType,
   entityId,
   container,
-  isEdit = false
+  isEdit = false,
 }: OpenNoticeFormOptions): void {
   let modalInstance: ModalResult<boolean> | null = null;
 
@@ -57,7 +57,7 @@ function openNoticeForm({
     createElement("label", {}, ["Title:"]),
     createElement("input", { type: "text", value: notice.title || "", id: "notice-title-input" }),
     createElement("label", {}, ["Content:"]),
-    createElement("textarea", { id: "notice-content-input" }, [notice.content || ""])
+    createElement("textarea", { id: "notice-content-input" }, [notice.content || ""]),
   ]);
 
   const saveBtn = Button({
@@ -66,7 +66,8 @@ function openNoticeForm({
     events: {
       click: async () => {
         const titleInput = modalContent.querySelector<HTMLInputElement>("#notice-title-input");
-        const contentInput = modalContent.querySelector<HTMLTextAreaElement>("#notice-content-input");
+        const contentInput =
+          modalContent.querySelector<HTMLTextAreaElement>("#notice-content-input");
         const title = titleInput ? titleInput.value.trim() : "";
         const content = contentInput ? contentInput.value.trim() : "";
 
@@ -88,8 +89,8 @@ function openNoticeForm({
         } else {
           alert("Failed to save notice.");
         }
-      }
-    }
+      },
+    },
   });
 
   modalContent.appendChild(saveBtn);
@@ -98,7 +99,7 @@ function openNoticeForm({
     title: isEdit ? "Edit Notice" : "Add Notice",
     content: modalContent,
     size: "medium",
-    autofocusSelector: "#notice-title-input"
+    autofocusSelector: "#notice-title-input",
   });
 }
 
@@ -112,7 +113,7 @@ function openNoticeModal(
 
   const titleEl = createElement("h3", {}, [notice.title || "Untitled Notice"]);
   const contentEl = createElement("p", { class: "notice-modal-text" }, [
-    notice.content || notice.summary || ""
+    notice.content || notice.summary || "",
   ]);
   const dateEl = createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`]);
 
@@ -128,8 +129,8 @@ function openNoticeModal(
         click: () => {
           modalInstance?.close(false);
           openNoticeForm({ notice, entityType, entityId, container, isEdit: true });
-        }
-      }
+        },
+      },
     });
 
     const delBtn = Button({
@@ -137,7 +138,9 @@ function openNoticeModal(
       classes: "buttonx",
       events: {
         click: async () => {
-          if (!confirm("Delete this notice?")) {return;}
+          if (!confirm("Delete this notice?")) {
+            return;
+          }
           const res = await deleteNotice(entityType, entityId, notice.noticeid!);
           if (res === null || (res && res.success)) {
             modalInstance?.close(true);
@@ -145,8 +148,8 @@ function openNoticeModal(
           } else {
             alert("Failed to delete notice.");
           }
-        }
-      }
+        },
+      },
     });
 
     actions.append(editBtn, delBtn);
@@ -156,7 +159,7 @@ function openNoticeModal(
   modalInstance = Modal<boolean>({
     title: "Notice",
     content: modalContent,
-    size: "medium"
+    size: "medium",
   });
 }
 
@@ -171,7 +174,7 @@ export async function displayNotices(
 
   // Header + Add button
   const header = createElement("div", { id: "notice-header" }, [
-    createElement("h3", {}, ["Notices"])
+    createElement("h3", {}, ["Notices"]),
   ]);
 
   if (isCreator) {
@@ -180,8 +183,8 @@ export async function displayNotices(
       id: "addNoticeBtn",
       classes: "buttonx secondary notice-add-btn",
       events: {
-        click: () => openNoticeForm({ entityType, entityId, container })
-      }
+        click: () => openNoticeForm({ entityType, entityId, container }),
+      },
     });
     header.appendChild(addBtn);
   }
@@ -192,12 +195,12 @@ export async function displayNotices(
   const searchInput = createElement("input", {
     type: "text",
     placeholder: "Search title or summary...",
-    class: "notice-search"
+    class: "notice-search",
   }) as HTMLInputElement;
 
   const dateInput = createElement("input", {
     type: "date",
-    class: "notice-date-filter"
+    class: "notice-date-filter",
   }) as HTMLInputElement;
 
   controls.append(searchInput, dateInput);
@@ -224,11 +227,15 @@ export async function displayNotices(
       const textSource = notice.summary || notice.content || "";
       const summaryText = textSource.length > 80 ? textSource.slice(0, 80) + "..." : textSource;
 
-      const noticeBox = createElement("div", { class: "notice-item", tabindex: "0", role: "button" }, [
-        createElement("h4", {}, [notice.title || "Untitled"]),
-        createElement("p", {}, [summaryText]),
-        createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`])
-      ]);
+      const noticeBox = createElement(
+        "div",
+        { class: "notice-item", tabindex: "0", role: "button" },
+        [
+          createElement("h4", {}, [notice.title || "Untitled"]),
+          createElement("p", {}, [summaryText]),
+          createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`]),
+        ]
+      );
 
       noticeBox.addEventListener("click", () =>
         openNoticeModal(notice, { entityType, entityId, container, isCreator })

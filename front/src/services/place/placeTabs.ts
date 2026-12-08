@@ -33,7 +33,7 @@ const defaultAccessibilityOptions: string[] = [
   "Ramps available",
   "Elevator",
   "Visual aids",
-  "Hearing assistance"
+  "Hearing assistance",
 ];
 
 const defaultAmenitiesOptions: string[] = [
@@ -41,17 +41,13 @@ const defaultAmenitiesOptions: string[] = [
   "Parking",
   "Restrooms",
   "Air Conditioning",
-  "Projector"
+  "Projector",
 ];
 
 // ---------------------------------------
 // MAIN EXPORT
 // ---------------------------------------
-function displayPlaceInfo(
-  container: HTMLElement, 
-  placeData: PlaceData, 
-  isCreator: boolean
-): void {
+function displayPlaceInfo(container: HTMLElement, placeData: PlaceData, isCreator: boolean): void {
   container.replaceChildren();
 
   const info: PlaceInfo = {
@@ -61,9 +57,9 @@ function displayPlaceInfo(
     createdDate: Datex(placeData.created_at) || "N/A",
     updatedDate: Datex(placeData.updated_at) || "N/A",
     accessibility: placeData.accessibility_info
-      ? placeData.accessibility_info.split(",").map(s => s.trim())
+      ? placeData.accessibility_info.split(",").map((s) => s.trim())
       : [],
-    services: Array.isArray(placeData.amenities) ? [...placeData.amenities] : []
+    services: Array.isArray(placeData.amenities) ? [...placeData.amenities] : [],
   };
 
   // RENDER INFO PANEL
@@ -76,8 +72,8 @@ function displayPlaceInfo(
         id: "edit-info-btn",
         classes: "buttonx",
         events: {
-          click: handleEditInfo
-        }
+          click: handleEditInfo,
+        },
       });
       container.append(editBtn);
     }
@@ -88,8 +84,11 @@ function displayPlaceInfo(
       row("Capacity", info.capacity),
       row("Created On", info.createdDate),
       row("Last Updated", info.updatedDate),
-      row("Accessibility", info.accessibility.length ? info.accessibility.join(", ") : "Not specified"),
-      row("Services", info.services.length ? info.services.join(", ") : "None")
+      row(
+        "Accessibility",
+        info.accessibility.length ? info.accessibility.join(", ") : "Not specified"
+      ),
+      row("Services", info.services.length ? info.services.join(", ") : "None"),
     ]);
 
     container.append(infoDisplay);
@@ -99,7 +98,7 @@ function displayPlaceInfo(
   function row(label: string, val: string | number | Node): HTMLElement {
     return createElement("p", {}, [
       createElement("strong", {}, [`${label}: `]),
-      createElement("span", {}, [val])
+      createElement("span", {}, [val]),
     ]);
   }
 
@@ -118,7 +117,7 @@ function displayPlaceInfo(
       placeholder: "Select accessibility features...",
       onChange: (sel: string[]) => {
         info.accessibility = sel;
-      }
+      },
     });
 
     // Services selector
@@ -130,19 +129,19 @@ function displayPlaceInfo(
       placeholder: "Select services...",
       onChange: (sel: string[]) => {
         info.services = sel;
-      }
+      },
     });
 
     // Buttons
     const saveBtn = Button({
       title: "Save",
       type: "submit",
-      classes: "buttonx"
+      classes: "buttonx",
     });
 
     const cancelBtn = Button({
       title: "Cancel",
-      classes: "buttonx"
+      classes: "buttonx",
     });
 
     form.append(
@@ -157,7 +156,7 @@ function displayPlaceInfo(
     const { close } = Modal({
       title: "Edit Accessibility & Services",
       content: form,
-      size: "medium"
+      size: "medium",
     });
 
     const cleanupAndClose = (): void => {
@@ -174,7 +173,7 @@ function displayPlaceInfo(
       try {
         await apiFetch(`/places/place/${placeData.placeid}/info`, "PUT", {
           accessibility_info: info.accessibility.join(", "),
-          amenities: info.services
+          amenities: info.services,
         });
       } catch (err) {
         console.error("Update failed:", err);

@@ -16,7 +16,9 @@ async function displayFollowSuggestions(
   userid: string | number,
   suggestionsSection: HTMLElement | null
 ): Promise<void> {
-  if (!suggestionsSection) {return;}
+  if (!suggestionsSection) {
+    return;
+  }
 
   suggestionsSection.replaceChildren(); // Clear previous content
 
@@ -33,14 +35,14 @@ async function displayFollowSuggestions(
         // Profile Picture
         const profilePic = Imagex({
           src: resolveImagePath(EntityType.USER, PictureType.THUMB, user.userid),
-          class: "circle padd-4"
+          class: "circle padd-4",
         }) as HTMLImageElement;
         profilePic.alt = `${user.username || "User"}'s profile`;
         profilePic.setAttribute("loading", "lazy");
 
         // Username
         const username = createElement("span", { class: "username" }, [
-          `@${user.username || "user"}`
+          `@${user.username || "user"}`,
         ]);
 
         // Bio
@@ -52,9 +54,7 @@ async function displayFollowSuggestions(
           { class: "follow-btn", "data-userid": String(user.userid) },
           ["View Profile"]
         );
-        profileBtn.addEventListener("click", () =>
-          navigate(`/user/${user.username}`)
-        );
+        profileBtn.addEventListener("click", () => navigate(`/user/${user.username}`));
 
         // Append elements
         listItem.append(profilePic, username, bio, profileBtn);
@@ -67,14 +67,14 @@ async function displayFollowSuggestions(
     console.error("Error loading follow suggestions:", error);
 
     const errorMessage = createElement("p", { class: "error-message" }, [
-      "Failed to load suggestions."
+      "Failed to load suggestions.",
     ]);
     suggestionsSection.appendChild(errorMessage);
 
     Notify("Error loading follow suggestions.", {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
   }
 }

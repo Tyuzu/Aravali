@@ -7,11 +7,7 @@ import {
   markAllNotificationsAsRead,
   NotificationItem,
 } from "./notifService.js";
-import {
-  createNotificationCard,
-  filterNotifications,
-  renderEmptyState,
-} from "./notifRender.js";
+import { createNotificationCard, filterNotifications, renderEmptyState } from "./notifRender.js";
 import { syncUnreadNotificationState } from "./notifState.js";
 import { getUserId } from "../../utils/getUserID.js";
 
@@ -30,14 +26,22 @@ export async function openNotificationsModal(): Promise<void> {
   }) as HTMLInputElement;
 
   const filterGroup = createElement("div", { class: "notification-filter-group" });
-  const allButton = createElement("button", {
-    class: "notification-filter-btn is-active",
-    type: "button",
-  }, ["All"]) as HTMLButtonElement;
-  const unreadButton = createElement("button", {
-    class: "notification-filter-btn",
-    type: "button",
-  }, ["Unread"]) as HTMLButtonElement;
+  const allButton = createElement(
+    "button",
+    {
+      class: "notification-filter-btn is-active",
+      type: "button",
+    },
+    ["All"]
+  ) as HTMLButtonElement;
+  const unreadButton = createElement(
+    "button",
+    {
+      class: "notification-filter-btn",
+      type: "button",
+    },
+    ["Unread"]
+  ) as HTMLButtonElement;
 
   allButton.addEventListener("click", () => {
     filter = "all";
@@ -68,7 +72,9 @@ export async function openNotificationsModal(): Promise<void> {
 
   async function render(): Promise<void> {
     tabContentView.replaceChildren();
-    tabContentView.appendChild(createElement("div", { class: "notification-loading" }, ["Loading..."]));
+    tabContentView.appendChild(
+      createElement("div", { class: "notification-loading" }, ["Loading..."])
+    );
 
     let notifications: NotificationItem[] = [];
     try {
@@ -85,10 +91,14 @@ export async function openNotificationsModal(): Promise<void> {
       const actionBar = createElement("div", { class: "notification-action-bar" });
 
       if (unreadExists) {
-        const markAllButton = createElement("button", {
-          class: "notification-action-bar__btn notification-action-bar__btn--success",
-          type: "button",
-        }, ["Mark all read"]);
+        const markAllButton = createElement(
+          "button",
+          {
+            class: "notification-action-bar__btn notification-action-bar__btn--success",
+            type: "button",
+          },
+          ["Mark all read"]
+        );
         markAllButton.addEventListener("click", async () => {
           try {
             await markAllNotificationsAsRead();
@@ -101,12 +111,18 @@ export async function openNotificationsModal(): Promise<void> {
         actionBar.appendChild(markAllButton);
       }
 
-      const clearButton = createElement("button", {
-        class: "notification-action-bar__btn notification-action-bar__btn--danger",
-        type: "button",
-      }, ["Clear"]);
+      const clearButton = createElement(
+        "button",
+        {
+          class: "notification-action-bar__btn notification-action-bar__btn--danger",
+          type: "button",
+        },
+        ["Clear"]
+      );
       clearButton.addEventListener("click", async () => {
-        if (!confirm("Clear all notifications?")) {return;}
+        if (!confirm("Clear all notifications?")) {
+          return;
+        }
         try {
           await clearAllNotifications();
           syncUnreadNotificationState(0);
@@ -120,7 +136,10 @@ export async function openNotificationsModal(): Promise<void> {
     }
 
     if (!filtered.length) {
-      renderEmptyState(tabContentView, query ? "No matching notifications." : "You're all caught up.");
+      renderEmptyState(
+        tabContentView,
+        query ? "No matching notifications." : "You're all caught up."
+      );
       return;
     }
 

@@ -30,8 +30,7 @@ export function setupFileUpload(
 
   function validateFile(file: File): boolean {
     const isImage =
-      file.type.startsWith("image/") ||
-      /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.name);
+      file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.name);
 
     return isImage && file.size <= MAX_FILE_SIZE;
   }
@@ -69,20 +68,15 @@ export function setupFileUpload(
     setUploading(true);
 
     try {
-      const uploadedFiles = await uploadFiles(
-        validFiles,
-        {
-          entityType: "chat",
-          entityId: String(chatid),
-          concurrency: 3,
-          retry: 1,
-          key: (file: File) => getUploadKey(file)
-        }
-      );
+      const uploadedFiles = await uploadFiles(validFiles, {
+        entityType: "chat",
+        entityId: String(chatid),
+        concurrency: 3,
+        retry: 1,
+        key: (file: File) => getUploadKey(file),
+      });
 
-      const successfulUploads = uploadedFiles.filter(
-        (file: any) => file && !file.error
-      );
+      const successfulUploads = uploadedFiles.filter((file: any) => file && !file.error);
 
       if (successfulUploads.length === 0) {
         throw new Error("No files uploaded.");
@@ -90,7 +84,7 @@ export function setupFileUpload(
 
       await uploadNewChatFiles({
         chat: chatid,
-        files: successfulUploads
+        files: successfulUploads,
       });
 
       fileInput.value = "";

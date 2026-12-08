@@ -19,7 +19,7 @@ function GalleryComponent(images: string[] = [], title: string = "📸 Gallery")
     <div class="gallery-component">
       <h3>${title}</h3>
       <div class="gallery-grid">
-        ${images.map(url => `<img src="/media/${url}" loading="lazy" class="gallery-img" />`).join("")}
+        ${images.map((url) => `<img src="/media/${url}" loading="lazy" class="gallery-img" />`).join("")}
       </div>
     </div>
   `;
@@ -30,7 +30,7 @@ function TagList(tags: string[] = []): string {
   if (!tags.length) {
     return "None";
   }
-  return tags.map(tag => `<span class="tag">${tag}</span>`).join(" ");
+  return tags.map((tag) => `<span class="tag">${tag}</span>`).join(" ");
 }
 
 // SocialLinks: generates social media links with icons
@@ -41,10 +41,14 @@ function SocialLinks(links: SocialLink[] = []): string {
   return `
     <div class="social-links">
       <h3>🔗 Follow Us</h3>
-      ${links.map(link => `
+      ${links
+        .map(
+          (link) => `
         <a href="${link.url}" target="_blank" rel="noopener noreferrer">
           ${link.platform}
-        </a>`).join("")}
+        </a>`
+        )
+        .join("")}
     </div>
   `;
 }

@@ -25,7 +25,9 @@ export interface WalletTransferResponse {
 
 function parseAmountToPaise(value: string): Paise {
   const amount = Number(value);
-  if (Number.isNaN(amount) || amount <= 0) {return 0 as Paise;}
+  if (Number.isNaN(amount) || amount <= 0) {
+    return 0 as Paise;
+  }
   // Defends against precision truncation flaws on base-10 systems
   return toPaise(amount);
 }
@@ -42,7 +44,7 @@ export function WalletTransfer({ onBalanceChange }: WalletTransferProps): HTMLEl
     type: "text",
     id: "transfer-recipient",
     placeholder: "Recipient Account ID or Email",
-    class: "form-input"
+    class: "form-input",
   }) as HTMLInputElement;
 
   const amountInput = createElement("input", {
@@ -51,7 +53,7 @@ export function WalletTransfer({ onBalanceChange }: WalletTransferProps): HTMLEl
     placeholder: "Amount (INR)",
     min: "1",
     step: "0.01",
-    class: "form-input"
+    class: "form-input",
   }) as HTMLInputElement;
 
   const noteInput = createElement("input", {
@@ -59,7 +61,7 @@ export function WalletTransfer({ onBalanceChange }: WalletTransferProps): HTMLEl
     id: "transfer-note",
     placeholder: "Optional transfer note...",
     maxLength: "120",
-    class: "form-input"
+    class: "form-input",
   }) as HTMLInputElement;
 
   const transferBtn = Button({
@@ -89,14 +91,16 @@ export function WalletTransfer({ onBalanceChange }: WalletTransferProps): HTMLEl
             {
               recipient_id: recipient,
               amount: amountPaise,
-              note: note || undefined
+              note: note || undefined,
             },
             transferIdempotencyKey
           );
 
           if (res?.success) {
-            Notify(res.message || `Transferred ${formatCurrency(amountPaise)} successfully`, { type: "success" });
-            
+            Notify(res.message || `Transferred ${formatCurrency(amountPaise)} successfully`, {
+              type: "success",
+            });
+
             // Cycle tracking token only upon concrete structural confirmations
             transferIdempotencyKey = uuidv4();
             amountInput.value = "";
@@ -107,18 +111,23 @@ export function WalletTransfer({ onBalanceChange }: WalletTransferProps): HTMLEl
               await onBalanceChange();
             }
           } else {
-            Notify(res?.message || "Transfer declaration declined by payment router", { type: "error" });
+            Notify(res?.message || "Transfer declaration declined by payment router", {
+              type: "error",
+            });
           }
         } catch (err: unknown) {
           console.error("Critical balance distribution path error:", err);
-          const errorMessage = err instanceof Error ? err.message : "Failed to finalize balance delivery validation loop";
+          const errorMessage =
+            err instanceof Error
+              ? err.message
+              : "Failed to finalize balance delivery validation loop";
           Notify(errorMessage, { type: "error" });
         } finally {
           transferBtn.disabled = false;
           transferBtn.textContent = "Send Balance";
         }
-      }
-    }
+      },
+    },
   }) as HTMLButtonElement;
 
   return createElement("div", { id: "wallet-transfer-panel", class: "wallet-card" }, [
@@ -127,7 +136,7 @@ export function WalletTransfer({ onBalanceChange }: WalletTransferProps): HTMLEl
       recipientInput,
       amountInput,
       noteInput,
-      transferBtn
-    ])
+      transferBtn,
+    ]),
   ]);
 }

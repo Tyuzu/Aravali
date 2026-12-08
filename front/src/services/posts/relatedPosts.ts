@@ -23,7 +23,7 @@ export interface RelatedPostsResponse {
 // --- Main Export ---
 export async function renderRelatedPosts(post: PostSummary): Promise<HTMLElement> {
   const container = createElement("div", { class: "related-posts" }, [
-    createElement("h4", {}, ["Related Posts"])
+    createElement("h4", {}, ["Related Posts"]),
   ]);
 
   try {
@@ -43,15 +43,15 @@ export async function renderRelatedPosts(post: PostSummary): Promise<HTMLElement
           click: ((e: Event) => {
             e.preventDefault();
             navigate(`/post/${rp.postid}`);
-          }) as EventListener
-        }
+          }) as EventListener,
+        },
       };
 
       const item = createElement("div", { class: "related-item" }, [
         createElement("a", linkAttributes, [rp.title || "Untitled"]),
         createElement("p", { class: "related-meta" }, [
-          `${rp.category || "Uncategorized"} › ${rp.subcategory || "General"}`
-        ])
+          `${rp.category || "Uncategorized"} › ${rp.subcategory || "General"}`,
+        ]),
       ]);
       list.appendChild(item);
     });

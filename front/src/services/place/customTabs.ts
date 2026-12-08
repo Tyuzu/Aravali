@@ -54,17 +54,13 @@ export interface Show {
 
 function showLoading(container: HTMLElement): void {
   container.appendChild(
-    createElement("div", { class: "loading" }, [
-      createElement("p", {}, ["Loading…"])
-    ])
+    createElement("div", { class: "loading" }, [createElement("p", {}, ["Loading…"])])
   );
 }
 
 function showError(container: HTMLElement, message: string): void {
   container.appendChild(
-    createElement("div", { class: "tab-section error" }, [
-      createElement("p", {}, [message])
-    ])
+    createElement("div", { class: "tab-section error" }, [createElement("p", {}, [message])])
   );
   console.warn(message);
 }
@@ -82,7 +78,7 @@ function createInlineForm(
       type: f.type || "text",
       name: f.name,
       id: f.name,
-      value: f.value !== undefined ? String(f.value) : ""
+      value: f.value !== undefined ? String(f.value) : "",
     });
     form.appendChild(label);
     form.appendChild(input);
@@ -100,8 +96,8 @@ function createInlineForm(
           data[f.name] = inputEl ? inputEl.value : "";
         });
         onSubmit(data, form);
-      }
-    }
+      },
+    },
   });
 
   const cancelBtn = Button({
@@ -111,14 +107,11 @@ function createInlineForm(
       click: (e: Event) => {
         e.preventDefault();
         onCancel(form);
-      }
-    }
+      },
+    },
   });
 
-  const btnContainer = createElement("div", { class: "form-buttons" }, [
-    submitBtn,
-    cancelBtn
-  ]);
+  const btnContainer = createElement("div", { class: "form-buttons" }, [submitBtn, cancelBtn]);
 
   form.appendChild(btnContainer);
   return form;
@@ -139,7 +132,7 @@ async function displayPlaceMenu(
   } catch (err) {
     container.appendChild(
       createElement("div", { class: "tab-section error" }, [
-        createElement("p", {}, ["Menu unavailable."])
+        createElement("p", {}, ["Menu unavailable."]),
       ])
     );
     console.warn("Menu tab failed:", err);
@@ -177,7 +170,7 @@ async function displayPlaceRooms(
       const roomDiv = createElement("div", { class: "room-item" }, [
         createElement("h4", {}, [room.name]),
         createElement("p", {}, [`Capacity: ${room.capacity}`]),
-        createElement("p", {}, [`Price: ${room.price}`])
+        createElement("p", {}, [`Price: ${room.price}`]),
       ]);
 
       const bookBtn = Button({
@@ -187,7 +180,7 @@ async function displayPlaceRooms(
           click: () => {
             const dateField = createElement("input", {
               type: "date",
-              name: "bookingDate"
+              name: "bookingDate",
             }) as HTMLInputElement;
 
             const submitField = Button({
@@ -202,21 +195,21 @@ async function displayPlaceRooms(
                   }
                   try {
                     await apiFetch(`/place/${placeId}/rooms/${room._id}/book`, "POST", {
-                      date: bookingDate
+                      date: bookingDate,
                     });
                     alert(`Booked ${room.name} on ${bookingDate}`);
                   } catch (err) {
                     const message = err instanceof Error ? err.message : String(err);
                     alert(`Booking failed: ${message}`);
                   }
-                }
-              }
+                },
+              },
             });
 
             roomDiv.appendChild(dateField);
             roomDiv.appendChild(submitField);
-          }
-        }
+          },
+        },
       });
       roomDiv.appendChild(bookBtn);
 
@@ -230,7 +223,7 @@ async function displayPlaceRooms(
               const formFields: FormField[] = [
                 { name: "name", placeholder: "Name", value: room.name },
                 { name: "capacity", placeholder: "Capacity", value: room.capacity },
-                { name: "price", placeholder: "Price", value: room.price }
+                { name: "price", placeholder: "Price", value: room.price },
               ];
               const editForm = createInlineForm(
                 formFields,
@@ -246,8 +239,8 @@ async function displayPlaceRooms(
                 () => roomDiv.replaceWith(roomDivClone)
               );
               roomDiv.replaceChildren(editForm);
-            }
-          }
+            },
+          },
         });
 
         const deleteBtn = Button({
@@ -255,7 +248,9 @@ async function displayPlaceRooms(
           id: `delete-room-${room._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete room "${room.name}"?`)) {return;}
+              if (!confirm(`Delete room "${room.name}"?`)) {
+                return;
+              }
               try {
                 await apiFetch(`/place/${placeId}/rooms/${room._id}`, "DELETE");
                 displayPlaceRooms(container, placeId, isCreator);
@@ -263,8 +258,8 @@ async function displayPlaceRooms(
                 const message = err instanceof Error ? err.message : String(err);
                 alert(`Delete failed: ${message}`);
               }
-            }
-          }
+            },
+          },
         });
 
         roomDiv.appendChild(editBtn);
@@ -285,7 +280,7 @@ async function displayPlaceRooms(
             const formFields: FormField[] = [
               { name: "name", placeholder: "Name" },
               { name: "capacity", placeholder: "Capacity", type: "number" },
-              { name: "price", placeholder: "Price" }
+              { name: "price", placeholder: "Price" },
             ];
             const addForm = createInlineForm(
               formFields,
@@ -305,8 +300,8 @@ async function displayPlaceRooms(
             );
             container.appendChild(addForm);
             (addBtn as HTMLButtonElement).disabled = true;
-          }
-        }
+          },
+        },
       };
       const addBtn = Button(addBtnOptions);
       container.appendChild(addBtn);
@@ -346,7 +341,9 @@ async function displayPlaceFacilities(
           id: `delete-facility-${id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete facility "${name}"?`)) {return;}
+              if (!confirm(`Delete facility "${name}"?`)) {
+                return;
+              }
               try {
                 await apiFetch(`/place/${placeId}/facilities/${id}`, "DELETE");
                 displayPlaceFacilities(container, placeId, isCreator);
@@ -354,8 +351,8 @@ async function displayPlaceFacilities(
                 const message = err instanceof Error ? err.message : String(err);
                 alert(`Delete failed: ${message}`);
               }
-            }
-          }
+            },
+          },
         });
         li.appendChild(deleteBtn);
       }
@@ -390,8 +387,8 @@ async function displayPlaceFacilities(
             );
             container.appendChild(addForm);
             (addBtn as HTMLButtonElement).disabled = true;
-          }
-        }
+          },
+        },
       };
       const addBtn = Button(addBtnOptions);
       container.appendChild(addBtn);
@@ -446,8 +443,8 @@ async function displayPlaceServices(
                 () => li.replaceWith(liClone)
               );
               li.replaceChildren(editForm);
-            }
-          }
+            },
+          },
         });
 
         const deleteBtn = Button({
@@ -455,7 +452,9 @@ async function displayPlaceServices(
           id: `delete-service-${id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete service "${name}"?`)) {return;}
+              if (!confirm(`Delete service "${name}"?`)) {
+                return;
+              }
               try {
                 await apiFetch(`/place/${placeId}/services/${id}`, "DELETE");
                 displayPlaceServices(container, placeId, isCreator);
@@ -463,8 +462,8 @@ async function displayPlaceServices(
                 const message = err instanceof Error ? err.message : String(err);
                 alert(`Delete failed: ${message}`);
               }
-            }
-          }
+            },
+          },
         });
 
         li.appendChild(editBtn);
@@ -501,8 +500,8 @@ async function displayPlaceServices(
             );
             container.appendChild(addForm);
             (addBtn as HTMLButtonElement).disabled = true;
-          }
-        }
+          },
+        },
       };
       const addBtn = Button(addBtnOptions);
       container.appendChild(addBtn);
@@ -533,7 +532,7 @@ async function displayPlaceExhibits(
     exhibits.forEach((ex) => {
       const exDiv = createElement("div", { class: "exhibit-item" }, [
         createElement("h4", {}, [ex.title]),
-        createElement("p", {}, [ex.desc])
+        createElement("p", {}, [ex.desc]),
       ]);
 
       if (isCreator) {
@@ -545,7 +544,7 @@ async function displayPlaceExhibits(
               const exDivClone = exDiv.cloneNode(true) as HTMLElement;
               const formFields: FormField[] = [
                 { name: "title", placeholder: "Title", value: ex.title },
-                { name: "desc", placeholder: "Description", value: ex.desc }
+                { name: "desc", placeholder: "Description", value: ex.desc },
               ];
               const editForm = createInlineForm(
                 formFields,
@@ -561,8 +560,8 @@ async function displayPlaceExhibits(
                 () => exDiv.replaceWith(exDivClone)
               );
               exDiv.replaceChildren(editForm);
-            }
-          }
+            },
+          },
         });
 
         const deleteBtn = Button({
@@ -570,7 +569,9 @@ async function displayPlaceExhibits(
           id: `delete-exhibit-${ex._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete exhibit "${ex.title}"?`)) {return;}
+              if (!confirm(`Delete exhibit "${ex.title}"?`)) {
+                return;
+              }
               try {
                 await apiFetch(`/place/${placeId}/exhibits/${ex._id}`, "DELETE");
                 displayPlaceExhibits(container, placeId, isCreator);
@@ -578,8 +579,8 @@ async function displayPlaceExhibits(
                 const message = err instanceof Error ? err.message : String(err);
                 alert(`Delete failed: ${message}`);
               }
-            }
-          }
+            },
+          },
         });
 
         exDiv.appendChild(editBtn);
@@ -599,7 +600,7 @@ async function displayPlaceExhibits(
           click: () => {
             const formFields: FormField[] = [
               { name: "title", placeholder: "Title" },
-              { name: "desc", placeholder: "Description" }
+              { name: "desc", placeholder: "Description" },
             ];
             const addForm = createInlineForm(
               formFields,
@@ -619,8 +620,8 @@ async function displayPlaceExhibits(
             );
             container.appendChild(addForm);
             (addBtn as HTMLButtonElement).disabled = true;
-          }
-        }
+          },
+        },
       };
       const addBtn = Button(addBtnOptions);
       container.appendChild(addBtn);
@@ -652,7 +653,7 @@ async function displayPlaceMembership(
     plans.forEach((plan) => {
       const planDiv = createElement("div", { class: "plan-item" }, [
         createElement("h4", {}, [plan.name]),
-        createElement("p", {}, [`Price: ${plan.price}`])
+        createElement("p", {}, [`Price: ${plan.price}`]),
       ]);
 
       if (isLoggedIn) {
@@ -667,8 +668,8 @@ async function displayPlaceMembership(
                   const message = err instanceof Error ? err.message : String(err);
                   alert(`Join failed: ${message}`);
                 });
-            }
-          }
+            },
+          },
         });
         planDiv.appendChild(joinBtn);
       }
@@ -682,7 +683,7 @@ async function displayPlaceMembership(
               const planDivClone = planDiv.cloneNode(true) as HTMLElement;
               const formFields: FormField[] = [
                 { name: "name", placeholder: "Name", value: plan.name },
-                { name: "price", placeholder: "Price", value: plan.price }
+                { name: "price", placeholder: "Price", value: plan.price },
               ];
               const editForm = createInlineForm(
                 formFields,
@@ -698,8 +699,8 @@ async function displayPlaceMembership(
                 () => planDiv.replaceWith(planDivClone)
               );
               planDiv.replaceChildren(editForm);
-            }
-          }
+            },
+          },
         });
 
         const deleteBtn = Button({
@@ -707,7 +708,9 @@ async function displayPlaceMembership(
           id: `delete-plan-${plan._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete plan "${plan.name}"?`)) {return;}
+              if (!confirm(`Delete plan "${plan.name}"?`)) {
+                return;
+              }
               try {
                 await apiFetch(`/place/${placeId}/membership/${plan._id}`, "DELETE");
                 displayPlaceMembership(container, placeId, isCreator, isLoggedIn);
@@ -715,8 +718,8 @@ async function displayPlaceMembership(
                 const message = err instanceof Error ? err.message : String(err);
                 alert(`Delete failed: ${message}`);
               }
-            }
-          }
+            },
+          },
         });
 
         planDiv.appendChild(editBtn);
@@ -736,7 +739,7 @@ async function displayPlaceMembership(
           click: () => {
             const formFields: FormField[] = [
               { name: "name", placeholder: "Name" },
-              { name: "price", placeholder: "Price" }
+              { name: "price", placeholder: "Price" },
             ];
             const addForm = createInlineForm(
               formFields,
@@ -756,8 +759,8 @@ async function displayPlaceMembership(
             );
             container.appendChild(addForm);
             (addBtn as HTMLButtonElement).disabled = true;
-          }
-        }
+          },
+        },
       };
       const addBtn = Button(addBtnOptions);
       container.appendChild(addBtn);
@@ -790,7 +793,7 @@ async function displayPlaceShows(
       const showDiv = createElement("div", { class: "show-item" }, [
         createElement("h4", {}, [show.title]),
         createElement("p", {}, [`Date: ${show.date}`]),
-        createElement("p", {}, [`Time: ${show.time}`])
+        createElement("p", {}, [`Time: ${show.time}`]),
       ]);
 
       if (isLoggedIn) {
@@ -805,8 +808,8 @@ async function displayPlaceShows(
                   const message = err instanceof Error ? err.message : String(err);
                   alert(`Booking failed: ${message}`);
                 });
-            }
-          }
+            },
+          },
         });
         showDiv.appendChild(bookBtn);
       }
@@ -821,7 +824,7 @@ async function displayPlaceShows(
               const formFields: FormField[] = [
                 { name: "title", placeholder: "Title", value: show.title },
                 { name: "date", placeholder: "Date", type: "date", value: show.date },
-                { name: "time", placeholder: "Time", value: show.time }
+                { name: "time", placeholder: "Time", value: show.time },
               ];
               const editForm = createInlineForm(
                 formFields,
@@ -837,8 +840,8 @@ async function displayPlaceShows(
                 () => showDiv.replaceWith(showDivClone)
               );
               showDiv.replaceChildren(editForm);
-            }
-          }
+            },
+          },
         });
 
         const deleteBtn = Button({
@@ -846,7 +849,9 @@ async function displayPlaceShows(
           id: `delete-show-${show._id}`,
           events: {
             click: async () => {
-              if (!confirm(`Delete show "${show.title}"?`)) {return;}
+              if (!confirm(`Delete show "${show.title}"?`)) {
+                return;
+              }
               try {
                 await apiFetch(`/place/${placeId}/shows/${show._id}`, "DELETE");
                 displayPlaceShows(container, placeId, isCreator, isLoggedIn);
@@ -854,8 +859,8 @@ async function displayPlaceShows(
                 const message = err instanceof Error ? err.message : String(err);
                 alert(`Delete failed: ${message}`);
               }
-            }
-          }
+            },
+          },
         });
 
         showDiv.appendChild(editBtn);
@@ -876,7 +881,7 @@ async function displayPlaceShows(
             const formFields: FormField[] = [
               { name: "title", placeholder: "Title" },
               { name: "date", placeholder: "Date", type: "date" },
-              { name: "time", placeholder: "Time" }
+              { name: "time", placeholder: "Time" },
             ];
             const addForm = createInlineForm(
               formFields,
@@ -896,8 +901,8 @@ async function displayPlaceShows(
             );
             container.appendChild(addForm);
             (addBtn as HTMLButtonElement).disabled = true;
-          }
-        }
+          },
+        },
       };
       const addBtn = Button(addBtnOptions);
       container.appendChild(addBtn);
@@ -919,7 +924,7 @@ async function displayPlaceDetailsFallback(
 
   container.appendChild(
     createElement("div", { class: "fallback-message" }, [
-      createElement("p", {}, [`No special section for "${categoryRaw}".`])
+      createElement("p", {}, [`No special section for "${categoryRaw}".`]),
     ])
   );
 }
@@ -933,7 +938,7 @@ export {
   displayPlaceRooms,
   displayPlaceFacilities,
   displayPlaceServices,
-  displaySaloonSlots
+  displaySaloonSlots,
 };
 
 export { displayPlaceEvents } from "./tabscond/events.js";

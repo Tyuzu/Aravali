@@ -6,7 +6,10 @@ interface UserProfile {
   banner?: string;
 }
 
-export function createBanner(profile: UserProfile = {} as UserProfile, isCreator: boolean = false): HTMLElement {
+export function createBanner(
+  profile: UserProfile = {} as UserProfile,
+  isCreator: boolean = false
+): HTMLElement {
   return Bannerx({
     isCreator,
     bannerkey: profile.banner || "",
@@ -14,6 +17,6 @@ export function createBanner(profile: UserProfile = {} as UserProfile, isCreator
     bannerentitytype: "user",
     stateentitykey: "user",
     bannerentityid: profile.userid ? String(profile.userid) : "",
-    previewElementId: "banner-picture-preview"
+    previewElementId: "banner-picture-preview",
   });
 }

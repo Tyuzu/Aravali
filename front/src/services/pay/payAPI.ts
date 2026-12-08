@@ -15,7 +15,7 @@ import type {
   WalletPayResponse,
   WalletTopupResponse,
   WalletTransferResponse,
-  RefundResponse
+  RefundResponse,
 } from "./types.js";
 
 export type {
@@ -33,10 +33,12 @@ export type {
   WalletPayResponse,
   WalletTopupResponse,
   WalletTransferResponse,
-  RefundResponse
+  RefundResponse,
 } from "./types.js";
 
-export async function createPaymentIntent(payload: PaymentIntentRequest): Promise<PaymentIntentResponse> {
+export async function createPaymentIntent(
+  payload: PaymentIntentRequest
+): Promise<PaymentIntentResponse> {
   return await stripeFetch<PaymentIntentResponse>("/create-payment-intent", "POST", payload);
 }
 
@@ -69,7 +71,9 @@ export async function getWalletTransactions(
   skip: number,
   limit: number
 ): Promise<TransactionResponse | TransactionItem[]> {
-  return await apiFetch<TransactionResponse | TransactionItem[]>(`/wallet/transactions?skip=${skip}&limit=${limit}`);
+  return await apiFetch<TransactionResponse | TransactionItem[]>(
+    `/wallet/transactions?skip=${skip}&limit=${limit}`
+  );
 }
 
 export async function refundWalletTransaction(
@@ -89,7 +93,7 @@ export async function transferWallet(
   idempotencyKey: string
 ): Promise<WalletTransferResponse> {
   return await apiFetch<WalletTransferResponse>("/wallet/transfer", "POST", payload, {
-    headers: { "Idempotency-Key": idempotencyKey }
+    headers: { "Idempotency-Key": idempotencyKey },
   });
 }
 
@@ -97,17 +101,23 @@ export async function validateCouponCode(
   couponCode: string,
   cartTotal: number
 ): Promise<CouponValidationResult> {
-  if (!couponCode?.trim()) {return { valid: false, discount: 0 };}
+  if (!couponCode?.trim()) {
+    return { valid: false, discount: 0 };
+  }
 
   try {
     const response = await apiFetch<CouponApiResponse>("/cart/validate-coupon", "POST", {
       coupon_code: couponCode,
-      cart_total: cartTotal
+      cart_total: cartTotal,
     });
     return response?.data || { valid: false, discount: 0 };
   } catch (error: unknown) {
     console.error("Coupon alignment verification error:", error);
-    return { valid: false, discount: 0, reason: error instanceof Error ? error.message : "Validation failed" };
+    return {
+      valid: false,
+      discount: 0,
+      reason: error instanceof Error ? error.message : "Validation failed",
+    };
   }
 }
 
@@ -115,10 +125,12 @@ export async function payWallet(payload: WalletPayRequest): Promise<WalletPayRes
   return await apiFetch<WalletPayResponse>("/wallet/pay", "POST", payload);
 }
 
-export async function payCashOnDelivery(payload: Omit<WalletPayRequest, "method">): Promise<WalletPayResponse> {
+export async function payCashOnDelivery(
+  payload: Omit<WalletPayRequest, "method">
+): Promise<WalletPayResponse> {
   return await apiFetch<WalletPayResponse>("/wallet/pay", "POST", {
     ...payload,
-    method: "cod"
+    method: "cod",
   });
 }
 
@@ -127,9 +139,9 @@ export async function requestWalletTopup(
   paymentMethod: string
 ): Promise<TopupResponse | undefined> {
   try {
-    const res = await apiFetch<{ data?: TopupResponse }>('/wallet/topup', 'POST', {
+    const res = await apiFetch<{ data?: TopupResponse }>("/wallet/topup", "POST", {
       amount,
-      payment_method: paymentMethod
+      payment_method: paymentMethod,
     });
     return res?.data;
   } catch (err) {

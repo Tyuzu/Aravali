@@ -37,13 +37,11 @@ const DEFAULT_PROFILE: Required<UserProfileOptions> = {
   isFollowing: false,
   entityType: EntityType.USER,
   entityId: null,
-  entityName: "Anonymous"
+  entityName: "Anonymous",
 };
 
 // --- Main Export ---
-export async function userProfileCard(
-  options: UserProfileOptions = {}
-): Promise<HTMLElement> {
+export async function userProfileCard(options: UserProfileOptions = {}): Promise<HTMLElement> {
   const profile = { ...DEFAULT_PROFILE, ...options };
 
   const card = createElement("div", { class: "user-profile-card" });
@@ -52,7 +50,7 @@ export async function userProfileCard(
     src: profile.avatarUrl,
     alt: `${profile.username}'s avatar`,
     classes: "avatar",
-    loading: "lazy"
+    loading: "lazy",
   });
 
   const name = createElement("h3", {}, [profile.username]);
@@ -88,7 +86,7 @@ export async function userProfileCard(
             const result = (await payViaStripe({
               paymentType: "funding",
               entityType: fundableType,
-              entityId: profile.entityId
+              entityId: profile.entityId,
             })) as PaymentResult | undefined;
 
             if (result && result.success === true) {
@@ -97,13 +95,11 @@ export async function userProfileCard(
           } catch (err) {
             console.error("Funding failed:", err);
           }
-        }
-      }
+        },
+      },
     });
 
-    const count = createElement("p", { class: "post-count" }, [
-      `Posts: ${profile.postCount}`
-    ]);
+    const count = createElement("p", { class: "post-count" }, [`Posts: ${profile.postCount}`]);
 
     elements.push(count, fundButton);
 
@@ -116,8 +112,8 @@ export async function userProfileCard(
             click: () => {
               profile.isFollowing = !profile.isFollowing;
               followBtn.textContent = profile.isFollowing ? "Unfollow" : "Follow";
-            }
-          }
+            },
+          },
         },
         [profile.isFollowing ? "Unfollow" : "Follow"]
       ) as HTMLButtonElement;

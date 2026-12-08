@@ -2,11 +2,7 @@ import Button from "../../components/base/Button.js";
 import Imagex from "../../components/base/Imagex.js";
 import { createElement } from "../../components/createElement.js";
 import { navigate } from "../../routes/navigate.js";
-import {
-  resolveImagePath,
-  EntityType,
-  PictureType,
-} from "../../utils/imagePaths.js";
+import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import { updateImageWithCrop } from "../../utils/bannerEditor.js";
 import { addToCart, isValidCartQuantity } from "../cart/addToCart.js";
 import { getState } from "../../state/state.js";
@@ -56,7 +52,7 @@ export function renderItemCard(
     {
       class: "quantity-value",
       "aria-live": "polite",
-      "aria-label": "Selected quantity"
+      "aria-label": "Selected quantity",
     },
     [String(quantity)]
   );
@@ -67,7 +63,9 @@ export function renderItemCard(
     events: {
       click: (e: Event) => {
         e.stopPropagation();
-        if (isAddingToCart) {return;}
+        if (isAddingToCart) {
+          return;
+        }
         if (quantity > 1) {
           quantity -= 1;
           quantityDisplay.textContent = String(quantity);
@@ -82,7 +80,9 @@ export function renderItemCard(
     events: {
       click: (e: Event) => {
         e.stopPropagation();
-        if (isAddingToCart) {return;}
+        if (isAddingToCart) {
+          return;
+        }
         if (quantity < maxStock) {
           quantity += 1;
           quantityDisplay.textContent = String(quantity);
@@ -96,14 +96,16 @@ export function renderItemCard(
     {
       class: "quantity-control",
       role: "group",
-      "aria-label": "Quantity"
+      "aria-label": "Quantity",
     },
     [decrementBtn, quantityDisplay, incrementBtn]
   );
 
   const handleAdd = async (e: Event): Promise<void> => {
     e.stopPropagation();
-    if (isAddingToCart || maxStock <= 0) {return;}
+    if (isAddingToCart || maxStock <= 0) {
+      return;
+    }
 
     if (!isValidCartQuantity(quantity)) {
       console.error("Invalid cart quantity:", quantity);
@@ -114,7 +116,7 @@ export function renderItemCard(
       console.warn("Requested quantity exceeds available stock:", {
         quantity,
         maxStock,
-        itemId: item.productid
+        itemId: item.productid,
       });
       quantity = maxStock;
       quantityDisplay.textContent = String(quantity);
@@ -133,10 +135,12 @@ export function renderItemCard(
         isLoggedIn: Boolean(getState("token")),
         onCartUpdated: (response: unknown) => {
           console.debug("Product added to cart:", response);
-        }
+        },
       });
 
-      if (!success) {return;}
+      if (!success) {
+        return;
+      }
     } catch (error) {
       console.error("Failed to add item to cart:", error);
     } finally {
@@ -191,28 +195,29 @@ export function renderItemCard(
   const numericPrice = Number(item.price);
   const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
   const numericDiscount = Number(item.discount || 0);
-  const normalizedDiscount = Number.isFinite(numericDiscount) && numericDiscount > 100 ? numericDiscount / 100 : numericDiscount;
+  const normalizedDiscount =
+    Number.isFinite(numericDiscount) && numericDiscount > 100
+      ? numericDiscount / 100
+      : numericDiscount;
   const hasDiscount = Number.isFinite(normalizedDiscount) && normalizedDiscount > 0;
   const discountedPrice = calculateDisplayPrice(safePrice, normalizedDiscount);
   const displayUnit = item.unit ? ` / ${item.unit}` : "";
 
-  const pricingSection = createElement(
-    "div",
-    { class: "card-pricing" },
-    [
-      hasDiscount
-        ? createElement(
-            "div",
-            { class: "price-row" },
-            [
-              createElement("span", { class: "current-price discounted" }, [`₹${discountedPrice.toFixed(2)}${displayUnit}`]),
-              createElement("span", { class: "original-price strike" }, [`₹${safePrice.toFixed(2)}`]),
-              createElement("span", { class: "discount-badge" }, [`${Math.min(Math.max(normalizedDiscount, 0), 100)}% OFF`])
-            ]
-          )
-        : createElement("span", { class: "current-price" }, [`₹${safePrice.toFixed(2)}${displayUnit}`])
-    ]
-  );
+  const pricingSection = createElement("div", { class: "card-pricing" }, [
+    hasDiscount
+      ? createElement("div", { class: "price-row" }, [
+          createElement("span", { class: "current-price discounted" }, [
+            `₹${discountedPrice.toFixed(2)}${displayUnit}`,
+          ]),
+          createElement("span", { class: "original-price strike" }, [`₹${safePrice.toFixed(2)}`]),
+          createElement("span", { class: "discount-badge" }, [
+            `${Math.min(Math.max(normalizedDiscount, 0), 100)}% OFF`,
+          ]),
+        ])
+      : createElement("span", { class: "current-price" }, [
+          `₹${safePrice.toFixed(2)}${displayUnit}`,
+        ]),
+  ]);
 
   // ACTIONS
   const actionWrapper = createElement("div", { class: "card-actions" });
@@ -223,7 +228,7 @@ export function renderItemCard(
     actionWrapper.append(
       createElement("div", { class: "quantity-row" }, [
         createElement("label", { class: "quantity-label" }, ["Qty:"]),
-        quantityControl
+        quantityControl,
       ]),
       Button({
         title: "Add to Cart",
@@ -261,16 +266,36 @@ export function renderItemCard(
             form.style.display = "grid";
             form.style.gap = "12px";
 
-            const codeInput = createElement("input", { name: "code", placeholder: "Coupon code", required: "true" }) as HTMLInputElement;
-            const discountInput = createElement("input", {
-              name: "discount", type: "number", min: "1", max: "100", step: "0.01", placeholder: "Discount percentage", required: "true"
+            const codeInput = createElement("input", {
+              name: "code",
+              placeholder: "Coupon code",
+              required: "true",
             }) as HTMLInputElement;
-            const expiryInput = createElement("input", { name: "expiresAt", type: "datetime-local" }) as HTMLInputElement;
+            const discountInput = createElement("input", {
+              name: "discount",
+              type: "number",
+              min: "1",
+              max: "100",
+              step: "0.01",
+              placeholder: "Discount percentage",
+              required: "true",
+            }) as HTMLInputElement;
+            const expiryInput = createElement("input", {
+              name: "expiresAt",
+              type: "datetime-local",
+            }) as HTMLInputElement;
 
-            const activeInput = createElement("input", { name: "active", type: "checkbox" }) as HTMLInputElement;
+            const activeInput = createElement("input", {
+              name: "active",
+              type: "checkbox",
+            }) as HTMLInputElement;
             activeInput.checked = true;
             const activeLabel = createElement("label", {}, [activeInput, " Active"]);
-            const submitButton = createElement("button", { type: "submit", class: "buttonx primary" }, ["Create Coupon"]) as HTMLButtonElement;
+            const submitButton = createElement(
+              "button",
+              { type: "submit", class: "buttonx primary" },
+              ["Create Coupon"]
+            ) as HTMLButtonElement;
             form.append(codeInput, discountInput, expiryInput, activeLabel, submitButton);
 
             let modalRef: ReturnType<typeof Modal> | null = null;
@@ -286,13 +311,19 @@ export function renderItemCard(
                     code: codeInput.value.trim(),
                     discount: Number(discountInput.value),
                     expiresAt: expiryInput.value ? new Date(expiryInput.value).toISOString() : "",
-                    active: activeInput.checked
+                    active: activeInput.checked,
                   }
                 );
-                Notify(`Coupon created for ${item.name || type}.`, { type: "success", dismissible: true });
+                Notify(`Coupon created for ${item.name || type}.`, {
+                  type: "success",
+                  dismissible: true,
+                });
                 modalRef?.close();
               } catch (error: unknown) {
-                Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+                Notify(error instanceof Error ? error.message : "Failed to create coupon", {
+                  type: "error",
+                  dismissible: true,
+                });
                 submitButton.disabled = false;
               }
             });
@@ -301,21 +332,27 @@ export function renderItemCard(
               title: `Add Coupon - ${item.name || type}`,
               content: form,
               size: "small",
-              closeOnOverlayClick: true
+              closeOnOverlayClick: true,
             });
-          }
-        }
-      }),
+          },
+        },
+      })
     );
   }
 
   const details = createElement("div", { class: "card-details" }, [
-    createElement("div", { class: "card-header-meta" }, [
-      createElement("h3", { class: "item-title" }, [item.name || "Unnamed Product"]),
-      item.category ? createElement("span", { class: "category-tag" }, [item.category]) : null
-    ].filter(Boolean) as HTMLElement[]),
-    createElement("p", { class: "item-description" }, [item.description || "No description provided."]),
-    pricingSection
+    createElement(
+      "div",
+      { class: "card-header-meta" },
+      [
+        createElement("h3", { class: "item-title" }, [item.name || "Unnamed Product"]),
+        item.category ? createElement("span", { class: "category-tag" }, [item.category]) : null,
+      ].filter(Boolean) as HTMLElement[]
+    ),
+    createElement("p", { class: "item-description" }, [
+      item.description || "No description provided.",
+    ]),
+    pricingSection,
   ]);
 
   const card = ProductCard({
@@ -323,7 +360,7 @@ export function renderItemCard(
     title: item.name || "Unnamed Product",
     details,
     actions: actionWrapper,
-    onClick: () => navigate(`/products/${type}/${item.productid}`)
+    onClick: () => navigate(`/products/${type}/${item.productid}`),
   });
 
   return card;

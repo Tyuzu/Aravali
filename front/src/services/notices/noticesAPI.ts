@@ -13,7 +13,10 @@ export interface DeleteNoticeResponse {
   success?: boolean;
 }
 
-export async function fetchNotices(entityType: string, entityId: string | number): Promise<Notice[]> {
+export async function fetchNotices(
+  entityType: string,
+  entityId: string | number
+): Promise<Notice[]> {
   const res: unknown = await apiFetch(`/notices/${entityType}/${entityId}`, "GET");
   return Array.isArray(res) ? (res as Notice[]) : [];
 }

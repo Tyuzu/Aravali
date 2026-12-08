@@ -31,7 +31,7 @@ export async function updateBanner(): Promise<boolean> {
       stateEntityKey: "banner",
       previewElementId: "banner-picture-preview",
       pictureType: PictureType.BANNER,
-      entityId: profile.userid
+      entityId: profile.userid,
     })) as BannerResponse | null;
 
     if (!response?.banner) {
@@ -40,12 +40,15 @@ export async function updateBanner(): Promise<boolean> {
 
     const currentProfile = (getState("userProfile") as UserProfile) || {};
 
-    setState({
-      userProfile: {
-        ...currentProfile,
-        banner: response.banner
-      }
-    }, true);
+    setState(
+      {
+        userProfile: {
+          ...currentProfile,
+          banner: response.banner,
+        },
+      },
+      true
+    );
 
     Notify("Banner updated successfully.", { type: "success", duration: 3000, dismissible: true });
 

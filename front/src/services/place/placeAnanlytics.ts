@@ -20,7 +20,7 @@ export async function analyticsPlace(
     Notify("Please log in to view your place analytics.", {
       type: "warning",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return;
   }
@@ -29,7 +29,7 @@ export async function analyticsPlace(
     Notify("Place not found for analytics.", {
       type: "error",
       duration: 3000,
-      dismissible: true
+      dismissible: true,
     });
     return;
   }
@@ -38,6 +38,6 @@ export async function analyticsPlace(
     container: anacon,
     isLoggedIn,
     entityType: "places",
-    entityId: placeId
+    entityId: placeId,
   });
 }

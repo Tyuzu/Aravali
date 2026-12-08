@@ -33,9 +33,7 @@ export async function fetchPlacesApi(
   const params = new URLSearchParams({
     page: String(page),
     limit: String(limit),
-    ...Object.fromEntries(
-      Object.entries(queryParams).map(([key, value]) => [key, String(value)])
-    )
+    ...Object.fromEntries(Object.entries(queryParams).map(([key, value]) => [key, String(value)])),
   });
 
   try {
@@ -55,7 +53,10 @@ export async function createPlaceRequest(formData: FormData): Promise<CreatePlac
   return await apiFetch<CreatePlaceResponse>("/places/place", "POST", formData);
 }
 
-export async function updatePlaceRequest(placeId: string, formData: FormData): Promise<UpdatePlaceResponse> {
+export async function updatePlaceRequest(
+  placeId: string,
+  formData: FormData
+): Promise<UpdatePlaceResponse> {
   return await apiFetch<UpdatePlaceResponse>(`/places/place/${placeId}`, "PUT", formData);
 }
 
@@ -69,5 +70,5 @@ export default {
   fetchPlacesApi,
   createPlaceRequest,
   updatePlaceRequest,
-  deletePlaceRequest
+  deletePlaceRequest,
 };

@@ -9,7 +9,10 @@ interface UserProfile {
   avatar?: string;
 }
 
-export function createAvatar(profile: UserProfile = {} as UserProfile, isCreator: boolean = false): HTMLElement {
+export function createAvatar(
+  profile: UserProfile = {} as UserProfile,
+  isCreator: boolean = false
+): HTMLElement {
   const profileArea = createElement("div", { class: "profile_area" });
   const thumb = createElement("span", { class: "thumb" });
 
@@ -48,8 +51,8 @@ export function createAvatar(profile: UserProfile = {} as UserProfile, isCreator
             } catch (e) {
               console.error("Failed to update avatar:", e);
             }
-          }
-        }
+          },
+        },
       },
       ["Edit Avatar"]
     );

@@ -10,7 +10,7 @@ import { createPlaceRequest, type CreatePlaceResponse } from "./api.js";
  */
 function validateFormData(formData: FormData): void {
   const requiredFields = ["name", "address", "description", "category", "capacity"];
-  
+
   for (const key of requiredFields) {
     const value = formData.get(key);
     if (typeof value !== "string" || !value.trim()) {
@@ -43,12 +43,16 @@ async function createPlace(formData: FormData): Promise<CreatePlaceResponse> {
     validateFormData(formData);
 
     Notify("Creating place...", { type: "info", dismissible: true, duration: 3000 });
-    
+
     const result = await createPlaceRequest(formData);
 
-    Notify(`Place created successfully: ${result.name}`, { type: "success", dismissible: true, duration: 3000 });
-    navigate('/place/' + result.placeid);
-    
+    Notify(`Place created successfully: ${result.name}`, {
+      type: "success",
+      dismissible: true,
+      duration: 3000,
+    });
+    navigate("/place/" + result.placeid);
+
     return result;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error creating place";

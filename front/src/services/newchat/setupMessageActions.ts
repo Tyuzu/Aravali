@@ -9,7 +9,7 @@ export function setupMessageActions(
 
   const container = createElement("nav", {
     class: "msg-actions-container",
-    "aria-label": "Message actions"
+    "aria-label": "Message actions",
   }) as HTMLElement;
 
   const triggerBtn = createElement(
@@ -19,14 +19,14 @@ export function setupMessageActions(
       "aria-haspopup": "true",
       "aria-expanded": "false",
       "aria-label": "Open message actions menu",
-      type: "button"
+      type: "button",
     },
     ["⋮"]
   ) as HTMLButtonElement;
 
   const dropdown = createElement("ul", {
     class: "msg-actions-dropdown hidden",
-    role: "menu"
+    role: "menu",
   }) as HTMLElement;
 
   function onDocumentClick(e: MouseEvent): void {
@@ -36,23 +36,23 @@ export function setupMessageActions(
   }
 
   function openMenu(): void {
-    document.querySelectorAll(".msg-actions-dropdown").forEach(menu => {
+    document.querySelectorAll(".msg-actions-dropdown").forEach((menu) => {
       menu.classList.add("hidden");
     });
-    document.querySelectorAll(".msg-actions-trigger").forEach(btn => {
+    document.querySelectorAll(".msg-actions-trigger").forEach((btn) => {
       btn.setAttribute("aria-expanded", "false");
     });
 
     dropdown.classList.remove("hidden");
     triggerBtn.setAttribute("aria-expanded", "true");
-    
+
     document.addEventListener("click", onDocumentClick);
   }
 
   function closeMenu(): void {
     dropdown.classList.add("hidden");
     triggerBtn.setAttribute("aria-expanded", "false");
-    
+
     document.removeEventListener("click", onDocumentClick);
   }
 
@@ -72,17 +72,21 @@ export function setupMessageActions(
       {
         type: "button",
         class: "msg-action-item edit-item",
-        "aria-label": "Edit message"
+        "aria-label": "Edit message",
       },
       ["Edit"]
     ) as HTMLButtonElement;
 
     editButton.addEventListener("click", () => {
       const wrapper = document.getElementById(`msg-${messageId}`);
-      if (!wrapper) {return;}
+      if (!wrapper) {
+        return;
+      }
 
       const textNode = wrapper.querySelector(".message-content");
-      if (!textNode) {return;}
+      if (!textNode) {
+        return;
+      }
 
       const currentText = textNode.textContent?.trim() || "";
 
@@ -90,7 +94,7 @@ export function setupMessageActions(
         type: "text",
         value: currentText,
         class: "msg-edit-input",
-        "aria-label": "Edit message text"
+        "aria-label": "Edit message text",
       }) as HTMLInputElement;
 
       const saveBtn = createElement(
@@ -98,7 +102,7 @@ export function setupMessageActions(
         {
           type: "button",
           class: "msg-btn save-btn",
-          "aria-label": "Save edited message"
+          "aria-label": "Save edited message",
         },
         ["Save"]
       ) as HTMLButtonElement;
@@ -108,7 +112,7 @@ export function setupMessageActions(
         {
           type: "button",
           class: "msg-btn cancel-btn",
-          "aria-label": "Cancel editing"
+          "aria-label": "Cancel editing",
         },
         ["Cancel"]
       ) as HTMLButtonElement;
@@ -130,23 +134,19 @@ export function setupMessageActions(
         }
 
         if (sendSocket({ action: "edit", id: messageId, content: newText })) {
-          msg.content = newText; 
+          msg.content = newText;
 
-          const replacement = createElement(
-            "span",
-            { class: "message-content" },
-            [newText]
-          ) as HTMLElement;
+          const replacement = createElement("span", { class: "message-content" }, [
+            newText,
+          ]) as HTMLElement;
           cleanupEditUI(replacement);
         }
       };
 
       const handleCancel = (): void => {
-        const replacement = createElement(
-          "span",
-          { class: "message-content" },
-          [currentText]
-        ) as HTMLElement;
+        const replacement = createElement("span", { class: "message-content" }, [
+          currentText,
+        ]) as HTMLElement;
         cleanupEditUI(replacement);
       };
 
@@ -184,7 +184,7 @@ export function setupMessageActions(
     {
       type: "button",
       class: "msg-action-item delete-item",
-      "aria-label": "Delete message"
+      "aria-label": "Delete message",
     },
     ["Delete"]
   ) as HTMLButtonElement;
@@ -196,7 +196,7 @@ export function setupMessageActions(
 
     sendSocket({
       action: "delete",
-      id: messageId
+      id: messageId,
     });
 
     closeMenu();

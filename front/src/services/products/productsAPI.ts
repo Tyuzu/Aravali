@@ -17,7 +17,7 @@ export async function fetchFarmItems(
     limit: String(limit),
     offset: String(offset),
     search,
-    category
+    category,
   });
 
   return await apiFetch<FarmItemsResponse>(`/farm/items?${qs.toString()}`);
@@ -26,7 +26,7 @@ export async function fetchFarmItems(
 export async function fetchFarmCategories(type: ItemType): Promise<string[]> {
   const query = new URLSearchParams({ type }).toString();
   const fetched = await apiFetch<string[] | unknown[]>(`/farm/items/categories?${query}`);
-  return Array.isArray(fetched) ? fetched.filter(Boolean) as string[] : [];
+  return Array.isArray(fetched) ? (fetched.filter(Boolean) as string[]) : [];
 }
 
 export async function saveFarmItem(
@@ -34,8 +34,7 @@ export async function saveFarmItem(
   payload: ItemPayload,
   mode: "create" | "edit" = "create",
   itemId?: string
-) : Promise<{ productid?: string }>
-{
+): Promise<{ productid?: string }> {
   const url = mode === "create" ? `/farm/${type}` : `/farm/${type}/${itemId}`;
   const method = mode === "create" ? "POST" : "PUT";
   return await apiFetch<{ productid?: string }>(url, method, payload);
@@ -93,5 +92,5 @@ export default {
   fetchFarmCategories,
   saveFarmItem,
   deleteFarmItem,
-  fetchProductById
+  fetchProductById,
 };

@@ -31,7 +31,7 @@ export function renderItemForm(
         { value: "Honey", label: "Honey" },
         { value: "Tea & Coffee", label: "Tea & Coffee" },
         { value: "Dry Fruits", label: "Dry Fruits" },
-        { value: "Natural Sweeteners", label: "Natural Sweeteners" }
+        { value: "Natural Sweeteners", label: "Natural Sweeteners" },
       ];
     }
 
@@ -43,7 +43,7 @@ export function renderItemForm(
         { value: "Harvesting", label: "Harvesting" },
         { value: "Hand Tools", label: "Hand Tools" },
         { value: "Protective Gear", label: "Protective Gear" },
-        { value: "Fertilizer Applicators", label: "Fertilizer Applicators" }
+        { value: "Fertilizer Applicators", label: "Fertilizer Applicators" },
       ];
     }
 
@@ -62,7 +62,7 @@ export function renderItemForm(
     label: "Name",
     value: itemData?.name || "",
     placeholder: "Enter item name",
-    required: true
+    required: true,
   });
 
   const categoryGroup = createFormGroup({
@@ -72,7 +72,7 @@ export function renderItemForm(
     value: itemData?.category || "",
     placeholder: categories.length ? "" : "e.g., Fruit, Tool",
     required: true,
-    options: categories
+    options: categories,
   });
 
   const priceGroup = createFormGroup({
@@ -84,8 +84,8 @@ export function renderItemForm(
     required: true,
     additionalProps: {
       step: "0.01",
-      min: "0"
-    }
+      min: "0",
+    },
   });
 
   const discountGroup = createFormGroup({
@@ -97,8 +97,8 @@ export function renderItemForm(
     additionalProps: {
       min: "0",
       max: "100",
-      step: "0.01"
-    }
+      step: "0.01",
+    },
   });
 
   const quantityGroup = createFormGroup({
@@ -109,8 +109,8 @@ export function renderItemForm(
     placeholder: "e.g., 100",
     required: true,
     additionalProps: {
-      min: "0"
-    }
+      min: "0",
+    },
   });
 
   const unitGroup = createFormGroup({
@@ -123,8 +123,8 @@ export function renderItemForm(
       { value: "", label: "Select unit" },
       { value: "kg", label: "kg" },
       { value: "litre", label: "litre" },
-      { value: "units", label: "units" }
-    ]
+      { value: "units", label: "units" },
+    ],
   });
 
   const skuGroup = createFormGroup({
@@ -132,21 +132,21 @@ export function renderItemForm(
     id: "sku",
     label: "SKU / Code",
     value: itemData?.sku || "",
-    placeholder: "Optional code"
+    placeholder: "Optional code",
   });
 
   const availableFromGroup = createFormGroup({
     type: "date",
     id: "availableFrom",
     label: "Available From",
-    value: itemData?.availableFrom?.slice(0, 10) || ""
+    value: itemData?.availableFrom?.slice(0, 10) || "",
   });
 
   const availableToGroup = createFormGroup({
     type: "date",
     id: "availableTo",
     label: "Available To",
-    value: itemData?.availableTo?.slice(0, 10) || ""
+    value: itemData?.availableTo?.slice(0, 10) || "",
   });
 
   const descriptionGroup = createFormGroup({
@@ -155,7 +155,7 @@ export function renderItemForm(
     label: "Description",
     value: itemData?.description || "",
     placeholder: "Detailed info",
-    required: true
+    required: true,
   });
 
   const featuredGroup = createFormGroup({
@@ -163,8 +163,8 @@ export function renderItemForm(
     id: "featured",
     label: "Featured?",
     additionalProps: {
-      checked: itemData?.featured || false
-    }
+      checked: itemData?.featured || false,
+    },
   });
 
   form.append(
@@ -189,7 +189,7 @@ export function renderItemForm(
     title: mode === "create" ? `Create ${type}` : `Update ${type}`,
     id: `submit-${type}-btn`,
     type: "submit",
-    classes: "primary-button"
+    classes: "primary-button",
   }) as HTMLButtonElement;
 
   const cancelBtn = Button({
@@ -197,14 +197,14 @@ export function renderItemForm(
     id: `cancel-${type}-btn`,
     classes: "secondary-button",
     events: {
-      click: () => onDone()
-    }
+      click: () => onDone(),
+    },
   });
 
   const actions = createElement(
     "div",
     {
-      class: "form-actions"
+      class: "form-actions",
     },
     [submitBtn, cancelBtn]
   );
@@ -230,9 +230,10 @@ export function renderItemForm(
             await deleteFarmItem(type, itemData.productid);
             onDone();
           } catch (err: unknown) {
-            const status = err && typeof err === "object" && "status" in err
-              ? (err as { status?: number }).status
-              : undefined;
+            const status =
+              err && typeof err === "object" && "status" in err
+                ? (err as { status?: number }).status
+                : undefined;
             if (status === 403) {
               alert("You can only delete items you created");
             } else {
@@ -240,8 +241,8 @@ export function renderItemForm(
             }
             console.error(err);
           }
-        }
-      }
+        },
+      },
     });
 
     form.appendChild(deleteBtn);
@@ -260,7 +261,10 @@ export function renderItemForm(
       return Number.isFinite(parsed) ? parsed : fallback;
     };
 
-    const elements = form.elements as unknown as Record<string, HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
+    const elements = form.elements as unknown as Record<
+      string,
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >;
 
     try {
       const payload: ItemPayload = {
@@ -274,7 +278,7 @@ export function renderItemForm(
         availableFrom: elements["availableFrom"]?.value || null,
         availableTo: elements["availableTo"]?.value || null,
         description: elements["description"]?.value?.trim() ?? "",
-        featured: (elements["featured"] as HTMLInputElement)?.checked ?? false
+        featured: (elements["featured"] as HTMLInputElement)?.checked ?? false,
       };
 
       const res = await saveFarmItem(type, payload, mode, itemData?.productid);
@@ -284,9 +288,10 @@ export function renderItemForm(
       }
       onDone();
     } catch (err: unknown) {
-      const status = err && typeof err === "object" && "status" in err
-        ? (err as { status?: number }).status
-        : undefined;
+      const status =
+        err && typeof err === "object" && "status" in err
+          ? (err as { status?: number }).status
+          : undefined;
       if (status === 403) {
         alert("You can only edit items you created");
       } else {

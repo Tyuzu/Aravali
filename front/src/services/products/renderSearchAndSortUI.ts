@@ -1,7 +1,10 @@
 import { createElement } from "../../components/createElement.js";
 import { ItemType } from "./types.js";
 
-function debounce<T extends (...args: any[]) => void>(fn: T, delay = 300): (...args: Parameters<T>) => void {
+function debounce<T extends (...args: any[]) => void>(
+  fn: T,
+  delay = 300
+): (...args: Parameters<T>) => void {
   let timer: ReturnType<typeof setTimeout>;
   return (...args: Parameters<T>) => {
     clearTimeout(timer);

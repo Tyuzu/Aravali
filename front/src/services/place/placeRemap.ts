@@ -59,16 +59,14 @@ export function displayPlacesMap(options: PlacesMapOptions = {}): HTMLElement {
     mapWidth: 1200,
     mapHeight: 800,
     mapBounds: {
-      minLat: 37.700,
-      maxLat: 37.830,
-      minLon: -122.520,
-      maxLon: -122.350,
+      minLat: 37.7,
+      maxLat: 37.83,
+      minLon: -122.52,
+      maxLon: -122.35,
     },
     markerCount: 8,
     showLegend: true,
-    lockedAreas: [
-      { x: 480, y: 140, width: 160, height: 120, label: "VIP Zone" },
-    ],
+    lockedAreas: [{ x: 480, y: 140, width: 160, height: 120, label: "VIP Zone" }],
     minZoom: 0.5,
     maxZoom: 3,
     zoomStep: 0.1,
@@ -133,9 +131,11 @@ export function displayPlacesMap(options: PlacesMapOptions = {}): HTMLElement {
 }
 
 export function displayGenericMap(container: HTMLElement, config: GenericMapConfig): void {
-  if (!container) {return;}
+  if (!container) {
+    return;
+  }
   const el = createElement("div", { class: "generic-map" }, [
-    createElement("p", {}, ["Generic map placeholder"])
+    createElement("p", {}, ["Generic map placeholder"]),
   ]) as HTMLElement;
   container.appendChild(el);
 }

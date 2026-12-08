@@ -27,29 +27,49 @@ export interface SummaryChip {
 }
 
 function timeAgo(dateInput?: string | number | Date): string {
-  if (!dateInput) {return "";}
+  if (!dateInput) {
+    return "";
+  }
   const date = new Date(dateInput);
-  if (isNaN(date.getTime())) {return "";}
+  if (isNaN(date.getTime())) {
+    return "";
+  }
 
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (seconds < 0) {return "Just now";}
+  if (seconds < 0) {
+    return "Just now";
+  }
 
   const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-  if (seconds < 60) {return "Just now";}
-  if (seconds < 3600) {return formatter.format(-Math.floor(seconds / 60), "minute");}
-  if (seconds < 86400) {return formatter.format(-Math.floor(seconds / 3600), "hour");}
-  if (seconds < 2592000) {return formatter.format(-Math.floor(seconds / 86400), "day");}
+  if (seconds < 60) {
+    return "Just now";
+  }
+  if (seconds < 3600) {
+    return formatter.format(-Math.floor(seconds / 60), "minute");
+  }
+  if (seconds < 86400) {
+    return formatter.format(-Math.floor(seconds / 3600), "hour");
+  }
+  if (seconds < 2592000) {
+    return formatter.format(-Math.floor(seconds / 86400), "day");
+  }
 
   return date.toLocaleDateString();
 }
 
 function matchesQuery(value?: string, query?: string): boolean {
-  if (!query) {return true;}
+  if (!query) {
+    return true;
+  }
   return (value || "").toLowerCase().includes(query.toLowerCase());
 }
 
-export function filterNotifications(items: NotificationItem[] = [], filter = "all", query = ""): NotificationItem[] {
+export function filterNotifications(
+  items: NotificationItem[] = [],
+  filter = "all",
+  query = ""
+): NotificationItem[] {
   return items.filter((item) => {
     const matchesFilter = filter === "all" ? true : !item.isRead;
     const text = [item.title, item.type, item.message].join(" ");
@@ -61,11 +81,7 @@ export function filterSystemLogs(items: SystemLog[] = [], filter = "all", query 
   return items.filter((item) => {
     const type = String(item.type || "info").toLowerCase();
     const matchesFilter =
-      filter === "all"
-        ? true
-        : filter === "unread"
-          ? !item.isRead
-          : type === filter;
+      filter === "all" ? true : filter === "unread" ? !item.isRead : type === filter;
     const text = [item.title, item.message, type].join(" ");
     return matchesFilter && matchesQuery(text, query);
   });
@@ -76,9 +92,11 @@ export function renderSummaryChips(container: HTMLElement, items: SummaryChip[] 
 
   items.forEach(({ label, value, tone = "default" }) => {
     row.appendChild(
-      createElement("span", { class: `notification-summary__chip notification-summary__chip--${tone}` }, [
-        `${label}: ${value}`,
-      ])
+      createElement(
+        "span",
+        { class: `notification-summary__chip notification-summary__chip--${tone}` },
+        [`${label}: ${value}`]
+      )
     );
   });
 
@@ -94,13 +112,23 @@ export function renderEmptyState(container: HTMLElement, message: string): void 
   );
 }
 
-export function createNotificationCard(n: NotificationItem, userId?: string | null, onChange?: () => void): HTMLElement {
+export function createNotificationCard(
+  n: NotificationItem,
+  userId?: string | null,
+  onChange?: () => void
+): HTMLElement {
   let isRead = Boolean(n.isRead);
 
   const leftContent = createElement("div", { class: "notification-card__content" }, [
-    createElement("strong", { class: `notification-card__title${isRead ? " is-read" : ""}` }, [n.title || n.type || "Notification"]),
-    createElement("p", { class: "notification-card__message" }, [n.message || "No details provided."]),
-    createElement("small", { class: "notification-card__time" }, [timeAgo(n.createdAt || Date.now())]),
+    createElement("strong", { class: `notification-card__title${isRead ? " is-read" : ""}` }, [
+      n.title || n.type || "Notification",
+    ]),
+    createElement("p", { class: "notification-card__message" }, [
+      n.message || "No details provided.",
+    ]),
+    createElement("small", { class: "notification-card__time" }, [
+      timeAgo(n.createdAt || Date.now()),
+    ]),
   ]);
 
   const markReadBtn = createElement<"button">(
@@ -112,7 +140,9 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
         click: async (e: Event) => {
           e.stopPropagation();
           const notifId = n.notificationid || n.id;
-          if (!notifId) {return;}
+          if (!notifId) {
+            return;
+          }
 
           isRead = true;
           card.classList.add("is-read");
@@ -121,7 +151,9 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
           try {
             await markNotificationAsRead(notifId);
             decrementUnreadNotificationState();
-            if (onChange) {onChange();}
+            if (onChange) {
+              onChange();
+            }
           } catch (err) {
             console.error("Failed to mark notification read:", err);
             isRead = false;
@@ -135,7 +167,9 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
   );
 
   const children: HTMLElement[] = [leftContent];
-  if (!isRead && userId) {children.push(markReadBtn);}
+  if (!isRead && userId) {
+    children.push(markReadBtn);
+  }
 
   const card = createElement(
     "div",
@@ -149,7 +183,11 @@ export function createNotificationCard(n: NotificationItem, userId?: string | nu
   return card;
 }
 
-export function createSystemLogCard(userId: string | null, log: SystemLog, onChange?: () => void): HTMLElement {
+export function createSystemLogCard(
+  userId: string | null,
+  log: SystemLog,
+  onChange?: () => void
+): HTMLElement {
   let isRead = Boolean(log.isRead);
   const isError = String(log.type || "info").toLowerCase() === "error";
   const isSuccess = String(log.type || "info").toLowerCase() === "success";
@@ -164,11 +202,9 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
 
   const content = createElement("div", { class: "notification-card__content" }, [
     badge,
-    createElement(
-      "strong",
-      { class: `notification-card__title${isRead ? " is-read" : ""}` },
-      [log.title || "System Message"]
-    ),
+    createElement("strong", { class: `notification-card__title${isRead ? " is-read" : ""}` }, [
+      log.title || "System Message",
+    ]),
     createElement("p", { class: "notification-card__message" }, [log.message || ""]),
     createElement("small", { class: "notification-card__time" }, [
       timeAgo(log.createdAt || Date.now()),
@@ -192,7 +228,9 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
               type: (log.type?.toLowerCase() as SystemLogType) || "info",
               title: log.title || "",
               message: log.message || "",
-              createdAt: log.createdAt ? new Date(log.createdAt).toISOString() : new Date().toISOString(),
+              createdAt: log.createdAt
+                ? new Date(log.createdAt).toISOString()
+                : new Date().toISOString(),
               isRead: true,
             };
 
@@ -202,7 +240,9 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
             card.classList.add("is-read");
             markReadBtn.style.display = "none";
 
-            if (onChange) {onChange();}
+            if (onChange) {
+              onChange();
+            }
           } catch (err) {
             console.error("Failed to update log state in IndexedDB:", err);
           }
@@ -225,7 +265,9 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
             if (log.id != null) {
               await idxDB.remove(log.id, userId || "");
             }
-            if (onChange) {onChange();}
+            if (onChange) {
+              onChange();
+            }
           } catch (err) {
             console.error("Failed to delete log from IndexedDB:", err);
           }
@@ -236,7 +278,9 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
   );
 
   const children: HTMLElement[] = [content];
-  if (!isRead) {children.push(markReadBtn);}
+  if (!isRead) {
+    children.push(markReadBtn);
+  }
   children.push(deleteBtn);
 
   const card = createElement(
@@ -250,8 +294,14 @@ export function createSystemLogCard(userId: string | null, log: SystemLog, onCha
   return card;
 }
 
-export function createSystemActionBar(userId: string | null, logs: SystemLog[] = [], onRefresh?: () => void): HTMLElement | null {
-  if (!userId || !logs.length) {return null;}
+export function createSystemActionBar(
+  userId: string | null,
+  logs: SystemLog[] = [],
+  onRefresh?: () => void
+): HTMLElement | null {
+  if (!userId || !logs.length) {
+    return null;
+  }
 
   const actionBarChildren: HTMLElement[] = [];
   const unreadExist = logs.some((log) => !log.isRead);
@@ -267,7 +317,9 @@ export function createSystemActionBar(userId: string | null, logs: SystemLog[] =
             try {
               await idxDB.markAllAsRead(userId);
               syncUnreadNotificationState(0);
-              if (onRefresh) {onRefresh();}
+              if (onRefresh) {
+                onRefresh();
+              }
             } catch (error) {
               console.error("Error batch updating logs in IndexedDB:", error);
             }
@@ -287,10 +339,14 @@ export function createSystemActionBar(userId: string | null, logs: SystemLog[] =
       type: "button",
       events: {
         click: async () => {
-          if (!confirm("Clear all stored system logs?")) {return;}
+          if (!confirm("Clear all stored system logs?")) {
+            return;
+          }
           try {
             await idxDB.clear(userId);
-            if (onRefresh) {onRefresh();}
+            if (onRefresh) {
+              onRefresh();
+            }
           } catch (error) {
             console.error("Error clearing IndexedDB logs:", error);
           }
@@ -305,8 +361,14 @@ export function createSystemActionBar(userId: string | null, logs: SystemLog[] =
   return createElement("div", { class: "notification-action-bar" }, actionBarChildren);
 }
 
-export function createActionBar(userId: string | null, notifications: NotificationItem[] = [], onRefresh?: () => void): HTMLElement | null {
-  if (!userId || !notifications.length) {return null;}
+export function createActionBar(
+  userId: string | null,
+  notifications: NotificationItem[] = [],
+  onRefresh?: () => void
+): HTMLElement | null {
+  if (!userId || !notifications.length) {
+    return null;
+  }
 
   const actionBarChildren: HTMLElement[] = [];
   const unreadExist = notifications.some((n) => !n.isRead);
@@ -322,7 +384,9 @@ export function createActionBar(userId: string | null, notifications: Notificati
             try {
               await markAllNotificationsAsRead();
               syncUnreadNotificationState(0);
-              if (onRefresh) {onRefresh();}
+              if (onRefresh) {
+                onRefresh();
+              }
             } catch (error) {
               console.error("Error marking all notifications as read:", error);
             }
@@ -342,11 +406,15 @@ export function createActionBar(userId: string | null, notifications: Notificati
       type: "button",
       events: {
         click: async () => {
-          if (!confirm("Clear all activity notifications?")) {return;}
+          if (!confirm("Clear all activity notifications?")) {
+            return;
+          }
           try {
             await clearAllNotifications();
             syncUnreadNotificationState(0);
-            if (onRefresh) {onRefresh();}
+            if (onRefresh) {
+              onRefresh();
+            }
           } catch (error) {
             console.error("Error clearing activity notifications:", error);
           }

@@ -7,7 +7,11 @@ import Notify from "../../../components/ui/Notify.js";
 
 export async function handleUpdateProfile(form: HTMLFormElement): Promise<void> {
   if (!getState("token")) {
-    Notify("Please log in to update your profile.", { type: "warning", duration: 3000, dismissible: true });
+    Notify("Please log in to update your profile.", {
+      type: "warning",
+      duration: 3000,
+      dismissible: true,
+    });
     return;
   }
 
@@ -24,7 +28,11 @@ export async function handleUpdateProfile(form: HTMLFormElement): Promise<void> 
   }
 
   if (Object.keys(updatedFields).length === 0) {
-    Notify("No changes were made to the profile.", { type: "info", duration: 3000, dismissible: true });
+    Notify("No changes were made to the profile.", {
+      type: "info",
+      duration: 3000,
+      dismissible: true,
+    });
     return;
   }
 

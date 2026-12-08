@@ -48,10 +48,7 @@ function buildListViewToggle(onChange: (mode: ViewMode) => void): HTMLElement {
   return toggleWrapper;
 }
 
-export async function displayPlaces(
-  isLoggedIn: boolean,
-  container: HTMLElement
-): Promise<void> {
+export async function displayPlaces(isLoggedIn: boolean, container: HTMLElement): Promise<void> {
   container.replaceChildren();
 
   const PAGE_NAME = "places";
@@ -93,7 +90,7 @@ export async function displayPlaces(
     layout: "vertical",
     width: 300,
     height: 250,
-    refreshInterval: 30000
+    refreshInterval: 30000,
   });
 
   const asideContent = createAsideContent({
@@ -120,8 +117,8 @@ export async function displayPlaces(
       layout: "horizontal",
       width: 728,
       height: 90,
-      refreshInterval: 45000
-    })
+      refreshInterval: 45000,
+    }),
   ];
 
   // ---------- LAYOUT ----------
@@ -147,11 +144,12 @@ export async function displayPlaces(
     mainElement.append(viewToggle, list);
     mainElement.append(
       adspace("inbody", PAGE_NAME, {
-      layout: "horizontal",
-      width: 728,
-      height: 90,
-      refreshInterval: 52000
-    }));
+        layout: "horizontal",
+        width: 728,
+        height: 90,
+        refreshInterval: 52000,
+      })
+    );
   }
 
   // ---------- FETCH PLACES ----------
@@ -180,13 +178,12 @@ export async function displayPlaces(
           adspace("inlist", PAGE_NAME, {
             layout: "vertical",
             width: "100%",
-            height: 120
+            height: 120,
           })
         );
       }
     });
   }
-
 }
 
 // ---------- CARD BUILDER ----------
@@ -213,26 +210,22 @@ function createPlaceCard(place: Place): HTMLElement {
     [createElement("span", { class: "badge" }, [place.category || "-"])]
   );
 
-  return createElement(
-    "div",
-    { class: "place-card" },
-    [
-      createElement(
-        "a",
-        {
-          href: `/place/${place.placeid}`,
-          style: "text-decoration:none;color:inherit;display:block;",
-        },
-        [
-          image,
-          createElement("div", { class: "place-info" }, [
-            metaRow,
-            createElement("h2", {}, [place.name || "Unnamed Place"]),
-            createElement("p", {}, [place.address || "-"]),
-            createElement("p", {}, [place.short_desc || "-"]),
-          ]),
-        ]
-      ),
-    ]
-  );
+  return createElement("div", { class: "place-card" }, [
+    createElement(
+      "a",
+      {
+        href: `/place/${place.placeid}`,
+        style: "text-decoration:none;color:inherit;display:block;",
+      },
+      [
+        image,
+        createElement("div", { class: "place-info" }, [
+          metaRow,
+          createElement("h2", {}, [place.name || "Unnamed Place"]),
+          createElement("p", {}, [place.address || "-"]),
+          createElement("p", {}, [place.short_desc || "-"]),
+        ]),
+      ]
+    ),
+  ]);
 }

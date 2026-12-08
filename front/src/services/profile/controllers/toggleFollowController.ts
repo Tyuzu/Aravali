@@ -1,9 +1,12 @@
-import { setState, getState } from '../../../state/state.js';
-import { fetchProfile } from '../../profile/fetchProfile.js';
-import { toggleActionRequest } from '../../profile/api.js';
-import Notify from '../../../components/ui/Notify.js';
+import { setState, getState } from "../../../state/state.js";
+import { fetchProfile } from "../../profile/fetchProfile.js";
+import { toggleActionRequest } from "../../profile/api.js";
+import Notify from "../../../components/ui/Notify.js";
 
-interface ToggleLabels { on: string; off: string }
+interface ToggleLabels {
+  on: string;
+  off: string;
+}
 
 interface ToggleActionOptions {
   entityId: string | number;
@@ -14,19 +17,26 @@ interface ToggleActionOptions {
   actionName?: string;
 }
 
-export async function toggleAction({ entityId, entityType = 'user', button, apiPath, labels = { on: 'Active', off: 'Inactive' }, actionName = 'action' }: ToggleActionOptions): Promise<void> {
-  if (!getState('token')) {
-    Notify('Please log in first.', { type: 'warning', duration: 3000, dismissible: true });
+export async function toggleAction({
+  entityId,
+  entityType = "user",
+  button,
+  apiPath,
+  labels = { on: "Active", off: "Inactive" },
+  actionName = "action",
+}: ToggleActionOptions): Promise<void> {
+  if (!getState("token")) {
+    Notify("Please log in first.", { type: "warning", duration: 3000, dismissible: true });
     return;
   }
 
   if (!button) {
-    Notify('Action button not found.', { type: 'info', duration: 3000, dismissible: true });
+    Notify("Action button not found.", { type: "info", duration: 3000, dismissible: true });
     return;
   }
 
-  const isActive = button.dataset.active === 'true';
-  const httpMethod = isActive ? 'DELETE' : 'PUT';
+  const isActive = button.dataset.active === "true";
+  const httpMethod = isActive ? "DELETE" : "PUT";
   const apiEndpoint = `${apiPath}${entityId}`;
 
   const originalText = button.textContent;
@@ -39,13 +49,13 @@ export async function toggleAction({ entityId, entityType = 'user', button, apiP
   try {
     const response = (await toggleActionRequest(apiEndpoint, httpMethod)) as Response | undefined;
 
-    if (response && typeof response.ok === 'boolean' && !response.ok) {
+    if (response && typeof response.ok === "boolean" && !response.ok) {
       throw new Error(`Server responded with status ${response.status}`);
     }
 
     button.disabled = false;
 
-    if (entityType === 'user') {
+    if (entityType === "user") {
       const updatedProfile = await fetchProfile();
       if (updatedProfile) {
         setState({ userProfile: updatedProfile }, { persist: true });
@@ -53,7 +63,11 @@ export async function toggleAction({ entityId, entityType = 'user', button, apiP
     }
 
     const actionText = !wasActive ? actionName : `un${actionName}`;
-    Notify(`You have ${actionText} this ${entityType}.`, { type: 'success', duration: 3000, dismissible: true });
+    Notify(`You have ${actionText} this ${entityType}.`, {
+      type: "success",
+      duration: 3000,
+      dismissible: true,
+    });
   } catch (error) {
     button.textContent = originalText;
     button.dataset.active = String(wasActive);
@@ -61,17 +75,24 @@ export async function toggleAction({ entityId, entityType = 'user', button, apiP
 
     const err = error as Error;
     console.error(`Error toggling ${actionName}:`, error);
-    Notify(`Failed to update ${actionName}: ${err.message || 'Unknown error'}`, { type: 'error', duration: 3000, dismissible: true });
+    Notify(`Failed to update ${actionName}: ${err.message || "Unknown error"}`, {
+      type: "error",
+      duration: 3000,
+      dismissible: true,
+    });
   }
 }
 
-export function toggleFollow(userId: string | number, followButton: HTMLButtonElement | null): Promise<void> {
+export function toggleFollow(
+  userId: string | number,
+  followButton: HTMLButtonElement | null
+): Promise<void> {
   return toggleAction({
     entityId: userId,
-    entityType: 'user',
+    entityType: "user",
     button: followButton,
-    apiPath: '/follow/',
-    labels: { on: 'Unfollow', off: 'Follow' },
-    actionName: 'followed'
+    apiPath: "/follow/",
+    labels: { on: "Unfollow", off: "Follow" },
+    actionName: "followed",
   });
 }

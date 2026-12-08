@@ -11,19 +11,26 @@ export interface NotificationItem {
 }
 
 function SafeTimestamp(dateInput?: string | number | Date): number {
-  if (!dateInput) {return 0;}
+  if (!dateInput) {
+    return 0;
+  }
   const t = new Date(dateInput).getTime();
   return isNaN(t) ? 0 : t;
 }
 
 export async function getNotifications(): Promise<NotificationItem[]> {
   try {
-    const response = await apiFetch<NotificationItem[] | { notifications?: NotificationItem[]; data?: NotificationItem[] }>("/notifs", "GET");
+    const response = await apiFetch<
+      NotificationItem[] | { notifications?: NotificationItem[]; data?: NotificationItem[] }
+    >("/notifs", "GET");
     const rawList: NotificationItem[] = Array.isArray(response)
       ? response
       : response?.notifications || response?.data || [];
 
-    return rawList.sort((a: NotificationItem, b: NotificationItem) => SafeTimestamp(b.createdAt) - SafeTimestamp(a.createdAt));
+    return rawList.sort(
+      (a: NotificationItem, b: NotificationItem) =>
+        SafeTimestamp(b.createdAt) - SafeTimestamp(a.createdAt)
+    );
   } catch (error) {
     console.error("Failed to fetch notifications:", error);
     return [];
@@ -31,7 +38,9 @@ export async function getNotifications(): Promise<NotificationItem[]> {
 }
 
 export async function markNotificationAsRead(id: string | number): Promise<unknown> {
-  if (!id) {throw new Error("Notification ID is required.");}
+  if (!id) {
+    throw new Error("Notification ID is required.");
+  }
   try {
     return await apiFetch(`/notifs/notif/${id}/read`, "PUT");
   } catch (error) {

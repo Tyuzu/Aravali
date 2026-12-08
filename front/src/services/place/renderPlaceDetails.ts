@@ -1,12 +1,12 @@
 import { createElement } from "../../components/createElement.js";
 // Fixed: Direct import from editPlace.ts to avoid barrel export cycle
-import { editPlaceForm, deletePlace } from "./editPlace.js"; 
+import { editPlaceForm, deletePlace } from "./editPlace.js";
 import { analyticsPlace } from "./placeAnanlytics.js";
 import Button, { ButtonOptions } from "../../components/base/Button.js";
 import { reportEntity } from "../reporting/reporting.js";
 import Datex from "../../components/base/Datex.js";
 import Bannerx from "../../components/base/Bannerx.js";
-import { EntityType } from "../../utils/imagePaths.js"; 
+import { EntityType } from "../../utils/imagePaths.js";
 
 export interface PlaceCoordinates {
   lat?: number;
@@ -40,7 +40,7 @@ function createPlaceBanner(place: Place, isCreator: boolean): HTMLElement {
     banneraltkey: `Banner for ${place.name || "Place"}`,
     bannerentitytype: EntityType.PLACE,
     stateentitykey: "place",
-    bannerentityid: place.placeid
+    bannerentityid: place.placeid,
   });
 }
 
@@ -48,9 +48,9 @@ function createPlaceBanner(place: Place, isCreator: boolean): HTMLElement {
  * Main render entry point for the place details view
  */
 export function renderPlaceDetails(
-  isLoggedIn: boolean, 
-  content: HTMLElement, 
-  place: Place, 
+  isLoggedIn: boolean,
+  content: HTMLElement,
+  place: Place,
   isCreator: boolean
 ): void {
   content.replaceChildren();
@@ -61,7 +61,7 @@ export function renderPlaceDetails(
   // 1. Build main details block
   const detailsSection = createElement("section", { id: "placedetails", class: "placedetails" }, [
     createElement("h1", {}, [place.name || "Place"]),
-    ...createMetadataFields(place, createdDate, updatedDate)
+    ...createMetadataFields(place, createdDate, updatedDate),
   ]);
 
   // 2. Append interaction controls depending on ownership role
@@ -74,8 +74,8 @@ export function renderPlaceDetails(
       id: "button-dfsh4",
       classes: "report-comment buttonx",
       events: {
-        click: () => reportEntity(place.placeid, "place", "", "")
-      }
+        click: () => reportEntity(place.placeid, "place", "", ""),
+      },
     });
     detailsSection.appendChild(reportBtn);
   }
@@ -89,15 +89,14 @@ export function renderPlaceDetails(
  * Helper to build descriptive text lines for metadata fields cleanly
  */
 function createMetadataFields(
-  place: Place, 
-  createdDate: string | Node, 
+  place: Place,
+  createdDate: string | Node,
   updatedDate: string | Node
 ): HTMLElement[] {
   const lat = place.coordinates?.lat;
   const lng = place.coordinates?.lng;
-  const coordinatesString = (lat !== undefined && lng !== undefined) 
-    ? `Lat: ${lat}, Lng: ${lng}` 
-    : "N/A";
+  const coordinatesString =
+    lat !== undefined && lng !== undefined ? `Lat: ${lat}, Lng: ${lng}` : "N/A";
 
   const fields: MetadataField[] = [
     { label: "Description: ", value: place.description },
@@ -105,14 +104,11 @@ function createMetadataFields(
     { label: "Coordinates: ", value: coordinatesString },
     { label: "Category: ", value: place.category },
     { label: "Created: ", value: createdDate },
-    { label: "Last Updated: ", value: updatedDate }
+    { label: "Last Updated: ", value: updatedDate },
   ];
 
-  return fields.map(field => 
-    createElement("p", {}, [
-      createElement("strong", {}, [field.label]), 
-      field.value || "N/A"
-    ])
+  return fields.map((field) =>
+    createElement("p", {}, [createElement("strong", {}, [field.label]), field.value || "N/A"])
   );
 }
 
@@ -133,8 +129,8 @@ function createCreatorControls(place: Place, isLoggedIn: boolean): HTMLElement {
         // Ensure container is cleared before rendering form to prevent duplicate appending
         editContainer.replaceChildren();
         editPlaceForm(isLoggedIn, place.placeid, editContainer);
-      }
-    }
+      },
+    },
   });
 
   const deleteBtn = Button({
@@ -142,8 +138,8 @@ function createCreatorControls(place: Place, isLoggedIn: boolean): HTMLElement {
     id: "delete-place-btn",
     classes: "delete-btn buttonx",
     events: {
-      click: () => deletePlace(isLoggedIn, place.placeid)
-    }
+      click: () => deletePlace(isLoggedIn, place.placeid),
+    },
   });
 
   let analyticsOpen = false;
@@ -166,8 +162,8 @@ function createCreatorControls(place: Place, isLoggedIn: boolean): HTMLElement {
         analyticsContainer.replaceChildren();
         analyticsPlace(analyticsContainer, isLoggedIn, place.placeid);
         analyticsBtn.textContent = "Hide Analytics";
-      }
-    }
+      },
+    },
   });
 
   analyticsContainer.hidden = true;
@@ -177,7 +173,7 @@ function createCreatorControls(place: Place, isLoggedIn: boolean): HTMLElement {
   const containerFragment = createElement("div", { class: "creator-controls-group" }, [
     actionsWrapper,
     editContainer,
-    analyticsContainer
+    analyticsContainer,
   ]);
 
   return containerFragment;

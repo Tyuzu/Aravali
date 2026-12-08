@@ -1,9 +1,5 @@
 import { createElement } from "../../components/createElement.js";
-import {
-  resolveImagePath,
-  EntityType,
-  PictureType
-} from "../../utils/imagePaths.js";
+import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import Imagex from "../../components/base/Imagex.js";
 import { setupMessageActions } from "./setupMessageActions.js";
 import { renderMedia } from "../merechats/components/renderMedia.js";
@@ -29,26 +25,13 @@ export async function renderMessage(
   currentUserId: string | number,
   socket: WebSocket | null
 ): Promise<void> {
-  if (
-    !msg ||
-    (
-      !msg.id &&
-      !msg.messageid &&
-      !msg.content &&
-      !msg.files?.length
-    )
-  ) {
+  if (!msg || (!msg.id && !msg.messageid && !msg.content && !msg.files?.length)) {
     return;
   }
 
-  const messageId =
-    msg.id ??
-    msg.messageid ??
-    `temp-${Date.now()}`;
+  const messageId = msg.id ?? msg.messageid ?? `temp-${Date.now()}`;
 
-  let wrapper = document.getElementById(
-    `msg-${messageId}`
-  ) as HTMLElement | null;
+  let wrapper = document.getElementById(`msg-${messageId}`) as HTMLElement | null;
 
   const isUpdate = Boolean(wrapper);
 
@@ -57,124 +40,72 @@ export async function renderMessage(
       id: `msg-${messageId}`,
       class: "chat-message-wrapper",
       role: "group",
-      "aria-label": "Chat message"
+      "aria-label": "Chat message",
     }) as HTMLElement;
 
     container.appendChild(wrapper);
   } else {
     while (wrapper.firstChild) {
-      wrapper.removeChild(
-        wrapper.firstChild
-      );
+      wrapper.removeChild(wrapper.firstChild);
     }
   }
 
-  const isOwn =
-    msg.senderid === currentUserId ||
-    msg.userid === currentUserId;
+  const isOwn = msg.senderid === currentUserId || msg.userid === currentUserId;
 
-  wrapper.classList.toggle(
-    "chat-message-own",
-    isOwn
-  );
+  wrapper.classList.toggle("chat-message-own", isOwn);
 
   /* ---------- Timestamp ---------- */
 
   const timestamp =
-    typeof msg.timestamp === "number"
-      ? msg.timestamp * 1000
-      : Date.parse(msg.timestamp || "");
+    typeof msg.timestamp === "number" ? msg.timestamp * 1000 : Date.parse(msg.timestamp || "");
 
-  const date = new Date(
-    Number.isFinite(timestamp)
-      ? timestamp
-      : Date.now()
-  );
+  const date = new Date(Number.isFinite(timestamp) ? timestamp : Date.now());
 
-  const timeText =
-    Number.isNaN(date.getTime())
-      ? ""
-      : date.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        });
+  const timeText = Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
 
   /* ---------- Message Content ---------- */
 
   let contentNode: HTMLElement;
 
-  if (
-    Array.isArray(msg.files) &&
-    msg.files.length > 0
-  ) {
-    const media = msg.files.map(
-      file => {
-        const filename = String(
-          file?.filename || ""
-        ).trim();
+  if (Array.isArray(msg.files) && msg.files.length > 0) {
+    const media = msg.files.map((file) => {
+      const filename = String(file?.filename || "").trim();
 
-        const ext = filename.includes(".")
-          ? (filename.split(".").pop() || "").toLowerCase()
-          : "";
+      const ext = filename.includes(".") ? (filename.split(".").pop() || "").toLowerCase() : "";
 
-        let type = "file";
-        let mimeType = "";
+      let type = "file";
+      let mimeType = "";
 
-        if (
-          [
-            "jpg",
-            "jpeg",
-            "png",
-            "gif",
-            "webp",
-            "svg"
-          ].includes(ext)
-        ) {
-          type = "image";
-          mimeType =
-            ext === "jpg"
-              ? "image/jpeg"
-              : `image/${ext}`;
-        } else if (
-          [
-            "mp4",
-            "webm",
-            "ogg",
-            "mov"
-          ].includes(ext)
-        ) {
-          type = "video";
-          mimeType = `video/${ext}`;
-        } else if (
-          [
-            "mp3",
-            "wav",
-            "ogg",
-            "m4a"
-          ].includes(ext)
-        ) {
-          type = "audio";
-          mimeType = `audio/${ext}`;
-        }
-
-        return {
-          type,
-          mimeType,
-          extn: ext,
-          url:
-            file?.path?.trim() ||
-            filename
-        };
+      if (["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext)) {
+        type = "image";
+        mimeType = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
+      } else if (["mp4", "webm", "ogg", "mov"].includes(ext)) {
+        type = "video";
+        mimeType = `video/${ext}`;
+      } else if (["mp3", "wav", "ogg", "m4a"].includes(ext)) {
+        type = "audio";
+        mimeType = `audio/${ext}`;
       }
-    );
+
+      return {
+        type,
+        mimeType,
+        extn: ext,
+        url: file?.path?.trim() || filename,
+      };
+    });
 
     contentNode =
       (renderMedia({ media }) as HTMLElement) ??
       (createElement(
         "p",
         {
-          class:
-            "chat-message-text system-msg"
+          class: "chat-message-text system-msg",
         },
         ["[media unavailable]"]
       ) as HTMLElement);
@@ -182,8 +113,7 @@ export async function renderMessage(
     contentNode = createElement(
       "span",
       {
-        class:
-          "message-content chat-message-text"
+        class: "message-content chat-message-text",
       },
       [msg.content || ""]
     ) as HTMLElement;
@@ -195,79 +125,45 @@ export async function renderMessage(
     "time",
     {
       class: "chat-message-time",
-      datetime:
-        Number.isNaN(
-          date.getTime()
-        )
-          ? ""
-          : date.toISOString(),
-      "aria-label":
-        timeText
-          ? `Sent at ${timeText}`
-          : "Message time"
+      datetime: Number.isNaN(date.getTime()) ? "" : date.toISOString(),
+      "aria-label": timeText ? `Sent at ${timeText}` : "Message time",
     },
     [timeText]
   ) as HTMLElement;
 
   /* ---------- Avatar ---------- */
 
-  const avatarUrl =
-    msg.senderid
-      ? resolveImagePath(
-          EntityType.USER,
-          PictureType.THUMB,
-          `${msg.senderid}.jpg`
-        )
-      : "";
+  const avatarUrl = msg.senderid
+    ? resolveImagePath(EntityType.USER, PictureType.THUMB, `${msg.senderid}.jpg`)
+    : "";
 
   const avatarNode = Imagex({
     src: avatarUrl,
     alt: "User avatar",
-    classes:
-      "chat-message-avatar"
+    classes: "chat-message-avatar",
   });
 
   /* ---------- Bubble ---------- */
 
-  const bubble = createElement(
-    "section",
-    {
-      class:
-        "chat-message-bubble",
-      role: "group",
-      "aria-label":
-        "Message content"
-    }
-  ) as HTMLElement;
+  const bubble = createElement("section", {
+    class: "chat-message-bubble",
+    role: "group",
+    "aria-label": "Message content",
+  }) as HTMLElement;
 
-  bubble.append(
-    contentNode,
-    timeNode
-  );
+  bubble.append(contentNode, timeNode);
 
-  const fragment =
-    document.createDocumentFragment();
+  const fragment = document.createDocumentFragment();
 
-  fragment.append(
-    avatarNode,
-    bubble
-  );
+  fragment.append(avatarNode, bubble);
 
   if (isOwn && socket) {
-    fragment.appendChild(
-      setupMessageActions(
-        msg,
-        socket
-      )
-    );
+    fragment.appendChild(setupMessageActions(msg, socket));
   }
 
-  wrapper.appendChild(
-    fragment
-  );
+  wrapper.appendChild(fragment);
 
   if (!isUpdate) {
-    container.scrollTop =
-      container.scrollHeight;
+    container.scrollTop = container.scrollHeight;
   }
 }

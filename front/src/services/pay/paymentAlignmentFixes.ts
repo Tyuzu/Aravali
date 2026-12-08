@@ -1,5 +1,8 @@
 import { formatCurrency } from "./money.js";
-import { validateCouponCode as validateCouponCodeApi, requestWalletTopup as requestWalletTopupApi } from "./api.js";
+import {
+  validateCouponCode as validateCouponCodeApi,
+  requestWalletTopup as requestWalletTopupApi,
+} from "./api.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces */
@@ -67,18 +70,20 @@ export function formatTransactionAmount(amount: number): string {
 }
 
 export function formatCartItemPrice(item?: CartItem | null): string {
-  if (typeof item?.price === 'number') {
+  if (typeof item?.price === "number") {
     return formatCurrency(item.price);
   }
-  return `${item?.currency || 'INR'} ${item?.price || 0}`;
+  return `${item?.currency || "INR"} ${item?.price || 0}`;
 }
 
 export async function validateCouponCode(
   couponCode: string,
   cartTotal: number
 ): Promise<CouponValidationResult> {
-  if (!couponCode?.trim()) {return { valid: false, discount: 0 };}
-  
+  if (!couponCode?.trim()) {
+    return { valid: false, discount: 0 };
+  }
+
   return await validateCouponCodeApi(couponCode, cartTotal);
 }
 
@@ -89,24 +94,21 @@ export function formatWalletBalance(balanceInPaise: number): string {
 export function normalizeTransactionResponse(
   response: TransactionResponse | Transaction[] | null | undefined
 ): Transaction[] {
-  if (response && 'data' in response && response.data?.transactions) {
+  if (response && "data" in response && response.data?.transactions) {
     return response.data.transactions;
   }
   if (Array.isArray(response)) {
     return response;
   }
-  if (response && 'transactions' in response && Array.isArray(response.transactions)) {
+  if (response && "transactions" in response && Array.isArray(response.transactions)) {
     return response.transactions;
   }
   return [];
 }
 
-export function calculateOrderTotals(
-  items: CartItem[],
-  couponDiscount: number = 0
-): OrderTotals {
+export function calculateOrderTotals(items: CartItem[], couponDiscount: number = 0): OrderTotals {
   let subtotal = 0;
-  items.forEach(item => {
+  items.forEach((item) => {
     subtotal += (Number(item.price) || 0) * (Number(item.quantity) || 0);
   });
 
@@ -122,8 +124,8 @@ export function calculateOrderTotals(
       subtotal: formatCurrency(subtotal),
       tax: formatCurrency(tax),
       discount: formatCurrency(couponDiscount),
-      total: formatCurrency(total)
-    }
+      total: formatCurrency(total),
+    },
   };
 }
 

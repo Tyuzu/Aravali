@@ -10,8 +10,8 @@ type CategoryMap = Record<string, string[]>;
 const categoryMap: CategoryMap = {
   "Food & Beverage": ["Restaurant", "Cafe", "Bakery"],
   "Health & Wellness": ["Hospital", "Clinic", "Gym", "Yoga Center"],
-  "Entertainment": ["Theater", "Stadium", "Museum", "Arena"],
-  "Services": ["Saloon", "Studio", "Petrol Pump", "Shop"],
+  Entertainment: ["Theater", "Stadium", "Museum", "Arena"],
+  Services: ["Saloon", "Studio", "Petrol Pump", "Shop"],
   "Public Facilities": ["Toilet", "Park"],
   Business: ["Business", "Hotel", "Other"],
 };
@@ -33,8 +33,8 @@ interface UpdatePlaceResponse {
 }
 
 async function editPlaceForm(
-  isLoggedIn: boolean, 
-  placeId: string, 
+  isLoggedIn: boolean,
+  placeId: string,
   content: HTMLElement
 ): Promise<void> {
   if (!isLoggedIn) {
@@ -47,9 +47,8 @@ async function editPlaceForm(
     content.replaceChildren();
 
     const detectedMainCategory =
-      Object.entries(categoryMap).find(([_, subs]) =>
-        subs.includes(place.category || "")
-      )?.[0] || "";
+      Object.entries(categoryMap).find(([_, subs]) => subs.includes(place.category || ""))?.[0] ||
+      "";
 
     const tags: string[] = Array.isArray(place.tags) ? [...place.tags] : [];
 
@@ -78,7 +77,9 @@ async function editPlaceForm(
           const target = e.target as HTMLSelectElement;
           const selected = target.value;
           const subSelect = form.querySelector("#category") as HTMLSelectElement | null;
-          if (!subSelect) {return;}
+          if (!subSelect) {
+            return;
+          }
           subSelect.replaceChildren();
           (categoryMap[selected] || []).forEach((sub) => {
             const opt = createElement("option", { value: sub }, [sub]);
@@ -203,21 +204,16 @@ async function editPlaceForm(
 
     const tagWrapper = createElement("div", { class: "form-group" }, [
       createElement("label", {}, ["Tags"]),
-      createElement("div", { style: "display:flex;gap:8px;" }, [
-        tagInput,
-        addTagBtn,
-      ]),
+      createElement("div", { style: "display:flex;gap:8px;" }, [tagInput, addTagBtn]),
       tagList,
     ]);
 
     form.appendChild(tagWrapper);
     renderTags();
 
-    const updateButton = createElement(
-      "button",
-      { type: "submit", class: "btn btn-primary" },
-      ["Update Place"]
-    );
+    const updateButton = createElement("button", { type: "submit", class: "btn btn-primary" }, [
+      "Update Place",
+    ]);
     form.appendChild(updateButton);
 
     content.appendChild(createElement("h2", {}, ["Edit Place"]));
@@ -233,8 +229,8 @@ async function editPlaceForm(
 }
 
 async function updatePlace(
-  isLoggedIn: boolean, 
-  placeId: string, 
+  isLoggedIn: boolean,
+  placeId: string,
   tags: string[] = []
 ): Promise<void> {
   if (!isLoggedIn) {
@@ -282,7 +278,7 @@ async function updatePlace(
       duration: 3000,
       dismissible: true,
     });
-    
+
     // Triggers router update safely without requiring displayPlace import
     navigate(`/place/${placeId}`);
   } catch (error) {

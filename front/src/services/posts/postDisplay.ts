@@ -1,4 +1,3 @@
- 
 import { createElement } from "../../components/createElement.js";
 import Button from "../../components/base/Button.js";
 import { fetchPostById } from "./api.js";
@@ -73,8 +72,7 @@ export interface UserMetaMap {
 }
 
 // --- Shared constants ---
-const PLACEHOLDER =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+const PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
 
 const lazyObserver: IntersectionObserver | null =
   "loading" in HTMLImageElement.prototype || typeof IntersectionObserver === "undefined"
@@ -141,10 +139,10 @@ function renderCodeBlock(block: CodeBlock): HTMLElement {
     createElement(
       "code",
       {
-        "data-language": block.language || ""
+        "data-language": block.language || "",
       },
       [block.content || ""]
-    )
+    ),
   ]);
 }
 
@@ -154,15 +152,13 @@ function renderVideoBlock(block: VideoBlock): HTMLElement {
   const video = createElement("video", {
     controls: "true",
     preload: "metadata",
-    src: block.url || ""
+    src: block.url || "",
   });
 
   wrapper.appendChild(video);
 
   if (block.caption?.trim()) {
-    wrapper.appendChild(
-      createElement("p", { class: "video-caption" }, [block.caption.trim()])
-    );
+    wrapper.appendChild(createElement("p", { class: "video-caption" }, [block.caption.trim()]));
   }
 
   return wrapper;
@@ -175,7 +171,7 @@ function renderReference(post?: Post | null): HTMLElement | null {
 
   return createElement("div", { class: "post-reference" }, [
     createElement("strong", {}, ["Reference: "]),
-    createElement("span", {}, [String(post.referenceId)])
+    createElement("span", {}, [String(post.referenceId)]),
   ]);
 }
 
@@ -237,19 +233,20 @@ export async function displayPost(
   const currentUserProfile = getState("userProfile") as
     | { userid?: string | number; id?: string | number }
     | undefined;
-  const currentUserId = getState("userid")
-    ?? (typeof currentUser === "string" ? currentUser : currentUser?.userid)
-    ?? (typeof currentUser === "object" && currentUser !== null
+  const currentUserId =
+    getState("userid") ??
+    (typeof currentUser === "string" ? currentUser : currentUser?.userid) ??
+    (typeof currentUser === "object" && currentUser !== null
       ? (currentUser as { id?: string | number }).id
-      : undefined)
-    ?? currentUserProfile?.userid
-    ?? currentUserProfile?.id;
+      : undefined) ??
+    currentUserProfile?.userid ??
+    currentUserProfile?.id;
 
   if (
-    isLoggedIn
-    && currentUserId != null
-    && post.createdBy != null
-    && String(post.createdBy) === String(currentUserId)
+    isLoggedIn &&
+    currentUserId != null &&
+    post.createdBy != null &&
+    String(post.createdBy) === String(currentUserId)
   ) {
     frag.append(renderPostActions(post.postid, isLoggedIn, page));
   }
@@ -273,21 +270,22 @@ function renderError(msg: string): HTMLElement {
 
 function renderHeader(post: Post): HTMLElement {
   const createdAt = post.createdAt ? formatRelativeTime(post.createdAt) : "";
-  const updatedAt = post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
-    ? formatRelativeTime(post.updatedAt)
-    : "";
+  const updatedAt =
+    post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
+      ? formatRelativeTime(post.updatedAt)
+      : "";
 
   return createElement("div", { class: "post-data" }, [
     createElement("h2", {}, [post.title || "Untitled"]),
     createElement("div", { class: "post-header-meta" }, [
-      createElement("span", { class: "post-type" }, [capitalize(post.type || "standard")])
+      createElement("span", { class: "post-type" }, [capitalize(post.type || "standard")]),
     ]),
     createElement("p", { class: "post-meta" }, [
       `📁 ${post.category || "Uncategorized"} › ${post.subcategory || "General"} • `,
       `👤 ${post.username || "Anonymous"} • `,
       createdAt ? `🕒 ${createdAt}` : "",
-      updatedAt ? ` • Edited ${updatedAt}` : ""
-    ])
+      updatedAt ? ` • Edited ${updatedAt}` : "",
+    ]),
   ]);
 }
 
@@ -310,7 +308,9 @@ function renderBody(post: Post): HTMLElement {
   });
 
   const flushImages = (): void => {
-    if (!imageBuffer.length) {return;}
+    if (!imageBuffer.length) {
+      return;
+    }
 
     fragment.append(renderImageGroup(imageBuffer, imageOffset, allMediaItems));
     imageOffset += imageBuffer.length;
@@ -320,7 +320,9 @@ function renderBody(post: Post): HTMLElement {
   blocks.forEach((block) => {
     switch (block.type) {
       case "image":
-        if (block.url) {imageBuffer.push(block);}
+        if (block.url) {
+          imageBuffer.push(block);
+        }
         break;
       case "text":
         flushImages();
@@ -366,7 +368,7 @@ function renderImageGroup(
       src: thumbSrc,
       alt: img.alt || `Post Image ${startIndex + index + 1}`,
       classes: "post-image",
-      dataset: { index: String(startIndex + index) }
+      dataset: { index: String(startIndex + index) },
     });
 
     group.appendChild(imgEl);
@@ -374,10 +376,14 @@ function renderImageGroup(
 
   group.addEventListener("click", (event: MouseEvent) => {
     const img = (event.target as HTMLElement | null)?.closest<HTMLElement>(".post-image");
-    if (!img) {return;}
+    if (!img) {
+      return;
+    }
 
     const index = Number.parseInt(img.dataset.index || "", 10);
-    if (!Number.isNaN(index)) {ZoomBox(mediaItems, index);}
+    if (!Number.isNaN(index)) {
+      ZoomBox(mediaItems, index);
+    }
   });
 
   return group;
@@ -385,15 +391,19 @@ function renderImageGroup(
 
 function renderTags(tags: string[]): HTMLElement {
   const tagElements = tags.map((tag) =>
-    createElement("a", {
-      href: `/tags/${encodeURIComponent(tag)}`,
-      class: "post-tag"
-    }, [`#${tag}`])
+    createElement(
+      "a",
+      {
+        href: `/tags/${encodeURIComponent(tag)}`,
+        class: "post-tag",
+      },
+      [`#${tag}`]
+    )
   );
 
   return createElement("div", { class: "post-tags" }, [
     createElement("strong", {}, ["Tags:"]),
-    ...tagElements
+    ...tagElements,
   ]);
 }
 
@@ -401,48 +411,52 @@ async function renderProfile(post: Post): Promise<HTMLElement> {
   const userId = post.createdBy;
   const avatarUrl = getAvatar(userId);
 
-  const profileLink = createElement("a", {
-    href: `/users/${userId}`,
-    class: "post-author"
-  }, [
-    Imagex({
-      src: avatarUrl,
-      alt: "Avatar",
-      classes: "author-avatar",
-      width: 40,
-      height: 40
-    }),
-    createElement("span", { class: "author-name" }, [post.username || "Anonymous"])
-  ]);
+  const profileLink = createElement(
+    "a",
+    {
+      href: `/users/${userId}`,
+      class: "post-author",
+    },
+    [
+      Imagex({
+        src: avatarUrl,
+        alt: "Avatar",
+        classes: "author-avatar",
+        width: 40,
+        height: 40,
+      }),
+      createElement("span", { class: "author-name" }, [post.username || "Anonymous"]),
+    ]
+  );
 
   return createElement("div", { class: "post-profile" }, [
     profileLink,
     Button({
       title: "Edit Profile",
       classes: "edit-profile-button",
-      events: { click: () => navigate(`/users/${userId}/edit`) }
-    })
+      events: { click: () => navigate(`/users/${userId}/edit`) },
+    }),
   ]);
 }
 
 function renderComments(post: Post): HTMLElement {
-  const commentsSection = createCommentsSection(
-    EntityType.BLOGPOST,
-    post.postid,
-    getState("user")
-  );
+  const commentsSection = createCommentsSection(EntityType.BLOGPOST, post.postid, getState("user"));
 
   return createElement("div", { class: "post-comments" }, [
     createElement("h3", {}, ["Comments"]),
-    commentsSection
+    commentsSection,
   ]);
 }
 
-function renderPostActions(postId: string | number, isLoggedIn: boolean, page: HTMLElement): HTMLElement {
+function renderPostActions(
+  postId: string | number,
+  isLoggedIn: boolean,
+  page: HTMLElement
+): HTMLElement {
   const editButton = Button({
     title: "Edit Post",
     classes: "edit-post-button",
-    events: { click: () => void editPost(isLoggedIn, postId, page) }
+    events: { click: () => void editPost(isLoggedIn, postId, page) },
   });
 
   return createElement("div", { class: "post-actions" }, [editButton]);

@@ -19,7 +19,9 @@ function normalizeProductImage(item: ProductDetail): string {
 
 function formatPrice(value: number | string | undefined): string {
   const numeric = Number(value ?? 0);
-  if (!Number.isFinite(numeric)) {return "0.00";}
+  if (!Number.isFinite(numeric)) {
+    return "0.00";
+  }
   return numeric.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -61,7 +63,8 @@ export async function displayProduct(
 
     const priceValue = Number(product.price ?? 0);
     const discountValue = Number(product.discount ?? 0);
-    const normalizedDiscount = Number.isFinite(discountValue) && discountValue > 100 ? discountValue / 100 : discountValue;
+    const normalizedDiscount =
+      Number.isFinite(discountValue) && discountValue > 100 ? discountValue / 100 : discountValue;
     const hasDiscount = Number.isFinite(normalizedDiscount) && normalizedDiscount > 0;
     const effectivePrice = hasDiscount
       ? Math.max(priceValue * (1 - normalizedDiscount / 100), 0)
@@ -70,23 +73,37 @@ export async function displayProduct(
     const title = createElement("h1", {}, [product.name || "Product"]);
     // Seller / vendor info
     const seller = product.seller
-      ? createElement("div", { class: "product-seller" }, [
-          createElement("strong", {}, [product.seller.name || "Vendor"]),
-          product.seller.contact ? createElement("span", {}, [` • ${product.seller.contact}`]) : null,
-        ].filter(Boolean) as HTMLElement[])
+      ? createElement(
+          "div",
+          { class: "product-seller" },
+          [
+            createElement("strong", {}, [product.seller.name || "Vendor"]),
+            product.seller.contact
+              ? createElement("span", {}, [` • ${product.seller.contact}`])
+              : null,
+          ].filter(Boolean) as HTMLElement[]
+        )
       : null;
-    const meta = createElement("div", { class: "product-meta" }, [
-      product.category ? createElement("span", {}, [product.category]) : null,
-      product.unit ? createElement("span", {}, [`Unit: ${product.unit}`]) : null,
-      product.quantity !== undefined ? createElement("span", {}, [`Stock: ${product.quantity}`]) : null,
-    ].filter(Boolean) as HTMLElement[]);
+    const meta = createElement(
+      "div",
+      { class: "product-meta" },
+      [
+        product.category ? createElement("span", {}, [product.category]) : null,
+        product.unit ? createElement("span", {}, [`Unit: ${product.unit}`]) : null,
+        product.quantity !== undefined
+          ? createElement("span", {}, [`Stock: ${product.quantity}`])
+          : null,
+      ].filter(Boolean) as HTMLElement[]
+    );
 
     const priceBlock = createElement("div", { class: "product-price" }, [
       hasDiscount
         ? createElement("div", {}, [
             createElement("span", { class: "current-price" }, [`₹${formatPrice(effectivePrice)}`]),
             createElement("span", { class: "original-price" }, [`₹${formatPrice(product.price)}`]),
-            createElement("span", { class: "discount-badge" }, [`${Math.min(Math.max(normalizedDiscount, 0), 100).toFixed(0)}% OFF`]),
+            createElement("span", { class: "discount-badge" }, [
+              `${Math.min(Math.max(normalizedDiscount, 0), 100).toFixed(0)}% OFF`,
+            ]),
           ])
         : createElement("span", { class: "current-price" }, [`₹${formatPrice(product.price)}`]),
     ]);
@@ -96,11 +113,23 @@ export async function displayProduct(
     ]);
 
     // SKU, tags, rating
-    const sku = product.sku ? createElement("div", { class: "product-sku" }, [`SKU: ${product.sku}`]) : null;
-    const tags = Array.isArray(product.tags) && product.tags.length
-      ? createElement("div", { class: "product-tags" }, product.tags.map(t => createElement("span", { class: "tag" }, [t])))
+    const sku = product.sku
+      ? createElement("div", { class: "product-sku" }, [`SKU: ${product.sku}`])
       : null;
-    const rating = product.rating !== undefined ? createElement("div", { class: "product-rating" }, [`⭐ ${Number(product.rating).toFixed(1)}`]) : null;
+    const tags =
+      Array.isArray(product.tags) && product.tags.length
+        ? createElement(
+            "div",
+            { class: "product-tags" },
+            product.tags.map((t) => createElement("span", { class: "tag" }, [t]))
+          )
+        : null;
+    const rating =
+      product.rating !== undefined
+        ? createElement("div", { class: "product-rating" }, [
+            `⭐ ${Number(product.rating).toFixed(1)}`,
+          ])
+        : null;
 
     const quantityInput = createElement("input", {
       type: "number",
@@ -116,10 +145,11 @@ export async function displayProduct(
     const user = getState("user") as { userid?: string | number; id?: string | number } | null;
     const currentUserId = user?.userid ?? user?.id;
     const productOwnerId = (product as ProductDetail & { userid?: string | number }).userid;
-    const isCreator = Boolean(isLoggedIn)
-      && currentUserId != null
-      && productOwnerId != null
-      && String(currentUserId) === String(productOwnerId);
+    const isCreator =
+      Boolean(isLoggedIn) &&
+      currentUserId != null &&
+      productOwnerId != null &&
+      String(currentUserId) === String(productOwnerId);
 
     if (isCreator) {
       actions.appendChild(createElement("p", {}, ["This is your product."]));
@@ -132,16 +162,42 @@ export async function displayProduct(
             form.style.display = "grid";
             form.style.gap = "12px";
 
-            const codeInput = createElement("input", { name: "code", placeholder: "Coupon code", required: "true" }) as HTMLInputElement;
-            const discountInput = createElement("input", {
-              name: "discount", type: "number", min: "1", max: "100", step: "0.01", placeholder: "Discount percentage", required: "true"
+            const codeInput = createElement("input", {
+              name: "code",
+              placeholder: "Coupon code",
+              required: "true",
             }) as HTMLInputElement;
-            const expiryInput = createElement("input", { name: "expiresAt", type: "datetime-local" }) as HTMLInputElement;
-            const activeInput = createElement("input", { name: "active", type: "checkbox" }) as HTMLInputElement;
+            const discountInput = createElement("input", {
+              name: "discount",
+              type: "number",
+              min: "1",
+              max: "100",
+              step: "0.01",
+              placeholder: "Discount percentage",
+              required: "true",
+            }) as HTMLInputElement;
+            const expiryInput = createElement("input", {
+              name: "expiresAt",
+              type: "datetime-local",
+            }) as HTMLInputElement;
+            const activeInput = createElement("input", {
+              name: "active",
+              type: "checkbox",
+            }) as HTMLInputElement;
             activeInput.checked = true;
-            const submitButton = createElement("button", { type: "submit", class: "buttonx primary" }, ["Create Coupon"]) as HTMLButtonElement;
+            const submitButton = createElement(
+              "button",
+              { type: "submit", class: "buttonx primary" },
+              ["Create Coupon"]
+            ) as HTMLButtonElement;
 
-            form.append(codeInput, discountInput, expiryInput, createElement("label", {}, [activeInput, " Active"]), submitButton);
+            form.append(
+              codeInput,
+              discountInput,
+              expiryInput,
+              createElement("label", {}, [activeInput, " Active"]),
+              submitButton
+            );
 
             let modalRef: ReturnType<typeof Modal> | null = null;
             form.addEventListener("submit", async (event: SubmitEvent) => {
@@ -156,13 +212,16 @@ export async function displayProduct(
                     code: codeInput.value.trim(),
                     discount: Number(discountInput.value),
                     expiresAt: expiryInput.value ? new Date(expiryInput.value).toISOString() : "",
-                    active: activeInput.checked
+                    active: activeInput.checked,
                   }
                 );
                 Notify("Coupon created successfully.", { type: "success", dismissible: true });
                 modalRef?.close();
               } catch (error: unknown) {
-                Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", dismissible: true });
+                Notify(error instanceof Error ? error.message : "Failed to create coupon", {
+                  type: "error",
+                  dismissible: true,
+                });
                 submitButton.disabled = false;
               }
             });
@@ -171,10 +230,10 @@ export async function displayProduct(
               title: `Add Coupon - ${product.name || "Product"}`,
               content: form,
               size: "small",
-              closeOnOverlayClick: true
+              closeOnOverlayClick: true,
             });
-          }
-        }
+          },
+        },
       }) as HTMLElement;
       actions.appendChild(couponButton);
     } else if (isLoggedIn) {
@@ -205,9 +264,7 @@ export async function displayProduct(
 
       actions.appendChild(addButton);
     } else {
-      actions.appendChild(
-        createElement("p", {}, ["Please log in to add this item to your cart."])
-      );
+      actions.appendChild(createElement("p", {}, ["Please log in to add this item to your cart."]));
     }
 
     wrapper.replaceChildren(
@@ -228,8 +285,25 @@ export async function displayProduct(
           ]),
           actions,
           createElement("div", { class: "product-extra-actions" }, [
-            Button({ title: "Share", classes: "secondary-button", events: { click: () => { navigator.clipboard?.writeText(window.location.href); Notify("Product link copied to clipboard."); } } }) as HTMLElement,
-            Button({ title: "Wishlist", classes: "secondary-button", events: { click: () => { Notify("Added to wishlist."); } } }) as HTMLElement,
+            Button({
+              title: "Share",
+              classes: "secondary-button",
+              events: {
+                click: () => {
+                  navigator.clipboard?.writeText(window.location.href);
+                  Notify("Product link copied to clipboard.");
+                },
+              },
+            }) as HTMLElement,
+            Button({
+              title: "Wishlist",
+              classes: "secondary-button",
+              events: {
+                click: () => {
+                  Notify("Added to wishlist.");
+                },
+              },
+            }) as HTMLElement,
           ]),
         ]),
       ])

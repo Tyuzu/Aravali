@@ -2,7 +2,10 @@ import { getState } from "../../state/state.js";
 import { createElement } from "../../components/createElement.js";
 import { getPlaceById } from "./api.js";
 import { renderPlaceDetails } from "./renderPlaceDetails.js";
-import type { Place as SharedPlace, PlaceCoordinates as SharedPlaceCoordinates } from "./placeDetails.js";
+import type {
+  Place as SharedPlace,
+  PlaceCoordinates as SharedPlaceCoordinates,
+} from "./placeDetails.js";
 import { displayMedia } from "../media/ui/mediaGallery.js";
 import { displayReviews } from "../reviews/displayReviews.js";
 import { persistTabs, TabItem } from "../../utils/persistTabs.js";
@@ -46,7 +49,7 @@ function createPlaceBannerSection(placeData: Place, isCreator: boolean): HTMLEle
     banneraltkey: `Banner for ${placeData.name || "Place"}`,
     bannerentitytype: EntityType.PLACE,
     stateentitykey: "place",
-    bannerentityid: String(placeData.placeid ?? placeData.id ?? "")
+    bannerentityid: String(placeData.placeid ?? placeData.id ?? ""),
   }) as HTMLElement;
 }
 
@@ -69,24 +72,26 @@ export default async function displayPlace(
       throw new Error("Invalid place data received.");
     }
 
-    const currentUser = getState("user") as { userid?: string | number; id?: string | number } | undefined;
+    const currentUser = getState("user") as
+      | { userid?: string | number; id?: string | number }
+      | undefined;
     const currentUserid = getState("userid") as string | number | null | undefined;
-    const currentUserProfile = getState("userProfile") as { userid?: string | number; id?: string | number } | undefined;
-    const creatorId = String(placeData.createdBy ?? (placeData as Place & { createdby?: string | number }).createdby ?? "").trim();
+    const currentUserProfile = getState("userProfile") as
+      | { userid?: string | number; id?: string | number }
+      | undefined;
+    const creatorId = String(
+      placeData.createdBy ?? (placeData as Place & { createdby?: string | number }).createdby ?? ""
+    ).trim();
     const currentUserIds = [
       currentUser?.userid,
       currentUser?.id,
       currentUserid,
       currentUserProfile?.userid,
-      currentUserProfile?.id
+      currentUserProfile?.id,
     ]
       .filter((id) => id !== undefined && id !== null)
       .map((id) => String(id).trim());
-    const isCreator = Boolean(
-      isLoggedIn &&
-      creatorId &&
-      currentUserIds.includes(creatorId)
-    );
+    const isCreator = Boolean(isLoggedIn && creatorId && currentUserIds.includes(creatorId));
 
     contentContainer.replaceChildren();
 
@@ -119,13 +124,18 @@ export default async function displayPlace(
     // 5. Assemble Tabs & Initialize
     const tabs = buildPlaceTabs(placeId, placeData, isCreator, isLoggedIn);
     persistTabs(contentContainer, tabs, `place-tabs:${placeId}`);
-
   } catch (err) {
     const error = err as Error;
     console.error("displayPlace error:", error);
     contentContainer.replaceChildren();
-    contentContainer.appendChild(createElement("h1", {}, [`Error loading place: ${error.message}`]));
-    Notify("Failed to load place details. Please try again later.", { type: "error", duration: 3000, dismissible: true });
+    contentContainer.appendChild(
+      createElement("h1", {}, [`Error loading place: ${error.message}`])
+    );
+    Notify("Failed to load place details. Please try again later.", {
+      type: "error",
+      duration: 3000,
+      dismissible: true,
+    });
   }
 }
 
@@ -145,48 +155,70 @@ function createPlaceHeader(placeId: string, placeData: Place, isCreator: boolean
   const actions = createElement("div", { class: "place-header-actions" });
   const bookmarked = getBookmarks().includes(placeId);
 
-  const bookmarkBtn = createElement("button", {
-    title: "Bookmark this place",
-    class: "action-icon-btn",
-    events: {
-      click: () => {
-        toggleBookmark(placeId);
-        bookmarkBtn.textContent = getBookmarks().includes(placeId) ? "★" : "☆";
-      }
-    }
-  }, [bookmarked ? "★" : "☆"]);
+  const bookmarkBtn = createElement(
+    "button",
+    {
+      title: "Bookmark this place",
+      class: "action-icon-btn",
+      events: {
+        click: () => {
+          toggleBookmark(placeId);
+          bookmarkBtn.textContent = getBookmarks().includes(placeId) ? "★" : "☆";
+        },
+      },
+    },
+    [bookmarked ? "★" : "☆"]
+  );
 
-  const shareBtn = createElement("button", {
-    title: "Share",
-    class: "action-icon-btn",
-    events: {
-      click: async () => {
-        try {
-          const shareUrl = window.location.href;
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(shareUrl);
-          } else {
-            window.prompt("Copy this link:", shareUrl);
+  const shareBtn = createElement(
+    "button",
+    {
+      title: "Share",
+      class: "action-icon-btn",
+      events: {
+        click: async () => {
+          try {
+            const shareUrl = window.location.href;
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(shareUrl);
+            } else {
+              window.prompt("Copy this link:", shareUrl);
+            }
+            Notify("Link copied to clipboard", {
+              type: "success",
+              duration: 3000,
+              dismissible: true,
+            });
+          } catch {
+            Notify("Unable to copy link automatically. Please copy it manually.", {
+              type: "error",
+              duration: 3000,
+              dismissible: true,
+            });
           }
-          Notify("Link copied to clipboard", { type: "success", duration: 3000, dismissible: true });
-        } catch {
-          Notify("Unable to copy link automatically. Please copy it manually.", { type: "error", duration: 3000, dismissible: true });
-        }
-      }
-    }
-  }, ["🔗"]);
+        },
+      },
+    },
+    ["🔗"]
+  );
 
-  const coords = (placeData.coordinates ?? (placeData.location as PlaceCoordinates | Record<string, unknown> | null) ?? {}) as PlaceCoordinates & Record<string, unknown>;
+  const coords = (placeData.coordinates ??
+    (placeData.location as PlaceCoordinates | Record<string, unknown> | null) ??
+    {}) as PlaceCoordinates & Record<string, unknown>;
   const lat = typeof coords.lat === "number" ? coords.lat : Number(coords.lat);
   const lng = typeof coords.lng === "number" ? coords.lng : Number(coords.lng);
   if (Number.isFinite(lat) && Number.isFinite(lng)) {
-    const mapBtn = createElement("a", {
-      href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      title: "Open in Maps",
-      class: "map-link-btn"
-    }, ["🗺️"]);
+    const mapBtn = createElement(
+      "a",
+      {
+        href: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        title: "Open in Maps",
+        class: "map-link-btn",
+      },
+      ["🗺️"]
+    );
     actions.appendChild(mapBtn);
   }
 
@@ -205,7 +237,11 @@ function createPlaceHeader(placeId: string, placeData: Place, isCreator: boolean
     metaRow.appendChild(createElement("span", {}, [`📍 ${locationStr}`]));
   }
   if (placeData.phone) {
-    metaRow.appendChild(createElement("a", { href: `tel:${placeData.phone}`, class: "phone-link" }, [`📞 ${placeData.phone}`]));
+    metaRow.appendChild(
+      createElement("a", { href: `tel:${placeData.phone}`, class: "phone-link" }, [
+        `📞 ${placeData.phone}`,
+      ])
+    );
   }
   if (metaRow.childNodes.length > 0) {
     headerSection.appendChild(metaRow);
@@ -246,28 +282,32 @@ function renderBookingSection(
 
   const user = getState("user") as { userid?: string } | undefined;
 
-  const bookButton = createElement("button", {
-    id: "booking-btn",
-    class: "buttonx primary",
-    style: {
-      marginTop: "16px",
-      padding: "8px 16px",
-      cursor: "pointer"
-    },
-    events: {
-      click: () => {
-        const payload = {
-          entityType: "place",
-          entityId: placeId,
-          entityCategory: placeData.category,
-          userId: user?.userid || "guest",
-          isAdmin: Boolean(isCreator)
-        };
+  const bookButton = createElement(
+    "button",
+    {
+      id: "booking-btn",
+      class: "buttonx primary",
+      style: {
+        marginTop: "16px",
+        padding: "8px 16px",
+        cursor: "pointer",
+      },
+      events: {
+        click: () => {
+          const payload = {
+            entityType: "place",
+            entityId: placeId,
+            entityCategory: placeData.category,
+            userId: user?.userid || "guest",
+            isAdmin: Boolean(isCreator),
+          };
 
-        displayBooking(payload, bookingContainer);
-      }
-    }
-  }, [isCreator ? "Manage Booking" : "View Bookings"]);
+          displayBooking(payload, bookingContainer);
+        },
+      },
+    },
+    [isCreator ? "Manage Booking" : "View Bookings"]
+  );
 
   bookingContainer.appendChild(bookButton);
 }
@@ -317,7 +357,7 @@ function buildPlaceTabs(
   if (categoryTabs[category]) {
     const tabName = category.charAt(0).toUpperCase() + category.slice(1);
     tabs.push({
-      title: (category === "cafe" || category === "café") ? "Menu" : tabName,
+      title: category === "cafe" || category === "café" ? "Menu" : tabName,
       id: `${category}-tab`,
       render: (container: HTMLElement) => {
         try {
@@ -326,13 +366,14 @@ function buildPlaceTabs(
           container.textContent = `${tabName} details are currently unavailable.`;
           console.warn(err);
         }
-      }
+      },
     });
   } else {
     tabs.push({
       title: "Details",
       id: "details-tab",
-      render: (container: HTMLElement) => displayPlaceDetailsFallback(container, placeData.category || "", placeId)
+      render: (container: HTMLElement) =>
+        displayPlaceDetailsFallback(container, placeData.category || "", placeId),
     });
   }
 
@@ -399,7 +440,7 @@ function getBookmarks(): string[] {
 function toggleBookmark(placeId: string): void {
   let bookmarks = getBookmarks();
   if (bookmarks.includes(placeId)) {
-    bookmarks = bookmarks.filter(id => id !== placeId);
+    bookmarks = bookmarks.filter((id) => id !== placeId);
   } else {
     bookmarks.push(placeId);
   }

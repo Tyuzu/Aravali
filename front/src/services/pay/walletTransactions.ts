@@ -12,7 +12,13 @@ import { getWalletTransactions, refundWalletTransaction } from "./api.js";
 
 export type TransactionType = "topup" | "payment" | string;
 
-export type TransactionStatus = "initiated" | "pending" | "success" | "failed" | "reversed" | string;
+export type TransactionStatus =
+  | "initiated"
+  | "pending"
+  | "success"
+  | "failed"
+  | "reversed"
+  | string;
 
 export interface TransactionItem {
   id: string | number;
@@ -47,12 +53,12 @@ export interface WalletTransactionsProps {
 
 export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps): HTMLElement {
   const container = createElement("div", { id: "wallet-transactions", class: "wallet-card" }, [
-    createElement("h3", { class: "wallet-section-title" }, ["Transaction Ledger History"])
+    createElement("h3", { class: "wallet-section-title" }, ["Transaction Ledger History"]),
   ]);
 
   let skip = 0;
   const limit = 10;
-  const refundIdempotencyKeys: Record<string | number, string> = {}; // Tracks specific mapping targets independently 
+  const refundIdempotencyKeys: Record<string | number, string> = {}; // Tracks specific mapping targets independently
 
   function renderStatusBadge(state: TransactionStatus = ""): HTMLElement {
     const classes: Record<string, string> = {
@@ -60,12 +66,16 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
       pending: "badge-pending",
       success: "badge-success",
       failed: "badge-failed",
-      reversed: "badge-reversed"
+      reversed: "badge-reversed",
     };
 
-    return createElement("span", {
-      class: `txn-badge ${classes[String(state).toLowerCase()] || ""}`
-    }, [String(state).toUpperCase()]);
+    return createElement(
+      "span",
+      {
+        class: `txn-badge ${classes[String(state).toLowerCase()] || ""}`,
+      },
+      [String(state).toUpperCase()]
+    );
   }
 
   async function loadTransactions(): Promise<void> {
@@ -77,7 +87,9 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
       const transactions = Array.isArray(res) ? res : res?.transactions;
 
       if (!Array.isArray(transactions)) {
-        container.appendChild(createElement("div", { class: "txn-error" }, ["Could not load ledger profile info"]));
+        container.appendChild(
+          createElement("div", { class: "txn-error" }, ["Could not load ledger profile info"])
+        );
         return;
       }
 
@@ -87,20 +99,25 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
           refundIdempotencyKeys[txn.id] = uuidv4();
         }
 
-        const typeLabel = txn.type === "topup" ? "Top-up" : txn.type === "payment" ? "Payment" : String(txn.type || "").toUpperCase();
-        const typeClass = `txn-${txn.type || 'default'}`;
+        const typeLabel =
+          txn.type === "topup"
+            ? "Top-up"
+            : txn.type === "payment"
+              ? "Payment"
+              : String(txn.type || "").toUpperCase();
+        const typeClass = `txn-${txn.type || "default"}`;
 
         const txnEl = createElement("div", { class: `txn-item ${typeClass}` }, [
           createElement("div", { class: "txn-info" }, [
-            `${typeLabel} ${formatCurrency(txn.amount)} via ${txn.method || 'System standard channel'}`
-          ])
+            `${typeLabel} ${formatCurrency(txn.amount)} via ${txn.method || "System standard channel"}`,
+          ]),
         ]);
 
         const metaEl = createElement("div", { class: "txn-meta" }, []);
         metaEl.appendChild(renderStatusBadge(txn.status));
 
         const dateEl = Datex(txn.created_at as string);
-        if (dateEl && typeof dateEl === "object" && 'nodeType' in (dateEl as any)) {
+        if (dateEl && typeof dateEl === "object" && "nodeType" in (dateEl as any)) {
           (dateEl as HTMLElement).classList.add("txn-date");
           metaEl.appendChild(dateEl as unknown as Node);
         } else {
@@ -115,29 +132,40 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
             classes: "btn-refund",
             events: {
               click: async () => {
-                if (!confirm("Confirm transaction reversion protocol?")) {return;}
+                if (!confirm("Confirm transaction reversion protocol?")) {
+                  return;
+                }
 
                 refundBtn.disabled = true;
                 try {
-                  const refundRes = await refundWalletTransaction(txn.id, refundIdempotencyKeys[txn.id]);
+                  const refundRes = await refundWalletTransaction(
+                    txn.id,
+                    refundIdempotencyKeys[txn.id]
+                  );
 
                   if (refundRes?.success) {
                     Notify("Reversion payload complete.", { type: "success" });
                     delete refundIdempotencyKeys[txn.id]; // Purge old signature map key
-                    if (onBalanceChange) {onBalanceChange();}
+                    if (onBalanceChange) {
+                      onBalanceChange();
+                    }
                     skip = 0;
                     await loadTransactions();
                   } else {
-                    Notify(refundRes?.message || "Reversion denied by interface rules", { type: "error" });
+                    Notify(refundRes?.message || "Reversion denied by interface rules", {
+                      type: "error",
+                    });
                   }
                 } catch (err: unknown) {
                   console.error("Refund configuration collision:", err);
-                  Notify("Server encountered error executing transactional return sequence", { type: "error" });
+                  Notify("Server encountered error executing transactional return sequence", {
+                    type: "error",
+                  });
                 } finally {
                   refundBtn.disabled = false;
                 }
-              }
-            }
+              },
+            },
           }) as HTMLButtonElement;
 
           metaEl.appendChild(refundBtn);
@@ -159,15 +187,17 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
               } finally {
                 moreBtn.disabled = false;
               }
-            }
-          }
+            },
+          },
         }) as HTMLButtonElement;
 
         container.appendChild(moreBtn);
       }
     } catch (err: unknown) {
       console.error(err);
-      container.appendChild(createElement("div", { class: "txn-error" }, ["Ledger mapping broken by server fault."]));
+      container.appendChild(
+        createElement("div", { class: "txn-error" }, ["Ledger mapping broken by server fault."])
+      );
     }
   }
 

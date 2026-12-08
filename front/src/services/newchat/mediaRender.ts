@@ -39,14 +39,11 @@ function createChatContent(
   const type: PostType = post?.type ?? "file";
 
   // 1. Create the base bubble container synchronously to prevent layout blocks
-  const bubble = createElement(
-    "section",
-    {
-      class: `chat-bubble ${isOwn ? "chat-own" : "chat-other"}`,
-      role: "group",
-      "aria-label": `${type} message`
-    }
-  );
+  const bubble = createElement("section", {
+    class: `chat-bubble ${isOwn ? "chat-own" : "chat-other"}`,
+    role: "group",
+    "aria-label": `${type} message`,
+  });
 
   // 2. Render text content
   if (post?.content) {
@@ -54,7 +51,7 @@ function createChatContent(
       createElement(
         "p",
         {
-          class: "chat-message-text message-content"
+          class: "chat-message-text message-content",
         },
         [post.content]
       )
@@ -68,7 +65,7 @@ function createChatContent(
 
   const mediaContainer = createElement("div", {
     class: "chat-media",
-    "aria-label": `${type} attachment`
+    "aria-label": `${type} attachment`,
   });
 
   bubble.appendChild(mediaContainer);
@@ -83,7 +80,7 @@ function createChatContent(
             mediaContainer,
             media.map((url, index) => ({
               src: url,
-              alt: `Image ${index + 1}`
+              alt: `Image ${index + 1}`,
             }))
           );
           break;
@@ -91,14 +88,14 @@ function createChatContent(
         case "video":
           await RenderVideoPost(mediaContainer, media, {
             controls: true,
-            "aria-label": "Video message"
+            "aria-label": "Video message",
           });
           break;
 
         case "audio":
           await RenderAudioPost(mediaContainer, media[0], {
             controls: true,
-            "aria-label": "Audio message"
+            "aria-label": "Audio message",
           });
           break;
 
@@ -116,7 +113,7 @@ function createChatContent(
                 target: "_blank",
                 rel: "noopener noreferrer",
                 class: "chat-file-link",
-                "aria-label": fileName
+                "aria-label": fileName,
               },
               [fileName]
             );
