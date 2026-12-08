@@ -20,6 +20,7 @@ export interface AnalyticsEvent {
 }
 
 export interface EnqueuedEvent extends AnalyticsEvent {
+  id: string;
   ts: number;
 }
 
@@ -73,7 +74,32 @@ const userid: string = (() => {
 function getStorageQueue(): EnqueuedEvent[] {
   try {
     const item = localStorage.getItem(STORAGE_KEY);
-    return item ? (JSON.parse(item) as EnqueuedEvent[]) : [];
+    if (!item) return [];
+
+    const parsed = JSON.parse(item);
+    if (!Array.isArray(parsed)) return [];
+
+    const normalized = parsed
+      .filter((item): item is Record<string, unknown> =>
+        typeof item === "object" && item !== null
+      )
+      .map((item) => {
+        const ts = typeof item.ts === "number" && Number.isFinite(item.ts)
+          ? item.ts
+          : Date.now();
+        return {
+          ...item,
+          id: typeof item.id === "string" && item.id.length > 0 ? item.id : generateUUID(),
+          ts,
+          type: typeof item.type === "string" ? item.type : "unknown",
+          data: typeof item.data === "object" && item.data !== null && !Array.isArray(item.data)
+            ? item.data as Record<string, unknown>
+            : {},
+        } as EnqueuedEvent;
+      });
+
+    setStorageQueue(normalized);
+    return normalized;
   } catch {
     return [];
   }
@@ -87,11 +113,12 @@ function setStorageQueue(queue: EnqueuedEvent[]): void {
   }
 }
 
-// Safely remove specifically flushed items (prevents multi-tab race conditions)
+// Safely remove only the events confirmed by the completed request.
+// IDs prevent same-timestamp events or concurrent tab queues from being deleted together.
 function removeFlushedItems(sentEvents: EnqueuedEvent[]): void {
   const currentQueue = getStorageQueue();
-  const sentTimestamps = new Set<number>(sentEvents.map((e) => e.ts));
-  const remaining = currentQueue.filter((item) => !sentTimestamps.has(item.ts));
+  const sentIds = new Set(sentEvents.map((event) => event.id));
+  const remaining = currentQueue.filter((item) => !sentIds.has(item.id));
   setStorageQueue(remaining);
 }
 
@@ -116,7 +143,7 @@ function getBatchMetadata(): BatchMetadata {
 // --- Queueing ---
 function enqueue(event: AnalyticsEvent): void {
   const queue = getStorageQueue();
-  queue.push({ ...event, ts: Date.now() });
+  queue.push({ ...event, id: generateUUID(), ts: Date.now() });
   setStorageQueue(queue);
 
   if (queue.length >= MAX_BATCH) {
