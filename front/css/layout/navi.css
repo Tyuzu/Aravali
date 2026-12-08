@@ -131,6 +131,7 @@
 /* Active Page Pill Indicator */
 .navigation__link.active {
   color: var(--color-bg, #fff);
+  background-color: var(--color-primary, #06f);
   font-weight: var(--font-weight-bold, 600);
   border-color: color-mix(in srgb, var(--color-primary, #06f) 78%, #000);
   box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary, #06f) 28%, transparent);

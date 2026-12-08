@@ -1,6 +1,6 @@
 import "../../../css/layout/navi.css";
 import { t } from "../../i18n/i18n.js";
-import { navigate } from "../../routes/navigate.js";
+import { getCurrentAppLocation, navigate } from "../../routes/navigate.js";
 import { getCurrentAllowedFeatures } from "../../config/domainFeatures.js";
 import { getState } from "../../state/state.js";
 import { normalizeNavPath } from "../../utils/navPath.js";
@@ -38,14 +38,26 @@ const getCurrentUserRoles = (): string[] => {
   return [...new Set([...authRoles, ...userRoles])];
 };
 
+const isActiveNavPath = (href: string, currentPath: string): boolean => {
+  const normalizedHref = normalizeNavPath(href);
+  if (normalizedHref === "/") return currentPath === "/";
+  return currentPath === normalizedHref || currentPath.startsWith(`${normalizedHref}/`);
+};
+
 /** Highlight current active link */
-export const highlightActiveNav = (path: string): void => {
+export const highlightActiveNav = (path: string, root: ParentNode = document): void => {
   const currentPath = normalizeNavPath(path);
 
-  document.querySelectorAll<HTMLAnchorElement>(".navigation__link").forEach((link) => {
+  root.querySelectorAll<HTMLAnchorElement>("a.navigation__link").forEach((link) => {
     const href = link.getAttribute("href") || "";
-    const normalizedHref = normalizeNavPath(href);
-    link.classList.toggle("active", normalizedHref === currentPath);
+    const isActive = isActiveNavPath(href, currentPath);
+    link.classList.toggle("active", isActive);
+
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
   });
 };
 
@@ -171,7 +183,7 @@ const createNav = (): HTMLDivElement => {
   nav.appendChild(toggle);
   nav.appendChild(inner);
 
-  highlightActiveNav(window.location.pathname);
+  highlightActiveNav(getCurrentAppLocation(), nav);
 
   return nav;
 };

@@ -4,7 +4,7 @@
 
 .cropspage {
   width: 100%;
-  padding: var(--space-lg) var(--container-padding);
+  padding: var(--space-sm) var(--container-padding);
   box-sizing: border-box;
 }
 
@@ -12,6 +12,7 @@
   width: 100%;
   max-width: var(--max-width-xl);
   margin: 0 auto;
+  padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: var(--space-lg);

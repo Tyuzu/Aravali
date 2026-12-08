@@ -486,6 +486,13 @@
    ========================================================================== */
 
 .farmspage .layout-aside {
+  position: static;
+  align-self: start;
+  max-height: none;
+  overflow: visible;
+}
+
+.farmspage .layout-aside {
   max-width: none;
   padding: 0;
   border: 0;
