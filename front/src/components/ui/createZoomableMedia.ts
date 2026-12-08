@@ -57,10 +57,14 @@ export const createZoomableMedia = (
     document.createTextNode("Zoom: 1.0x"),
   ]) as HTMLDivElement;
 
-  const resetZoomBtn = createElement("button", { 
-    class: "reset-zoom-btn",
-    "aria-label": "Reset Zoom State"
-  }, [document.createTextNode("Reset Zoom")]) as HTMLButtonElement;
+  const resetZoomBtn = createElement(
+    "button",
+    {
+      class: "reset-zoom-btn",
+      "aria-label": "Reset Zoom State",
+    },
+    [document.createTextNode("Reset Zoom")]
+  ) as HTMLButtonElement;
 
   resetZoomBtn.addEventListener("click", () => {
     resetZoom();
@@ -74,10 +78,10 @@ export const createZoomableMedia = (
       classes: "zoomable-image",
     }) as HTMLElement;
   } else if (type === "video") {
-    mediaEl = createElement("video", { 
-      src: src, 
-      controls: true, 
-      class: "zoomable-image" 
+    mediaEl = createElement("video", {
+      src: src,
+      controls: true,
+      class: "zoomable-image",
     }) as HTMLVideoElement;
   } else {
     mediaEl = createElement("div", {}) as HTMLElement;
@@ -86,7 +90,7 @@ export const createZoomableMedia = (
   const container = createElement("div", { class: "zoom-container" }, [
     mediaEl,
     zoomLabel,
-    resetZoomBtn
+    resetZoomBtn,
   ]) as HTMLDivElement & { cleanup?: () => void };
 
   let lastTap = 0;
@@ -98,7 +102,9 @@ export const createZoomableMedia = (
     state.offsetY = 0;
     state.zoomIndex = 0;
     state.momentum = false;
-    if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
+    if (momentumFrameId) {
+      cancelAnimationFrame(momentumFrameId);
+    }
     applyTransform(true);
   }
 
@@ -108,7 +114,7 @@ export const createZoomableMedia = (
     const height = mediaEl.offsetHeight || 0;
     return {
       limitX: Math.max(0, (width * (state.scale - 1)) / 2),
-      limitY: Math.max(0, (height * (state.scale - 1)) / 2)
+      limitY: Math.max(0, (height * (state.scale - 1)) / 2),
     };
   }
 
@@ -127,7 +133,9 @@ export const createZoomableMedia = (
   }
 
   function momentumScroll(): void {
-    if (!state.momentum) {return;}
+    if (!state.momentum) {
+      return;
+    }
 
     state.offsetX += state.velocityX * 0.92;
     state.offsetY += state.velocityY * 0.92;
@@ -136,8 +144,13 @@ export const createZoomableMedia = (
 
     // Enforce bounds containment during momentum sliding frames
     const { limitX, limitY } = getConstraints();
-    
-    if (state.offsetX < -limitX || state.offsetX > limitX || state.offsetY < -limitY || state.offsetY > limitY) {
+
+    if (
+      state.offsetX < -limitX ||
+      state.offsetX > limitX ||
+      state.offsetY < -limitY ||
+      state.offsetY > limitY
+    ) {
       state.offsetX = Math.max(-limitX, Math.min(limitX, state.offsetX));
       state.offsetY = Math.max(-limitY, Math.min(limitY, state.offsetY));
       state.momentum = false;
@@ -156,17 +169,21 @@ export const createZoomableMedia = (
   function getTouchCenter(touches: TouchList): { x: number; y: number } {
     const t0 = touches[0];
     const t1 = touches[1];
-    if (!t0 || !t1) {return { x: 0, y: 0 };}
+    if (!t0 || !t1) {
+      return { x: 0, y: 0 };
+    }
     return {
       x: (t0.clientX + t1.clientX) / 2,
-      y: (t0.clientY + t1.clientY) / 2
+      y: (t0.clientY + t1.clientY) / 2,
     };
   }
 
   function getPinchDistance(touches: TouchList): number {
     const t0 = touches[0];
     const t1 = touches[1];
-    if (!t0 || !t1) {return 0;}
+    if (!t0 || !t1) {
+      return 0;
+    }
     const dx = t0.clientX - t1.clientX;
     const dy = t0.clientY - t1.clientY;
     return Math.sqrt(dx * dx + dy * dy);
@@ -175,19 +192,23 @@ export const createZoomableMedia = (
   // === Combined Touch Event Handlers ===
   mediaEl.addEventListener("touchstart", (e: TouchEvent) => {
     state.momentum = false;
-    if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
+    if (momentumFrameId) {
+      cancelAnimationFrame(momentumFrameId);
+    }
 
     if (e.touches.length === 2) {
       state.isPinching = true;
       state.isDragging = false;
       state.pinchDistance = getPinchDistance(e.touches);
-      
+
       const center = getTouchCenter(e.touches);
       state.startX = center.x;
       state.startY = center.y;
     } else if (e.touches.length === 1) {
       const t0 = e.touches[0];
-      if (!t0) {return;}
+      if (!t0) {
+        return;
+      }
       state.isDragging = state.scale > 1;
       state.startX = t0.clientX - state.offsetX;
       state.startY = t0.clientY - state.offsetY;
@@ -202,7 +223,9 @@ export const createZoomableMedia = (
     if (state.isPinching && e.touches.length === 2) {
       e.preventDefault();
       const newDist = getPinchDistance(e.touches);
-      if (newDist === 0 || state.pinchDistance === 0) {return;}
+      if (newDist === 0 || state.pinchDistance === 0) {
+        return;
+      }
 
       const scaleChange = newDist / state.pinchDistance;
       const oldScale = state.scale;
@@ -221,15 +244,17 @@ export const createZoomableMedia = (
     } else if (state.isDragging && e.touches.length === 1) {
       e.preventDefault();
       const t0 = e.touches[0];
-      if (!t0) {return;}
+      if (!t0) {
+        return;
+      }
       const x = t0.clientX;
       const y = t0.clientY;
-      
+
       state.velocityX = x - state.lastMoveX;
       state.velocityY = y - state.lastMoveY;
       state.lastMoveX = x;
       state.lastMoveY = y;
-      
+
       state.offsetX = x - state.startX;
       state.offsetY = y - state.startY;
       applyTransform();
@@ -239,7 +264,7 @@ export const createZoomableMedia = (
 
   mediaEl.addEventListener("touchend", (e: TouchEvent) => {
     const now = Date.now();
-    const isDoubleTap = (now - lastTap < 300);
+    const isDoubleTap = now - lastTap < 300;
     lastTap = now;
 
     if (isDoubleTap) {
@@ -272,7 +297,9 @@ export const createZoomableMedia = (
 
   // === Desktop Event Management ===
   const onMouseMove = (e: MouseEvent): void => {
-    if (!state.isDragging) {return;}
+    if (!state.isDragging) {
+      return;
+    }
     state.velocityX = e.clientX - state.lastMoveX;
     state.velocityY = e.clientY - state.lastMoveY;
     state.lastMoveX = e.clientX;
@@ -283,7 +310,9 @@ export const createZoomableMedia = (
   };
 
   const onMouseUp = (): void => {
-    if (!state.isDragging) {return;}
+    if (!state.isDragging) {
+      return;
+    }
     state.isDragging = false;
     if (Math.abs(state.velocityX) > 2 || Math.abs(state.velocityY) > 2) {
       state.momentum = true;
@@ -296,7 +325,9 @@ export const createZoomableMedia = (
   mediaEl.addEventListener("mousedown", (e: MouseEvent) => {
     if (state.scale > 1) {
       state.momentum = false;
-      if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
+      if (momentumFrameId) {
+        cancelAnimationFrame(momentumFrameId);
+      }
       state.isDragging = true;
       state.startX = e.clientX - state.offsetX;
       state.startY = e.clientY - state.offsetY;
@@ -311,25 +342,29 @@ export const createZoomableMedia = (
   window.addEventListener("mousemove", onMouseMove);
   window.addEventListener("mouseup", onMouseUp);
 
-  mediaEl.addEventListener("wheel", (e: WheelEvent) => {
-    e.preventDefault();
-    const oldScale = state.scale;
-    const delta = e.deltaY > 0 ? -0.25 : 0.25;
-    state.scale = Math.max(1, Math.min(7, state.scale + delta));
+  mediaEl.addEventListener(
+    "wheel",
+    (e: WheelEvent) => {
+      e.preventDefault();
+      const oldScale = state.scale;
+      const delta = e.deltaY > 0 ? -0.25 : 0.25;
+      state.scale = Math.max(1, Math.min(7, state.scale + delta));
 
-    if (state.scale !== oldScale) {
-      // Scale out or in relative to cursor position coordinates
-      const rect = mediaEl.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left - rect.width / 2;
-      const mouseY = e.clientY - rect.top - rect.height / 2;
-      const ratio = state.scale / oldScale;
+      if (state.scale !== oldScale) {
+        // Scale out or in relative to cursor position coordinates
+        const rect = mediaEl.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left - rect.width / 2;
+        const mouseY = e.clientY - rect.top - rect.height / 2;
+        const ratio = state.scale / oldScale;
 
-      state.offsetX = mouseX - (mouseX - state.offsetX) * ratio;
-      state.offsetY = mouseY - (mouseY - state.offsetY) * ratio;
-    }
+        state.offsetX = mouseX - (mouseX - state.offsetX) * ratio;
+        state.offsetY = mouseY - (mouseY - state.offsetY) * ratio;
+      }
 
-    applyTransform(true);
-  }, { passive: false });
+      applyTransform(true);
+    },
+    { passive: false }
+  );
 
   mediaEl.addEventListener("load", () => applyTransform(true));
   if (type === "video") {
@@ -339,7 +374,9 @@ export const createZoomableMedia = (
   // Fixed: Expose clean structural destruction pathway tied to the container lifetime
   const destroy = (): void => {
     state.momentum = false;
-    if (momentumFrameId) {cancelAnimationFrame(momentumFrameId);}
+    if (momentumFrameId) {
+      cancelAnimationFrame(momentumFrameId);
+    }
     window.removeEventListener("mousemove", onMouseMove);
     window.removeEventListener("mouseup", onMouseUp);
     mediaEl.removeEventListener("touchmove", onTouchMove as EventListener);

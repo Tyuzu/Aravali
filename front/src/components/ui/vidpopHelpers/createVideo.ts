@@ -21,8 +21,7 @@ export function createVideoElement({
 
   if (qualities.length) {
     const storedQuality = localStorage.getItem("videoQuality") || "144p";
-    const defaultQuality =
-      qualities.find((q) => q.label === storedQuality) || qualities[0];
+    const defaultQuality = qualities.find((q) => q.label === storedQuality) || qualities[0];
     video.src = defaultQuality.src;
     video.setAttribute("data-quality", defaultQuality.label);
 
@@ -37,8 +36,6 @@ export function createVideoElement({
     video.src = mediaSrc;
   }
 
-  video.appendChild(
-    document.createTextNode("Your browser does not support the video tag.")
-  );
+  video.appendChild(document.createTextNode("Your browser does not support the video tag."));
   return video;
 }

@@ -17,11 +17,7 @@ const Tooltip = (
   text: string,
   { trigger = "?", position = "top" }: TooltipOptions = {}
 ): HTMLDivElement => {
-  const tooltip = createElement(
-    "span",
-    { class: `tooltip tooltip-${position}` },
-    [text]
-  );
+  const tooltip = createElement("span", { class: `tooltip tooltip-${position}` }, [text]);
 
   const wrapper = createElement(
     "div",

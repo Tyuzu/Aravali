@@ -48,10 +48,7 @@ export function setupControlBar(
   return createControls(video, mediaSrc, qualities, videoid, container);
 }
 
-export function setupVideoProgress(
-  video: HTMLVideoElement,
-  controls: HTMLElement
-): void {
+export function setupVideoProgress(video: HTMLVideoElement, controls: HTMLElement): void {
   const progressBar = controls.querySelector<HTMLElement>(".progress-bar");
   const progress = controls.querySelector<HTMLElement>(".progress");
   if (progressBar && progress) {
@@ -64,17 +61,13 @@ export function setupQualitySelector(
   qualities: QualityOption[],
   controls: HTMLElement
 ): void {
-  const qualitySelector =
-    controls.querySelector<HTMLSelectElement>(".quality-selector");
+  const qualitySelector = controls.querySelector<HTMLSelectElement>(".quality-selector");
   if (qualitySelector) {
     setupQualitySwitch(video, qualities, qualitySelector);
   }
 }
 
-export function setupFullscreen(
-  videoPlayer: HTMLElement,
-  video: HTMLVideoElement
-): void {
+export function setupFullscreen(videoPlayer: HTMLElement, video: HTMLVideoElement): void {
   setupFullscreenOrientation(videoPlayer, video);
 }
 
@@ -102,13 +95,7 @@ export async function generateVideoPlayer(
   }
 
   // Controls
-  const controls = setupControlBar(
-    video,
-    mediaSrc,
-    qualities,
-    videoid,
-    videoPlayer
-  );
+  const controls = setupControlBar(video, mediaSrc, qualities, videoid, videoPlayer);
 
   // Utilities
   setupVideoUtilityFunctions(video, videoid);

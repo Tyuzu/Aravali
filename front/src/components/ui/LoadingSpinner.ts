@@ -37,7 +37,7 @@ const LoadingSpinner: LoadingSpinnerFunction = Object.assign(
       const orbit = createElement("span", { class: "loading-spinner__orbit" }, [
         createElement("span", { class: "loading-spinner__dot" }),
         createElement("span", { class: "loading-spinner__dot" }),
-        createElement("span", { class: "loading-spinner__dot" })
+        createElement("span", { class: "loading-spinner__dot" }),
       ]);
 
       const core = createElement("span", { class: "loading-spinner__core" });
@@ -47,13 +47,13 @@ const LoadingSpinner: LoadingSpinnerFunction = Object.assign(
         {
           class: "loading-spinner",
           role: "status",
-          "aria-label": "Loading"
+          "aria-label": "Loading",
         },
         [orbit, core]
       ) as HTMLDivElement;
 
       return spinner;
-    }
+    },
   }
 );
 

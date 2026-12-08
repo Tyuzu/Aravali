@@ -5,10 +5,13 @@ import {
   deleteCoupon,
   listCoupons,
   updateCoupon,
-  type Coupon
+  type Coupon,
 } from "../../services/admin/couponManagement.js";
 
-export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLElement): Promise<void> {
+export async function CouponsPage(
+  isLoggedIn: boolean,
+  contentContainer: HTMLElement
+): Promise<void> {
   contentContainer.replaceChildren();
 
   if (!isLoggedIn) {
@@ -21,7 +24,9 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
 
   const panel = document.createElement("div");
   panel.className = "admin-panel";
-  panel.appendChild(Object.assign(document.createElement("h2"), { textContent: "Coupon Management" }));
+  panel.appendChild(
+    Object.assign(document.createElement("h2"), { textContent: "Coupon Management" })
+  );
 
   const form = document.createElement("form");
   form.className = "admin-coupon-form";
@@ -45,7 +50,7 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
     ["general", "General / all cart items"],
     ["product", "Products & flour"],
     ["merch", "Merchandise"],
-    ["crop", "Crops & farms"]
+    ["crop", "Crops & farms"],
   ] as const) {
     const option = document.createElement("option");
     option.value = scope[0];
@@ -117,7 +122,10 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
             await updateCoupon(coupon.id || coupon.code, { active: !coupon.active });
             await render();
           } catch (error) {
-            Notify(error instanceof Error ? error.message : "Failed to update coupon", { type: "error", duration: 4000 });
+            Notify(error instanceof Error ? error.message : "Failed to update coupon", {
+              type: "error",
+              duration: 4000,
+            });
           }
         });
 
@@ -130,7 +138,10 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
             await render();
             Notify("Coupon deleted", { type: "success", duration: 3000 });
           } catch (error) {
-            Notify(error instanceof Error ? error.message : "Failed to delete coupon", { type: "error", duration: 4000 });
+            Notify(error instanceof Error ? error.message : "Failed to delete coupon", {
+              type: "error",
+              duration: 4000,
+            });
           }
         });
 
@@ -143,7 +154,10 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
       empty.className = "empty-state";
       empty.textContent = "Failed to load coupons.";
       list.replaceChildren(empty);
-      Notify(error instanceof Error ? error.message : "Failed to load coupons", { type: "error", duration: 4000 });
+      Notify(error instanceof Error ? error.message : "Failed to load coupons", {
+        type: "error",
+        duration: 4000,
+      });
     }
   }
 
@@ -152,9 +166,7 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
     submit.disabled = true;
 
     try {
-      const expiresAt = expiryInput.value
-        ? new Date(expiryInput.value).toISOString()
-        : undefined;
+      const expiresAt = expiryInput.value ? new Date(expiryInput.value).toISOString() : undefined;
 
       await createCoupon({
         code: codeInput.value,
@@ -162,7 +174,7 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
         expiresAt,
         active: activeInput.checked,
         entityId: entityInput.value.trim() || "general",
-        entityType: scopeSelect.value as Coupon["entityType"]
+        entityType: scopeSelect.value as Coupon["entityType"],
       });
 
       form.reset();
@@ -170,7 +182,10 @@ export async function CouponsPage(isLoggedIn: boolean, contentContainer: HTMLEle
       await render();
       Notify("Coupon created", { type: "success", duration: 3000 });
     } catch (error) {
-      Notify(error instanceof Error ? error.message : "Failed to create coupon", { type: "error", duration: 4000 });
+      Notify(error instanceof Error ? error.message : "Failed to create coupon", {
+        type: "error",
+        duration: 4000,
+      });
     } finally {
       submit.disabled = false;
     }

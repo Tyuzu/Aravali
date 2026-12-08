@@ -12,11 +12,9 @@ export function createQualitySelector(
 ): HTMLElement {
   const container = createElement("div", {}, []) as HTMLElement;
 
-  const label = createElement(
-    "label",
-    { for: "quality-selector" },
-    ["Quality:"]
-  ) as HTMLLabelElement;
+  const label = createElement("label", { for: "quality-selector" }, [
+    "Quality:",
+  ]) as HTMLLabelElement;
 
   const select = createElement(
     "select",

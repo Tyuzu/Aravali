@@ -5,9 +5,7 @@ export interface SubtitleCue {
 }
 
 function parseTime(timestamp: string): number {
-  return timestamp
-    .split(":")
-    .reduce((acc, val) => acc * 60 + parseFloat(val), 0);
+  return timestamp.split(":").reduce((acc, val) => acc * 60 + parseFloat(val), 0);
 }
 
 function parseVTT(vttText: string): SubtitleCue[] {
@@ -36,14 +34,10 @@ function parseVTT(vttText: string): SubtitleCue[] {
 }
 
 function toggleFullScreen(video: HTMLElement): Promise<void> {
-  return document.fullscreenElement
-    ? document.exitFullscreen()
-    : video.requestFullscreen();
+  return document.fullscreenElement ? document.exitFullscreen() : video.requestFullscreen();
 }
 
-function togglePictureInPicture(
-  video: HTMLVideoElement
-): Promise<PictureInPictureWindow | void> {
+function togglePictureInPicture(video: HTMLVideoElement): Promise<PictureInPictureWindow | void> {
   return document.pictureInPictureElement
     ? document.exitPictureInPicture()
     : video.requestPictureInPicture();
@@ -63,10 +57,4 @@ export function subtitles(video: HTMLVideoElement): void {
   }
 }
 
-export {
-  parseVTT,
-  parseTime,
-  toggleFullScreen,
-  togglePictureInPicture,
-  downloadVideo,
-};
+export { parseVTT, parseTime, toggleFullScreen, togglePictureInPicture, downloadVideo };

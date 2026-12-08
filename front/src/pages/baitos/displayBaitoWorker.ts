@@ -6,8 +6,7 @@ export async function Worker(
   params: Record<string, string | undefined> | string | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
-  const resolved = typeof params === "string"
-    ? params
-    : (params && (params.id || (params as any).workerid)) || "";
+  const resolved =
+    typeof params === "string" ? params : (params && (params.id || (params as any).workerid)) || "";
   await displayWorkerPage(contentContainer, isLoggedIn, String(resolved));
 }

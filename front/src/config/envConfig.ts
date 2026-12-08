@@ -28,7 +28,10 @@ const getWebSocketURL = (): string => {
   // 1. Explicit full API URL configured (e.g., http://localhost:4000)
   if (MAIN_URL) {
     try {
-      const url = new URL(MAIN_URL, typeof window !== "undefined" ? window.location.origin : "http://localhost");
+      const url = new URL(
+        MAIN_URL,
+        typeof window !== "undefined" ? window.location.origin : "http://localhost"
+      );
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       return url.toString().replace(/\/+$/, "");
     } catch {
@@ -70,10 +73,7 @@ export function normalizeSocketBase(baseUrl: string): string {
   return cleanBase.replace(/^http/, "ws");
 }
 
-export function buildWebSocketUrl(
-  baseUrl: string,
-  path: string = ""
-): string {
+export function buildWebSocketUrl(baseUrl: string, path: string = ""): string {
   const normalizedBase = normalizeSocketBase(baseUrl || "");
   const safePath = path ? (path.startsWith("/") ? path : `/${path}`) : "";
   return `${normalizedBase}${safePath}`;

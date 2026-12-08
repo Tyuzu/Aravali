@@ -35,7 +35,7 @@ const LEGACY_TRANSLATION_ALIASES: Record<string, readonly string[]> = {
   "footer.lang.fr": ["common.lang.fr"],
   "footer.lang.hi": ["common.lang.hi"],
   "footer.lang.ar": ["common.lang.ar"],
-  "footer.lang.jp": ["common.lang.jp"]
+  "footer.lang.jp": ["common.lang.jp"],
 };
 
 function normalizeLanguageCode(lang: string): string {
@@ -82,7 +82,9 @@ function safeSetStoredLanguage(lang: string): void {
 }
 
 function applyDocumentLanguage(lang: string): void {
-  if (typeof document === "undefined") {return;}
+  if (typeof document === "undefined") {
+    return;
+  }
   const root = document.documentElement;
   root.lang = lang;
   root.dir = lang === "ar" ? "rtl" : "ltr";
@@ -118,8 +120,10 @@ function isValidTranslationDictionary(value: unknown): value is TranslationDicti
 function fetchTranslations(lang: string): Promise<TranslationDictionary> {
   return fetch(`/i18n/${lang}.json`, { cache: "force-cache" })
     .then(async (res) => {
-      if (!res.ok) {throw new Error(`Failed to load ${lang}: ${res.status}`);}
-      const data = await res.json() as unknown;
+      if (!res.ok) {
+        throw new Error(`Failed to load ${lang}: ${res.status}`);
+      }
+      const data = (await res.json()) as unknown;
       if (!isValidTranslationDictionary(data)) {
         throw new Error(`Invalid translation schema for ${lang}`);
       }
@@ -173,7 +177,7 @@ async function loadTranslations(lang: string): Promise<LanguageLoadResult> {
       language: targetLang,
       success: true,
       fallbackUsed: targetLang === FALLBACK_LANG && targetLang !== normalizeLanguageCode(lang),
-      usedFallback: targetLang === FALLBACK_LANG && targetLang !== normalizeLanguageCode(lang)
+      usedFallback: targetLang === FALLBACK_LANG && targetLang !== normalizeLanguageCode(lang),
     };
   } catch (err) {
     cache.delete(targetLang);
@@ -186,7 +190,12 @@ async function loadTranslations(lang: string): Promise<LanguageLoadResult> {
       try {
         const fallbackData = await getCachedTranslations(FALLBACK_LANG);
         if (requestId !== activeRequest) {
-          return { language: currentLang, success: false, fallbackUsed: false, usedFallback: false };
+          return {
+            language: currentLang,
+            success: false,
+            fallbackUsed: false,
+            usedFallback: false,
+          };
         }
         if (!isValidTranslationDictionary(fallbackData)) {
           throw new Error(`Invalid translation schema for ${FALLBACK_LANG}`);
@@ -201,7 +210,12 @@ async function loadTranslations(lang: string): Promise<LanguageLoadResult> {
         return { language: FALLBACK_LANG, success: true, fallbackUsed: true, usedFallback: true };
       } catch (fallbackErr) {
         if (requestId !== activeRequest) {
-          return { language: currentLang, success: false, fallbackUsed: false, usedFallback: false };
+          return {
+            language: currentLang,
+            success: false,
+            fallbackUsed: false,
+            usedFallback: false,
+          };
         }
         cache.delete(FALLBACK_LANG);
         console.error(`Failed to load fallback translations for "${FALLBACK_LANG}"`, fallbackErr);
@@ -209,7 +223,12 @@ async function loadTranslations(lang: string): Promise<LanguageLoadResult> {
     }
 
     // Keep the current dictionary and language intact if no valid request can be applied.
-    return { language: currentLang, success: false, fallbackUsed: currentLang === FALLBACK_LANG && targetLang !== FALLBACK_LANG, usedFallback: currentLang === FALLBACK_LANG && targetLang !== FALLBACK_LANG };
+    return {
+      language: currentLang,
+      success: false,
+      fallbackUsed: currentLang === FALLBACK_LANG && targetLang !== FALLBACK_LANG,
+      usedFallback: currentLang === FALLBACK_LANG && targetLang !== FALLBACK_LANG,
+    };
   }
 }
 
@@ -226,7 +245,9 @@ export function detectLanguage(): string {
   if (typeof navigator !== "undefined") {
     const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
     for (const language of langs) {
-      if (!language) {continue;}
+      if (!language) {
+        continue;
+      }
       const normalized = normalizeLanguageCode(language);
       if (SUPPORTED_LANGS.includes(normalized)) {
         return normalized;

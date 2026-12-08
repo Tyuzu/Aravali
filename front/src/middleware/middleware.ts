@@ -78,7 +78,7 @@ function getAuthState(): AuthState {
     auth.permissions || user.permissions || state.userProfile?.permissions
   );
   const isAuthenticated = Boolean(auth.isAuthenticated || accessToken);
-  
+
   return {
     state,
     auth,
@@ -88,7 +88,7 @@ function getAuthState(): AuthState {
     isLoading: auth.loading === true,
     roles,
     permissions,
-    isProfileComplete: user?.isProfileComplete ?? state.userProfile?.isProfileComplete ?? true
+    isProfileComplete: user?.isProfileComplete ?? state.userProfile?.isProfileComplete ?? true,
   };
 }
 
@@ -134,7 +134,9 @@ function normalizeLoginRedirectTarget(value: string | null | undefined): string 
 }
 
 function storeLoginRedirect(context: RouteContext): void {
-  if (typeof window === "undefined") {return;}
+  if (typeof window === "undefined") {
+    return;
+  }
 
   const target = normalizeLoginRedirectTarget(getFullTarget(context));
   if (target) {
@@ -164,7 +166,10 @@ export async function guestGuard(): Promise<GuardResult> {
   return true;
 }
 
-export function roleGuard(allowedRoles: string[] = [], matchMode: MatchMode = "ANY"): GuardFunction {
+export function roleGuard(
+  allowedRoles: string[] = [],
+  matchMode: MatchMode = "ANY"
+): GuardFunction {
   return async (context: RouteContext): Promise<GuardResult> => {
     await waitForAuthHydration();
     const { isAuthenticated, roles } = getAuthState();
@@ -180,7 +185,7 @@ export function roleGuard(allowedRoles: string[] = [], matchMode: MatchMode = "A
       matchMode === "ALL"
         ? normalizedRoles.every((role) => roles.includes(role))
         : normalizedRoles.some((role) => roles.includes(role));
-        
+
     if (!hasAccess) {
       return "/error/403";
     }
@@ -188,7 +193,10 @@ export function roleGuard(allowedRoles: string[] = [], matchMode: MatchMode = "A
   };
 }
 
-export function permissionGuard(requiredPermissions: string[] = [], matchMode: MatchMode = "ALL"): GuardFunction {
+export function permissionGuard(
+  requiredPermissions: string[] = [],
+  matchMode: MatchMode = "ALL"
+): GuardFunction {
   return async (context: RouteContext): Promise<GuardResult> => {
     await waitForAuthHydration();
     const { isAuthenticated, permissions } = getAuthState();
@@ -215,7 +223,7 @@ export function permissionGuard(requiredPermissions: string[] = [], matchMode: M
 export async function onboardingGuard(context: RouteContext): Promise<GuardResult> {
   await waitForAuthHydration();
   const { isAuthenticated, isProfileComplete } = getAuthState();
-  
+
   if (isAuthenticated) {
     // Needs onboarding but trying to go elsewhere
     if (!isProfileComplete && context.path !== "/onboarding") {
@@ -241,7 +249,9 @@ export function featureFlagGuard(requiredFeature: string): () => Promise<GuardRe
 }
 
 export async function unsavedChangesGuard(): Promise<boolean> {
-  if (typeof window === "undefined") {return true;}
+  if (typeof window === "undefined") {
+    return true;
+  }
 
   const state = getState() || {};
   if (state.ui?.hasUnsavedChanges) {
@@ -272,7 +282,9 @@ async function waitForAuthHydration(): Promise<void> {
    SIDE EFFECTS
 ========================================================= */
 export function titleGuard(context: RouteContext): void {
-  if (typeof document === "undefined") {return;}
+  if (typeof document === "undefined") {
+    return;
+  }
 
   const meta = context.route?.meta || {};
   const { title, description } = meta;
@@ -294,7 +306,7 @@ export function analyticsGuard(context: RouteContext): void {
   }
   window.gtag("event", "page_view", {
     page_path: context.fullPath || context.path,
-    page_title: context.route?.meta?.title || document.title
+    page_title: context.route?.meta?.title || document.title,
   });
 }
 
@@ -313,35 +325,47 @@ export async function metaGuard(context: RouteContext): Promise<GuardResult> {
   // 2. Auth & Guest
   if (meta.requiresAuth) {
     const result = await authGuard(context);
-    if (typeof result === "string" || result === false) {return result;}
+    if (typeof result === "string" || result === false) {
+      return result;
+    }
   }
   if (meta.guestOnly) {
     const result = await guestGuard();
-    if (typeof result === "string" || result === false) {return result;}
+    if (typeof result === "string" || result === false) {
+      return result;
+    }
   }
 
   // 3. Onboarding
   if (meta.requiresOnboarding !== undefined) {
     const result = await onboardingGuard(context);
-    if (typeof result === "string" || result === false) {return result;}
+    if (typeof result === "string" || result === false) {
+      return result;
+    }
   }
 
   // 4. Roles
   if (Array.isArray(meta.roles) && meta.roles.length > 0) {
     const result = await roleGuard(meta.roles, meta.roleMatchMode || "ANY")(context);
-    if (typeof result === "string" || result === false) {return result;}
+    if (typeof result === "string" || result === false) {
+      return result;
+    }
   }
 
   // 5. Permissions
   if (Array.isArray(meta.permissions) && meta.permissions.length > 0) {
     const result = await permissionGuard(meta.permissions, meta.permMatchMode || "ALL")(context);
-    if (typeof result === "string" || result === false) {return result;}
+    if (typeof result === "string" || result === false) {
+      return result;
+    }
   }
 
   // 6. Feature Flags
   if (meta.featureFlag) {
     const result = await featureFlagGuard(meta.featureFlag)();
-    if (typeof result === "string" || result === false) {return result;}
+    if (typeof result === "string" || result === false) {
+      return result;
+    }
   }
 
   // 7. Side Effects

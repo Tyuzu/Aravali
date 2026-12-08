@@ -171,7 +171,7 @@ function AudioPlayer(audioSrc: AudioSourceOptions): HTMLDivElement {
     speedSelect,
   ]);
 
-// === LYRICS ENGINE ===
+  // === LYRICS ENGINE ===
   const linesData: LyricLine[] = audioSrc.lyricsData ?? [];
   const lineElements = linesData.map((lyric) =>
     createElement("p", {}, [lyric.text])
@@ -241,12 +241,16 @@ function AudioPlayer(audioSrc: AudioSourceOptions): HTMLDivElement {
   ) as HTMLButtonElement;
 
   // === ROOT CONTAINER ===
-  player = createElement("div", {
-    id: "audio-player-container",
-    class: "mini-mode",
-    role: "region",
-    "aria-label": "Audio Player",
-  }, [img, audio, controlsContainer, lyricsContainer, themeToggle]) as HTMLDivElement;
+  player = createElement(
+    "div",
+    {
+      id: "audio-player-container",
+      class: "mini-mode",
+      role: "region",
+      "aria-label": "Audio Player",
+    },
+    [img, audio, controlsContainer, lyricsContainer, themeToggle]
+  ) as HTMLDivElement;
 
   return player;
 }

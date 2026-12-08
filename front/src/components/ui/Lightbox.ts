@@ -21,10 +21,14 @@ const LightBox = (div: LightBoxContent): HTMLDivElement | undefined => {
   }) as HTMLElement;
 
   // --- Content Container ---
-  const content = createElement("div", {
-    class: "sightbox-content",
-    tabindex: "-1",
-  }, [div, closeButton]) as HTMLDivElement;
+  const content = createElement(
+    "div",
+    {
+      class: "sightbox-content",
+      tabindex: "-1",
+    },
+    [div, closeButton]
+  ) as HTMLDivElement;
 
   // --- Overlay ---
   const overlay = createElement("div", {
@@ -35,10 +39,14 @@ const LightBox = (div: LightBoxContent): HTMLDivElement | undefined => {
   });
 
   // --- Root LightBox Container ---
-  const lightbox = createElement("div", {
-    id: "sightbox",
-    class: "sightbox",
-  }, [overlay, content]) as HTMLDivElement;
+  const lightbox = createElement(
+    "div",
+    {
+      id: "sightbox",
+      class: "sightbox",
+    },
+    [overlay, content]
+  ) as HTMLDivElement;
 
   // Append DOM
   const appRoot = document.getElementById("app") || document.body;
@@ -62,11 +70,15 @@ const LightBox = (div: LightBoxContent): HTMLDivElement | undefined => {
       if (e.shiftKey && currentIndex === 0) {
         e.preventDefault();
         const lastEl = focusable[focusable.length - 1];
-        if (lastEl) {lastEl.focus();}
+        if (lastEl) {
+          lastEl.focus();
+        }
       } else if (!e.shiftKey && currentIndex === focusable.length - 1) {
         e.preventDefault();
         const firstEl = focusable[0];
-        if (firstEl) {firstEl.focus();}
+        if (firstEl) {
+          firstEl.focus();
+        }
       }
     }
   }

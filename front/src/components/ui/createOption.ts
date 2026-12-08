@@ -6,11 +6,7 @@
  * @param selected Optional boolean indicating whether the option should be selected
  * @returns HTMLOptionElement
  */
-export function createOption(
-  value: string,
-  label: string,
-  selected = false
-): HTMLOptionElement {
+export function createOption(value: string, label: string, selected = false): HTMLOptionElement {
   const option = document.createElement("option");
   option.value = value;
   option.textContent = label;

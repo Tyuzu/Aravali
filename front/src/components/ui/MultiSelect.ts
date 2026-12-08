@@ -25,20 +25,20 @@ function MultiSelect({
 
   // DOM Composition Assembly
   const wrapper = createElement("div", { class: "multiselect-wrapper" }) as HTMLDivElement;
-  
+
   const controlBox = createElement("div", { class: "multiselect-control" });
   const chipsContainer = createElement("div", { class: "multiselect-chips" });
-  const input = createElement("input", { 
-    type: "text", 
+  const input = createElement("input", {
+    type: "text",
     placeholder: localSelected.length === 0 ? placeholder : "",
-    class: "multiselect-input"
+    class: "multiselect-input",
   }) as HTMLInputElement;
-  
+
   controlBox.append(chipsContainer, input);
 
-  const dropdown = createElement("div", { 
+  const dropdown = createElement("div", {
     class: "multiselect-dropdown",
-    style: "display: none;" 
+    style: "display: none;",
   }) as HTMLDivElement;
 
   // ---------------------------
@@ -71,29 +71,37 @@ function MultiSelect({
   const refreshDropdown = (): void => {
     dropdown.replaceChildren();
 
-    if (!open) {return;}
+    if (!open) {
+      return;
+    }
 
     const query = input.value.trim().toLowerCase();
-    const filtered = options.filter(opt =>
-      opt.toLowerCase().includes(query) && !localSelected.includes(opt)
+    const filtered = options.filter(
+      (opt) => opt.toLowerCase().includes(query) && !localSelected.includes(opt)
     );
 
     if (filtered.length === 0) {
-      const none = createElement("div", { class: "multiselect-item item-no-matches" }, ["No matches found"]);
+      const none = createElement("div", { class: "multiselect-item item-no-matches" }, [
+        "No matches found",
+      ]);
       dropdown.append(none);
       return;
     }
 
-    filtered.forEach(opt => {
-      const item = createElement("div", { 
-        class: "multiselect-item",
-        role: "option"
-      }, [opt]);
+    filtered.forEach((opt) => {
+      const item = createElement(
+        "div",
+        {
+          class: "multiselect-item",
+          role: "option",
+        },
+        [opt]
+      );
 
       item.addEventListener("click", (e: MouseEvent) => {
         e.stopPropagation();
         localSelected = [...localSelected, opt];
-        
+
         onChange?.(localSelected);
         refreshChips();
         input.value = "";
@@ -110,7 +118,7 @@ function MultiSelect({
   // ---------------------------
   const refreshChips = (): void => {
     chipsContainer.replaceChildren();
-    
+
     input.placeholder = localSelected.length === 0 ? placeholder : "";
 
     localSelected.forEach((val) => {
@@ -123,15 +131,15 @@ function MultiSelect({
             click: (e: Event) => {
               e.preventDefault();
               e.stopPropagation();
-              
-              localSelected = localSelected.filter(item => item !== val);
-              
+
+              localSelected = localSelected.filter((item) => item !== val);
+
               onChange?.(localSelected);
               refreshChips();
               refreshDropdown();
-            }
-          }
-        })
+            },
+          },
+        }),
       ]);
 
       chipsContainer.append(chip);
@@ -163,7 +171,7 @@ function MultiSelect({
     element: wrapper,
     destroy: () => {
       document.removeEventListener("click", handleOutsideClick);
-    }
+    },
   };
 }
 

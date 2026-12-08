@@ -29,8 +29,12 @@ const ToggleSwitch = (...args: any[]): HTMLLabelElement => {
     if (typeof args[0] === "function") {
       opts.onToggle = args[0] as OnToggleCallback;
     }
-    if (typeof args[1] === "boolean") {opts.checked = args[1];}
-    if (typeof args[2] === "string") {opts.label = args[2];}
+    if (typeof args[1] === "boolean") {
+      opts.checked = args[1];
+    }
+    if (typeof args[2] === "string") {
+      opts.label = args[2];
+    }
     if (typeof args[3] === "object" && args[3] !== null) {
       Object.assign(opts, args[3]);
     }
@@ -74,27 +78,18 @@ const ToggleSwitch = (...args: any[]): HTMLLabelElement => {
     "aria-hidden": "true",
   });
 
-  const trackWrapper = createElement("span", { class: "toggle-track" }, [
-    input,
-    slider,
-  ]);
+  const trackWrapper = createElement("span", { class: "toggle-track" }, [input, slider]);
 
   const labelChildren: (HTMLElement | string)[] = [trackWrapper];
 
   if (label) {
-    const labelText = createElement("span", { class: "toggle-label-text" }, [
-      label,
-    ]);
+    const labelText = createElement("span", { class: "toggle-label-text" }, [label]);
     labelChildren.push(labelText);
   } else {
     input.setAttribute("aria-label", "Toggle switch");
   }
 
-  const containerClasses = [
-    "toggle-switch",
-    disabled ? "toggle-disabled" : "",
-    classes,
-  ]
+  const containerClasses = ["toggle-switch", disabled ? "toggle-disabled" : "", classes]
     .filter(Boolean)
     .join(" ");
 

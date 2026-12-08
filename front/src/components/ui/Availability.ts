@@ -3,7 +3,7 @@ import { createElement } from "../createElement.js";
 export interface TimeSlot {
   enabled?: boolean;
   from?: string; // Format "HH:mm"
-  to?: string;   // Format "HH:mm"
+  to?: string; // Format "HH:mm"
 }
 
 export type AvailabilitySchedule = Record<string, TimeSlot | undefined>;
@@ -43,7 +43,9 @@ function getCurrentDayKey(date: Date = new Date()): string {
 }
 
 function formatTime(time?: string): string {
-  if (!time) {return "--";}
+  if (!time) {
+    return "--";
+  }
   const parts = time.split(":").map(Number);
   const hour = parts[0] ?? 0;
   const minute = parts[1] ?? 0;
@@ -51,7 +53,9 @@ function formatTime(time?: string): string {
 }
 
 function parseMinutes(time?: string): number {
-  if (!time) {return 0;}
+  if (!time) {
+    return 0;
+  }
   const parts = time.split(":").map(Number);
   const hour = parts[0] ?? 0;
   const minute = parts[1] ?? 0;
@@ -67,7 +71,9 @@ function getNextOpening(
   for (let offset = 1; offset <= 7; offset++) {
     const index = (currentDayIndex + offset) % 7;
     const dayTuple = DAYS[index];
-    if (!dayTuple) {continue;}
+    if (!dayTuple) {
+      continue;
+    }
 
     const [key, label] = dayTuple;
     const slot = safeAvailability[key];
@@ -97,9 +103,7 @@ function getStatus(availability?: AvailabilitySchedule | null): StatusResult {
     const next = getNextOpening(safeAvailability, dayIndex);
     return {
       open: false,
-      text: next
-        ? `Closed • Opens ${next.label} ${next.time}`
-        : "Closed",
+      text: next ? `Closed • Opens ${next.label} ${next.time}` : "Closed",
     };
   }
 
@@ -108,9 +112,7 @@ function getStatus(availability?: AvailabilitySchedule | null): StatusResult {
   const end = parseMinutes(slot.to);
 
   const isOpen =
-    end >= start
-      ? current >= start && current <= end
-      : current >= start || current <= end;
+    end >= start ? current >= start && current <= end : current >= start || current <= end;
 
   if (isOpen) {
     return {
@@ -129,9 +131,7 @@ function getStatus(availability?: AvailabilitySchedule | null): StatusResult {
   const next = getNextOpening(safeAvailability, dayIndex);
   return {
     open: false,
-    text: next
-      ? `Closed • Opens ${next.label} ${next.time}`
-      : "Closed",
+    text: next ? `Closed • Opens ${next.label} ${next.time}` : "Closed",
   };
 }
 
@@ -146,16 +146,12 @@ function createAvailabilityRow(
     class: `availability-row ${isToday ? "availability-today" : ""}`,
   }) as HTMLElement;
 
-  row.append(
-    createElement("div", { class: "availability-day" }, [label])
-  );
+  row.append(createElement("div", { class: "availability-day" }, [label]));
 
   const content = createElement("div", { class: "availability-content" }) as HTMLElement;
 
   if (!slot?.enabled || !slot.from || !slot.to) {
-    content.append(
-      createElement("span", { class: "availability-unavailable" }, ["Unavailable"])
-    );
+    content.append(createElement("span", { class: "availability-unavailable" }, ["Unavailable"]));
   } else {
     const times = createElement("div", { class: "availability-times" }) as HTMLElement;
 
@@ -186,9 +182,7 @@ function createAvailabilityRow(
   return row;
 }
 
-export function renderAvailabilityWidget(
-  availability?: AvailabilitySchedule | null
-): HTMLElement {
+export function renderAvailabilityWidget(availability?: AvailabilitySchedule | null): HTMLElement {
   const safeAvailability = availability || {};
   const status = getStatus(safeAvailability);
   const todayKey = getCurrentDayKey();
@@ -201,9 +195,7 @@ export function renderAvailabilityWidget(
     createElement(
       "div",
       {
-        class: `availability-status-pill ${
-          status.open ? "is-open" : "is-closed"
-        }`,
+        class: `availability-status-pill ${status.open ? "is-open" : "is-closed"}`,
       },
       [status.text]
     ),
@@ -211,9 +203,7 @@ export function renderAvailabilityWidget(
   );
 
   for (const [key, label] of DAYS) {
-    container.append(
-      createAvailabilityRow(key, label, safeAvailability[key], todayKey)
-    );
+    container.append(createAvailabilityRow(key, label, safeAvailability[key], todayKey));
   }
 
   return container;

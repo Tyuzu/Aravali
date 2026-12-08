@@ -51,27 +51,30 @@ const TicketCard = ({
   );
 
   // Main content elements
-  const nameElement = createElement("h2", {
-    class: "ticket-title",
-    style: { color },
-  }, [name]);
+  const nameElement = createElement(
+    "h2",
+    {
+      class: "ticket-title",
+      style: { color },
+    },
+    [name]
+  );
 
   const contentChildren: (HTMLElement | string)[] = [nameElement];
 
   if (seatstart && seatend) {
     const seats = createElement("p", { class: "ticket-seats" }, [
-      `Seats: ${seatstart} – ${seatend}`
+      `Seats: ${seatstart} – ${seatend}`,
     ]);
     contentChildren.push(seats);
   }
 
   const priceElement = createElement("span", { class: "ticket-price" }, [`Price: ${price}`]);
-  const availableElement = createElement("span", { class: "ticket-available" }, [`Available: ${quantity}`]);
-
-  const info = createElement("div", { class: "tickinfo" }, [
-    priceElement,
-    availableElement,
+  const availableElement = createElement("span", { class: "ticket-available" }, [
+    `Available: ${quantity}`,
   ]);
+
+  const info = createElement("div", { class: "tickinfo" }, [priceElement, availableElement]);
 
   contentChildren.push(info);
 
@@ -80,7 +83,7 @@ const TicketCard = ({
     const button = Button({
       title: quantity > 0 ? "Buy Ticket" : "Sold Out",
       id: "",
-      classes: "buttonx primary ticket-buy-button"
+      classes: "buttonx primary ticket-buy-button",
     }) as HTMLButtonElement;
 
     if (quantity > 0) {
@@ -91,7 +94,10 @@ const TicketCard = ({
     } else {
       button.disabled = true;
       button.classList.add("sold-out");
-      Object.assign(button.style, { backgroundColor: "var(--color-bg-tertiary, #f0f0f0)", color: "var(--color-muted, #616161)" });
+      Object.assign(button.style, {
+        backgroundColor: "var(--color-bg-tertiary, #f0f0f0)",
+        color: "var(--color-muted, #616161)",
+      });
     }
     contentChildren.push(button);
   }

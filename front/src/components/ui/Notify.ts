@@ -27,31 +27,38 @@ function normalizeNotifyOptions(
     duration: 0,
     dismissible: true,
     ...options,
-    type: options && typeof options === "object" && options.type ? options.type : (typeof options === "string" ? options : "info")
+    type:
+      options && typeof options === "object" && options.type
+        ? options.type
+        : typeof options === "string"
+          ? options
+          : "info",
   };
 }
 
 /**
  * Creates and renders a floating notification alert node.
  */
-const Notify = (
-  message: string,
-  options?: NotifyOptions | NotificationType
-): HTMLDivElement => {
+const Notify = (message: string, options?: NotifyOptions | NotificationType): HTMLDivElement => {
   const normalizedOptions = normalizeNotifyOptions(options);
   const { title = "", type = "info", duration = 0, dismissible = true } = normalizedOptions;
 
   // Resolve current user ID from options, or directly from state ("user.id" or "userId")
   const currentUser = getState("user") as { id?: string } | undefined;
-  const currentUserId = normalizedOptions.userId ?? currentUser?.id ?? (getState("userid") as string | undefined);
+  const currentUserId =
+    normalizedOptions.userId ?? currentUser?.id ?? (getState("userid") as string | undefined);
 
   // Track browser window timeouts
   let hideTimeoutId: number | null = null;
   let removeTimeoutId: number | null = null;
 
   const removeNotification = (): void => {
-    if (hideTimeoutId !== null) {window.clearTimeout(hideTimeoutId);}
-    if (removeTimeoutId !== null) {window.clearTimeout(removeTimeoutId);}
+    if (hideTimeoutId !== null) {
+      window.clearTimeout(hideTimeoutId);
+    }
+    if (removeTimeoutId !== null) {
+      window.clearTimeout(removeTimeoutId);
+    }
     notify.remove();
   };
 
@@ -119,7 +126,9 @@ const Notify = (
       console.error("Failed to persist notification to IndexedDB:", err);
     });
   } else {
-    console.warn("Notification rendered without active user session; skipped IndexedDB persistence.");
+    console.warn(
+      "Notification rendered without active user session; skipped IndexedDB persistence."
+    );
   }
 
   return notify;

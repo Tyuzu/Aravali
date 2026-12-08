@@ -8,7 +8,9 @@ export default function createIconButton(
 ): HTMLDivElement {
   const icon = createElement("span", { class: "icon" }, []);
   const sanitizedSvg = sanitizeSvgMarkup(svg);
-  if (sanitizedSvg) {icon.replaceChildren(sanitizedSvg);}
+  if (sanitizedSvg) {
+    icon.replaceChildren(sanitizedSvg);
+  }
 
   const anchor = createElement("div", { class: "iconic-button" }, [icon]) as HTMLDivElement;
   if (href) {

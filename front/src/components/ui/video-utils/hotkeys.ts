@@ -5,18 +5,8 @@ import {
   resetRotation,
   updateTransform,
 } from "./gestureHandlers.js";
-import {
-  setVolume,
-  toggleMute,
-  resetSpeed,
-  slower,
-  faster,
-} from "./volumeSpeedControls.js";
-import {
-  togglePictureInPicture,
-  toggleFullScreen,
-  subtitles,
-} from "../vidpopHelpers/vutils.js";
+import { setVolume, toggleMute, resetSpeed, slower, faster } from "./volumeSpeedControls.js";
+import { togglePictureInPicture, toggleFullScreen, subtitles } from "../vidpopHelpers/vutils.js";
 
 type KeyAction = () => void | Promise<unknown>;
 
@@ -93,13 +83,21 @@ export function setupHotkeys(video: HTMLVideoElement): () => void {
   }
 
   const handleKeyDown = async (e: KeyboardEvent): Promise<void> => {
-    if (e.target && isInput(e.target as HTMLElement)) {return;}
+    if (e.target && isInput(e.target as HTMLElement)) {
+      return;
+    }
 
     // Build combo string using lowercase variants exclusively to avoid matching conflicts
     const modifiers: string[] = [];
-    if (e.ctrlKey || e.metaKey) {modifiers.push("ctrl");} // Map Meta (Cmd on Mac) to Ctrl cleanly
-    if (e.shiftKey) {modifiers.push("shift");}
-    if (e.altKey) {modifiers.push("alt");}
+    if (e.ctrlKey || e.metaKey) {
+      modifiers.push("ctrl");
+    } // Map Meta (Cmd on Mac) to Ctrl cleanly
+    if (e.shiftKey) {
+      modifiers.push("shift");
+    }
+    if (e.altKey) {
+      modifiers.push("alt");
+    }
 
     const baseKey = e.key.toLowerCase();
 

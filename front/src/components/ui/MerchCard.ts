@@ -41,7 +41,10 @@ const MerchCard = ({
     loading: "lazy",
   }) as HTMLImageElement;
 
-  const normalizedDiscount = Number.isFinite(Number(discount)) && Number(discount) > 100 ? Number(discount) / 100 : Number(discount || 0);
+  const normalizedDiscount =
+    Number.isFinite(Number(discount)) && Number(discount) > 100
+      ? Number(discount) / 100
+      : Number(discount || 0);
   const hasDiscount = normalizedDiscount > 0;
   const discountedPrice = hasDiscount ? price * (1 - normalizedDiscount / 100) : price;
 

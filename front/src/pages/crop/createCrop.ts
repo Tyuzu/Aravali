@@ -6,5 +6,7 @@ export async function CreateCrop(
 ): Promise<void> {
   contentContainer.replaceChildren();
   const node = await createCrop("");
-  if (node) {contentContainer.appendChild(node);}
+  if (node) {
+    contentContainer.appendChild(node);
+  }
 }

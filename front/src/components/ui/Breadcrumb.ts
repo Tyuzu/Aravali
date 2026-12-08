@@ -40,9 +40,7 @@ function formatSegmentLabel(segment: string): string {
   if (/^[\d+a-fA-F-]+$/.test(segment) && segment.length > 8) {
     return "Details";
   }
-  return segment
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  return segment.replace(/[-_]/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 /**
@@ -69,9 +67,7 @@ export function getBreadcrumbSegments(
 /**
  * Renders the DOM element for Breadcrumbs
  */
-export function createBreadcrumb(
-  customSegments: BreadcrumbSegment[] | null = null
-): HTMLElement {
+export function createBreadcrumb(customSegments: BreadcrumbSegment[] | null = null): HTMLElement {
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Breadcrumb");
   nav.className = "breadcrumb";

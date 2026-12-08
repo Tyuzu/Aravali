@@ -15,7 +15,6 @@ import {
 } from "../../../components/svgs/featherSVGs";
 import { sanitizeSvgMarkup } from "../../../utils/domSafety.js";
 
-
 export function appendElements(
   parent: HTMLElement,
   children: Array<HTMLElement | null | undefined>
@@ -50,9 +49,7 @@ export function createControls(
   const buttons = createElement("div", { class: "buttons flex" }) as HTMLElement;
 
   // Optional Quality Selector
-  const qualitySelector = qualities.length
-    ? createQualitySelector(video, qualities)
-    : null;
+  const qualitySelector = qualities.length ? createQualitySelector(video, qualities) : null;
 
   const speedDropdown = createSpeedDropdown(video);
   const filterSelector = createFilterSelector(video);
@@ -128,10 +125,7 @@ export function createControls(
   });
 
   document.addEventListener("click", (e: MouseEvent) => {
-    if (
-      !dropupMenu.contains(e.target as Node) &&
-      !settingsButton.contains(e.target as Node)
-    ) {
+    if (!dropupMenu.contains(e.target as Node) && !settingsButton.contains(e.target as Node)) {
       dropupMenu.classList.add("hidden");
     }
   });

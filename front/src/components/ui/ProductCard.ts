@@ -9,12 +9,22 @@ export interface ProductCardProps {
   onClick?: (e?: Event) => void;
 }
 
-const ProductCard = ({ image, title, details, actions, onClick }: ProductCardProps): HTMLElement => {
+const ProductCard = ({
+  image,
+  title,
+  details,
+  actions,
+  onClick,
+}: ProductCardProps): HTMLElement => {
   const titleEl = typeof title === "string" ? createElement("h3", {}, [title]) : title;
 
   const children: HTMLElement[] = [image, titleEl];
-  if (details) {children.push(details);}
-  if (actions) {children.push(actions);}
+  if (details) {
+    children.push(details);
+  }
+  if (actions) {
+    children.push(actions);
+  }
 
   const card = createElement("div", { class: "product-card" }, children) as HTMLElement;
 

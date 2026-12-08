@@ -39,8 +39,12 @@ const MenuCard = ({
 }: MenuCardProps): HTMLElement => {
   const normalizedDiscount = normalizeDiscountPercent(discount);
   const hasDiscount = normalizedDiscount > 0;
-  const discountedPrice = hasDiscount ? (price * (1 - normalizedDiscount / 100)) / 100 : price / 100;
-  const priceText = hasDiscount ? `Price: ₹${discountedPrice.toFixed(2)}` : `Price: ₹${(price / 100).toFixed(2)}`;
+  const discountedPrice = hasDiscount
+    ? (price * (1 - normalizedDiscount / 100)) / 100
+    : price / 100;
+  const priceText = hasDiscount
+    ? `Price: ₹${discountedPrice.toFixed(2)}`
+    : `Price: ₹${(price / 100).toFixed(2)}`;
 
   // Images and details
   const img = createElement("img", {

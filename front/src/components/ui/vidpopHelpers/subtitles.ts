@@ -43,9 +43,7 @@ export async function setupSubtitles(
 
     const currentTime = video.currentTime;
     const track = subtitleTracks[currentSubtitleTrackIndex];
-    const activeSubtitle = track.data.find(
-      (s) => currentTime >= s.start && currentTime <= s.end
-    );
+    const activeSubtitle = track.data.find((s) => currentTime >= s.start && currentTime <= s.end);
 
     subtitleContainer.textContent = activeSubtitle ? activeSubtitle.text : "";
     subtitleContainer.style.display = activeSubtitle ? "block" : "none";

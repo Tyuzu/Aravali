@@ -1,5 +1,10 @@
 import "../../../css/inistyles/adminpage.css";
-import { approveRoleRequest, listRoleRequests, rejectRoleRequest, RoleApplication } from "../../services/admin/roleManagement.js";
+import {
+  approveRoleRequest,
+  listRoleRequests,
+  rejectRoleRequest,
+  RoleApplication,
+} from "../../services/admin/roleManagement.js";
 
 export async function RoleRequestsPage(
   isLoggedIn: boolean,
@@ -23,7 +28,12 @@ export async function RoleRequestsPage(
   wrapper.appendChild(heading);
 
   const statusFilter = document.createElement("select");
-  for (const [value, label] of [["", "All"], ["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"]]) {
+  for (const [value, label] of [
+    ["", "All"],
+    ["pending", "Pending"],
+    ["approved", "Approved"],
+    ["rejected", "Rejected"],
+  ]) {
     const option = document.createElement("option");
     option.value = value;
     option.textContent = label;

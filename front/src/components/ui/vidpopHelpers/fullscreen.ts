@@ -28,10 +28,7 @@ export function toggleFullScreen(container: HTMLElement): void {
   }
 }
 
-export function setupFullscreenControls(
-  videoPlayer: HTMLElement,
-  controls: HTMLElement
-): void {
+export function setupFullscreenControls(videoPlayer: HTMLElement, controls: HTMLElement): void {
   let timeout: ReturnType<typeof setTimeout>;
 
   function showControls(): void {

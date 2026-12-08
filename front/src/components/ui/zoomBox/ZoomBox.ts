@@ -6,7 +6,7 @@ import {
   handleMouseDown,
   createNavigationButtons,
   createZoomButtons,
-  handleKeyboard
+  handleKeyboard,
 } from "./zoomboxHelpers.js";
 import type { ZoomBoxState } from "./zoomBoxTypes.js";
 import {
@@ -14,7 +14,7 @@ import {
   createCloseButton,
   applyDarkMode,
   createVideoElement,
-  preloadImages
+  preloadImages,
 } from "./zoomBoxTypes.js";
 import { dispatchZoomBoxEvent } from "../../../utils/eventDispatcher.js";
 
@@ -62,16 +62,17 @@ const ZoomBox = (mediaItems: string[], initialIndex: number = 0): void => {
     lastTap: 0,
     currentIndex: Math.max(0, Math.min(initialIndex, mediaItems.length - 1)),
     currentMedia: null,
-    mediaType: null
+    mediaType: null,
   };
 
   // --- Close logic ---
   const closeZoomBox = (): void => {
     const box = document.getElementById("zoombox");
-    if (!box) {return;}
+    if (!box) {
+      return;
+    }
 
-    const transitionDuration =
-      parseFloat(getComputedStyle(box).transitionDuration || "0.3") * 1000;
+    const transitionDuration = parseFloat(getComputedStyle(box).transitionDuration || "0.3") * 1000;
 
     box.style.opacity = "0";
     setTimeout(() => {
@@ -92,7 +93,7 @@ const ZoomBox = (mediaItems: string[], initialIndex: number = 0): void => {
     {
       dataset: { zoomboxContent: "" },
       tabindex: "-1",
-      style: { outline: "none" }
+      style: { outline: "none" },
     },
     [closeBtn]
   );
@@ -101,7 +102,7 @@ const ZoomBox = (mediaItems: string[], initialIndex: number = 0): void => {
   const zoombox = createOverlay();
   Object.assign(zoombox, {
     id: "zoombox",
-    role: "dialog"
+    role: "dialog",
   });
   zoombox.setAttribute("aria-modal", "true");
   zoombox.appendChild(content);
@@ -130,9 +131,7 @@ const ZoomBox = (mediaItems: string[], initialIndex: number = 0): void => {
     state.mediaType = type;
 
     const element = (
-      type === "video"
-        ? createVideoElement(src)
-        : createImageElement(src, state)
+      type === "video" ? createVideoElement(src) : createImageElement(src, state)
     ) as CleanableMediaElement;
 
     // 3. Setup interactions (Images only)
@@ -168,11 +167,7 @@ const ZoomBox = (mediaItems: string[], initialIndex: number = 0): void => {
 
   // --- Navigation controls ---
   if (mediaItems.length > 1) {
-    const [prevBtn, nextBtn] = createNavigationButtons(
-      mediaItems,
-      state,
-      renderMedia
-    );
+    const [prevBtn, nextBtn] = createNavigationButtons(mediaItems, state, renderMedia);
     content.appendChild(prevBtn);
     content.appendChild(nextBtn);
   }

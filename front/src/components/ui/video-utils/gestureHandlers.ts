@@ -130,14 +130,7 @@ export function setupGestures(video: HTMLVideoElement): void {
   setupTouch(video);
 }
 
-export {
-  changeZoom,
-  updateTransform,
-  flipVideo,
-  rotateVideo,
-  resetRotation,
-  constrainPan,
-};
+export { changeZoom, updateTransform, flipVideo, rotateVideo, resetRotation, constrainPan };
 
 // --- Encapsulated Factory Implementation ---
 
@@ -148,9 +141,7 @@ export interface VideoManipulator {
   destroy: () => void;
 }
 
-export function createVideoManipulator(
-  video: HTMLVideoElement
-): VideoManipulator {
+export function createVideoManipulator(video: HTMLVideoElement): VideoManipulator {
   let isDragging = false;
   let startX = 0;
   let startY = 0;
@@ -177,10 +168,7 @@ export function createVideoManipulator(
     panY = Math.min(maxPanY, Math.max(-maxPanY, panY));
   };
 
-  const changeZoom = (
-    delta: number,
-    event?: MouseEvent | WheelEvent
-  ): void => {
+  const changeZoom = (delta: number, event?: MouseEvent | WheelEvent): void => {
     const rect = video.getBoundingClientRect();
     const cursorX = event ? event.clientX - rect.left : rect.width / 2;
     const cursorY = event ? event.clientY - rect.top : rect.height / 2;
@@ -203,7 +191,9 @@ export function createVideoManipulator(
   };
 
   const onMouseDown = (e: MouseEvent): void => {
-    if (zoomLevel === 1) {return;}
+    if (zoomLevel === 1) {
+      return;
+    }
     e.preventDefault();
     isDragging = true;
     startX = e.clientX - panX;
@@ -212,7 +202,9 @@ export function createVideoManipulator(
   };
 
   const onMouseMove = (e: MouseEvent): void => {
-    if (!isDragging) {return;}
+    if (!isDragging) {
+      return;
+    }
     panX = e.clientX - startX;
     panY = e.clientY - startY;
 
@@ -234,7 +226,9 @@ export function createVideoManipulator(
   };
 
   const onTouchMove = (e: TouchEvent): void => {
-    if (!isDragging || e.touches.length !== 1) {return;}
+    if (!isDragging || e.touches.length !== 1) {
+      return;
+    }
     panX = (e.touches[0]?.clientX ?? startX) - startX;
     panY = (e.touches[0]?.clientY ?? startY) - startY;
     constrainPan({ width: video.offsetWidth, height: video.offsetHeight });

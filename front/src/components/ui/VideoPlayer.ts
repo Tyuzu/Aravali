@@ -46,7 +46,9 @@ const ALL_QUALITIES: number[] = [1440, 1080, 720, 480, 360, 240, 144];
  * Strips video file extensions (.mp4, .webm, etc.) from a source URL.
  */
 const getBaseSrc = (src: string = ""): string => {
-  if (typeof src !== "string") {return "";}
+  if (typeof src !== "string") {
+    return "";
+  }
   return src.replace(/\.(mp4|webm|mkv|mov)(\?.*)?$/i, "");
 };
 
@@ -62,8 +64,9 @@ const determineInitialSource = (
     return "";
   }
 
-  const validQualities = (Array.isArray(availableResolutions) ? availableResolutions : [])
-    .filter((r): r is number => typeof r === "number" && !isNaN(r));
+  const validQualities = (Array.isArray(availableResolutions) ? availableResolutions : []).filter(
+    (r): r is number => typeof r === "number" && !isNaN(r)
+  );
 
   // If no resolution variants exist, return the original uploaded file URL
   if (validQualities.length === 0) {
@@ -72,11 +75,13 @@ const determineInitialSource = (
 
   const baseSrc = getBaseSrc(originalSrc);
   const stored = Number(localStorage.getItem("videoQuality"));
-  
+
   // Choose requested resolution if available; default to 360p or lowest available
-  const targetQuality = validQualities.includes(stored) 
-    ? stored 
-    : (validQualities.includes(360) ? 360 : Math.min(...validQualities));
+  const targetQuality = validQualities.includes(stored)
+    ? stored
+    : validQualities.includes(360)
+      ? 360
+      : Math.min(...validQualities);
 
   return `${baseSrc}-${targetQuality}.mp4`;
 };
@@ -97,7 +102,7 @@ const createVideoElement = (
     preload: "metadata",
     playsinline: "",
     src: initialSrc,
-    poster: poster || `${baseSrc}-poster.jpg`
+    poster: poster || `${baseSrc}-poster.jpg`,
   }) as HTMLVideoElement;
 };
 
@@ -144,9 +149,11 @@ export const createQualitySelector = (
   }
 
   const stored = Number(localStorage.getItem("videoQuality"));
-  const defaultQuality = available.includes(stored) 
-    ? stored 
-    : (available.includes(360) ? 360 : Math.min(...available));
+  const defaultQuality = available.includes(stored)
+    ? stored
+    : available.includes(360)
+      ? 360
+      : Math.min(...available);
 
   // Generate option elements via createElement
   const optionElements = available.map((quality) =>
@@ -154,7 +161,7 @@ export const createQualitySelector = (
       "option",
       {
         value: `${baseSrc}-${quality}.mp4`,
-        ...(defaultQuality === quality ? { selected: true } : {})
+        ...(defaultQuality === quality ? { selected: true } : {}),
       },
       [`${quality}p`]
     )
@@ -164,7 +171,7 @@ export const createQualitySelector = (
 
   const switchQuality = (target: HTMLSelectElement): void => {
     const selectedSrc = target.value;
-    
+
     // Safely parse resolution number from string (e.g., "...-720.mp4")
     const match = selectedSrc.match(/-(\d+)\.mp4$/);
     const selectedQuality = match ? parseInt(match[1], 10) : null;
@@ -200,8 +207,8 @@ export const createQualitySelector = (
       class: "quality-selector buttonx",
       "aria-label": "Select Video Quality",
       events: {
-        change: (e: Event) => switchQuality(e.target as HTMLSelectElement)
-      }
+        change: (e: Event) => switchQuality(e.target as HTMLSelectElement),
+      },
     },
     optionElements
   ) as HTMLSelectElement;
@@ -264,7 +271,9 @@ const VideoPlayer = (
 
   // Helper to update button inner markup reliably
   const updateIconButtonIcon = (button: HTMLElement | null, markup: string): void => {
-    if (!button) {return;}
+    if (!button) {
+      return;
+    }
     const iconContainer = button.querySelector(".icon-svg-target") || button;
     const svg = sanitizeSvgMarkup(markup);
     iconContainer.replaceChildren(svg || document.createTextNode(""));
@@ -319,7 +328,12 @@ const VideoPlayer = (
   let availableQualities: number[] = [];
   let qualityCleanup: (() => void) | null = null;
   if (Array.isArray(availableResolutions) && availableResolutions.length > 0) {
-    const { selector, qualities, cleanup } = createQualitySelector(video, baseSrc, availableResolutions, videoId);
+    const { selector, qualities, cleanup } = createQualitySelector(
+      video,
+      baseSrc,
+      availableResolutions,
+      videoId
+    );
     if (selector) {
       controlslChildren.push(selector);
     }
@@ -354,7 +368,10 @@ const VideoPlayer = (
   const controlsr = createElement("div", { class: "flex hflex" }, [theaterButton]);
 
   // --- Controls Bar ---
-  const controlsContainer = createElement("div", { class: "flex hflex-sb vcon" }, [controlsl, controlsr]);
+  const controlsContainer = createElement("div", { class: "flex hflex-sb vcon" }, [
+    controlsl,
+    controlsr,
+  ]);
 
   // --- Videocon Shell ---
   const videoconChildren: HTMLElement[] = [video, controlsContainer];
@@ -369,11 +386,15 @@ const VideoPlayer = (
   const videocon = createElement("div", { class: "videocon" }, videoconChildren);
 
   // ---- Main Container ----
-  const container = createElement("div", {
-    class: `video-container theme-${theme}`,
-    role: "region",
-    "aria-label": "Video Player Container",
-  }, [videocon]) as CleanableVideoContainer;
+  const container = createElement(
+    "div",
+    {
+      class: `video-container theme-${theme}`,
+      role: "region",
+      "aria-label": "Video Player Container",
+    },
+    [videocon]
+  ) as CleanableVideoContainer;
 
   // ---- Complete Cleanup ----
   container.cleanup = () => {

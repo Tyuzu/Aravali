@@ -28,8 +28,7 @@ async function generateVideoPlayer(
   /** === HANDLE VIDEO QUALITY SELECTION === **/
   if (qualities.length !== 0) {
     const storedQuality = localStorage.getItem("videoQuality") || "144p";
-    const defaultQuality =
-      qualities.find((q) => q.label === storedQuality) || qualities[0];
+    const defaultQuality = qualities.find((q) => q.label === storedQuality) || qualities[0];
     video.src = defaultQuality.src;
     video.setAttribute("data-quality", defaultQuality.label);
 
@@ -45,9 +44,7 @@ async function generateVideoPlayer(
     video.src = mediaSrc;
   }
 
-  video.appendChild(
-    document.createTextNode("Your browser does not support the video tag.")
-  );
+  video.appendChild(document.createTextNode("Your browser does not support the video tag."));
 
   /** === HANDLE SUBTITLES === **/
   if (subtitles.length !== 0) {
@@ -59,13 +56,7 @@ async function generateVideoPlayer(
   }
 
   /** === VIDEO CONTROLS === **/
-  const controls = createControls(
-    video,
-    mediaSrc,
-    qualities,
-    videoid,
-    videoPlayer
-  );
+  const controls = createControls(video, mediaSrc, qualities, videoid, videoPlayer);
   videoPlayer.appendChild(video);
   videoPlayer.appendChild(controls);
 
@@ -84,12 +75,11 @@ async function generateVideoPlayer(
   video.addEventListener("timeupdate", updateProgressBar);
 
   function seekVideo(event: MouseEvent): void {
-    if (!progressBar || !progress) {return;}
+    if (!progressBar || !progress) {
+      return;
+    }
     const rect = progressBar.getBoundingClientRect();
-    const fraction = Math.min(
-      Math.max((event.clientX - rect.left) / rect.width, 0),
-      1
-    );
+    const fraction = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
     video.currentTime = video.duration * fraction;
     progress.style.width = `${fraction * 100}%`;
   }
@@ -112,22 +102,16 @@ async function generateVideoPlayer(
   });
 
   /** === TOGGLE PLAY/PAUSE ON CLICK === **/
-  video.addEventListener("click", () =>
-    video.paused ? video.play() : video.pause()
-  );
+  video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
 
   /** === HANDLE QUALITY SWITCHING WITHOUT RELOADING === **/
   if (qualities.length !== 0) {
-    const qualitySelector = controls.querySelector(
-      ".quality-selector"
-    ) as HTMLSelectElement | null;
+    const qualitySelector = controls.querySelector(".quality-selector") as HTMLSelectElement | null;
 
     qualitySelector?.addEventListener("change", (event: Event) => {
       const target = event.target as HTMLSelectElement;
       const selectedQualityLabel = target.value;
-      const selectedQuality = qualities.find(
-        (q) => q.label === selectedQualityLabel
-      );
+      const selectedQuality = qualities.find((q) => q.label === selectedQualityLabel);
 
       if (!selectedQuality || selectedQuality.src === video.src) {
         return;
@@ -187,7 +171,9 @@ function isMobile(): boolean {
  */
 function lockOrientation(orientation: string): void {
   try {
-    (screen.orientation as any)?.lock?.(orientation).catch((err: unknown) => console.warn("Orientation lock failed:", err));
+    (screen.orientation as any)
+      ?.lock?.(orientation)
+      .catch((err: unknown) => console.warn("Orientation lock failed:", err));
   } catch {
     // ignore
   }

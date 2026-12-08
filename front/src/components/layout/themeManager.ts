@@ -15,27 +15,29 @@ export const themes = [
   "cyberpunk",
   "latte",
   "rose-pine",
-  "high-contrast"
+  "high-contrast",
 ] as const;
 
-export type Theme = typeof themes[number];
+export type Theme = (typeof themes)[number];
 
 let currentThemeIndex = 0;
 
 /**
  * Applies a user theme mode and coordinates domain branding classes
- * 
+ *
  * @param theme - The user theme key (e.g., 'dark', 'light')
  * @param save - Whether to persist to localStorage
  */
 export function applyTheme(theme: Theme, save: boolean = true): void {
   // Use explicit type assertion to satisfy TypeScript's readonly array check
-  if (!(themes as readonly string[]).includes(theme)) {return;}
+  if (!(themes as readonly string[]).includes(theme)) {
+    return;
+  }
 
   const root = document.documentElement;
 
   // 1. Set user color scheme attribute using bracket notation for index signature safety
-  root.dataset['theme'] = theme;
+  root.dataset["theme"] = theme;
   currentThemeIndex = themes.indexOf(theme);
 
   // 2. Sync domain branding class from domainFeatures.js (e.g. 'theme-green', 'theme-purple')

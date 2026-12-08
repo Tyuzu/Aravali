@@ -73,10 +73,10 @@ const Sightbox = (
 
     if (e.key === "Tab") {
       // Included 'content' as it holds initial focus before user interaction
-      const focusableElements = ([content, closeButton, resetZoomBtn] as (HTMLElement | null)[]).filter(
-        (el): el is HTMLElement => Boolean(el)
-      );
-      
+      const focusableElements = (
+        [content, closeButton, resetZoomBtn] as (HTMLElement | null)[]
+      ).filter((el): el is HTMLElement => Boolean(el));
+
       const currentIndex = focusableElements.indexOf(document.activeElement as HTMLElement);
 
       if (e.shiftKey) {

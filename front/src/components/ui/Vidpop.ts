@@ -3,12 +3,8 @@ import "../../../css/ui/Sightbox.css";
 import { createElement } from "../createElement.js";
 import { createIconButton } from "../../utils/svgIconButton.js";
 import { xSVG } from "../svgs/featherSVGs";
-import {
-  generateVideoPlayer,
-  QualityOption,
-} from "./vidpopHelpers/vidpopIndexx.js";
+import { generateVideoPlayer, QualityOption } from "./vidpopHelpers/vidpopIndexx.js";
 import { SubtitleSource as SubtitleOption } from "./vidpopHelpers/subtitles.js";
-
 
 export type { QualityOption, SubtitleOption };
 
@@ -28,12 +24,7 @@ const Vidpop = (
   videoid?: string,
   options: VidpopOptions = {}
 ): CleanableElement => {
-  const {
-    poster = null,
-    theme = "light",
-    qualities = [],
-    subtitles = []
-  } = options;
+  const { poster = null, theme = "light", qualities = [], subtitles = [] } = options;
 
   // 1. Instantiate the Close Button
   const closeButton = createIconButton({
@@ -41,37 +32,28 @@ const Vidpop = (
     svgMarkup: xSVG,
     onClick: () => removePopup(sightbox),
     label: "",
-    ariaLabel: "Close Theater Mode"
+    ariaLabel: "Close Theater Mode",
   });
 
   // 2. Build DOM layout tree declaratively using createElement
-  const content = createElement("div", { class: "sightbox-content" }, [
-    closeButton
-  ]);
+  const content = createElement("div", { class: "sightbox-content" }, [closeButton]);
 
   const overlay = createElement("div", {
     class: "sightbox-overlay",
     events: {
-      click: () => removePopup(sightbox)
-    }
+      click: () => removePopup(sightbox),
+    },
   });
 
-  const sightbox: CleanableElement = createElement(
-    "div",
-    { class: `sightbox theme-${theme}` },
-    [overlay, content]
-  );
+  const sightbox: CleanableElement = createElement("div", { class: `sightbox theme-${theme}` }, [
+    overlay,
+    content,
+  ]);
 
   let loadedVideoPlayer: CleanableElement | null = null;
 
   // 3. Append the generated video player asynchronously
-  generateVideoPlayer(
-    mediaSrc,
-    poster || "",
-    qualities,
-    subtitles,
-    videoid || "default"
-  )
+  generateVideoPlayer(mediaSrc, poster || "", qualities, subtitles, videoid || "default")
     .then((videoPlayer: CleanableElement) => {
       // Edge case safety verification
       if (!sightbox.parentNode) {

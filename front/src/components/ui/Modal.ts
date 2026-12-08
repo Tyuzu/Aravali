@@ -8,7 +8,7 @@ let bodyStyleEl: HTMLStyleElement | null = null;
 function lockBodyScroll(): void {
   if (!bodyStyleEl) {
     bodyStyleEl = createElement("style", { id: "modal-body-style" }, [
-      document.createTextNode("body { overflow: hidden !important; }")
+      document.createTextNode("body { overflow: hidden !important; }"),
     ]) as HTMLStyleElement;
     document.head.appendChild(bodyStyleEl);
   }
@@ -32,17 +32,23 @@ function makeHeader(
   instanceId: number,
   showCloseButton: boolean
 ): HeaderResult | null {
-  if (!title && !showCloseButton) {return null;}
+  if (!title && !showCloseButton) {
+    return null;
+  }
 
   const heading = title
     ? (createElement("h3", { id: `modal-title-${instanceId}` }, [title]) as HTMLElement)
     : null;
 
   const closeBtn = showCloseButton
-    ? (createElement("button", {
-        class: "modal-close",
-        "aria-label": "Close"
-      }, ["×"]) as HTMLButtonElement)
+    ? (createElement(
+        "button",
+        {
+          class: "modal-close",
+          "aria-label": "Close",
+        },
+        ["×"]
+      ) as HTMLButtonElement)
     : null;
 
   closeBtn?.addEventListener("click", onClose);
@@ -53,7 +59,7 @@ function makeHeader(
       { class: "modal-header" },
       [heading, closeBtn].filter((node): node is HTMLElement => node !== null)
     ) as HTMLElement,
-    titleId: heading?.id || null
+    titleId: heading?.id || null,
   };
 }
 
@@ -92,11 +98,17 @@ function makeBody(content: ModalContent, instanceId: number): BodyResult {
 function simpleDurationMs(el: HTMLElement): number {
   const cs = window.getComputedStyle(el);
   const toMs = (v: string): number => {
-    if (!v) {return 0;}
+    if (!v) {
+      return 0;
+    }
     // Added optional chaining and fallback
-    const valueStr = v.split(",")[0]?.trim() ?? ""; 
-    if (valueStr.endsWith("ms")) {return parseFloat(valueStr) || 0;}
-    if (valueStr.endsWith("s")) {return (parseFloat(valueStr) || 0) * 1000;}
+    const valueStr = v.split(",")[0]?.trim() ?? "";
+    if (valueStr.endsWith("ms")) {
+      return parseFloat(valueStr) || 0;
+    }
+    if (valueStr.endsWith("s")) {
+      return (parseFloat(valueStr) || 0) * 1000;
+    }
     return parseFloat(valueStr) || 0;
   };
   return Math.max(
@@ -156,7 +168,7 @@ export default function Modal<T = unknown>({
   autofocus = true,
   flushBody = false,
   onBeforeClose = undefined,
-  onAfterClose = undefined
+  onAfterClose = undefined,
 }: ModalProps<T> = {}): ModalResult<T> {
   const container = document.getElementById("modalcon");
   if (!container) {
@@ -174,20 +186,26 @@ export default function Modal<T = unknown>({
   const dialog = createElement("div", {
     class: "modal-dialog",
     tabindex: "-1",
-    role: "dialog"
+    role: "dialog",
   }) as HTMLElement;
 
-  const modal = createElement("div", {
-    class: `modal modal--${size} modal--${variant}`,
-    style: `z-index:${zIndex};`
-  }, [overlay, dialog]) as HTMLElement;
+  const modal = createElement(
+    "div",
+    {
+      class: `modal modal--${size} modal--${variant}`,
+      style: `z-index:${zIndex};`,
+    },
+    [overlay, dialog]
+  ) as HTMLElement;
 
   lockBodyScroll();
   const previouslyFocused = document.activeElement as HTMLElement | null;
   let isClosing = false;
 
   const cleanup = (data?: T): void => {
-    if (isClosing) {return;}
+    if (isClosing) {
+      return;
+    }
     isClosing = true;
 
     onBeforeClose?.();
@@ -195,11 +213,7 @@ export default function Modal<T = unknown>({
     modal.classList.remove("modal--fade-in");
     modal.classList.add("modal--fade-out");
 
-    const ms = Math.max(
-      simpleDurationMs(modal),
-      simpleDurationMs(dialog),
-      300
-    );
+    const ms = Math.max(simpleDurationMs(modal), simpleDurationMs(dialog), 300);
 
     document.removeEventListener("keydown", trap, true);
 
@@ -219,7 +233,9 @@ export default function Modal<T = unknown>({
   };
 
   const wrappedClose = (data?: T): void => {
-    if (force || isClosing) {return;}
+    if (force || isClosing) {
+      return;
+    }
     cleanup(data);
   };
 
@@ -229,12 +245,7 @@ export default function Modal<T = unknown>({
 
   let titleId: string | null = null;
   if (showHeader) {
-    const headerData = makeHeader(
-      title,
-      () => wrappedClose(),
-      instanceId,
-      showCloseButton
-    );
+    const headerData = makeHeader(title, () => wrappedClose(), instanceId, showCloseButton);
 
     if (headerData) {
       dialog.appendChild(headerData.header);
@@ -263,8 +274,7 @@ export default function Modal<T = unknown>({
   }
   dialog.setAttribute("aria-describedby", descId);
 
-  const focusableSel =
-    "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
+  const focusableSel = "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
   function trap(e: KeyboardEvent): void {
     if (isClosing) {
@@ -272,9 +282,7 @@ export default function Modal<T = unknown>({
       return;
     }
 
-    const focusables = Array.from(
-      dialog.querySelectorAll<HTMLElement>(focusableSel)
-    ).filter(
+    const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSel)).filter(
       (n) =>
         !(n as HTMLInputElement | HTMLButtonElement).disabled &&
         n.tabIndex !== -1 &&
@@ -315,7 +323,9 @@ export default function Modal<T = unknown>({
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
 
-      if (!first || !last) {return;}
+      if (!first || !last) {
+        return;
+      }
 
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();

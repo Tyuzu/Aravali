@@ -29,8 +29,8 @@ const VidPlay = (
     {
       class: "video-close-btn",
       events: {
-        click: () => closeVidPlay(true)
-      }
+        click: () => closeVidPlay(true),
+      },
     },
     ["X"]
   );
@@ -39,7 +39,7 @@ const VidPlay = (
   const player: CleanableElement = createElement(
     "div",
     {
-      class: "video-player-container"
+      class: "video-player-container",
     },
     [closeButton]
   );
@@ -48,13 +48,7 @@ const VidPlay = (
   let activeVideoElement: CleanableElement | null = null;
 
   // Append the generated video player asynchronously
-  generateVideoPlayer(
-    videoSrc,
-    poster || "",
-    qualities,
-    subtitles,
-    videoid || "default"
-  )
+  generateVideoPlayer(videoSrc, poster || "", qualities, subtitles, videoid || "default")
     .then((videoPlayer: CleanableElement) => {
       activeVideoElement = videoPlayer;
       player.appendChild(videoPlayer);
@@ -89,8 +83,7 @@ const VidPlay = (
   // Close when the modal state marker is no longer active in the window stack
   function onPopState(event: PopStateEvent): void {
     const state = event.state as HistoryState | null;
-    const isModalActive =
-      state && state.isVidPlayOpen && state.instanceId === instanceId;
+    const isModalActive = state && state.isVidPlayOpen && state.instanceId === instanceId;
 
     if (!isModalActive) {
       closeVidPlay(false);

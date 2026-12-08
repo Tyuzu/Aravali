@@ -10,7 +10,9 @@ function setupVideoUtilityFunctions(
   video: HTMLVideoElement | null,
   videoid?: string
 ): VideoUtilityController | null {
-  if (!video) {return null;}
+  if (!video) {
+    return null;
+  }
 
   const container: HTMLElement = video.parentElement || document.body;
 
@@ -86,14 +88,18 @@ function setupVideoUtilityFunctions(
 
   // === Unified Drag / Pointer Interactions ===
   const handleDragStart = (clientX: number, clientY: number): void => {
-    if (zoomLevel <= 1) {return;}
+    if (zoomLevel <= 1) {
+      return;
+    }
     isDragging = true;
     startX = clientX - panX;
     startY = clientY - panY;
   };
 
   const handleDragMove = (clientX: number, clientY: number): void => {
-    if (!isDragging) {return;}
+    if (!isDragging) {
+      return;
+    }
     panX = clientX - startX;
     panY = clientY - startY;
     constrainPan();
@@ -101,7 +107,9 @@ function setupVideoUtilityFunctions(
   };
 
   const onMouseDown = (event: MouseEvent): void => {
-    if (zoomLevel <= 1) {return;}
+    if (zoomLevel <= 1) {
+      return;
+    }
     event.preventDefault();
     handleDragStart(event.clientX, event.clientY);
   };
@@ -122,10 +130,7 @@ function setupVideoUtilityFunctions(
       const t0 = event.touches[0];
       const t1 = event.touches[1];
       if (t0 && t1) {
-        initialPinchDistance = Math.hypot(
-          t0.clientX - t1.clientX,
-          t0.clientY - t1.clientY
-        );
+        initialPinchDistance = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
       }
       initialPinchZoom = zoomLevel;
     } else if (event.touches.length === 1) {
@@ -141,19 +146,17 @@ function setupVideoUtilityFunctions(
       event.preventDefault();
       const t0 = event.touches[0];
       const t1 = event.touches[1];
-      if (!t0 || !t1) {return;}
+      if (!t0 || !t1) {
+        return;
+      }
 
-      const currentDistance: number = Math.hypot(
-        t0.clientX - t1.clientX,
-        t0.clientY - t1.clientY
-      );
-      if (initialPinchDistance === 0) {return;}
+      const currentDistance: number = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+      if (initialPinchDistance === 0) {
+        return;
+      }
 
       const scaleFactor: number = currentDistance / initialPinchDistance;
-      zoomLevel = Math.max(
-        minZoom,
-        Math.min(maxZoom, initialPinchZoom * scaleFactor)
-      );
+      zoomLevel = Math.max(minZoom, Math.min(maxZoom, initialPinchZoom * scaleFactor));
       constrainPan();
       updateTransform();
     } else if (event.touches.length === 1 && isDragging) {
@@ -181,15 +184,16 @@ function setupVideoUtilityFunctions(
 
   // === Safe Keyboard Layout Interception Engine ===
   const isInputField = (element: EventTarget | null): boolean => {
-    if (!(element instanceof HTMLElement)) {return false;}
-    return (
-      ["INPUT", "TEXTAREA"].includes(element.tagName) ||
-      element.isContentEditable
-    );
+    if (!(element instanceof HTMLElement)) {
+      return false;
+    }
+    return ["INPUT", "TEXTAREA"].includes(element.tagName) || element.isContentEditable;
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (isInputField(e.target)) {return;}
+    if (isInputField(e.target)) {
+      return;
+    }
 
     const actions: Record<string, () => void> = {
       h: flipVideo,
@@ -202,30 +206,21 @@ function setupVideoUtilityFunctions(
       n: () => setVolume(video, 0.1),
       m: () => toggleMute(video),
       v: () => (video.paused ? void video.play() : video.pause()),
-      ",": () =>
-        (video.currentTime = Math.max(0, video.currentTime - 1 / 12)),
-      ".": () =>
-        (video.currentTime = Math.min(
-          video.duration,
-          video.currentTime + 1 / 12
-        )),
+      ",": () => (video.currentTime = Math.max(0, video.currentTime - 1 / 12)),
+      ".": () => (video.currentTime = Math.min(video.duration, video.currentTime + 1 / 12)),
       r: () => {
         angle = (angle + 90) % 360;
         updateTransform();
       },
       "Shift+ArrowUp": () => setVolume(video, 0.1),
       "Shift+ArrowDown": () => setVolume(video, -0.1),
-      "Ctrl+ArrowLeft": () =>
-        (video.currentTime = Math.max(0, video.currentTime - 5)),
+      "Ctrl+ArrowLeft": () => (video.currentTime = Math.max(0, video.currentTime - 5)),
       "Ctrl+ArrowRight": () =>
-        (video.currentTime = Math.min(
-          video.duration,
-          video.currentTime + 5
-        )),
+        (video.currentTime = Math.min(video.duration, video.currentTime + 5)),
       "Alt+r": () => {
         angle = 0;
         updateTransform();
-      }
+      },
     };
 
     const keyCombo: string = [
@@ -233,7 +228,7 @@ function setupVideoUtilityFunctions(
       e.shiftKey ? "Shift" : "",
       e.altKey ? "Alt" : "",
       e.metaKey ? "Meta" : "",
-      e.key
+      e.key,
     ]
       .filter(Boolean)
       .join("+");
@@ -262,7 +257,9 @@ function setupVideoUtilityFunctions(
 
     onLoadedMetadata = () => {
       const savedTime = localStorage.getItem(`videoProgress-${postId}`);
-      if (savedTime) {video.currentTime = parseFloat(savedTime);}
+      if (savedTime) {
+        video.currentTime = parseFloat(savedTime);
+      }
     };
 
     onEnded = () => {
@@ -286,7 +283,9 @@ function setupVideoUtilityFunctions(
   // Fixed: Expose teardown hook to eliminate background memory leaks
   return {
     destroy: (): void => {
-      if (saveIntervalId) {clearInterval(saveIntervalId);}
+      if (saveIntervalId) {
+        clearInterval(saveIntervalId);
+      }
       window.removeEventListener("keydown", onKeyDown);
       video.removeEventListener("wheel", onWheel);
       video.removeEventListener("mousedown", onMouseDown);
@@ -303,7 +302,7 @@ function setupVideoUtilityFunctions(
       if (onEnded) {
         video.removeEventListener("ended", onEnded);
       }
-    }
+    },
   };
 }
 
@@ -331,11 +330,4 @@ function faster(video: HTMLVideoElement): void {
   video.playbackRate = Math.min(3.0, video.playbackRate + 0.15);
 }
 
-export {
-  setupVideoUtilityFunctions,
-  setVolume,
-  toggleMute,
-  resetSpeed,
-  slower,
-  faster
-};
+export { setupVideoUtilityFunctions, setVolume, toggleMute, resetSpeed, slower, faster };

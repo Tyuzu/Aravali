@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/deliverypage.css";
 import { displayDelivery } from "../../services/deliveries/displayDelivery.js";
 

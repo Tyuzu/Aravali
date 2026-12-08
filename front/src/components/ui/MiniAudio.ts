@@ -13,22 +13,24 @@ export interface MiniAudioProps {
 function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLDivElement {
   // Main Player Containers
   const player = createElement("div", { class: "mini-audio horizontal" }) as HTMLDivElement;
-  
+
   // State variables
-  let audio: HTMLAudioElement | null = null; 
+  let audio: HTMLAudioElement | null = null;
   let isLoaded = false;
 
   // --- Left Section (Play Button & Poster) ---
   const playBtn = createElement("button", { class: "play-btn" }) as HTMLButtonElement;
   const playIcon = sanitizeSvgMarkup(playSVG);
-  if (playIcon) {playBtn.replaceChildren(playIcon);}
+  if (playIcon) {
+    playBtn.replaceChildren(playIcon);
+  }
 
   const posterImg = Imagex({
     src: poster,
     alt: "Poster",
     classes: "mini-poster",
   }) as HTMLElement;
-  
+
   const left = createElement("div", { class: "left-controls" }, [playBtn, posterImg]);
 
   // --- Center Section (Title, Seek Bar, & Time Displays) ---
@@ -42,17 +44,25 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
     value: "0",
   }) as HTMLInputElement;
 
-  const currentTimeDisplay = createElement("span", { class: "current-time" }, ["00:00"]) as HTMLSpanElement;
-  const durationDisplay = createElement("span", { class: "duration-time" }, ["00:00"]) as HTMLSpanElement;
+  const currentTimeDisplay = createElement("span", { class: "current-time" }, [
+    "00:00",
+  ]) as HTMLSpanElement;
+  const durationDisplay = createElement("span", { class: "duration-time" }, [
+    "00:00",
+  ]) as HTMLSpanElement;
   const timeDivider = createElement("span", { class: "time-divider" }, [" / "]);
-  
+
   const timeContainer = createElement("div", { class: "time-container" }, [
     currentTimeDisplay,
     timeDivider,
-    durationDisplay
+    durationDisplay,
   ]);
 
-  const center = createElement("div", { class: "center-controls" }, [titleText, seekBar, timeContainer]);
+  const center = createElement("div", { class: "center-controls" }, [
+    titleText,
+    seekBar,
+    timeContainer,
+  ]);
 
   // --- Right Section (Volume, Speed, Loop) ---
   const muteBtn = createElement("button", { class: "btn mute-btn" }, ["🔊"]) as HTMLButtonElement;
@@ -67,21 +77,33 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 
   const speedControl = createElement("select", { class: "speed-select" }) as HTMLSelectElement;
   [0.5, 1, 1.5, 2].forEach((rate) => {
-    const opt = createElement("option", { value: rate.toString() }, [`${rate}x`]) as HTMLOptionElement;
-    if (rate === 1) {opt.selected = true;}
+    const opt = createElement("option", { value: rate.toString() }, [
+      `${rate}x`,
+    ]) as HTMLOptionElement;
+    if (rate === 1) {
+      opt.selected = true;
+    }
     speedControl.appendChild(opt);
   });
 
   const loopBtn = createElement("button", { class: "btn loop-btn" }, ["🔁"]) as HTMLButtonElement;
 
-  const volcon = createElement("div", { class: "flex hflex volume-container" }, [muteBtn, volumeSlider]);
-  const loopcon = createElement("div", { class: "flex hflex macro-container" }, [speedControl, loopBtn]);
+  const volcon = createElement("div", { class: "flex hflex volume-container" }, [
+    muteBtn,
+    volumeSlider,
+  ]);
+  const loopcon = createElement("div", { class: "flex hflex macro-container" }, [
+    speedControl,
+    loopBtn,
+  ]);
   const right = createElement("div", { class: "right-controls flex vflex" }, [volcon, loopcon]);
 
   // --- Audio Engine Initialization (Lazy Loaded) ---
   function initAudio(): void {
-    if (isLoaded) {return;}
-    
+    if (isLoaded) {
+      return;
+    }
+
     audio = new Audio(audioUrl);
     audio.preload = "metadata";
     isLoaded = true;
@@ -99,7 +121,9 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
     });
 
     audio.addEventListener("timeupdate", () => {
-      if (!audio || !audio.duration) {return;}
+      if (!audio || !audio.duration) {
+        return;
+      }
       seekBar.value = ((audio.currentTime / audio.duration) * 100).toString();
       currentTimeDisplay.textContent = formatTime(audio.currentTime);
     });
@@ -107,24 +131,34 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
     audio.addEventListener("ended", () => {
       if (audio && !audio.loop) {
         const icon = sanitizeSvgMarkup(playSVG);
-        if (icon) {playBtn.replaceChildren(icon);}
+        if (icon) {
+          playBtn.replaceChildren(icon);
+        }
       }
     });
   }
 
   // --- UI Interaction Event Listeners ---
   playBtn.addEventListener("click", () => {
-    if (!isLoaded) {initAudio();}
-    if (!audio) {return;}
+    if (!isLoaded) {
+      initAudio();
+    }
+    if (!audio) {
+      return;
+    }
 
     if (audio.paused) {
       audio.play();
       const icon = sanitizeSvgMarkup(pauseSVG);
-      if (icon) {playBtn.replaceChildren(icon);}
+      if (icon) {
+        playBtn.replaceChildren(icon);
+      }
     } else {
       audio.pause();
       const icon = sanitizeSvgMarkup(playSVG);
-      if (icon) {playBtn.replaceChildren(icon);}
+      if (icon) {
+        playBtn.replaceChildren(icon);
+      }
     }
   });
 
@@ -140,9 +174,13 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
   });
 
   muteBtn.addEventListener("click", () => {
-    if (!isLoaded) {initAudio();}
-    if (!audio) {return;}
-    
+    if (!isLoaded) {
+      initAudio();
+    }
+    if (!audio) {
+      return;
+    }
+
     audio.muted = !audio.muted;
     muteBtn.textContent = audio.muted ? "🔇" : "🔊";
   });
@@ -175,9 +213,15 @@ function MiniAudio({ audioUrl, poster = "", title = "" }: MiniAudioProps): HTMLD
 }
 
 function formatTime(seconds: number): string {
-  if (isNaN(seconds)) {return "00:00";}
-  const m = Math.floor(seconds / 60).toString().padStart(2, "0");
-  const s = Math.floor(seconds % 60).toString().padStart(2, "0");
+  if (isNaN(seconds)) {
+    return "00:00";
+  }
+  const m = Math.floor(seconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const s = Math.floor(seconds % 60)
+    .toString()
+    .padStart(2, "0");
   return `${m}:${s}`;
 }
 

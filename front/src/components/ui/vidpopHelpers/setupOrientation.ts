@@ -1,7 +1,4 @@
-export function setupFullscreenOrientation(
-  player: HTMLElement,
-  video: HTMLVideoElement
-): void {
+export function setupFullscreenOrientation(player: HTMLElement, video: HTMLVideoElement): void {
   player.addEventListener("fullscreenchange", () => {
     if (document.fullscreenElement === player) {
       if (isMobile() && video.videoWidth > video.videoHeight) {

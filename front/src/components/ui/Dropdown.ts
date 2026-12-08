@@ -41,7 +41,7 @@ const Dropdown = ({
 
   options.forEach((option) => {
     const label = typeof option === "string" ? option : option.label;
-    const value = typeof option === "string" ? option : option.value ?? option.label;
+    const value = typeof option === "string" ? option : (option.value ?? option.label);
 
     const menuItem = document.createElement("li");
     menuItem.className = "dropdown-item";
@@ -100,7 +100,9 @@ export function createDropdownMenu(
     toggle.textContent = labelText;
   } else {
     // ensure id is set for accessibility/consistency
-    if (!toggle.id) {toggle.id = id;}
+    if (!toggle.id) {
+      toggle.id = id;
+    }
   }
 
   const menu = document.createElement("div");
@@ -110,12 +112,16 @@ export function createDropdownMenu(
   items.forEach(({ href, text, icon, onClick }) => {
     const itemEl = href ? document.createElement("a") : document.createElement("button");
     itemEl.className = "profile-menu-item";
-    if (href) {(itemEl as HTMLAnchorElement).href = href as string;}
+    if (href) {
+      (itemEl as HTMLAnchorElement).href = href as string;
+    }
 
     if (icon) {
       const iconSpan = document.createElement("span");
       const iconSvg = sanitizeSvgMarkup(icon);
-      if (iconSvg) {iconSpan.replaceChildren(iconSvg);}
+      if (iconSvg) {
+        iconSpan.replaceChildren(iconSvg);
+      }
       const label = document.createElement("span");
       label.textContent = text;
       itemEl.appendChild(iconSpan);

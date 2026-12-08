@@ -1,7 +1,11 @@
 import { createElement } from "../../createElement.js";
 
 export function createSpeedDropdown(video: HTMLVideoElement): HTMLDivElement {
-  const container = createElement("div", { class: "playback-speed-container" }, []) as HTMLDivElement;
+  const container = createElement(
+    "div",
+    { class: "playback-speed-container" },
+    []
+  ) as HTMLDivElement;
 
   const label = createElement("label", { for: "playback-speed" }, []) as HTMLLabelElement;
   label.textContent = "Speed:";

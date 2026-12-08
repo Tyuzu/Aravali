@@ -1,4 +1,3 @@
-
 import "../../../css/inistyles/workers.css";
 import { displayHireWorkers } from "../../services/baitos/workers/displayHires.js";
 
