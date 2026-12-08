@@ -1,101 +1,279 @@
+/* Baito dashboard */
 .baitosdashpage {
-    max-width: 900px;
-    margin: auto;
-    border-radius: 10px;
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
 
-    /* box-shadow: 0 0 10px rgba(0,0,0,0.05); */
-  }
-  
-  /* Filter Section */
-  
-  
-  #status-filter {
-    padding: 8px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    font-size: 0.95rem;
-  }
-  
-  /* Application Cards */
-  .application-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  
-  .application-card {
-    padding: 16px;
-    border-radius: 8px;
-    box-shadow: 0 0 6px rgb(0 0 0 / 5%);
-  }
-  
-  .application-card h4 {
-    font-size: 1.1rem;
-    margin-bottom: 8px;
-    color: #07c;
-  }
-  
-  .application-card .meta {
-    font-size: 0.9rem;
-    margin-bottom: 6px;
-  }
-  
-  .application-card .status {
-    font-weight: bold;
-    margin-bottom: 6px;
-  }
-  
-  .application-card p {
-    margin: 4px 0;
-    font-size: 0.9rem;
-  }
-  
-  /* Action Buttons */
-  .action-row {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  
-  /* Posted Baitos Section */
+.baitosdashpage > h2,
+#content > h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  line-height: 1.2;
+  color: var(--color-fg);
+}
 
-  /*  
+/* Dashboard controls */
+#baito-dash-emp,
+#baito-dash-apc {
+  min-width: 180px;
+  margin: 0 8px 8px 0;
+}
 
-   */
+.filter-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) minmax(220px, 1fr);
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+
+#status-filter,
+.search-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border, #d8dde7);
+  border-radius: 10px;
+  background: var(--color-bg-secondary, var(--color-bg));
+  color: var(--color-fg);
+  font: inherit;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+#status-filter:focus,
+.search-input:focus {
+  border-color: var(--color-btn-bg, #3478f6);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-btn-bg, #3478f6) 18%, transparent);
+}
+
+.search-input::placeholder {
+  color: var(--color-fg-muted, #7c8092);
+}
+
+.application-list,
+.baito-admin-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.application-card,
+.baito-admin-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+  border-radius: 14px;
+  background: var(--color-bg-secondary, var(--color-bg));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.application-card:hover,
+.baito-admin-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-btn-bg, #3478f6) 35%, var(--color-border, #d8dde7));
+  box-shadow: 0 12px 28px rgb(0 0 0 / 12%);
+}
+
+.application-card h4,
+.baito-admin-card h4 {
+  margin: 0 0 10px;
+  color: var(--color-btn-bg, #3478f6);
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+
+.application-card .meta,
+.application-card .status,
+.application-card p,
+.baito-admin-card p {
+  margin: 6px 0;
+  color: var(--color-fg);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.application-card .meta,
+.baito-admin-card .meta {
+  color: var(--color-fg-muted, #777b8d);
+}
+
+.application-card .status {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--color-bg-tertiary, #eef1f6);
+  font-weight: 700;
+}
+
+.application-card .feedback {
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-btn-bg, #3478f6);
+  border-radius: 6px;
+  background: var(--color-bg-tertiary, #eef1f6);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+}
+
+.action-row .buttonx {
+  min-height: 38px;
+}
+
+.empty-state,
+.error,
+.route-loading {
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+  border-radius: 10px;
+  background: var(--color-bg-secondary, var(--color-bg));
+}
+
+.error {
+  border-color: color-mix(in srgb, #d32f2f 45%, var(--color-border, #d8dde7));
+  color: #d32f2f;
+}
+
+.applicant-list,
+.app-card {
+  width: 100%;
+}
+
+.app-card {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.app-card:hover {
+  background: var(--color-bg-secondary, var(--color-bg));
+}
+
+.btn-outline {
+  padding: 8px 12px;
+  border: 1px solid var(--color-btn-bg, #3478f6);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-btn-bg, #3478f6);
+  cursor: pointer;
+}
+
+/* Tabbed dashboard shell */
+.baito-dashboard {
+  width: 100%;
+}
+
+.baito-dashboard-title {
+  margin: 0;
+  padding: 20px 20px 14px;
+}
+
+.baito-dashboard-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 20px;
+  border-bottom: 1px solid var(--color-border-light, var(--color-border, #d8dde7));
+}
+
+.baito-dashboard-tab {
+  position: relative;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--color-fg-muted, #777b8d);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.baito-dashboard-tab::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+}
+
+.baito-dashboard-tab:hover {
+  background: var(--color-bg-secondary, #f5f6f8);
+  color: var(--color-fg);
+}
+
+.baito-dashboard-tab.active {
+  color: var(--color-btn-bg, #3478f6);
+}
+
+.baito-dashboard-tab.active::after {
+  background: var(--color-btn-bg, #3478f6);
+}
+
+.baito-dashboard-tab:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-btn-bg, #3478f6) 30%, transparent);
+  outline-offset: 2px;
+}
+
+.baito-dashboard-panel {
+  min-height: 420px;
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  .baitosdashpage {
+    padding: 16px 12px 32px;
+  }
+
+  .filter-row,
+  .application-list,
   .baito-admin-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    grid-template-columns: 1fr;
   }
-  
+
+  #baito-dash-emp,
+  #baito-dash-apc {
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 10px;
+  }
+
+  .application-card,
   .baito-admin-card {
-    padding: 16px;
-    border-radius: 8px;
-    box-shadow: 0 0 6px rgb(0 0 0 / 5%);
+    padding: 15px;
   }
-  
-  .baito-admin-card h4 {
-    font-size: 1.1rem;
-    margin-bottom: 6px;
-    color: #07c;
+
+  .action-row .buttonx {
+    flex: 1 1 140px;
   }
-  
-  .baito-admin-card p {
-    font-size: 0.9rem;
-    margin-bottom: 10px;
+
+  .baito-dashboard-title {
+    padding: 16px 12px 12px;
   }
-  
-  .btn-outline {
-    padding: 8px 12px;
-    border: 1px solid #07c;
-    background: transparent;
-    color: #07c;
-    border-radius: 6px;
-    cursor: pointer;
+
+  .baito-dashboard-tabs {
+    margin: 0 12px;
   }
-  
-  .btn-outline:hover {
-    background: #07c;
-    color: white;
+
+  .baito-dashboard-tab {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 8px;
   }
-  
+}

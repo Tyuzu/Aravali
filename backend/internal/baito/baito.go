@@ -57,6 +57,24 @@ func ApplyToBaito(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		userID := utils.GetUserIDFromRequest(r)
+		var existing BaitoApplication
+		existingErr := app.DB.FindOne(ctx, BaitoAppCollection, map[string]any{
+			"baitoid": utils.GetParam(r, "baitoid"),
+			"userid":  userID,
+		}, &existing)
+		submittedAt := existing.SubmittedAt
+		if submittedAt.IsZero() {
+			submittedAt = existing.LegacySubmittedAt
+		}
+		if existingErr == nil && !submittedAt.IsZero() {
+			cooldownEnds := submittedAt.Add(24 * time.Hour)
+			if time.Now().Before(cooldownEnds) {
+				utils.RespondWithError(w, http.StatusConflict, "You have already applied for this position")
+				return
+			}
+		}
+
 		appx := BaitoApplication{
 			BaitoID:     utils.GetParam(r, "baitoid"),
 			UserID:      utils.GetUserIDFromRequest(r),

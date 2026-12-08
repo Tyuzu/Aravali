@@ -2,7 +2,7 @@
 
 import { createElement } from "../../../components/createElement";
 import { SRC_URL } from "../../../api/api";
-import { deleteBaito, applyToBaito, fetchRelated, getBaito } from "../api.js";
+import { deleteBaito, applyToBaito, fetchRelated, getBaito, getApplications } from "../api.js";
 import { getState } from "../../../state/state";
 import { navigate } from "../../../routes/navigate";
 import { createOrEditBaito } from "../create/createOrEditBaito";
@@ -52,6 +52,9 @@ export interface Baito {
   phone?: string;
   createdAt?: string | number | Date;
   applicationcount?: number;
+  applied?: boolean;
+  appliedAt?: string | number | Date;
+  submittedAt?: string | number | Date;
   tags?: string[];
   requirements?: string | string[];
   description?: string;
@@ -244,11 +247,16 @@ function renderApplicantControls(
 ): HTMLElement {
   const expired = isBaitoExpired(baito);
   const bookmarked = isJobSaved(baitoid);
+  const appliedAt = baito.appliedAt ? new Date(baito.appliedAt) : baito.submittedAt ? new Date(baito.submittedAt) : null;
+  const elapsed = appliedAt && !Number.isNaN(appliedAt.getTime()) ? Date.now() - appliedAt.getTime() : Number.POSITIVE_INFINITY;
+  const withinCooldown = Boolean(baito.applied && appliedAt && elapsed >= 0 && elapsed < 24 * 60 * 60 * 1000);
+  const applyDisabled = expired || withinCooldown;
 
   return createElement("div", { class: "baito-user-controls button-group" }, [
     Button({
-      title: expired ? "⏳ Job Expired / Closed" : "📩 Apply / Contact",
+      title: expired ? "⏳ Job Expired / Closed" : withinCooldown ? "✓ Applied — available in 24h" : "📩 Apply / Contact",
       id: "apply-btn",
+      disabled: applyDisabled,
       events: {
         click: async (e: MouseEvent) => {
           if (expired) {
@@ -311,7 +319,10 @@ function renderApplicantControls(
                           duration: 3000,
                           dismissible: true
                         });
-                        btn.textContent = "Applied";
+                        btn.textContent = "✓ Applied — available in 24h";
+                        btn.disabled = true;
+                        baito.applied = true;
+                        baito.appliedAt = new Date();
                       } catch {
                         Notify("❌ Failed to submit application.", { type: "error", duration: 3000, dismissible: true });
                         btn.disabled = false;
@@ -395,25 +406,21 @@ async function fetchSimilarJobs(category: string, excludeId: string | number): P
 }
 
 /** Employer info */
-function createEmployerSection(employer: Employer | undefined, baito: Baito): HTMLElement {
-  if (!employer) {
-    return createElement("div", { class: "baito-employer" }, [
-      createElement("span", {}, [`Employer ID: ${baito.ownerId ?? "N/A"}`])
-    ]) as HTMLElement;
-  }
-  const avatar = employer.avatar
-    ? Imagex({ src: employer.avatar, alt: "Employer Avatar", classes: "employer-avatar" })
+function createEmployerSection(employer: Employer | undefined): HTMLElement {
+  const fallbackName = "Employer";
+  const avatar = employer?.avatar
+    ? Imagex({ src: employer.avatar, alt: `${employer.name || fallbackName} Avatar`, classes: "employer-avatar" })
     : null;
-  const name = createElement("span", { class: "employer-name" }, [employer.name || "Anonymous Employer"]);
-  const verifiedBadge = employer.verified
-    ? createElement("span", { class: "verified-badge" }, ["✅ Verified"])
+  const name = createElement("span", { class: "employer-name" }, [employer?.name || fallbackName]);
+  const verifiedBadge = employer?.verified
+    ? createElement("span", { class: "verified-badge" }, ["✓ Verified"])
     : null;
 
-  return createElement(
-    "div",
-    { class: "baito-employer" },
-    [avatar, name, verifiedBadge].filter(Boolean) as (HTMLElement | string)[]
-  ) as HTMLElement;
+  return createElement("div", { class: "baito-employer", role: "group", "aria-label": "Employer" }, [
+    avatar,
+    name,
+    verifiedBadge,
+  ].filter(Boolean) as (HTMLElement | string)[]);
 }
 
 /** Job meta info */
@@ -547,6 +554,21 @@ export async function displayBaito(
       throw new Error("Baito not found");
     }
 
+    if (isLoggedIn && !baito.applied) {
+      try {
+        const applications = (await getApplications()) as Array<{ jobId?: string | number; baitoid?: string | number; submittedAt?: string | number | Date }>;
+        const existing = applications.find((application) =>
+          String(application.jobId ?? application.baitoid) === String(baitoid)
+        );
+        if (existing) {
+          baito.applied = true;
+          baito.appliedAt = existing.submittedAt;
+        }
+      } catch (applicationError) {
+        console.warn("Failed to load application state", applicationError);
+      }
+    }
+
     loading.remove();
 
     const userState = getState("user") as UserState | null;
@@ -570,59 +592,54 @@ export async function displayBaito(
     section.appendChild(createElement("h2", { class: "baito-title" }, [baito.title || "Untitled Job"]));
     section.appendChild(createBaitoBannerSection(baito, isOwner));
 
-    const employerSection = createEmployerSection(baito.employer, baito);
-    if (employerSection) section.appendChild(employerSection);
+    const employerSection = createEmployerSection(baito.employer);
+    if (Object.keys(baito.employer || {}).length) {
+      section.appendChild(createElement("div", { class: "baito-employer-section" }, [employerSection]));
+    }
 
     section.appendChild(createMetaSection(baito));
 
     const tagsSection = createTagsSection(baito.tags);
-    if (tagsSection) section.appendChild(tagsSection);
-
-    const reqSection = createRequirementsSection(baito.requirements);
-    if (reqSection) section.appendChild(reqSection);
-
-    if (baito.description) {
-      section.appendChild(renderExpandableDescription(baito.description));
+    if (tagsSection) {
+      section.appendChild(createElement("div", { class: "baito-tags-section" }, [tagsSection]));
     }
 
-    const reviewSec = createElement("div", { class: "baito-review-section" }) as HTMLElement;
-    const controls = isOwner
-      ? renderOwnerControls(baito, contentContainer, isLoggedIn)
-      : renderApplicantControls(baito, baitoid, isOwner, reviewSec, isLoggedIn);
-
-    section.appendChild(controls);
-    section.appendChild(reviewSec);
-
-    // Map Integration Fallback / Container
-    if (baito.coords?.lat && baito.coords?.lng) {
-      const mapWrapper = createElement("div", {
-        class: "baito-map-container",
-        style: { height: "260px", margin: "1rem 0", borderRadius: "8px", overflow: "hidden" }
-      });
-      const mapIframe = createElement("iframe", {
-        width: "100%",
-        height: "100%",
-        style: { border: "0" },
-        loading: "lazy",
-        src: `https://maps.google.com/maps?q=${baito.coords.lat},${baito.coords.lng}&z=15&output=embed`
-      });
-      mapWrapper.appendChild(mapIframe);
-      section.appendChild(mapWrapper);
+    const requirementsSection = createRequirementsSection(baito.requirements);
+    if (requirementsSection) {
+      section.appendChild(createElement("div", { class: "baito-reqs-section" }, [requirementsSection]));
     }
 
-    if (baito.category) {
-      const similarJobsEl = await getSimilarJobsElement(baito.category, baitoid);
-      if (similarJobsEl) {
-        section.appendChild(similarJobsEl);
-      }
+    const descriptionSection = createElement("div", { class: "baito-description-section" }, [
+      createElement("h3", { class: "section-title" }, ["Job Description"]),
+      renderExpandableDescription(baito.description)
+    ]);
+
+    section.appendChild(descriptionSection);
+
+    const isExpired = isBaitoExpired(baito);
+    const applicantControls = renderApplicantControls(baito, baitoid, isOwner, section, isLoggedIn);
+    const ownerControls = renderOwnerControls(baito, section, isLoggedIn);
+
+    if (isOwner) {
+      section.appendChild(ownerControls);
+    } else {
+      section.appendChild(applicantControls);
+    }
+
+    const similarJobsElement = await getSimilarJobsElement(baito.category || "", baito.baitoid);
+    if (similarJobsElement) {
+      section.appendChild(createElement("div", { class: "baito-similar-jobs-section" }, [
+        createElement("h3", { class: "section-title" }, ["Similar Jobs"]),
+        similarJobsElement
+      ]));
     }
 
     contentContainer.appendChild(section);
   } catch (error) {
-    loading.remove();
+    contentContainer.innerHTML = "";
+    console.error("Failed to display baito", error);
     contentContainer.appendChild(
-      createElement("p", { class: "error-message" }, ["🚫 Unable to load job details. Please try again later."])
+      createElement("p", { class: "error-message" }, ["Failed to load job details. Please try again later."])
     );
-    console.error("Failed to fetch baito:", error);
   }
 }

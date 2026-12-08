@@ -29,6 +29,62 @@ func respondBaitos(w http.ResponseWriter, baitos []BaitosResponse) {
 	utils.RespondWithJSON(w, http.StatusOK, baitos)
 }
 
+func enrichBaitoEmployer(ctx *context.Context, app *infra.Deps, baito *Baito) {
+	if baito.OwnerID == "" {
+		return
+	}
+
+	var user struct {
+		Name       string `bson:"name"`
+		Username   string `bson:"username"`
+		Avatar     string `bson:"avatar"`
+		IsVerified bool   `bson:"is_verified"`
+	}
+
+	if err := app.DB.FindOne(*ctx, UsersCollection, map[string]any{"userid": baito.OwnerID}, &user); err != nil {
+		return
+	}
+
+	displayName := user.Name
+	if displayName == "" {
+		displayName = user.Username
+	}
+	if displayName == "" {
+		displayName = "Anonymous Employer"
+	}
+
+	baito.Employer = &BaitoEmployer{
+		Name:     displayName,
+		Avatar:   user.Avatar,
+		Verified: user.IsVerified,
+	}
+}
+
+func enrichBaitoAppliedState(ctx *context.Context, app *infra.Deps, baito *Baito, userID string) {
+	if userID == "" || baito.BaitoId == "" {
+		return
+	}
+
+	var application BaitoApplication
+	if err := app.DB.FindOne(*ctx, BaitoAppCollection, map[string]any{
+		"baitoid": baito.BaitoId,
+		"userid":  userID,
+	}, &application); err != nil {
+		return
+	}
+
+	submittedAt := application.SubmittedAt
+	if submittedAt.IsZero() {
+		submittedAt = application.LegacySubmittedAt
+	}
+	if submittedAt.IsZero() {
+		return
+	}
+
+	baito.Applied = true
+	baito.AppliedAt = &submittedAt
+}
+
 /* -------------------- Handlers -------------------- */
 
 func GetLatestBaitos(app *infra.Deps) http.HandlerFunc {
@@ -102,6 +158,10 @@ func GetBaitoByID(app *infra.Deps) http.HandlerFunc {
 		if err := enrichBaitoApplicationCount(&ctx, app, &b); err != nil {
 			logger.Printf("Failed to count applications for baito %s: %v", id, err)
 		}
+		enrichBaitoEmployer(&ctx, app, &b)
+
+		userID := utils.GetUserIDFromRequest(r)
+		enrichBaitoAppliedState(&ctx, app, &b, userID)
 
 		utils.RespondWithJSON(w, http.StatusOK, b)
 	}

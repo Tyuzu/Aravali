@@ -21,7 +21,7 @@ func AddBaitoRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *mid
 	router.HandlerFunc(http.MethodGet, "/api/v1/baitos/latest", rateLimiter.Limit(GetLatestBaitos(app)))
 	router.HandlerFunc(http.MethodGet, "/api/v1/baitos/related", rateLimiter.Limit(GetRelatedBaitos(app)))
 
-	router.HandlerFunc(http.MethodGet, "/api/v1/baitos/baito/:baitoid", rateLimiter.Limit(GetBaitoByID(app)))
+	router.HandlerFunc(http.MethodGet, "/api/v1/baitos/baito/:baitoid", rateLimiter.Limit(middleware.OptionalAuth(GetBaitoByID(app))))
 
 	// Owner-specific views → require auth
 	router.HandlerFunc(http.MethodGet, "/api/v1/baitos/mine", authmidware(GetMyBaitos(app)))

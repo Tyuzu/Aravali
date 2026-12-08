@@ -46,19 +46,24 @@ export interface Applicant {
 // ---------------- Applicant Dashboard ----------------
 export async function baitoApplicantDash(container: HTMLElement): Promise<void> {
     container.replaceChildren();
+    container.appendChild(createElement("h2", {}, ["📥 Your Baito Applications"]));
+    container.appendChild(createElement("p", { class: "route-loading", role: "status" }, ["Loading applications…"]));
 
     const wrapper = createElement("div", { class: "baitosdashpage" }) as HTMLElement;
-    container.appendChild(wrapper);
-
-    wrapper.appendChild(createElement("h2", {}, ["📥 Your Baito Applications"]));
 
     let applications: Application[] = [];
     try {
         applications = (await getApplications()) as Application[];
     } catch {
-        wrapper.appendChild(createElement("p", { class: "error" }, ["❌ Failed to load applications."]));
+        container.replaceChildren(
+            createElement("h2", {}, ["📥 Your Baito Applications"]),
+            createElement("p", { class: "error" }, ["❌ Failed to load applications."])
+        );
         return;
     }
+
+    container.replaceChildren(wrapper);
+    wrapper.appendChild(createElement("h2", {}, ["📥 Your Baito Applications"]));
 
     if (!applications.length) {
         wrapper.appendChild(createElement("p", { class: "empty-state" }, ["You haven’t applied for any baito jobs yet."]));
@@ -137,7 +142,7 @@ export async function baitoApplicantDash(container: HTMLElement): Promise<void> 
                                                 await deleteApplication(app._id);
                                                 Notify("Application withdrawn", { type: "success", duration: 3000 });
                                                 modalInstance.close();
-                                                baitoApplicantDash(container);
+                                                void baitoApplicantDash(container);
                                             } catch {
                                                 Notify("Failed to withdraw", { type: "error", duration: 3000 });
                                                 modalInstance.close();
@@ -213,19 +218,28 @@ function buildAdminCard(job: BaitoJob): HTMLElement {
 export async function baitoEmployerDash(container: HTMLElement): Promise<void> {
     container.replaceChildren();
     container.appendChild(createElement("h2", {}, ["🏢 Your Posted Baitos"]));
+    container.appendChild(createElement("p", { class: "route-loading", role: "status" }, ["Loading posted baitos…"]));
 
     let jobs: BaitoJob[] = [];
     try {
         jobs = (await getMine()) as BaitoJob[]; 
     } catch {
-        container.appendChild(createElement("p", { class: "error" }, ["❌ Failed to load your baito listings."]));
+        container.replaceChildren(
+            createElement("h2", {}, ["🏢 Your Posted Baitos"]),
+            createElement("p", { class: "error" }, ["❌ Failed to load your baito listings."])
+        );
         return;
     }
 
     if (!jobs.length) {
-        container.appendChild(createElement("p", { class: "empty-state" }, ["You haven’t posted any baitos yet."]));
+        container.replaceChildren(
+            createElement("h2", {}, ["🏢 Your Posted Baitos"]),
+            createElement("p", { class: "empty-state" }, ["You haven’t posted any baitos yet."])
+        );
         return;
     }
+
+    container.replaceChildren(createElement("h2", {}, ["🏢 Your Posted Baitos"]));
 
     const list = createElement("div", { class: "baito-admin-list" }) as HTMLElement;
     jobs.forEach(job => list.appendChild(buildAdminCard(job)));
@@ -299,25 +313,91 @@ export async function showApplicantsModal(job: BaitoJob): Promise<void> {
 // ---------------- Main Dashboard Navigation ----------------
 export function displayBaitoDash(isLoggedIn: boolean, container: HTMLElement): void {
     container.replaceChildren();
-    container.appendChild(createElement("h2", {}, ["🏢 Baito Dashboard"]));
 
     if (!isLoggedIn) {
-        container.appendChild(createElement("p", {}, ["🔒 Please log in to access your dashboard."]));
+        container.append(
+            createElement("h2", {}, ["🏢 Baito Dashboard"]),
+            createElement("p", {}, ["🔒 Please log in to access your dashboard."])
+        );
         return;
     }
 
-    container.append(
-        Button({
-            title: "Employer Dashboard",
-            id: "baito-dash-emp",
-            events: { click: () => baitoEmployerDash(container) },
-            classes: "buttonx"
-        }),
-        Button({
-            title: "Applicant Dashboard",
-            id: "baito-dash-apc",
-            events: { click: () => baitoApplicantDash(container) },
-            classes: "buttonx"
-        })
-    );
+    const shell = createElement("div", { class: "baito-dashboard" }) as HTMLElement;
+    shell.appendChild(createElement("h2", { class: "baito-dashboard-title" }, ["🏢 Baito Dashboard"]));
+
+    const tabs = createElement("div", {
+        class: "baito-dashboard-tabs",
+        role: "tablist",
+        "aria-label": "Baito dashboard views"
+    }) as HTMLElement;
+
+    const employerTab = createElement("button", {
+        id: "baito-dash-emp",
+        class: "baito-dashboard-tab",
+        type: "button",
+        role: "tab",
+        "aria-controls": "baito-dashboard-panel",
+        "aria-selected": "true",
+        tabindex: "0"
+    }, ["Employer Dashboard"]) as HTMLButtonElement;
+
+    const applicantTab = createElement("button", {
+        id: "baito-dash-apc",
+        class: "baito-dashboard-tab",
+        type: "button",
+        role: "tab",
+        "aria-controls": "baito-dashboard-panel",
+        "aria-selected": "false",
+        tabindex: "-1"
+    }, ["Applicant Dashboard"]) as HTMLButtonElement;
+
+    const panel = createElement("section", {
+        id: "baito-dashboard-panel",
+        class: "baito-dashboard-panel",
+        role: "tabpanel",
+        tabindex: "0",
+        "aria-labelledby": "baito-dash-emp"
+    }) as HTMLElement;
+
+    const activateTab = (tab: "employer" | "applicant"): void => {
+        const employerActive = tab === "employer";
+        employerTab.setAttribute("aria-selected", String(employerActive));
+        applicantTab.setAttribute("aria-selected", String(!employerActive));
+        employerTab.tabIndex = employerActive ? 0 : -1;
+        applicantTab.tabIndex = employerActive ? -1 : 0;
+        employerTab.classList.toggle("active", employerActive);
+        applicantTab.classList.toggle("active", !employerActive);
+        panel.setAttribute("aria-labelledby", employerActive ? "baito-dash-emp" : "baito-dash-apc");
+
+        if (employerActive) {
+            void baitoEmployerDash(panel);
+        } else {
+            void baitoApplicantDash(panel);
+        }
+    };
+
+    employerTab.classList.add("active");
+    employerTab.addEventListener("click", () => activateTab("employer"));
+    applicantTab.addEventListener("click", () => activateTab("applicant"));
+
+    const handleTabKeys = (event: KeyboardEvent): void => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+
+        if (event.key === "Home") activateTab("employer");
+        else if (event.key === "End") activateTab("applicant");
+        else if (employerTab.getAttribute("aria-selected") === "true") activateTab("applicant");
+        else activateTab("employer");
+
+        (employerTab.getAttribute("aria-selected") === "true" ? employerTab : applicantTab).focus();
+    };
+
+    employerTab.addEventListener("keydown", handleTabKeys);
+    applicantTab.addEventListener("keydown", handleTabKeys);
+
+    tabs.append(employerTab, applicantTab);
+    shell.append(tabs, panel);
+    container.appendChild(shell);
+
+    activateTab("employer");
 }
