@@ -270,14 +270,9 @@ async function initializeApplication(): Promise<void> {
     hydrateAuthState(true);
     profileEnvironment();
 
-    // Access tokens are memory-only; restore them from the HTTP-only refresh cookie
-    // before the initial protected route (for example /profile) is rendered.
-    await refreshToken();
-
-    // Stage 2: navigation and initial route/guard execution.
-    setupGlobalNavigation();
-    setupHistoryNavigation();
-
+    // Access tokens are memory-only; render the initial route immediately.
+    // Public routes hydrate authentication in the background. Protected routes
+    // are guarded after refresh completes through their route middleware.
     const initialLocation = getCurrentAppLocation();
     const navigationId = prepareExternalNavigation();
     try {
@@ -285,6 +280,14 @@ async function initializeApplication(): Promise<void> {
     } finally {
       finishNavigation(navigationId);
     }
+
+    void refreshToken().catch((error: unknown) => {
+      trackError(toError(error), { type: "auth_refresh_failure" });
+    });
+
+    // Stage 2: navigation and initial route/guard execution.
+    setupGlobalNavigation();
+    setupHistoryNavigation();
 
     applicationStartupState = "started";
 

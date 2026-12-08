@@ -309,7 +309,9 @@ function renderRecipeForm(
             itemTypeSelect.removeEventListener("change", onItemTypeChange);
             try {
               modalRefHolder.ref?.close();
-            } catch (_) {}
+            } catch (_error) {
+              // The modal may already be closed by the framework.
+            }
           };
 
           const modalRef = Modal({
@@ -471,7 +473,12 @@ function renderRecipeForm(
         title: "Recipe Saved",
         content: createElement("div", {}, [createElement("p", {}, ["Recipe saved successfully!"])]),
         size: "small",
-        actions: () => Button({ title: "OK", type: "button", events: { click: () => { try { modalRefHolder.ref?.close(); } catch (_) {}; navigate(`/recipe/${result?.recipeid}`); } } })
+        actions: () => Button({ title: "OK", type: "button", events: { click: () => {
+          try { modalRefHolder.ref?.close(); } catch (_error) {
+            // The modal may already be closed.
+          }
+          navigate(`/recipe/${result?.recipeid}`);
+        } } })
       });
       modalRefHolder.ref = modalRef;
     } catch (err) {

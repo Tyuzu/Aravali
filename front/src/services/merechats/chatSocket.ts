@@ -320,7 +320,9 @@ function joinChatRoom(socket: WebSocket | null, chatid: string | number | null):
           chatid
         })
       );
-    } catch {}
+    } catch {
+      // Joining is best-effort; the socket state remains recoverable.
+    }
   }
 }
 
@@ -333,7 +335,9 @@ export function closeExistingSocket(reason = ""): void {
     ws.onopen = null;
     try {
       ws.close();
-    } catch {}
+    } catch {
+      // A browser may already have released the WebSocket transport.
+    }
     ChatState.setSocket(null);
   }
 
@@ -470,7 +474,9 @@ function handleWSMessage(rawData: WSPacket): void {
                 icon: "/favicon.ico"
               }
             );
-          } catch {}
+          } catch {
+            // Notifications may be blocked by browser permissions.
+          }
         }
         return;
       }
@@ -486,7 +492,9 @@ function handleWSMessage(rawData: WSPacket): void {
             chatid,
             messageId: serverId
           }));
-        } catch {}
+        } catch {
+          // Read acknowledgments are retryable and can be omitted transiently.
+        }
       }
 
       // Reconcile optimistic/pending elements matching this id

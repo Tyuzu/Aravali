@@ -25,7 +25,9 @@ export async function handleAddToCart(
       onCartUpdated: (response: unknown) => {
         try {
           onCartUpdated?.(response);
-        } catch {}
+        } catch {
+          // Cart update notification failures must not undo the cart operation.
+        }
       }
     });
 

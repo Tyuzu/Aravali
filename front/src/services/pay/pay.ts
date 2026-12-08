@@ -270,7 +270,9 @@ async function payViaStripe({
     },
     onClose: () => {
       if (elementsInstance) {
-        try { elementsInstance.getElement('payment')?.destroy(); } catch (e) { }
+        try { elementsInstance.getElement('payment')?.destroy(); } catch (_error) {
+          // Element cleanup can fail after Stripe has already disposed it.
+        }
         elementsInstance = null;
       }
       safeResolve({ success: false, error: "Window closed by customer" });

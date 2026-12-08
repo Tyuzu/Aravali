@@ -83,5 +83,21 @@ export default tseslint.config(
       "no-eval": "error",
       "no-new-func": "error"
     }
+  },
+
+  {
+    files: ["scripts/**/*.js", "scripts/**/*.mjs", "scripts/**/*.ts", "vite.config.ts"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node
+      },
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: ["vite.config.ts"]
+        },
+        tsconfigRootDir: import.meta.dirname
+      }
+    }
   }
 );

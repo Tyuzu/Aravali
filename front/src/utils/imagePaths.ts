@@ -163,7 +163,11 @@ export function resolveImagePath(
   }
 
   // Reject paths with control characters or invalid system characters
-  if (/[\x00-\x1F\x7F<>:"|?*]/.test(cleanFilename)) {
+  const hasControlOrInvalidCharacter = Array.from(cleanFilename).some((character) => {
+    const code = character.charCodeAt(0);
+    return (code >= 0 && code <= 31) || code === 127 || '<>:"|?*'.includes(character);
+  });
+  if (hasControlOrInvalidCharacter) {
     return fallback;
   }
 

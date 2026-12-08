@@ -173,7 +173,9 @@ export function reconcilePending(
     setTimeout(() => {
       try {
         URL.revokeObjectURL(url);
-      } catch { }
+      } catch {
+        // Object URLs may already have been revoked elsewhere.
+      }
     }, 60000);
   }
 

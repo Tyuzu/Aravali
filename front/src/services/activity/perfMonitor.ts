@@ -106,7 +106,7 @@ function monitorWebVitalsAndLatency(): void {
     // Record interactions over 40ms
     eventObserver.observe({ type: "event", durationThreshold: 40, buffered: true } as PerformanceObserverInit);
   } catch {
-    // Fallback for older browsers without durationThreshold support
+    // Event timing metrics are unsupported or unavailable in this browser.
   }
 
   // Track CLS (Cumulative Layout Shift)
@@ -119,7 +119,9 @@ function monitorWebVitalsAndLatency(): void {
       }
     });
     clsObserver.observe({ type: "layout-shift", buffered: true });
-  } catch {}
+  } catch {
+    // Layout shift metrics are unsupported or unavailable in this browser.
+  }
 
   // Track LCP (Largest Contentful Paint)
   try {
@@ -131,7 +133,9 @@ function monitorWebVitalsAndLatency(): void {
       }
     });
     lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
-  } catch {}
+  } catch {
+    // LCP metrics are unsupported or unavailable in this browser.
+  }
 }
 
 // --- 3. Memory Monitoring (Safe) ---

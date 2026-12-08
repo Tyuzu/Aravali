@@ -36,10 +36,18 @@ export function setupHotkeys(video: HTMLVideoElement): () => void {
     n: () => setVolume(video, 0.1),
     m: () => toggleMute(video),
     v: () => {
-      video.paused ? video.play() : video.pause();
+      if (video.paused) {
+        void video.play();
+      } else {
+        video.pause();
+      }
     },
     " ": () => {
-      video.paused ? video.play() : video.pause();
+      if (video.paused) {
+        void video.play();
+      } else {
+        video.pause();
+      }
     }, // Universal Spacebar play/pause
     ",": () => {
       video.currentTime = Math.max(0, video.currentTime - 1 / 12);
@@ -49,7 +57,11 @@ export function setupHotkeys(video: HTMLVideoElement): () => void {
     },
     f: () => toggleFullScreen(video),
     k: () => {
-      video.paused ? video.play() : video.pause();
+      if (video.paused) {
+        void video.play();
+      } else {
+        video.pause();
+      }
     },
     j: () => {
       video.currentTime = Math.max(0, video.currentTime - 10);

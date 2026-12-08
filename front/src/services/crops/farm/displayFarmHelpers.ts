@@ -347,8 +347,8 @@ function createCreatorControls(
       events: {
         click: () => {
           editcon.replaceChildren();
-          if (typeof (window as unknown as { editCrop?: Function }).editCrop === "function") {
-            (window as unknown as { editCrop: Function }).editCrop(farmId, crop, editcon);
+          if (typeof (window as unknown as { editCrop?: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void }).editCrop === "function") {
+            (window as unknown as { editCrop: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void }).editCrop(farmId, crop, editcon);
           }
         }
       }
@@ -507,7 +507,6 @@ export function createUserControls(
       click: (event: Event) => {
         event.stopPropagation();
         if (isAddingToCart) return;
-
         if (quantity > 1) {
           quantity -= 1;
           updateUI();

@@ -99,7 +99,9 @@ export function resetSoundSettings(): void {
   try {
     localStorage.removeItem(SOUND_KEY);
     localStorage.removeItem(CHAT_SOUND_KEY);
-  } catch {}
+  } catch {
+    // Restricted storage should not prevent settings reset.
+  }
 }
 
 export function playSoundAlert({ type = "message", chatId }: SoundOptions = {}): boolean {

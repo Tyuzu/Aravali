@@ -20,6 +20,7 @@ const safeGetLocal = (key: string, fallback: boolean = false): boolean => {
     const val = localStorage.getItem(key);
     return val === null ? fallback : val === "true";
   } catch {
+    // Storage may be unavailable in private or restricted browser contexts.
     return fallback;
   }
 };
@@ -27,7 +28,9 @@ const safeGetLocal = (key: string, fallback: boolean = false): boolean => {
 const safeSetLocal = (key: string, value: boolean): void => {
   try {
     localStorage.setItem(key, String(value));
-  } catch {}
+  } catch {
+    // Storage may be unavailable in private or restricted browser contexts.
+  }
 };
 
 /* ---------------------------------- */

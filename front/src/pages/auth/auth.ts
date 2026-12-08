@@ -21,7 +21,7 @@ export function Auth(isLoggedIn: boolean, contentContainer: HTMLElement | null):
     return;
   }
   const stateToken = getState("token");
-  const isAuthenticated = Boolean(isLoggedIn || stateToken || localStorage.getItem("token") || sessionStorage.getItem("token"));
+  const isAuthenticated = Boolean(isLoggedIn || stateToken);
 
   if (isAuthenticated) {
     contentContainer.replaceChildren();

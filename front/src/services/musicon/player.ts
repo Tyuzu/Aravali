@@ -356,7 +356,6 @@ export function initPlayer(container: HTMLElement): PlayerInterface {
     activePlayer = {
         play: async (song, idx, startTime) => {
             await player.play(song, idx, startTime);
-            activePlayer = activePlayer;
         },
         setQueue: (songs) => player.setQueue(songs),
         playNext: () => player.playNext(),
@@ -382,8 +381,12 @@ document.addEventListener("keydown", (e: KeyboardEvent) => {
         return;
     }
     if (e.code === "Space") {
-        e.preventDefault(); 
-        st.audio.paused ? st.audio.play() : st.audio.pause(); 
+        e.preventDefault();
+        if (st.audio.paused) {
+            void st.audio.play();
+        } else {
+            st.audio.pause();
+        }
     }
     if (e.code === "ArrowRight") {
         activePlayer.playNext();

@@ -7,7 +7,7 @@ export interface CreatePlaceResponse {
   [key: string]: unknown;
 }
 
-export interface UpdatePlaceResponse extends CreatePlaceResponse {}
+export type UpdatePlaceResponse = CreatePlaceResponse;
 
 export interface PlacesResponse {
   data?: Place[];

@@ -8,7 +8,7 @@ import {
     type AppLocation
 } from "./location.js";
 
-export interface ParsedLocation extends AppLocation {}
+export type ParsedLocation = AppLocation;
 
 export interface NavigateOptions {
     storeRedirect?: boolean;

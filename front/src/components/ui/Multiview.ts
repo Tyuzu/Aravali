@@ -1,6 +1,5 @@
 import "../../../css/ui/MultiView.css";
-// @ts-ignore - Assuming createElement doesn't have strict type definitions exported
-import { createElement } from "../../components/createElement.js"; 
+import { createElement } from "../../components/createElement.js";
 import { SRC_URL } from "../../api/api.js";
 
 export interface MultiViewResult {
