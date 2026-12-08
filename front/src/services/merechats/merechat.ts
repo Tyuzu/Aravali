@@ -1,5 +1,4 @@
 import { createElement } from "../../components/createElement.js";
-import Button from "../../components/base/Button.js";
 import { closeExistingSocket } from "./chatSocket.js";
 import { t } from "./i18n.js";
 import { safemereFetch, displayOneChat } from "./onechat.js";
@@ -54,28 +53,18 @@ export async function displayChats(
         closeExistingSocket("back");
         chatView.replaceChildren();
         // Remove active state on mobile to reveal the list again
+        chatView.closest(".chat-wrapper")?.classList.remove("show-chat");
         contentContainer.classList.remove("has-open-chat");
       };
 
-      // Mobile back button using updated Button component
-      const backBtn = Button({
-        title: t("chat.back"),
-        classes: "chat-back-button",
-        type: "button",
-        "aria-label": t("chat.back"),
-        events: {
-          click: handleBack
-        }
-      });
-
       // Assemble chat viewport
-      chatView.replaceChildren(backBtn, chatBody);
+      chatView.replaceChildren(chatBody);
 
       // Mark wrapper as active to trigger mobile sliding/full-screen view
       contentContainer.classList.add("has-open-chat");
 
       // Initialize chat connection and render messages
-      await displayOneChat(chatBody, chatId);
+      await displayOneChat(chatBody, chatId, handleBack);
     },
     getChatId: (chat: ChatItem): string | number => chat?.chatid,
     getOtherUser: (chat: ChatItem, currentUser: string | number): string => {

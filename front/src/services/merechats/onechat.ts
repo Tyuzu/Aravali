@@ -224,7 +224,8 @@ async function loadHistory(
 
 export async function displayOneChat(
   containerx: HTMLElement,
-  chatid: string | number
+  chatid: string | number,
+  onBack?: () => void
 ): Promise<void> {
   let container = containerx.querySelector<HTMLElement>(".onechatcon");
 
@@ -233,10 +234,26 @@ export async function displayOneChat(
     containerx.replaceChildren(container);
   }
 
-  // Header with back button slot or title
-  const header = createElement("div", { class: "chat-header" }, [
+  // Header with mobile back control and conversation title
+  const headerChildren: HTMLElement[] = [];
+
+  if (onBack) {
+    headerChildren.push(Button({
+      title: t("chat.back"),
+      classes: "chat-back-button",
+      type: "button",
+      "aria-label": t("chat.back"),
+      events: {
+        click: onBack as EventListener
+      }
+    }));
+  }
+
+  headerChildren.push(
     createElement("span", { class: "chat-title" }, [`${t("chat.with")} ${chatid}`])
-  ]);
+  );
+
+  const header = createElement("div", { class: "chat-header" }, headerChildren);
 
   let messages = container.querySelector<HTMLElement>(".chat-messages");
 
