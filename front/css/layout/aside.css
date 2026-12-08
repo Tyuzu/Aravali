@@ -252,7 +252,80 @@
   border-color: var(--color-input-focus);
 }
 
-.aside-actions-group {
+/* =========================================================
+   Unified Sidebar Action Cards
+   ========================================================= */
+.layout-aside .aside-actions-section {
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--color-card-bg) 96%, var(--color-primary) 4%),
+    var(--color-card-bg));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.layout-aside .aside-actions-section .aside-section-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.layout-aside .aside-actions-group {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.layout-aside .aside-actions-group .buttonx {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 0.7rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  white-space: normal;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.layout-aside .aside-actions-group .buttonx:hover {
+  transform: translateY(-1px);
+}
+
+.layout-aside .aside-ad-section {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  background: var(--color-card-bg);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.layout-aside .aside-ad-section .ad-card-link {
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .layout-aside .aside-actions-section {
+    padding: 0.8rem;
+    border-radius: 14px;
+  }
+
+  .layout-aside .aside-actions-group {
+    grid-template-columns: 1fr;
+  }
+
+  .layout-aside .aside-actions-group .buttonx {
+    min-height: 42px;
+  }
+
+  .layout-aside .aside-ad-section {
+    border-radius: 14px;
+  }
 }

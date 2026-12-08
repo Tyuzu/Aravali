@@ -382,6 +382,173 @@
 }
 
 /* =========================================================
+   CATALOGUE SIDEBAR POLISH
+   ========================================================= */
+
+.catalogue-layout > .layout-aside {
+  max-width: none;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--color-bg-secondary) 92%, var(--color-primary) 8%), var(--color-bg-secondary));
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.catalogue-layout > .layout-aside .advert {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.catalogue-layout > .layout-aside .advert-aside {
+  border: 1px solid var(--color-border-light);
+  background: var(--color-card-bg);
+}
+
+.catalogue-layout > .layout-aside .ad-card-link {
+  padding: 0.65rem;
+  border: 0;
+  box-shadow: none;
+}
+
+.catalogue-layout > .layout-aside .ad-card-media {
+  height: 112px;
+}
+
+.catalogue-layout > .layout-aside .aside-title {
+  margin: 0;
+  padding: 0.25rem 0.25rem 0.65rem;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: var(--font-size-lg);
+  line-height: 1.2;
+}
+
+.catalogue-layout > .layout-aside .aside-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  width: 100%;
+  margin: 0;
+}
+
+.catalogue-layout > .layout-aside .aside-actions .buttonx {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.catalogue-layout > .layout-aside .aside-actions .primary {
+  grid-column: 1 / -1;
+}
+
+.catalogue-layout > .layout-aside .aside-section {
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 14px;
+  background: var(--color-card-bg);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.catalogue-layout > .layout-aside .aside-section:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  background: var(--color-card-bg);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+.catalogue-layout > .layout-aside .aside-section-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.9rem;
+}
+
+.catalogue-layout > .layout-aside .promo-box {
+  border-left: 3px solid var(--color-primary);
+}
+
+.catalogue-layout > .layout-aside .promo-list {
+  gap: 0.5rem;
+}
+
+.catalogue-layout > .layout-aside .promo-list li {
+  padding: 0.55rem 0.55rem 0.55rem 1.25rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-bg-secondary);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.catalogue-layout > .layout-aside .promo-list li + li {
+  margin-top: 0;
+  padding-top: 0.55rem;
+  border-top: 0;
+}
+
+.catalogue-layout > .layout-aside .promo-list li::before {
+  left: 0.62rem;
+  top: 0.85em;
+  width: 4px;
+  height: 4px;
+  background: var(--color-primary);
+}
+
+@media (width >= 851px) {
+  .catalogue-layout > .layout-aside {
+    position: sticky;
+    top: var(--space-md);
+    max-height: calc(100vh - 2 * var(--space-md));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (width <= 850px) {
+  .catalogue-layout > .layout-aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalogue-layout > .layout-aside .advert,
+  .catalogue-layout > .layout-aside .aside-title,
+  .catalogue-layout > .layout-aside .aside-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width <= 600px) {
+  .catalogue-layout > .layout-aside {
+    width: 100%;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border-radius: 14px;
+    overflow: visible;
+  }
+
+  .catalogue-layout > .layout-aside .aside-section {
+    padding: 0.8rem;
+    border-radius: 12px;
+  }
+
+  .catalogue-layout > .layout-aside .ad-card-media {
+    height: 104px;
+  }
+
+  .catalogue-layout > .layout-aside .aside-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalogue-layout > .layout-aside .aside-actions .buttonx {
+    min-height: 42px;
+  }
+}
+
+/* =========================================================
    MEDIA QUERIES
    ========================================================= */
 

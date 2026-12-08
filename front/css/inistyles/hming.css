@@ -3,13 +3,81 @@
 ========================= */
 
 .hyperlocal-home.two-column {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 2rem;
+  width: 100%;
+  max-width: var(--max-width-xl);
+  margin-inline: auto;
 }
 
+.hyperlocal-home .layout-main {
+  width: 100%;
+  min-width: 0;
+}
 
+.hyperlocal-home .layout-aside {
+  width: 300px;
+  max-width: 300px;
+  min-width: 0;
+  height: fit-content;
+  position: sticky;
+  top: var(--space-md);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 
+.hyperlocal-home .navbox {
+  width: 100%;
+  margin-bottom: 0;
+  overflow: hidden;
+}
 
+.hyperlocal-home .nav-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 100%;
+  margin-top: 0;
+  gap: 0.55rem;
+}
+
+.hyperlocal-home .nav-icon {
+  display: flex;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 72px;
+  margin: 0;
+  opacity: 1;
+  animation: none;
+}
+
+.hyperlocal-home .expanded-nav {
+  display: none;
+}
+
+.hyperlocal-home .expanded-nav.is-visible {
+  display: grid;
+}
+
+@media (width <= 960px) {
+  .hyperlocal-home.two-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hyperlocal-home .layout-aside {
+    position: static;
+    width: 100%;
+    max-width: none;
+  }
+
+  .hyperlocal-home .nav-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
 @media (width <= 768px) {
   .hyperlocal-home.two-column {
@@ -17,7 +85,29 @@
     gap: 1rem;
   }
 
-  
+  .auth-forms {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+@media (width <= 600px) {
+  .hyperlocal-home.two-column {
+    gap: 0.75rem;
+  }
+
+  .hyperlocal-home .navbox {
+    padding: 0.55rem;
+  }
+
+  .hyperlocal-home .nav-grid {
+    gap: 0.4rem;
+  }
+
+  .hyperlocal-home .nav-icon {
+    min-height: 68px;
+    font-size: 0.75rem;
+  }
 }
 
 /* =========================

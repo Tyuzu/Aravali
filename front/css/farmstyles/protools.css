@@ -10,6 +10,7 @@
   color: var(--color-fg);
   font-family: var(--font-body);
   box-sizing: border-box;
+  min-width: 0;
 }
 
 .page-title {
@@ -18,6 +19,7 @@
   margin: 0 0 1.25rem 0;
   letter-spacing: -0.01em;
   color: var(--color-fg);
+  letter-spacing: -0.02em;
 }
 
 /* Empty State Handling */
@@ -45,7 +47,7 @@
   align-items: center;
   gap: var(--space-sm);
   overflow-x: auto;
-  padding-bottom: var(--space-xs);
+  padding: 0.15rem 0 0.55rem;
   scrollbar-width: none;
 }
 
@@ -62,12 +64,14 @@
   color: var(--color-muted);
   background-color: var(--color-card-bg);
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-full);
+  border-radius: 10px;
   padding: 0.4rem 1rem;
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
   transition: all var(--transition-fast);
+  min-height: 38px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .chip.filter-chip:hover {
@@ -96,21 +100,28 @@
   background-color: var(--color-card-bg);
   padding: 0.85rem 1rem;
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
+  border-radius: 16px;
   box-shadow: var(--shadow-card);
   margin-bottom: 1.5rem;
+  min-height: 64px;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--color-card-bg) 96%, var(--color-primary) 4%),
+    var(--color-card-bg));
 }
 
 .items-topbar input[name="searchproducts"] {
   flex: 1 1 240px;
+  width: auto;
+  min-height: 44px;
+  max-height: 44px;
   font-family: inherit;
   font-size: var(--font-size-sm);
-  height: 36px;
+  height: 44px;
   padding: 0 12px;
   background-color: var(--color-bg-tertiary);
   color: var(--color-fg);
   border: 1px solid var(--color-input-border);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   outline: none;
   transition: all var(--transition-fast);
   box-sizing: border-box;
@@ -120,12 +131,12 @@
   flex: 0 0 auto;
   font-family: inherit;
   font-size: var(--font-size-sm);
-  height: 36px;
+  height: 44px;
   padding: 0 12px;
   background-color: var(--color-bg-tertiary);
   color: var(--color-fg);
   border: 1px solid var(--color-input-border);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   outline: none;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -141,7 +152,7 @@
 
 .primary-button.critical-action {
   margin-left: auto;
-  height: 36px;
+  height: 44px;
   padding: 0 1.25rem;
   font-family: inherit;
   font-size: var(--font-size-sm);
@@ -149,7 +160,7 @@
   color: var(--color-btn-fg);
   background-color: var(--color-btn-bg);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   cursor: pointer;
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
@@ -210,17 +221,17 @@
   flex-direction: column;
   background-color: var(--color-card-bg);
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
   overflow: hidden;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .menu-card:hover,
 .product-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-elev-3);
-  border-color: var(--color-border);
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
 }
 
 /* Card Media Header */
@@ -482,6 +493,16 @@
   .items-topbar {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.65rem;
+    border-radius: 14px;
+  }
+
+  .items-topbar input[name="searchproducts"] {
+    flex: 0 0 44px;
+    width: 100%;
+    min-height: 44px;
+    max-height: 44px;
   }
 
   .items-topbar select[name="sortproducts"],
@@ -490,8 +511,20 @@
     margin-left: 0;
   }
 
+  .chips-wrapper {
+    margin-bottom: 0.75rem;
+  }
+
+  .view-toggle {
+    width: fit-content;
+  }
+
   .items-grid,
   .product-grid {
     grid-template-columns: 1fr;
+  }
+
+  .product-card {
+    border-radius: 14px;
   }
 }
