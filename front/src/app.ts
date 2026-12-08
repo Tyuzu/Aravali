@@ -270,9 +270,13 @@ async function initializeApplication(): Promise<void> {
     hydrateAuthState(true);
     profileEnvironment();
 
-    // Access tokens are memory-only; render the initial route immediately.
-    // Public routes hydrate authentication in the background. Protected routes
-    // are guarded after refresh completes through their route middleware.
+    // Start auth hydration without blocking public route rendering. Route guards
+    // await this shared refresh operation when authentication is required.
+    const authRefreshPromise = refreshToken().catch((error: unknown) => {
+      trackError(toError(error), { type: "auth_refresh_failure" });
+      return false;
+    });
+
     const initialLocation = getCurrentAppLocation();
     const navigationId = prepareExternalNavigation();
     try {
@@ -281,9 +285,8 @@ async function initializeApplication(): Promise<void> {
       finishNavigation(navigationId);
     }
 
-    void refreshToken().catch((error: unknown) => {
-      trackError(toError(error), { type: "auth_refresh_failure" });
-    });
+    // Retain the refresh promise so startup does not discard auth work.
+    void authRefreshPromise;
 
     // Stage 2: navigation and initial route/guard execution.
     setupGlobalNavigation();

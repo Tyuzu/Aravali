@@ -1,4 +1,5 @@
 import { getState } from "../state/state.js";
+import { refreshToken } from "../api/apiAuth.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -145,6 +146,7 @@ function storeLoginRedirect(context: RouteContext): void {
    GUARDS
 ========================================================= */
 export async function authGuard(context: RouteContext): Promise<GuardResult> {
+  await waitForAuthHydration();
   const { isAuthenticated } = getAuthState();
   if (!isAuthenticated) {
     storeLoginRedirect(context);
@@ -154,6 +156,7 @@ export async function authGuard(context: RouteContext): Promise<GuardResult> {
 }
 
 export async function guestGuard(): Promise<GuardResult> {
+  await waitForAuthHydration();
   const { isAuthenticated } = getAuthState();
   if (isAuthenticated) {
     return "/";
@@ -163,6 +166,7 @@ export async function guestGuard(): Promise<GuardResult> {
 
 export function roleGuard(allowedRoles: string[] = [], matchMode: MatchMode = "ANY"): GuardFunction {
   return async (context: RouteContext): Promise<GuardResult> => {
+    await waitForAuthHydration();
     const { isAuthenticated, roles } = getAuthState();
     if (!isAuthenticated) {
       storeLoginRedirect(context);
@@ -186,6 +190,7 @@ export function roleGuard(allowedRoles: string[] = [], matchMode: MatchMode = "A
 
 export function permissionGuard(requiredPermissions: string[] = [], matchMode: MatchMode = "ALL"): GuardFunction {
   return async (context: RouteContext): Promise<GuardResult> => {
+    await waitForAuthHydration();
     const { isAuthenticated, permissions } = getAuthState();
     if (!isAuthenticated) {
       storeLoginRedirect(context);
@@ -208,6 +213,7 @@ export function permissionGuard(requiredPermissions: string[] = [], matchMode: M
 }
 
 export async function onboardingGuard(context: RouteContext): Promise<GuardResult> {
+  await waitForAuthHydration();
   const { isAuthenticated, isProfileComplete } = getAuthState();
   
   if (isAuthenticated) {
@@ -245,6 +251,21 @@ export async function unsavedChangesGuard(): Promise<boolean> {
     }
   }
   return true;
+}
+
+async function waitForAuthHydration(): Promise<void> {
+  const state = getState() || {};
+  const auth = state.auth || {};
+
+  if (auth.loading !== true && auth.status !== "refreshing") {
+    return;
+  }
+
+  try {
+    await refreshToken();
+  } catch {
+    // refreshToken normally converts network failures into an unauthenticated state.
+  }
 }
 
 /* =========================================================
