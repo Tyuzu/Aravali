@@ -137,7 +137,7 @@ export async function DeliveryTracking(
   try {
     // Fetch tracking details and events concurrently
     const [trackingData, eventsData, statusHistory, proofData] = await Promise.allSettled([
-      fetchDeliveryTracking(deliveryId),
+      fetchDeliveryTracking<DeliveryTrackingData>(deliveryId),
       fetchDeliveryEvents(deliveryId),
       fetchStatusHistory(deliveryId),
       getProofOfDelivery(deliveryId),

@@ -27,6 +27,7 @@ import Modal from "../../components/ui/Modal.js";
 import { Button } from "../../components/base/Button.js";
 import Notify from "../../components/ui/Notify.js";
 import { UploadStore } from "../media/store/uploadStore.js";
+import type { UploadProgressItem } from "../media/store/uploadStore.js";
 
 // Re-export upload functions, store, and queue tools from the media API
 export { uploadFile, uploadFiles, cancelUpload, cancelAllUploads } from "../media/api/mediaApi.js";
@@ -41,7 +42,7 @@ function buildMediaFragment(
   prefix: string = "media"
 ): DocumentFragment {
   const frag = document.createDocumentFragment();
-  const grouped = groupMedia(mediaData as any);
+  const grouped = groupMedia(mediaData);
   for (const group of grouped) {
     const wrapper = createElement("div", {
       class: `${prefix}-group`,
@@ -85,7 +86,7 @@ function buildMediaFragment(
           return;
         }
         try {
-          const res = (await deleteMedia(mediaId, targetEntityType, targetEntityId)) as any;
+          const res = await deleteMedia<{ success?: boolean }>(mediaId, targetEntityType, targetEntityId);
           if (res?.success === true) {
             const item = figure;
             const parent = item.parentElement;
@@ -103,7 +104,7 @@ function buildMediaFragment(
         }
       };
       const actions = createMediaActions(
-        media as any,
+        media,
         entityType,
         entityId,
         isLoggedIn,
@@ -258,13 +259,9 @@ export function uid(): string {
 /* ------------------------------------------------------
    FILE TYPE
 ------------------------------------------------------ */
-function getFileType(file: File): string {
-  if (file.type.startsWith("image/")) {
-    return "image";
-  }
-  if (file.type.startsWith("video/")) {
-    return "video";
-  }
+function getFileType(file: File): "image" | "video" | "unknown" {
+  if (file.type.startsWith("image/")) return "image";
+  if (file.type.startsWith("video/")) return "video";
   return "unknown";
 }
 
@@ -345,7 +342,7 @@ export function showMediaUploadForm(
     content,
     onClose: () => {
       cancelAllUploads();
-      UploadStore.uploads.forEach((u: any) => {
+      UploadStore.uploads.forEach((u) => {
         if (u.previewURL) {
           URL.revokeObjectURL(u.previewURL);
         }
@@ -418,7 +415,7 @@ function handleFiles(
     return;
   }
 
-  const newUploads = files.map((f) => ({
+  const newUploads: UploadProgressItem[] = files.map((f) => ({
     id: uid(),
     file: f,
     previewURL: URL.createObjectURL(f),
@@ -432,20 +429,20 @@ function handleFiles(
     dropData: null,
   }));
 
-  (UploadStore.uploads as any[]).push(...newUploads);
+  UploadStore.uploads.push(...newUploads);
   renderUploads(uploadsDiv, submit);
   newUploads.forEach((u) => uploadFileAndTrack(u, uploadsDiv, submit));
 }
 
-/* ------------------------------------------------------
-   UPLOAD TRACKER
------------------------------------------------------- */
 async function uploadFileAndTrack(
-  u: any,
+  u: UploadProgressItem,
   uploadsDiv: HTMLElement,
   submit: HTMLElement
 ): Promise<void> {
   try {
+    if (!u.file || !u.entityType) {
+      throw new Error("Upload item is missing file or entity information.");
+    }
     const dropData: MediaUploadResult = await uploadFile({
       id: u.id,
       file: u.file,
@@ -459,7 +456,7 @@ async function uploadFileAndTrack(
       progress: 100,
     });
 
-    Notify(`Uploaded: ${u.file.name}`, {
+    Notify(`Uploaded: ${u.file?.name || u.fileName || "Media"}`, {
       type: "success",
     });
   } catch (err: unknown) {
@@ -481,7 +478,7 @@ async function submitGroupedUploads(
   entityId: string | number,
   modal: { close?: () => void }
 ): Promise<void> {
-  const ready = UploadStore.uploads.filter((u: any) => u.dropData && !u.serverData);
+  const ready = UploadStore.uploads.filter((u) => u.dropData && !u.serverData);
 
   if (!ready.length) {
     Notify("No uploads ready to submit.", {
@@ -494,22 +491,21 @@ async function submitGroupedUploads(
   const payload = {
     caption: caption.value,
     captionLang,
-    files: ready.map((u: any) => {
-      const filename = u.dropData?.savedname || u.dropData?.filename || u.dropData?.key || "";
+    files: ready.map((u) => {
+      const dropData = u.dropData;
+      const filename = dropData?.savedname || dropData?.filename || dropData?.key || "";
       return {
         filename,
-        extn: u.dropData?.extension || u.dropData?.extn || u.extension,
+        extn: dropData?.extension || dropData?.extn || u.extension,
       };
     }),
   };
 
   try {
-    const res = (await postMediaFanmade(entityType, entityId, payload)) as any;
+    const res = await postMediaFanmade<unknown[]>(entityType, entityId, payload);
     if (Array.isArray(res)) {
-      ready.forEach((u: any, i: number) => {
-        UploadStore.update(u.id, {
-          serverData: res[i],
-        });
+      ready.forEach((u, i) => {
+        UploadStore.update(u.id, { serverData: res[i] });
       });
       Notify("Media submitted successfully!", {
         type: "success",
@@ -543,10 +539,10 @@ async function submitGroupedUploads(
    RENDER UPLOADS
 ------------------------------------------------------ */
 function renderUploads(uploadsDiv: HTMLElement, submit: HTMLElement): void {
-  const currentIds = new Set(UploadStore.uploads.map((u: any) => u.id));
+  const currentIds = new Set(UploadStore.uploads.map((u) => u.id));
   uploadsDiv.querySelectorAll(".upload-card").forEach((el: Element) => {
     const htmlEl = el as HTMLElement;
-    if (!currentIds.has(htmlEl.dataset.id)) {
+    if (htmlEl.dataset.id && !currentIds.has(htmlEl.dataset.id)) {
       htmlEl.remove();
     }
   });
@@ -583,7 +579,7 @@ function renderUploads(uploadsDiv: HTMLElement, submit: HTMLElement): void {
       [
         createElement("div", {
           class: "upload-progress-bar",
-          style: `width:${u.progress || 0}%` as any,
+          style: { width: `${u.progress || 0}%` },
         }),
       ]
     );
@@ -616,7 +612,7 @@ function renderUploads(uploadsDiv: HTMLElement, submit: HTMLElement): void {
     uploadsDiv.append(card);
   });
 
-  submit.style.display = UploadStore.uploads.some((u: any) => u.dropData && !u.serverData)
+  submit.style.display = UploadStore.uploads.some((u) => u.dropData && !u.serverData)
     ? "inline-block"
     : "none";
 }

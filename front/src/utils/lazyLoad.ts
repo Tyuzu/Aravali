@@ -2,11 +2,11 @@
    TYPES & INTERFACES
 ========================================================= */
 
-export type DynamicImportFn<T = any> = () => Promise<T>;
+export type DynamicImportFn<T = unknown> = () => Promise<T>;
 
-export interface ModuleWithRender<TArgs extends any[] = any[], TReturn = any> {
+export interface ModuleWithRender<TArgs extends unknown[] = unknown[], TReturn = unknown> {
   render?: (...args: TArgs) => TReturn;
-  default?: (...args: TArgs) => TReturn | { render?: (...args: TArgs) => TReturn };
+  default?: unknown;
 }
 
 export type IdleDeadlinePolyfill = {
@@ -28,25 +28,30 @@ export type TaskProcessor<T> = (batch: T[]) => void;
  *
  * @param importFn Lambda wrapper returning a dynamic import promise, e.g., () => import('./MyComp')
  */
-export function lazyLoad<TArgs extends any[], TReturn>(
-  importFn: DynamicImportFn<ModuleWithRender<TArgs, TReturn> | any>
+export function lazyLoad<TArgs extends unknown[], TReturn>(
+  importFn: DynamicImportFn<ModuleWithRender<TArgs, TReturn>>
 ): (...args: TArgs) => Promise<TReturn> {
   return async function lazyComponent(...args: TArgs): Promise<TReturn> {
     try {
       const module = await importFn();
-
-      // Support both explicit named render properties and standard default layouts
+      const defaultExport = module.default;
+      const defaultRender =
+        defaultExport && typeof defaultExport === "object"
+          ? (defaultExport as { render?: unknown }).render
+          : undefined;
       const render =
-        module.render ||
-        (typeof module.default === "function" ? module.default : module.default?.render);
+        typeof module.render === "function"
+          ? module.render
+          : typeof defaultExport === "function"
+            ? defaultExport
+            : typeof defaultRender === "function"
+              ? defaultRender
+              : null;
 
-      if (typeof render !== "function") {
-        throw new Error(
-          "Target module must export a callable execution method or default function context."
-        );
+      if (!render) {
+        throw new Error("Target module must export a callable execution method or default function context.");
       }
-
-      return render(...args);
+      return (render as (...renderArgs: TArgs) => TReturn)(...args);
     } catch (error) {
       console.error("[lazyLoad] Failed to resolve chunk asset payload:", error);
       throw error;

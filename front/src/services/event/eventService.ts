@@ -41,6 +41,15 @@ export interface TabItem {
   render: (container: HTMLElement) => void | Promise<void>;
 }
 
+interface EventMerchResponse {
+  data?: MerchItem[];
+}
+
+interface EventByIdResponse extends EventData {
+  success?: boolean;
+  error?: string;
+}
+
 // --- Helper Functions ---
 
 async function displayEventMerchTab(
@@ -50,7 +59,7 @@ async function displayEventMerchTab(
   isLoggedIn: boolean
 ): Promise<void> {
   try {
-    const response = await fetchEventMerch(eventID);
+    const response = await fetchEventMerch<EventMerchResponse>(eventID);
     const merchItems = response?.data ?? [];
 
     const holder = createElement("div", { id: "edittabs" }, []);
@@ -88,7 +97,7 @@ const createVenue = async (
 
 // Fetch Event Data with Validation
 async function fetchEventData(eventId: string | number): Promise<EventData> {
-  const eventData = await fetchEventById(eventId);
+  const eventData = await fetchEventById<EventByIdResponse>(eventId);
 
   if (!eventData) {
     throw new Error("No event data received from server.");
@@ -221,3 +230,4 @@ async function displayEvent(
 
 // --- Exports ---
 export { editEvent, fetchEventData, displayEvent };
+import type { MerchItem } from "../merch/merchUI.js";

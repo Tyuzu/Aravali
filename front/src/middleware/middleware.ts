@@ -42,9 +42,17 @@ export type GuardResult = boolean | string;
 export type GuardFunction = (context: RouteContext) => Promise<GuardResult> | GuardResult;
 
 export interface AuthState {
-  state: any;
-  auth: any;
-  user: any;
+  state: Record<string, unknown>;
+  auth: {
+    accessToken?: string | null;
+    user?: unknown;
+    roles?: unknown;
+    permissions?: unknown;
+    isAuthenticated?: boolean;
+    loading?: boolean;
+    status?: string;
+  };
+  user: Record<string, unknown>;
   accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -67,17 +75,35 @@ function normalizeArray(value: unknown): string[] {
 }
 
 function getAuthState(): AuthState {
-  const state = getState() || {};
-  const auth = state.auth || {};
-  const user = state.user || auth.user || state.userProfile || {};
-  const accessToken = auth.accessToken || state.token || null;
+  const state = (getState() || {}) as Record<string, unknown>;
+  const auth =
+    state.auth && typeof state.auth === "object"
+      ? (state.auth as AuthState["auth"])
+      : {};
+  const userSource =
+    state.user ?? auth.user ?? state.userProfile ?? {};
+  const user =
+    userSource && typeof userSource === "object"
+      ? (userSource as Record<string, unknown>)
+      : {};
+  const accessToken =
+    typeof auth.accessToken === "string"
+      ? auth.accessToken
+      : typeof state.token === "string"
+        ? state.token
+        : null;
   const roles = normalizeArray(
-    auth.roles || user.roles || user.role || state.userProfile?.roles || state.userProfile?.role
+    auth.roles ?? user.roles ?? user.role ??
+      (state.userProfile && typeof state.userProfile === "object"
+        ? (state.userProfile as Record<string, unknown>).roles
+        : undefined)
   );
-  const permissions = normalizeArray(
-    auth.permissions || user.permissions || state.userProfile?.permissions
-  );
+  const permissions = normalizeArray(auth.permissions ?? user.permissions);
   const isAuthenticated = Boolean(auth.isAuthenticated || accessToken);
+  const userProfile =
+    state.userProfile && typeof state.userProfile === "object"
+      ? (state.userProfile as Record<string, unknown>)
+      : {};
 
   return {
     state,
@@ -88,7 +114,12 @@ function getAuthState(): AuthState {
     isLoading: auth.loading === true,
     roles,
     permissions,
-    isProfileComplete: user?.isProfileComplete ?? state.userProfile?.isProfileComplete ?? true,
+    isProfileComplete:
+      typeof user.isProfileComplete === "boolean"
+        ? user.isProfileComplete
+        : typeof userProfile.isProfileComplete === "boolean"
+          ? userProfile.isProfileComplete
+          : true,
   };
 }
 
@@ -239,8 +270,15 @@ export async function onboardingGuard(context: RouteContext): Promise<GuardResul
 
 export function featureFlagGuard(requiredFeature: string): () => Promise<GuardResult> {
   return async (): Promise<GuardResult> => {
-    const state = getState() || {};
-    const enabledFeatures: string[] = state.config?.featureFlags || [];
+    const state = (getState() || {}) as Record<string, unknown>;
+    const config =
+      state.config && typeof state.config === "object"
+        ? (state.config as Record<string, unknown>)
+        : {};
+    const rawFlags = config.featureFlags;
+    const enabledFeatures = Array.isArray(rawFlags)
+      ? rawFlags.filter((feature): feature is string => typeof feature === "string")
+      : [];
     if (!enabledFeatures.includes(requiredFeature)) {
       return "/404";
     }
@@ -253,8 +291,12 @@ export async function unsavedChangesGuard(): Promise<boolean> {
     return true;
   }
 
-  const state = getState() || {};
-  if (state.ui?.hasUnsavedChanges) {
+  const state = (getState() || {}) as Record<string, unknown>;
+  const ui =
+    state.ui && typeof state.ui === "object"
+      ? (state.ui as Record<string, unknown>)
+      : {};
+  if (ui.hasUnsavedChanges === true) {
     const confirmed = window.confirm("You have unsaved changes. Are you sure you want to leave?");
     if (!confirmed) {
       return false;
@@ -264,8 +306,11 @@ export async function unsavedChangesGuard(): Promise<boolean> {
 }
 
 async function waitForAuthHydration(): Promise<void> {
-  const state = getState() || {};
-  const auth = state.auth || {};
+  const state = (getState() || {}) as Record<string, unknown>;
+  const auth =
+    state.auth && typeof state.auth === "object"
+      ? (state.auth as Record<string, unknown>)
+      : {};
 
   if (auth.loading !== true && auth.status !== "refreshing") {
     return;

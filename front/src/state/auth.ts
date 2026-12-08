@@ -105,7 +105,15 @@ export function syncDerivedAuthState(
   );
 }
 
-export function getAuthAlias(rawState: AppState, key: string): any {
+export function getAuthAlias(rawState: AppState, key: "token"): string | null;
+export function getAuthAlias(rawState: AppState, key: "user"): User | null;
+export function getAuthAlias(rawState: AppState, key: "roles"): string[];
+export function getAuthAlias(rawState: AppState, key: "permissions"): string[];
+export function getAuthAlias(rawState: AppState, key: "isLoggedIn"): boolean;
+export function getAuthAlias(rawState: AppState, key: "username"): string;
+export function getAuthAlias(rawState: AppState, key: "userid"): string | number | null;
+export function getAuthAlias(rawState: AppState, key: string): unknown;
+export function getAuthAlias(rawState: AppState, key: string): unknown {
   switch (key) {
     case "token":
       return rawState.auth?.accessToken || null;
@@ -144,7 +152,7 @@ export function getAuthAlias(rawState: AppState, key: string): any {
   }
 }
 
-export function updateAuthUserProperty(rawState: AppState, property: string, value: any): void {
+export function updateAuthUserProperty(rawState: AppState, property: string, value: unknown): void {
   const currentUser = rawState.auth?.user;
   if (currentUser && typeof currentUser === "object" && !Array.isArray(currentUser)) {
     rawState.auth.user = {

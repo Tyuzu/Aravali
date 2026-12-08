@@ -9,6 +9,20 @@ export interface UploadProgressItem {
   fileName?: string;
   status: UploadStatus;
   progress: number;
+  file?: File;
+  previewURL?: string;
+  fileType?: "image" | "video" | "unknown";
+  extension?: string;
+  entityType?: string;
+  entityId?: string | number;
+  dropData?: {
+    savedname?: string;
+    filename?: string;
+    key?: string;
+    extension?: string;
+    extn?: string;
+  } | null;
+  serverData?: unknown;
   [key: string]: unknown;
 }
 

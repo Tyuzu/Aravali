@@ -404,7 +404,7 @@ export async function DriverDashboard(
 
   // Initial Hydration
   try {
-    const statusRes: DriverStatusResponse = await fetchDriverStatus();
+    const statusRes = await fetchDriverStatus<DriverStatusResponse>();
     if (statusRes?.is_online || statusRes?.status === "online") {
       statusIndicator.textContent = "ONLINE";
       statusIndicator.className = "driver-status-badge online";

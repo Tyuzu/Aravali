@@ -2,18 +2,23 @@ import type { AppState, StateListener, SubscribeOptions } from "./types";
 
 export function createListenerRegistry<State extends AppState>(
   getState: () => State,
-  getStateValue: (key: string, state: State) => any
+  getStateValue: (key: string, state: State) => unknown
 ) {
   const listeners = new Map<string, Set<StateListener>>();
   const deepListeners = new Map<string, Set<StateListener>>();
   const notifyQueue = new Set<string>();
   let notifyPending = false;
 
-  function getValueByPath(path: string, source: any = getState()): any {
+  function getValueByPath(path: string, source: unknown = getState()): unknown {
     if (!path) {
       return source;
     }
-    return path.split(".").reduce((current, part) => current?.[part], source);
+    return path.split(".").reduce<unknown>((current, part) => {
+      if (current === null || typeof current !== "object") {
+        return undefined;
+      }
+      return (current as Record<string, unknown>)[part];
+    }, source);
   }
 
   function scheduleNotify(key: string): void {

@@ -185,7 +185,7 @@ export async function displayDelivery(
   try {
     const [itemRes, trackingRes, eventsRes, historyRes, proofRes] = await Promise.allSettled([
       fetchDeliveryById(deliveryId),
-      fetchDeliveryTracking(deliveryId),
+      fetchDeliveryTracking<DeliveryTracking>(deliveryId),
       fetchDeliveryEvents(deliveryId),
       fetchStatusHistory(deliveryId),
       getProofOfDelivery(deliveryId),

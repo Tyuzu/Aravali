@@ -100,7 +100,7 @@ export function renderVendorActions({
                 entityType: "vendor",
                 entityId: vendorId,
                 entityCategory: vendorName,
-                userId: getState("user")?.userid || "guest",
+                userId: String(getState("user")?.userid || "guest"),
               },
               bookingContainer
             );

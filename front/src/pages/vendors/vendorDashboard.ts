@@ -41,6 +41,19 @@ interface AvailabilitySlot {
   notes?: string;
 }
 
+interface VendorRequestsResponse {
+  requests?: Booking[];
+}
+
+interface AvailabilityResponse {
+  slots?: AvailabilitySlot[];
+}
+
+interface VendorMutationResponse {
+  success?: boolean;
+  error?: string;
+}
+
 function statusLabel(status?: string): string {
   const normalized = String(status || "pending").toLowerCase();
   return normalized.charAt(0).toUpperCase() + normalized.slice(1);
@@ -82,7 +95,7 @@ export async function VendorDashboard(
   try {
     const [profileResponse, requestsResponse] = await Promise.all([
       fetchMyVendor(),
-      getMyVendorRequests(),
+      getMyVendorRequests<VendorRequestsResponse>(),
     ]);
 
     const vendor = (profileResponse?.vendor || {}) as VendorProfile;
@@ -107,7 +120,7 @@ export async function VendorDashboard(
     const bookings = (
       Array.isArray(requestsResponse?.requests) ? requestsResponse.requests : []
     ) as Booking[];
-    const availabilityResponse: any = await fetchAvailability(vendorId);
+    const availabilityResponse = await fetchAvailability<AvailabilityResponse>(vendorId);
     const slots = (
       Array.isArray(availabilityResponse?.slots) ? availabilityResponse.slots : []
     ) as AvailabilitySlot[];
@@ -164,7 +177,7 @@ function renderDashboard(
               vendor as unknown as Record<string, any>,
               async () => {
                 const [profileResponse, requestsResponse, availabilityResponse] = await Promise.all(
-                  [fetchMyVendor(), getMyVendorRequests(), fetchAvailability(vendorId)]
+                  [fetchMyVendor(), getMyVendorRequests<VendorRequestsResponse>(), fetchAvailability<AvailabilityResponse>(vendorId)]
                 );
                 const updatedVendor = (profileResponse?.vendor || vendor) as VendorProfile;
                 const updatedBookings = (
@@ -382,13 +395,13 @@ async function updateBooking(
     return;
   }
   try {
-    const response: any = await updateVendorHiringStatus(booking.hiringid, status);
+    const response: VendorMutationResponse = await updateVendorHiringStatus<VendorMutationResponse>(booking.hiringid, status);
     if (response?.success === false) {
       throw new Error(response.error || "Could not update booking.");
     }
     Notify(`Booking ${status} successfully.`, { type: "success", duration: 3000 });
-    const requests: any = await getMyVendorRequests();
-    const availability: any = await fetchAvailability(vendorId);
+    const requests = await getMyVendorRequests<VendorRequestsResponse>();
+    const availability = await fetchAvailability<AvailabilityResponse>(vendorId);
     renderDashboard(page, vendor, vendorId, requests?.requests || [], availability?.slots || []);
   } catch (error: unknown) {
     Notify(error instanceof Error ? error.message : "Could not update booking.", {
@@ -444,7 +457,7 @@ function renderAvailability(
         end_date: endDate,
         notes: String(data.get("notes") || ""),
       });
-      const response: any = await fetchAvailability(vendorId);
+      const response = await fetchAvailability<AvailabilityResponse>(vendorId);
       renderAvailability(container, vendorId, Array.isArray(response?.slots) ? response.slots : []);
       Notify("Availability added.", { type: "success", duration: 2500 });
     } catch (error: unknown) {
@@ -488,7 +501,7 @@ function renderAvailability(
               }
               try {
                 await deleteAvailability(vendorId, slot.slotid);
-                const response: any = await fetchAvailability(vendorId);
+                const response = await fetchAvailability<AvailabilityResponse>(vendorId);
                 renderAvailability(
                   container,
                   vendorId,

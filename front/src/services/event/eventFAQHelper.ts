@@ -14,6 +14,13 @@ export interface FAQItemData {
   [key: string]: unknown;
 }
 
+interface CreatedFaqResponse {
+  faqid?: string | number;
+  id?: string | number;
+  content?: string;
+  _id?: string | number;
+}
+
 async function displayEventFAQs(
   isCreator: boolean,
   faqContainer: HTMLElement,
@@ -107,7 +114,7 @@ function showFaqForm(faqContainer: HTMLElement, eventId: string | number): void 
     }
 
     try {
-      const response = await createFaqForEvent(eventId, title, content);
+      const response = await createFaqForEvent<CreatedFaqResponse>(eventId, title, content);
       const created =
         response && (response.faqid || response.id || response.content || response._id);
 

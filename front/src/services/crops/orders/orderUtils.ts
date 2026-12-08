@@ -27,10 +27,19 @@ export interface BulkOperationResponse {
   errors: string[];
 }
 
+export interface OrderActionResponse {
+  success?: boolean;
+  updated?: number;
+  failed?: number;
+  message?: string;
+  errors?: string[];
+  orders?: OrderData[];
+}
+
 // Single Order Actions
 export async function acceptOrder(orderId: string | number): Promise<boolean> {
   try {
-    const response = await acceptFarmOrder(orderId);
+    const response = await acceptFarmOrder<OrderActionResponse>(orderId);
     return Boolean(response?.success);
   } catch (err) {
     console.error(`Failed to accept order ${orderId}:`, err);
@@ -40,7 +49,7 @@ export async function acceptOrder(orderId: string | number): Promise<boolean> {
 
 export async function rejectOrder(orderId: string | number): Promise<boolean> {
   try {
-    const response = await rejectFarmOrder(orderId);
+    const response = await rejectFarmOrder<OrderActionResponse>(orderId);
     return Boolean(response?.success);
   } catch (err) {
     console.error(`Failed to reject order ${orderId}:`, err);
@@ -50,7 +59,7 @@ export async function rejectOrder(orderId: string | number): Promise<boolean> {
 
 export async function markOrderDelivered(orderId: string | number): Promise<boolean> {
   try {
-    const response = await deliverFarmOrder(orderId);
+    const response = await deliverFarmOrder<OrderActionResponse>(orderId);
     return Boolean(response?.success);
   } catch (err) {
     console.error(`Failed to mark order ${orderId} as delivered:`, err);
@@ -60,7 +69,7 @@ export async function markOrderDelivered(orderId: string | number): Promise<bool
 
 export async function markOrderPaid(orderId: string | number): Promise<boolean> {
   try {
-    const response = await markFarmOrderPaid(orderId);
+    const response = await markFarmOrderPaid<OrderActionResponse>(orderId);
     return Boolean(response?.success);
   } catch (err) {
     console.error(`Failed to mark order ${orderId} as paid:`, err);
@@ -73,7 +82,7 @@ export async function bulkAcceptOrders(
   orderIds: (string | number)[]
 ): Promise<BulkOperationResponse> {
   try {
-    const response = await bulkAcceptFarmOrders(orderIds);
+    const response = await bulkAcceptFarmOrders<OrderActionResponse>(orderIds);
 
     return {
       success: Boolean(response?.success),
@@ -99,7 +108,7 @@ export async function bulkRejectOrders(
   orderIds: (string | number)[]
 ): Promise<BulkOperationResponse> {
   try {
-    const response = await bulkRejectFarmOrders(orderIds);
+    const response = await bulkRejectFarmOrders<OrderActionResponse>(orderIds);
 
     return {
       success: Boolean(response?.success),
@@ -125,7 +134,7 @@ export async function bulkMarkOrdersDelivered(
   orderIds: (string | number)[]
 ): Promise<BulkOperationResponse> {
   try {
-    const response = await bulkDeliverFarmOrders(orderIds);
+    const response = await bulkDeliverFarmOrders<OrderActionResponse>(orderIds);
 
     return {
       success: Boolean(response?.success),
@@ -173,7 +182,7 @@ export async function fetchIncomingOrders(filters: OrderFilters = {}): Promise<O
 
     const url = params.toString() ? `/orders/incoming?${params.toString()}` : "/orders/incoming";
 
-    const response = await fetchIncomingFarmOrders(url);
+    const response = await fetchIncomingFarmOrders<OrderActionResponse>(url);
 
     if (!response?.success || !Array.isArray(response.orders)) {
       throw new Error("Invalid response");

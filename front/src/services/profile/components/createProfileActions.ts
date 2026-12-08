@@ -88,7 +88,11 @@ export function createProfileActions(profile: UserProfile, isLoggedIn: boolean):
       title: "Send Message",
       id: "send-msg",
       events: {
-        click: () => meChat(profile.userid as string | number, "user", currentUser),
+        click: () => {
+          if (typeof profile.userid === "string" || typeof profile.userid === "number") {
+            void meChat(profile.userid, "user", currentUser as string | number);
+          }
+        },
       },
       classes: "buttonx",
     };

@@ -11,7 +11,7 @@ export interface Farm {
 // Interface for API response
 interface ApiResponse {
   success: boolean;
-  data?: any;
+  data?: unknown;
   error?: string;
 }
 
@@ -33,8 +33,8 @@ export function editFarm(
   const form: HTMLFormElement = createFarmForm({
     isEdit: true,
     farm,
-    onSubmit: async (formData: Record<string, any> | FormData): Promise<void> => {
-      const res: ApiResponse = await updateFarm(String(farm.farmid ?? ""), formData);
+    onSubmit: async (formData: Record<string, unknown> | FormData): Promise<void> => {
+      const res = await updateFarm<ApiResponse>(String(farm.farmid ?? ""), formData);
 
       if (res.success) {
         if (typeof onSuccess === "function") {

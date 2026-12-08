@@ -80,7 +80,7 @@ export async function displayFarm(
 
   let farmRes: FarmApiResponse | undefined;
   try {
-    farmRes = await fetchFarmDetails(farmId);
+    farmRes = await fetchFarmDetails<FarmApiResponse>(farmId);
   } catch (error) {
     console.error("Failed to fetch farm details:", error);
   }

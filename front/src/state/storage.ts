@@ -9,9 +9,9 @@ const PERSISTED_KEYS = new Set<string>([
   "unreadNotifications",
 ]);
 
-export const routeCache = new Map<any, any>();
-export const routeState = new Map<any, any>();
-const scrollPositions = new Map<any, { top: number; left: number }>();
+export const routeCache = new Map<string, unknown>();
+export const routeState = new Map<string, unknown>();
+const scrollPositions = new Map<string, { top: number; left: number }>();
 
 export function readSessionStorage(key: string): string | null {
   if (!isBrowserStorageAvailable()) {
@@ -42,7 +42,7 @@ export function readStorage(key: string): string | null {
   return readLocalStorage(key);
 }
 
-export function serializeValue(value: any): string | null {
+export function serializeValue(value: unknown): string | null {
   if (typeof value === "string") {
     return value;
   }
@@ -54,7 +54,7 @@ export function serializeValue(value: any): string | null {
   }
 }
 
-export function writeSessionStorage(key: string, value: any): boolean {
+export function writeSessionStorage(key: string, value: unknown): boolean {
   try {
     if (value === null || value === undefined) {
       sessionStorage.removeItem(key);
@@ -72,7 +72,7 @@ export function writeSessionStorage(key: string, value: any): boolean {
   }
 }
 
-export function writeLocalStorage(key: string, value: any): boolean {
+export function writeLocalStorage(key: string, value: unknown): boolean {
   try {
     if (value === null || value === undefined) {
       localStorage.removeItem(key);
@@ -90,7 +90,7 @@ export function writeLocalStorage(key: string, value: any): boolean {
   }
 }
 
-export function writeStorage(key: string, value: any): boolean {
+export function writeStorage(key: string, value: unknown): boolean {
   if (SESSION_KEYS.has(key)) {
     return writeSessionStorage(key, value);
   }
@@ -113,7 +113,7 @@ export function removeStorage(key: string): void {
   }
 }
 
-export function safeParseFromStorage<T = any>(
+export function safeParseFromStorage<T = unknown>(
   key: string,
   fallback: T | null = null
 ): T | string | null {
@@ -122,19 +122,19 @@ export function safeParseFromStorage<T = any>(
     return fallback;
   }
   try {
-    return JSON.parse(raw);
+    return JSON.parse(raw) as T;
   } catch {
     return raw;
   }
 }
 
-export function readPersistentJSON<T = any>(key: string, fallback: T | null = null): T | null {
+export function readPersistentJSON<T = unknown>(key: string, fallback: T | null = null): T | null {
   const raw = readLocalStorage(key);
   if (raw === null || raw === "") {
     return fallback;
   }
   try {
-    return JSON.parse(raw);
+    return JSON.parse(raw) as T;
   } catch {
     return fallback;
   }
@@ -159,19 +159,19 @@ export function migrateLegacyToken(): void {
   }
 }
 
-export function getRouteCache(): Map<any, any> {
+export function getRouteCache(): Map<string, unknown> {
   return routeCache;
 }
 
-export function getRouteStateMap(): Map<any, any> {
+export function getRouteStateMap(): Map<string, unknown> {
   return routeState;
 }
 
-export function readRouteState(locationKey: string): any {
+export function readRouteState(locationKey: string): unknown {
   return routeState.get(locationKey) ?? null;
 }
 
-export function writeRouteState(locationKey: string, value: any): void {
+export function writeRouteState(locationKey: string, value: unknown): void {
   routeState.set(locationKey, value);
 }
 
@@ -183,7 +183,7 @@ export function clearRouteState(): void {
   routeState.clear();
 }
 
-export function saveScroll(container: HTMLElement | null, location: any): void {
+export function saveScroll(container: HTMLElement | null, location: string): void {
   if (!container) {
     return;
   }
@@ -193,7 +193,7 @@ export function saveScroll(container: HTMLElement | null, location: any): void {
   });
 }
 
-export function restoreScroll(container: HTMLElement | null, location: any): void {
+export function restoreScroll(container: HTMLElement | null, location: string): void {
   if (!container) {
     return;
   }

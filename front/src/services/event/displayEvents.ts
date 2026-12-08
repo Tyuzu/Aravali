@@ -157,7 +157,7 @@ export async function displayEvents(isLoggedIn: boolean, container: HTMLElement)
   // ---------- FETCH EVENTS ----------
   let events: EventItem[] = [];
   try {
-    const resp = await fetchEventsPage(1, 1000);
+    const resp = await fetchEventsPage<EventItem[] | { data?: EventItem[]; events?: EventItem[] }>(1, 1000);
     events = Array.isArray(resp) ? resp : resp?.data || resp?.events || [];
   } catch (err) {
     console.error("Failed to load events", err);

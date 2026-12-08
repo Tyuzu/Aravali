@@ -16,12 +16,18 @@ export async function displayWorkerPage(
   isLoggedIn: boolean,
   workerId: string | number
 ): Promise<void> {
-  const userState = getState("user") as string | { userid?: string | number } | null;
-  const authState = getState("auth") as { user?: string | number; userid?: string | number } | null;
+  const userState = getState("user");
+  const authState = getState("auth");
   const currentUser =
     typeof userState === "string"
       ? userState
-      : (userState?.userid ?? authState?.userid ?? authState?.user ?? null);
+      : (typeof userState?.userid === "string" || typeof userState?.userid === "number"
+        ? userState.userid
+        : authState?.user && typeof authState.user === "object"
+          ? ((authState.user as { userid?: string | number }).userid ?? null)
+          : typeof authState?.user === "string" || typeof authState?.user === "number"
+            ? authState.user
+            : null);
 
   // Fetch worker to check ownership
   let worker: Worker | null = null;

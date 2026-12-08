@@ -116,11 +116,16 @@ const stateListenerRegistry = createListenerRegistry<AppState>(
 );
 const scheduleNotify = stateListenerRegistry.scheduleNotify;
 
-function getValueByPath(path: string, source: any = state): any {
+function getValueByPath(path: string, source: unknown = state): unknown {
   if (!path) {
     return source;
   }
-  return path.split(".").reduce((current, part) => current?.[part], source);
+  return path.split(".").reduce<unknown>((current, part) => {
+    if (current === null || typeof current !== "object") {
+      return undefined;
+    }
+    return (current as Record<string, unknown>)[part];
+  }, source);
 }
 
 // Access/JWT tokens are intentionally memory-only. Legacy sessionStorage/localStorage
@@ -194,11 +199,11 @@ function triggerAuthNotifications(): void {
   scheduleNotify("auth");
 }
 
-function setAuthAlias(key: string, value: any): void {
+function setAuthAlias(key: string, value: unknown): void {
   const currentAuth = rawState.auth;
   switch (key) {
     case "token": {
-      const token = value || null;
+      const token = typeof value === "string" ? value : null;
       rawState.auth = normalizeAuth(
         {
           ...currentAuth,
@@ -213,14 +218,15 @@ function setAuthAlias(key: string, value: any): void {
         currentAuth
       );
       syncDerivedAuthState(rawState, rawState.auth);
-      triggerAuthNotifications();
+      scheduleNotify("token");
+      scheduleNotify("auth");
       break;
     }
     case "user": {
       rawState.auth = normalizeAuth(
         {
           ...currentAuth,
-          user: value || null,
+          user: value && typeof value === "object" && !Array.isArray(value) ? (value as User) : null,
           isAuthenticated: Boolean(value || currentAuth.accessToken),
         },
         currentAuth
@@ -302,7 +308,7 @@ function setAuthAlias(key: string, value: any): void {
   }
 }
 
-function getStateValue(key: string): any {
+function getStateValue(key: string): unknown {
   if (AUTH_ALIAS_KEYS.has(key)) {
     return getAuthAlias(rawState, key);
   }
@@ -315,7 +321,7 @@ function getStateValue(key: string): any {
   return (state as unknown as Record<string, unknown>)[key];
 }
 
-function persistStateKey(key: string, value: any): void {
+function persistStateKey(key: string, value: unknown): void {
   if (SESSION_KEYS.has(key)) {
     writeSessionStorage(key, value);
     return;
@@ -421,11 +427,14 @@ function setState(
           break;
         }
         case "userid": {
+          const userid = typeof value === "string" || typeof value === "number" ? value : undefined;
           const currentUser = getAuthAlias(rawState, "user");
           authUpdates.user =
             currentUser && typeof currentUser === "object"
-              ? { ...currentUser, userid: value as string | number | null }
-              : { userid: value as string | number | null };
+              ? { ...currentUser, userid }
+              : userid === undefined
+                ? {}
+                : { userid };
           break;
         }
       }
@@ -489,7 +498,20 @@ function buildPublicSnapshot(): Partial<AppState> & Record<string, unknown> {
   };
 }
 
-function getState(key?: string | null): any {
+function getState(): Partial<AppState> & Record<string, unknown>;
+function getState(key: "auth"): AuthState;
+function getState(key: "user"): User | null;
+function getState(key: "token"): string | null;
+function getState(key: "username"): string;
+function getState(key: "userid"): string | number | null;
+function getState(key: "roles"): string[];
+function getState(key: "permissions"): string[];
+function getState(key: "isLoggedIn"): boolean;
+function getState(key: "routeCache"): Map<unknown, unknown>;
+function getState(key: "routeState"): Map<unknown, unknown>;
+function getState<K extends keyof AppState>(key: K): AppState[K];
+function getState(key: string): unknown;
+function getState(key?: string | null): unknown {
   if (key === undefined || key === null || key === "") {
     return buildPublicSnapshot();
   }

@@ -61,7 +61,11 @@ async function displayEventFAQ(
   let faqs: FAQItem[] = [];
   try {
     const response = await fetchFaqsForEvent(eventId);
-    faqs = Array.isArray(response) ? response : [];
+    faqs = response.map((faq) => ({
+      id: faq.id ?? faq.faqid ?? faq.title,
+      question: faq.question || faq.title,
+      answer: faq.answer || faq.content,
+    }));
   } catch (err) {
     console.error("Failed to load FAQs:", err);
     const msg = createElement("p", { class: "error-message" }, ["Error loading FAQs."]);
