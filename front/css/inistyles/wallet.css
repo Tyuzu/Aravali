@@ -113,8 +113,6 @@
 }
 
 .txn-accounts,
-
-
 .txn-badge {
   padding: var(--space-xxs) var(--space-sm);
   border-radius: var(--radius-sm);

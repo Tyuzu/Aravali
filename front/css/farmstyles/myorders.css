@@ -256,11 +256,11 @@
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .user-orders-page .filters label {
     justify-content: space-between;
   }
-  
+
   .order-detail-grid {
     grid-template-columns: 1fr;
   }

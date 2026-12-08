@@ -86,7 +86,10 @@
   padding: 9px 12px;
   font-size: 0.88rem;
   outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
 }
 
 .setting-control select.setting-select {
@@ -142,12 +145,22 @@
   animation: toastIn 180ms ease-out;
 }
 
-.settings-toast.success { background: #16a34a; }
-.settings-toast.error { background: #dc2626; }
+.settings-toast.success {
+  background: #16a34a;
+}
+.settings-toast.error {
+  background: #dc2626;
+}
 
 @keyframes toastIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (width <= 640px) {

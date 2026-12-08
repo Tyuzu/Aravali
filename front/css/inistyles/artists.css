@@ -56,7 +56,10 @@
   border-radius: 14px;
   background: var(--color-card-bg, var(--color-bg));
   box-shadow: 0 8px 24px rgb(15 23 42 / 7%);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 .artist-card:hover {
@@ -119,7 +122,10 @@
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .artist-view-btn:hover {

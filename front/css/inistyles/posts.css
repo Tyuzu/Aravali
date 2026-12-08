@@ -28,9 +28,6 @@
   }
 }
 
-
-
-
 /* Posts List Grid */
 .posts-list {
   display: grid;
@@ -77,7 +74,9 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
 }
 
 .post-card:hover {
@@ -122,11 +121,9 @@
   font-weight: var(--font-weight-medium);
 }
 
-
 .aside-actions {
   padding: var(--space-md);
   background-color: var(--color-bg-secondary);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
 }
-

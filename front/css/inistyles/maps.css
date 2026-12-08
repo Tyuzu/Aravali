@@ -135,7 +135,9 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .gta-zoom-controls button:last-child {
@@ -218,7 +220,9 @@
   border-radius: var(--gta-radius-sm);
   border: 1px solid var(--gta-border-color);
   box-shadow: var(--gta-shadow);
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
 }
 
 .gta-floor-selector.hidden {
@@ -303,12 +307,16 @@
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 80%), 0 0 0 2px var(--gta-border-color);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 80%),
+    0 0 0 2px var(--gta-border-color);
   background-color: var(--gta-bg-primary);
   overflow: hidden;
   z-index: 25;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .gta-radar-canvas {
@@ -394,7 +402,9 @@
 .gta-territory-polygon {
   pointer-events: auto;
   cursor: pointer;
-  transition: fill-opacity 0.2s ease, stroke-width 0.2s ease;
+  transition:
+    fill-opacity 0.2s ease,
+    stroke-width 0.2s ease;
   vector-effect: non-scaling-stroke;
 }
 
@@ -407,8 +417,6 @@
 /* ==========================================================================
    Live Events & World Bosses System
    ========================================================================== */
-
-
 
 .gta-event-badge {
   background-color: var(--gta-accent-danger);
@@ -499,7 +507,9 @@
   border-radius: 20px;
   padding: 4px 10px 4px 6px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   z-index: 12;
 }
 
@@ -526,17 +536,10 @@
 }
 
 /* Marker Category Accents */
-.gta-marker-property, 
-
-
-
-
-
+.gta-marker-property,
 .gta-marker-live {
   border-left: 3px solid var(--gta-accent);
 }
-
-
 
 .gta-marker-player .gta-marker-icon {
   color: var(--gta-accent);
@@ -548,7 +551,6 @@
 }
 
 /* Error Message */
-
 
 /* ==========================================================================
    Mission HUD & Location Floating Cards
@@ -572,14 +574,7 @@
   display: none;
 }
 
-
-
-
-
-.gta-btn-cancel-mission, 
-
-
-
+.gta-btn-cancel-mission,
 .gta-btn-mission-start:hover {
   filter: brightness(1.1);
 }
@@ -614,7 +609,9 @@
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .gta-details-close:hover {
@@ -665,10 +662,6 @@
   justify-content: center;
   box-sizing: border-box;
 }
-
-
-
-
 
 /* Keyframe Animations */
 @keyframes slideInUp {

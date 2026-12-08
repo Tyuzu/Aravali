@@ -139,10 +139,6 @@
   font-size: var(--font-size-sm);
 }
 
-
-
-
-
 .job-actions-row {
   display: flex;
   gap: var(--space-sm);

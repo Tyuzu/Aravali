@@ -2,7 +2,6 @@
    Base & Cart Page Container
    ========================================================================== */
 
-
 .cartpage {
   max-width: var(--max-width-md);
   margin: var(--space-md) auto var(--space-lg) auto;
@@ -45,7 +44,9 @@
   padding: var(--space-xs) var(--space-sm);
   margin-bottom: var(--space-md);
   border-radius: var(--radius-sm);
-  transition: background-color var(--transition), color var(--transition);
+  transition:
+    background-color var(--transition),
+    color var(--transition);
 }
 
 .back-button:hover {
@@ -86,7 +87,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-elev-1);
-  transition: box-shadow var(--transition), border-color var(--transition);
+  transition:
+    box-shadow var(--transition),
+    border-color var(--transition);
 }
 
 .cart-card:hover {
@@ -257,7 +260,9 @@
   border: 1px solid var(--color-input-border);
   border-radius: var(--radius-sm);
   box-sizing: border-box;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
 }
 
 .address-input:focus,
@@ -344,7 +349,7 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .action-row {
     width: 100%;
     justify-content: space-between;

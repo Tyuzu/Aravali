@@ -31,7 +31,11 @@
   width: min(95vw, 1200px);
   margin-top: 12px;
   color: #fff;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   box-sizing: border-box;
 }
 
@@ -113,8 +117,6 @@
   padding: 0.4rem;
 }
 
-  
-
 .category-chips {
   flex-wrap: nowrap;
   display: flex;
@@ -132,8 +134,6 @@
   border-radius: 3px;
   text-align: center;
 }
-
-
 
 .category-chip:hover {
   background-color: #e0e0e0;

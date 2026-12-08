@@ -89,7 +89,10 @@
   border-radius: 14px;
   background: var(--color-card-bg);
   box-shadow: 0 8px 24px rgb(15 23 42 / 7%);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 .recipe-card:hover {

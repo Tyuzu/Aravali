@@ -53,8 +53,12 @@
 }
 
 .navigation__inner:hover {
-  border-color: color-mix(in srgb, var(--color-primary, #06f) 30%, var(--color-border, rgb(0 0 0 / 10%)));
-  box-shadow: 
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary, #06f) 30%,
+    var(--color-border, rgb(0 0 0 / 10%))
+  );
+  box-shadow:
     0 6px 24px -2px rgb(0 0 0 / 8%),
     0 2px 4px rgb(0 0 0 / 3%);
 }
@@ -73,7 +77,13 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(to right, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 8px,
+    #000 calc(100% - 8px),
+    transparent 100%
+  );
 }
 
 .navigation__list.horizontal::-webkit-scrollbar {
@@ -104,7 +114,7 @@
   background: transparent;
   cursor: pointer;
   user-select: none;
-  transition: 
+  transition:
     color var(--transition-fast, 0.2s ease),
     background-color var(--transition-fast, 0.2s ease),
     transform var(--transition-fast, 0.2s ease),
@@ -114,8 +124,16 @@
 
 /* States: Hover, Focus, Active */
 .navigation__link:hover {
-  border-color: color-mix(in srgb, var(--color-primary, #06f) 18%, var(--color-border, rgb(0 0 0 / 10%)));
-  background-color: color-mix(in srgb, var(--color-primary, #06f) 8%, var(--color-card-bg, transparent));
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary, #06f) 18%,
+    var(--color-border, rgb(0 0 0 / 10%))
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary, #06f) 8%,
+    var(--color-card-bg, transparent)
+  );
   transform: translateY(-1px);
 }
 
@@ -177,10 +195,11 @@
   background-color: var(--stroke-svg, currentColor);
 
   /* Cross-browser CSS Masking */
-  mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m6 9 6 6 6-6"/%3E%3C/svg%3E') center/contain no-repeat;
+  mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m6 9 6 6 6-6"/%3E%3C/svg%3E')
+    center/contain no-repeat;
   transform: translateY(-50%) rotate(0deg);
-  transition: 
-    transform var(--transition-fast, 0.2s) cubic-bezier(0.4, 0, 0.2, 1), 
+  transition:
+    transform var(--transition-fast, 0.2s) cubic-bezier(0.4, 0, 0.2, 1),
     background-color var(--transition-fast, 0.2s);
 }
 

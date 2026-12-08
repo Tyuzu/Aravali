@@ -15,8 +15,6 @@
   }
 }
 
-
-
 .events-main h1 {
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-heading);
@@ -39,7 +37,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-fast), background-color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .event-card:hover {
@@ -117,7 +117,6 @@
 }
 
 /* --- Aside Sidebar --- */
-
 
 .events-aside h2 {
   font-size: var(--font-size-lg);

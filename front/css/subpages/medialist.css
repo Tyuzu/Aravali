@@ -52,19 +52,28 @@
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .media-gallery-wrapper .media-item {
   border-color: var(--color-border-light, #e5e7eb);
   background: var(--color-surface, #fff);
   box-shadow: 0 6px 18px rgb(15 23 42 / 8%);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 .media-gallery-wrapper .media-item:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--color-primary, #0078d4) 35%, var(--color-border-light, #e5e7eb));
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary, #0078d4) 35%,
+    var(--color-border-light, #e5e7eb)
+  );
   box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
 }
 
@@ -111,11 +120,17 @@
   font-weight: var(--font-weight-semibold, 600);
   cursor: pointer;
   user-select: none;
-  transition: background 160ms ease, color 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .media-gallery-wrapper .translate-toggle:hover {
-  background: color-mix(in srgb, var(--color-primary, #0078d4) 8%, var(--color-bg-secondary, #f8fafc));
+  background: color-mix(
+    in srgb,
+    var(--color-primary, #0078d4) 8%,
+    var(--color-bg-secondary, #f8fafc)
+  );
   color: var(--color-primary-hover, #005a9e);
 }
 
@@ -149,7 +164,11 @@
   background: #fff7ed;
   color: #9a4d00;
   box-shadow: 0 1px 2px rgb(120 53 15 / 8%);
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .media-gallery-wrapper .report-btn:hover {
@@ -178,7 +197,6 @@
 
 /* Each media group holds one or more items */
 
-
 /* ---------------------------------------
    MEDIA ITEM
 --------------------------------------- */
@@ -190,7 +208,9 @@
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .media-item:hover {
@@ -228,11 +248,7 @@
   cursor: pointer;
 }
 
-
-
-.video-wrapper:hover 
-
-.video-play-overlay {
+.video-wrapper:hover .video-play-overlay {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -242,7 +258,9 @@
   text-shadow: 0 0 8px rgb(0 0 0 / 70%);
   pointer-events: none;
   user-select: none;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .video-wrapper:hover .video-play-overlay {
@@ -251,7 +269,6 @@
 }
 
 /* Inline video element when playing */
-
 
 /* ---------------------------------------
    CAPTION
@@ -272,21 +289,15 @@ figcaption {
    ACTION BUTTONS
 --------------------------------------- */
 
-
-
-
 .delete-media-btn:hover {
   background: #c74040;
 }
-
 
 /* ---------------------------------------
    STATE MESSAGES
 --------------------------------------- */
 .loading,
 .error,
-
-
 .error {
   color: #ff7070;
 }

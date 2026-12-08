@@ -31,7 +31,9 @@
   color: var(--color-fg);
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .plypzstp .logoicon:hover {
@@ -40,7 +42,7 @@
 }
 
 .plypzstp .logoicon:active {
-  transform: scale(0.90);
+  transform: scale(0.9);
 }
 
 /* Pass-through Click Targets */

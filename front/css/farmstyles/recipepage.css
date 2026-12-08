@@ -620,7 +620,11 @@ img.recipe-banner {
 }
 
 .recipe-section.steps-section .progress-fill {
-  background: linear-gradient(90deg, var(--color-primary, #0078d4), var(--color-primary-hover, #005a9e));
+  background: linear-gradient(
+    90deg,
+    var(--color-primary, #0078d4),
+    var(--color-primary-hover, #005a9e)
+  );
   border-radius: inherit;
 }
 
@@ -659,7 +663,8 @@ img.recipe-banner {
   width: 32px;
   height: 32px;
   min-width: 32px;
-  border: 1px solid color-mix(in srgb, var(--color-primary, #0078d4) 22%, var(--color-border-light, #e5e7eb));
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary, #0078d4) 22%, var(--color-border-light, #e5e7eb));
   background: color-mix(in srgb, var(--color-primary, #0078d4) 8%, var(--color-surface, #fff));
   color: var(--color-primary, #0078d4);
   font-size: 12px;
@@ -691,7 +696,11 @@ img.recipe-banner {
 
 .recipe-section.steps-section .step-item:has(.step-text.completed) {
   background: var(--color-bg-secondary, #f8fafc);
-  border-color: color-mix(in srgb, var(--color-success, #16a34a) 25%, var(--color-border-light, #e5e7eb));
+  border-color: color-mix(
+    in srgb,
+    var(--color-success, #16a34a) 25%,
+    var(--color-border-light, #e5e7eb)
+  );
 }
 
 .recipe-section.steps-section .step-item:has(.step-text.completed)::before {

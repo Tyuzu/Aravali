@@ -38,7 +38,10 @@
   color: var(--color-fg);
   font: inherit;
   outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
 }
 
 #status-filter:focus,
@@ -66,7 +69,10 @@
   border-radius: 14px;
   background: var(--color-bg-secondary, var(--color-bg));
   box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .application-card:hover,
@@ -199,7 +205,9 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: color 160ms ease, background 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
 }
 
 .baito-dashboard-tab::after {

@@ -15,8 +15,6 @@
   }
 }
 
-
-
 .places-main h1 {
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
@@ -60,7 +58,9 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  transition: transform var(--transition-fast), background-color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .place-card:hover {
@@ -109,11 +109,9 @@
 
 /* --- Aside Sidebar --- */
 
-
 .places-aside h2 {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   margin: 0 0 var(--space-xs) 0;
   color: var(--color-fg);
 }
-

@@ -35,7 +35,7 @@
   border: 1px solid var(--color-border, rgb(0 0 0 / 8%));
   border-radius: var(--radius-lg, 16px);
   padding: var(--space-lg, 20px);
-  box-shadow: 
+  box-shadow:
     0 4px 16px -2px rgb(0 0 0 / 4%),
     0 1px 2px rgb(0 0 0 / 2%);
   transition: border-color var(--transition-fast, 0.2s ease);

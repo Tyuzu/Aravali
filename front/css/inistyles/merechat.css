@@ -1,6 +1,5 @@
 /* === Main Chat Application Container === */
 
-
 /* === Sidebar === */
 .chat-sidebar {
   width: 260px;
@@ -16,14 +15,11 @@
   gap: var(--space-sm);
 }
 
-
-
 .chat-item-button:hover {
   background-color: var(--color-highlight);
 }
 
 /* === Main Chat Area === */
-
 
 /* === Search Bar === */
 .search-bar {
@@ -31,8 +27,6 @@
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-bg);
 }
-
-
 
 /* === Chat View === */
 .chat-view {

@@ -27,8 +27,11 @@
   padding: 0.75rem;
   border-color: color-mix(in srgb, var(--color-border-light) 85%, transparent);
   border-radius: var(--farm-radius);
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--color-card-bg) 94%, var(--color-primary) 6%), var(--color-card-bg));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-card-bg) 94%, var(--color-primary) 6%),
+    var(--color-card-bg)
+  );
 }
 
 .farm__search,
@@ -102,7 +105,11 @@
   border: 1px dashed var(--color-border);
   border-radius: var(--farm-radius);
   background:
-    radial-gradient(circle at center, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 12rem),
+    radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--color-primary) 8%, transparent),
+      transparent 12rem
+    ),
     var(--color-card-bg);
   color: var(--color-muted);
   text-align: center;
@@ -117,7 +124,10 @@
   border-radius: var(--farm-radius);
   background-color: var(--color-card-bg);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .farm__card:hover {
@@ -169,7 +179,9 @@
   background: var(--color-bg-tertiary);
   font-size: var(--font-size-sm);
   cursor: pointer;
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .farm__fav-btn:hover {
@@ -253,7 +265,9 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .farm__button:hover {
@@ -521,9 +535,11 @@
   padding: 1rem;
   border: 1px solid var(--color-border-light);
   border-radius: 16px;
-  background: linear-gradient(145deg,
+  background: linear-gradient(
+    145deg,
     color-mix(in srgb, var(--color-card-bg) 96%, var(--color-primary) 4%),
-    var(--color-card-bg));
+    var(--color-card-bg)
+  );
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
@@ -625,8 +641,7 @@
   border: 1px dashed color-mix(in srgb, var(--color-border) 75%, var(--color-primary) 25%);
   background:
     linear-gradient(rgba(74, 144, 226, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(74, 144, 226, 0.05) 1px, transparent 1px),
-    var(--color-bg-secondary);
+    linear-gradient(90deg, rgba(74, 144, 226, 0.05) 1px, transparent 1px), var(--color-bg-secondary);
   background-size: 20px 20px;
 }
 

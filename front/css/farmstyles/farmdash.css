@@ -108,7 +108,9 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-fg);
   box-shadow: var(--shadow-card);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .stat-card:hover {

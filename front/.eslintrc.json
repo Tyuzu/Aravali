@@ -8,9 +8,7 @@
     "ecmaVersion": "latest",
     "sourceType": "module"
   },
-  "extends": [
-    "eslint:recommended"
-  ],
+  "extends": ["eslint:recommended"],
   "rules": {
     "no-unused-vars": [
       "warn",
@@ -22,24 +20,15 @@
     "no-console": [
       "warn",
       {
-        "allow": [
-          "warn",
-          "error"
-        ]
+        "allow": ["warn", "error"]
       }
     ],
     "no-debugger": "warn",
     "prefer-const": "warn",
     "no-var": "warn",
-    "eqeqeq": [
-      "warn",
-      "always"
-    ],
+    "eqeqeq": ["warn", "always"],
     "curly": "warn",
-    "brace-style": [
-      "warn",
-      "1tbs"
-    ],
+    "brace-style": ["warn", "1tbs"],
     "no-else-return": "warn",
     "no-eval": "error",
     "no-implied-eval": "error",

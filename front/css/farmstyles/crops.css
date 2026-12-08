@@ -295,7 +295,6 @@
   display: none;
 }
 
-
 /* =========================================================
    PROMOTIONS / HIGHLIGHTS
    ========================================================= */
@@ -393,8 +392,11 @@
   padding: 0.75rem;
   border: 1px solid var(--color-border-light);
   border-radius: 18px;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--color-bg-secondary) 92%, var(--color-primary) 8%), var(--color-bg-secondary));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-bg-secondary) 92%, var(--color-primary) 8%),
+    var(--color-bg-secondary)
+  );
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 

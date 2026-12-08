@@ -152,13 +152,9 @@
 
 /* Status badges */
 .stock-badge,
-
-
 .stock-badge {
   border: 1px solid #ccc;
 }
-
-
 
 /* Controls */
 .listing-controls {
@@ -200,13 +196,6 @@
 }
 
 /* Extra metadata blocks */
-
-
-
-
-
-
-
 
 /* Responsive */
 @media (width <= 900px) {

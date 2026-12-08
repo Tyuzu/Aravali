@@ -71,7 +71,7 @@
 }
 
 .timeline-item::before {
-  content: '';
+  content: "";
   position: absolute;
   left: calc(-1 * var(--space-md) - 5px);
   top: 6px;
@@ -171,7 +171,9 @@
   padding: 9px 11px;
   font-size: var(--font-size-sm, 0.875rem);
   color: var(--color-fg, #242424);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .itinerary-search-form input:focus {
@@ -190,7 +192,10 @@
   font-size: var(--font-size-sm, 0.875rem);
   font-weight: 600;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
 .itinerary-search-form button[type="submit"]:hover {
@@ -225,11 +230,18 @@
   border-radius: 12px;
   background: var(--color-surface, #fff);
   box-shadow: 0 3px 12px rgb(15 23 42 / 5%);
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .itinerary-list-item:hover {
-  border-color: color-mix(in srgb, var(--color-primary, #0078d4) 28%, var(--color-border-light, #e5e7eb));
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary, #0078d4) 28%,
+    var(--color-border-light, #e5e7eb)
+  );
   box-shadow: 0 8px 20px rgb(15 23 42 / 8%);
   transform: translateY(-1px);
 }
@@ -265,7 +277,11 @@
   font-size: var(--font-size-xs, 0.75rem);
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .itinerary-list-item .itinerary-btn:hover {
@@ -385,7 +401,10 @@
   color: var(--color-primary, #0078d4);
   font-weight: 700;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }
 
 .itinerary-create-btn:hover {
@@ -465,7 +484,9 @@ form.create-section .form-group select {
   background: var(--color-input-bg, #fff);
   color: var(--color-fg, #242424);
   font: inherit;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 form.create-section .form-group textarea {
