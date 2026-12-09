@@ -1,4 +1,4 @@
-import Modal from "../components/ui/Modal.js";
+import Modal, { type ModalResult } from "../components/ui/Modal.js";
 import { createElement } from "../components/createElement.js";
 import Notify from "../components/ui/Notify.js";
 import { apiFetch } from "../api/api.js";
@@ -45,6 +45,11 @@ interface ImageAttachment {
   key?: string;
   Key?: string;
   filename?: string;
+}
+
+interface ImageUploadResponse {
+  data?: ImageAttachment[];
+  [key: string]: unknown;
 }
 
 /* ────────── Security & Helper Utilities ────────── */
@@ -114,7 +119,7 @@ export async function updateImageWithCrop({
   previewElementId,
   pictureType,
   entityId,
-}: UpdateImageOptions): Promise<any | false> {
+}: UpdateImageOptions): Promise<ImageAttachment[] | ImageUploadResponse | false> {
   const choice = await askUpdateMethod(imageType);
   if (!choice) {
     return false;
@@ -146,8 +151,8 @@ export async function updateImageWithCrop({
 
     const attachments: ImageAttachment[] = Array.isArray(response)
       ? response
-      : Array.isArray((response as any)?.data)
-        ? (response as any).data
+      : Array.isArray(response.data)
+        ? response.data
         : [];
 
     const attachment = attachments.find((a) => (a.key || a.Key) === stateKey || a.filename);
@@ -179,7 +184,7 @@ export async function updateImageWithCrop({
 
 function askUpdateMethod(imageType: string): Promise<UpdateMethodChoice> {
   return new Promise((resolve) => {
-    let modalInstance: any = null;
+    let modalInstance: ModalResult<UpdateMethodChoice> | null = null;
 
     const handleChoice = (action: UpdateMethodChoice) => {
       modalInstance?.close?.();
@@ -224,7 +229,7 @@ function askUpdateMethod(imageType: string): Promise<UpdateMethodChoice> {
 
 function promptUrlInput(): Promise<string | null> {
   return new Promise((resolve) => {
-    let modalInstance: any = null;
+    let modalInstance: ModalResult<string | null> | null = null;
 
     const handleDone = (val: string | null) => {
       modalInstance?.close?.();
@@ -385,7 +390,7 @@ export async function uploadImage({
   entityId,
   stateKey,
   payload,
-}: UploadImageParams): Promise<any> {
+}: UploadImageParams): Promise<ImageAttachment[] | ImageUploadResponse> {
   const formData = new FormData();
 
   formData.append("entityType", entityType);
@@ -419,7 +424,7 @@ export async function uploadImage({
     }
     tried.push(endpoint);
     try {
-      return await apiFetch(endpoint, "POST", formData, { headers: {} });
+      return await apiFetch<ImageAttachment[] | ImageUploadResponse>(endpoint, "POST", formData, { headers: {} });
     } catch (err) {
       // Try next candidate
       console.warn(`[uploadImage] attempt to ${endpoint} failed:`, err);

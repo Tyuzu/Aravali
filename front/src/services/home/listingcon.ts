@@ -1,5 +1,4 @@
 import { createElement, ChildInput } from "../../components/createElement.js";
-import { navigate } from "../../routes/navigate.js";
 import { fetchHomeCards } from "./api.js";
 import Button from "../../components/base/Button.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
@@ -39,33 +38,17 @@ function createImageCard(
   const imgSrc = resolveImagePath(entitytype, PictureType.THUMB, banner);
 
   const card = createElement(
-    "div",
-    { class: "image-card", role: "button", tabIndex: 0, "aria-label": `Open ${safeTitle}` },
+    "a",
+    { class: "image-card", href },
     [
-      Imagex({ src: imgSrc, alt: safeTitle }),
+      Imagex({ src: imgSrc, alt: "" }),
       createElement("div", { class: "card-info" }, [
         createElement("h4", {}, [safeTitle]),
         createElement("p", {}, [description || ""]),
-        Button({
-          title: "Explore",
-          classes: "card-link",
-          events: {
-            click: (e: Event) => {
-              e.stopPropagation();
-              navigate(href);
-            },
-          },
-        }),
+        createElement("span", { class: "card-link" }, ["Explore"]),
       ]),
     ]
   );
-
-  card.addEventListener("click", () => navigate(href));
-  card.addEventListener("keypress", (e: KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      navigate(href);
-    }
-  });
 
   return card;
 }

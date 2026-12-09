@@ -144,11 +144,24 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
   slotEl.setAttribute("data-ad-id", adData.id);
   slotEl.setAttribute("data-impression-tracked", "false");
 
+  const isTopAd = slotEl.getAttribute("data-position") === "main-top";
+  const adLayout = slotEl.getAttribute("data-ad-layout") || "horizontal";
+  const adDimensions =
+    adLayout === "banner"
+      ? { width: 136, height: 72 }
+      : adLayout === "horizontal"
+      ? { width: 144, height: 96 }
+      : adLayout === "compact"
+      ? { width: 84, height: 64 }
+      : { width: 180, height: 180 };
   const adImage = createElement("img", {
     src: adData.image,
     alt: adData.title || "Advertisement",
     class: "ad-card-img",
-    loading: "lazy",
+    width: adDimensions.width,
+    height: adDimensions.height,
+    loading: isTopAd ? "eager" : "lazy",
+    fetchPriority: isTopAd ? "high" : "auto",
   }) as HTMLImageElement;
 
   adImage.addEventListener("error", () => {
@@ -378,11 +391,10 @@ export function advertEmbed(
 
   const config: AdConfig = { adNetworkInit, fallbackNetworks, refreshInterval, debug };
 
-  if (debug) {
-    console.warn(`[Ad System] Created slot ${slotId} [Layout: ${layout}]`);
-  }
-
-  if (sharedAdObserver) {
+  if (position === "main-top") {
+    adConfigs.set(slotEl, config);
+    void triggerAdInitialization(slotEl, config);
+  } else if (sharedAdObserver) {
     adConfigs.set(slotEl, config);
     sharedAdObserver.observe(slotEl);
   } else {

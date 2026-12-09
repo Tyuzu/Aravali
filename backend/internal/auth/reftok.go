@@ -40,7 +40,10 @@ func RefreshToken(app *infra.Deps) http.HandlerFunc {
 			if result != nil && result.ClearCookie {
 				clearRefreshCookie(w, r)
 			}
-			utils.RespondWithError(w, http.StatusUnauthorized, err.Error())
+			utils.RespondWithJSON(w, http.StatusOK, map[string]any{
+				"authenticated": false,
+				"message":       "No active session",
+			})
 			return
 		}
 

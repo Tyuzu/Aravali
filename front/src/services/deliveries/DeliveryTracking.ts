@@ -16,14 +16,14 @@ import {
 interface CurrentLocation {
   lat?: number | string;
   lng?: number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DeliveryTrackingData {
   status?: string;
   current_location?: CurrentLocation;
   eta?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DeliveryEvent {
@@ -32,7 +32,7 @@ interface DeliveryEvent {
   status?: string;
   event_type?: string;
   description?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface ProofOfDelivery {
@@ -40,8 +40,11 @@ interface ProofOfDelivery {
   timestamp?: string | number;
   recipient_name?: string;
   notes?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
+
+interface DeliveryEventsResponse { events?: DeliveryEvent[] }
+interface DeliveryHistoryResponse { history?: DeliveryEvent[] }
 
 export async function DeliveryTracking(
   container: HTMLElement | null,
@@ -138,21 +141,23 @@ export async function DeliveryTracking(
     // Fetch tracking details and events concurrently
     const [trackingData, eventsData, statusHistory, proofData] = await Promise.allSettled([
       fetchDeliveryTracking<DeliveryTrackingData>(deliveryId),
-      fetchDeliveryEvents(deliveryId),
-      fetchStatusHistory(deliveryId),
+      fetchDeliveryEvents<DeliveryEvent[] | DeliveryEventsResponse>(deliveryId),
+      fetchStatusHistory<DeliveryEvent[] | DeliveryHistoryResponse>(deliveryId),
       getProofOfDelivery(deliveryId),
     ]);
 
     const tracking: DeliveryTrackingData =
       trackingData.status === "fulfilled" ? trackingData.value : {};
 
-    const eventsVal: any = eventsData.status === "fulfilled" ? eventsData.value : [];
-    const events: DeliveryEvent[] = Array.isArray(eventsVal) ? eventsVal : eventsVal?.events || [];
+    const eventsValue = eventsData.status === "fulfilled" ? eventsData.value : [];
+    const events: DeliveryEvent[] = Array.isArray(eventsValue)
+      ? eventsValue
+      : eventsValue.events ?? [];
 
-    const historyVal: any = statusHistory.status === "fulfilled" ? statusHistory.value : [];
-    const history: DeliveryEvent[] = Array.isArray(historyVal)
-      ? historyVal
-      : historyVal?.history || [];
+    const historyValue = statusHistory.status === "fulfilled" ? statusHistory.value : [];
+    const history: DeliveryEvent[] = Array.isArray(historyValue)
+      ? historyValue
+      : historyValue.history ?? [];
 
     const proof: ProofOfDelivery | null = proofData.status === "fulfilled" ? proofData.value : null;
 

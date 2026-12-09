@@ -45,25 +45,25 @@ export async function fetchItineraryById(
   return await apiFetch(`/itineraries/all/${id}`);
 }
 
-export async function createItineraryRequest(payload: Record<string, unknown>): Promise<any> {
-  return await apiFetch("/itineraries", "POST", payload);
+export async function createItineraryRequest<T = unknown>(payload: Record<string, unknown>): Promise<T> {
+  return await apiFetch<T>("/itineraries", "POST", payload);
 }
 
-export async function updateItineraryRequest(
+export async function updateItineraryRequest<T = unknown>(
   id: string | number,
   payload: Record<string, unknown>
-): Promise<any> {
-  return await apiFetch(`/itineraries/${id}`, "PUT", payload);
+): Promise<T> {
+  return await apiFetch<T>(`/itineraries/${id}`, "PUT", payload);
 }
 
-export async function deleteItineraryRequest(id: string | number): Promise<any> {
-  return await apiFetch(`/itineraries/${id}`, "DELETE");
+export async function deleteItineraryRequest<T = unknown>(id: string | number): Promise<T> {
+  return await apiFetch<T>(`/itineraries/${id}`, "DELETE");
 }
 
-export async function forkItineraryRequest(id: string | number): Promise<any> {
-  return await apiFetch(`/itineraries/${id}/fork`, "POST");
+export async function forkItineraryRequest<T = unknown>(id: string | number): Promise<T> {
+  return await apiFetch<T>(`/itineraries/${id}/fork`, "POST");
 }
 
-export async function publishItineraryRequest(id: string | number): Promise<any> {
-  return await apiFetch(`/itineraries/${id}/publish`, "PUT");
+export async function publishItineraryRequest<T = unknown>(id: string | number): Promise<T> {
+  return await apiFetch<T>(`/itineraries/${id}/publish`, "PUT");
 }

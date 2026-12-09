@@ -1,4 +1,5 @@
 import { mereFetch } from "../../api/api.js";
+import type { ApiFetchOptions } from "../../api/api.js";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
@@ -6,9 +7,9 @@ export async function merechatFetch<T = unknown>(
   url: string,
   method: HttpMethod = "GET",
   body: string | FormData | null = null,
-  options: Record<string, unknown> = {}
+  options: ApiFetchOptions = {}
 ): Promise<T> {
-  return await mereFetch<T>(url, method, body, options as any);
+  return await mereFetch<T>(url, method, body, options);
 }
 
 export async function safemereFetch<T = unknown>(
@@ -24,36 +25,36 @@ export async function safemereFetch<T = unknown>(
   }
 }
 
-export async function fetchChats(limit = 20, skip = 0): Promise<any> {
-  return await merechatFetch(`/merechats/all?skip=${skip}&limit=${limit}`);
+export async function fetchChats<T = unknown>(limit = 20, skip = 0): Promise<T> {
+  return await merechatFetch<T>(`/merechats/all?skip=${skip}&limit=${limit}`);
 }
 
-export async function fetchChatMessages(chatId: string | number): Promise<any> {
-  return await merechatFetch(`/merechats/chat/${encodeURIComponent(String(chatId))}/messages`);
+export async function fetchChatMessages<T = unknown>(chatId: string | number): Promise<T> {
+  return await merechatFetch<T>(`/merechats/chat/${encodeURIComponent(String(chatId))}/messages`);
 }
 
-export async function sendChatMessage(
+export async function sendChatMessage<T = unknown>(
   chatId: string | number,
   content: string,
   clientId?: string
-): Promise<any> {
-  return await merechatFetch(
+): Promise<T> {
+  return await merechatFetch<T>(
     `/merechats/chat/${encodeURIComponent(String(chatId))}/message`,
     "POST",
     JSON.stringify({ content, clientId })
   );
 }
 
-export async function updateMessage(messageId: string | number, content: string): Promise<any> {
-  return await merechatFetch(
+export async function updateMessage<T = unknown>(messageId: string | number, content: string): Promise<T> {
+  return await merechatFetch<T>(
     `/merechats/messages/${encodeURIComponent(String(messageId))}`,
     "PUT",
     JSON.stringify({ content })
   );
 }
 
-export async function deleteMessage(messageId: string | number): Promise<any> {
-  return await merechatFetch(
+export async function deleteMessage<T = unknown>(messageId: string | number): Promise<T> {
+  return await merechatFetch<T>(
     `/merechats/messages/${encodeURIComponent(String(messageId))}`,
     "DELETE"
   );

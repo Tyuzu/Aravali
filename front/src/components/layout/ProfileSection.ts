@@ -50,14 +50,23 @@ export function getUserAvatarSrc(user: Partial<UserState> = {}): string {
               ? mergedUser.picture
               : "";
 
-  if (avatar) {
-    if (/^https?:\/\//i.test(avatar) || avatar.startsWith("/")) {
-      return avatar;
+  const isPlaceholderAvatar =
+    !avatar ||
+    /^(?:default(?:\.jpg|\.jpeg|\.png)?|placeholder(?:\.png)?|icon-192\.png)$/i.test(avatar);
+
+  if (isPlaceholderAvatar) {
+    const userId = String(mergedUser.userid || mergedUser.id || "");
+    if (userId) {
+      return resolveImagePath(EntityType.USER, PictureType.THUMB, userId);
     }
-    return resolveImagePath(EntityType.USER, PictureType.THUMB, avatar);
+    return "/assets/icon-192.png";
   }
 
-  return "/assets/icon-192.png";
+  if (/^https?:\/\//i.test(avatar) || avatar.startsWith("/")) {
+    return avatar;
+  }
+
+  return resolveImagePath(EntityType.USER, PictureType.THUMB, avatar);
 }
 
 export function createProfileSection(): HTMLDivElement {
