@@ -41,6 +41,9 @@ export async function displayCart(
   try {
     groupedRegistry = await cartStore.load();
   } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      return;
+    }
     console.error("Cart fetch failed:", error);
     renderErrorState(container, "Failed to load cart. Try again.");
     Notify("Failed to load cart", { type: "error", duration: 3000 });
@@ -76,8 +79,9 @@ export async function displayCart(
   const sectionTotals: SectionTotals = {};
   const grandTotalText = createElement("h3", { class: "grand-total" });
 
+  const toolsOnly = categories.length > 0 && categories.every((category) => category.toLowerCase() === "irrigation");
   const checkoutAllBtn = Button({
-    title: "Checkout All",
+    title: toolsOnly ? "Checkout Tools" : "Checkout All",
     id: "checkout-all-btn",
     events: {
       click: async () => {
@@ -124,6 +128,13 @@ export async function displayCart(
       0
     );
     grandTotalText.textContent = `Grand Total: ₹${total.toFixed(2)}`;
+    const remainingCategories = Object.keys(sectionTotals).filter(
+      (category) => (Number(sectionTotals[category]) || 0) > 0
+    );
+    const onlyToolsRemain = remainingCategories.length > 0 && remainingCategories.every(
+      (category) => category.toLowerCase() === "irrigation"
+    );
+    checkoutAllBtn.textContent = onlyToolsRemain ? "Checkout Tools" : "Checkout All";
     checkoutAllBtn.disabled = total <= 0;
   }
 }

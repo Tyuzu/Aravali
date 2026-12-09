@@ -31,6 +31,52 @@
   margin: 0;
 }
 
+.filter-controls .filter-legend {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.filter-minimize-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.filter-minimize-btn:hover,
+.filter-minimize-btn:focus-visible {
+  border-color: var(--color-btn-bg, #0056b3);
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.filter-controls.minimized {
+  gap: 0;
+  padding-bottom: 0.75rem;
+  max-height: 64px;
+}
+
+.filter-controls.minimized fieldset {
+  width: 100%;
+}
+
+.filter-controls.minimized .filter-row,
+.filter-controls.minimized .filter-actions {
+  display: none;
+}
+
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -102,6 +148,11 @@
     padding: 1rem;
     max-height: 700px; /* large enough to show all filters */
     border: 1px solid #ccc;
+  }
+
+  .filter-controls.minimized {
+    max-height: 64px;
+    padding: 0.75rem 1rem;
   }
 
   .filter-row label {

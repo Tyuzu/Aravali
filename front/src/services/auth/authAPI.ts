@@ -25,4 +25,22 @@ export async function logoutUser() {
   });
 }
 
-export default { registerUser, loginUser, logoutUser };
+export async function requestVerificationOTP(email: string) {
+  return await apiFetch(
+    "/auth/request-otp",
+    "POST",
+    { email },
+    { credentials: "include", auth: false }
+  );
+}
+
+export async function verifyEmailOTP(email: string, otp: string) {
+  return await apiFetch(
+    "/auth/verify-otp",
+    "POST",
+    { email, otp },
+    { credentials: "include", auth: false }
+  );
+}
+
+export default { registerUser, loginUser, logoutUser, requestVerificationOTP, verifyEmailOTP };

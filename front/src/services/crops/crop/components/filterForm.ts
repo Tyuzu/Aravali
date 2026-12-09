@@ -79,7 +79,24 @@ export function createFilterForm(options: FilterFormOptions = {}): HTMLFormEleme
     "form",
     { class: "filter-controls", "aria-label": "Filter crop listings" },
     [
-      createElement("fieldset", {}, [createElement("legend", {}, ["Filters"]), ...filterRows]),
+      createElement("fieldset", {}, [
+        createElement("legend", { class: "filter-legend" }, [
+          createElement("span", {}, ["Filters"]),
+          createElement(
+            "button",
+            {
+              type: "button",
+              id: "minimize-filters",
+              class: "filter-minimize-btn",
+              "aria-label": "Minimize filters",
+              "aria-expanded": "true",
+              title: "Minimize filters",
+            },
+            ["−"]
+          ),
+        ]),
+        ...filterRows,
+      ]),
       createElement("div", { class: "filter-actions" }, [
         createElement("button", { type: "submit", id: "apply-filters", class: "buttonx primary" }, [
           "Apply",

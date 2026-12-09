@@ -20,6 +20,7 @@ export function setupFilterInteractions({
 
   const applyButton = filterForm.querySelector<HTMLButtonElement>("#apply-filters");
   const resetButton = filterForm.querySelector<HTMLButtonElement>("#reset-filters");
+  const minimizeButton = filterForm.querySelector<HTMLButtonElement>("#minimize-filters");
 
   if (
     !inputs.location ||
@@ -30,7 +31,8 @@ export function setupFilterInteractions({
     !inputs.maxQty ||
     !inputs.harvestDate ||
     !applyButton ||
-    !resetButton
+    !resetButton ||
+    !minimizeButton
   ) {
     Notify("Unable to initialize crop filters.", { type: "error", dismissible: true });
     return;
@@ -102,7 +104,25 @@ export function setupFilterInteractions({
     filterForm.classList.remove("open");
   };
 
-  toggleFiltersBtn.addEventListener("click", () => filterForm.classList.toggle("open"));
+  const setMinimized = (minimized: boolean): void => {
+    filterForm.classList.toggle("minimized", minimized);
+    minimizeButton.textContent = minimized ? "+" : "−";
+    minimizeButton.setAttribute("aria-expanded", minimized ? "false" : "true");
+    minimizeButton.setAttribute("aria-label", minimized ? "Restore filters" : "Minimize filters");
+    minimizeButton.title = minimized ? "Restore filters" : "Minimize filters";
+  };
+
+  minimizeButton.addEventListener("click", () => {
+    setMinimized(!filterForm.classList.contains("minimized"));
+  });
+
+  toggleFiltersBtn.addEventListener("click", () => {
+    filterForm.classList.toggle("open");
+    if (filterForm.classList.contains("open")) {
+      setMinimized(false);
+    }
+  });
+
   applyButton.addEventListener("click", () => {
     applyFilters();
     filterForm.classList.remove("open");

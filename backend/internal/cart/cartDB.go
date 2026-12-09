@@ -512,33 +512,6 @@ func lookupItemDetailsByType(
 	}
 }
 
-/*
-Compatibility helper.
-
-Do not use this for security-sensitive operations when itemType is
-available. It remains useful for old internal callers.
-*/
-func lookupItemDetails(
-	ctx context.Context,
-	itemID string,
-	app *infra.Deps,
-) (*ItemDetails, error) {
-	lookups := []func(context.Context, string, *infra.Deps) (*ItemDetails, error){
-		lookupCrop,
-		lookupProduct,
-		lookupMenu,
-		lookupMerchandise,
-	}
-
-	for _, lookup := range lookups {
-		if details, err := lookup(ctx, itemID, app); err == nil && details != nil {
-			return details, nil
-		}
-	}
-
-	return nil, errors.New("item not found")
-}
-
 /* ───────────────────────── Product ───────────────────────── */
 
 func lookupProduct(

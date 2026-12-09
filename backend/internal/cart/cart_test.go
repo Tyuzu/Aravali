@@ -13,6 +13,9 @@ func TestResolveLookupTypeAlias(t *testing.T) {
 		{name: "product maps to product lookup", itemType: "product", category: "tools", want: "product"},
 		{name: "crop maps to crop lookup", itemType: "crop", category: "crops", want: "crop"},
 		{name: "unsupported item type falls back to category", itemType: "", category: "products", want: "product"},
+		{name: "crop category fallback", itemType: "", category: "crops", want: "crop"},
+		{name: "menu category fallback", itemType: "", category: "menu", want: "menu"},
+		{name: "merch category fallback", itemType: "", category: "merchandise", want: "merch"},
 	}
 
 	for _, tt := range tests {

@@ -24,6 +24,7 @@ export interface InvoiceOrder {
   _id?: string | number;
   createdAt?: string | number;
   created_at?: string | number;
+  createdTime?: string | number;
   status?: string;
   paymentStatus?: string;
   payment_status?: string;
@@ -117,14 +118,15 @@ function readNestedString(record: Record<string, unknown> | undefined, keys: str
 
 export function printInvoice(
   order: InvoiceOrder,
-  items: InvoiceItem[] | Record<string, InvoiceItem[]> = []
+  items: InvoiceItem[] | Record<string, InvoiceItem[]> = [],
+  targetWindow?: Window | null
 ): void {
   if (!order || typeof order !== "object") {
     Notify("Invalid order data payload", { type: "error", duration: 3000 });
     return;
   }
 
-  const invoiceWindow = window.open("", "_blank");
+  const invoiceWindow = targetWindow ?? window.open("", "_blank");
 
   if (!invoiceWindow) {
     Notify("Pop-up blocked! Please allow windows to view invoice.", {
@@ -163,8 +165,22 @@ export function printInvoice(
     })
     .join("");
 
-  const rawDate = order.createdAt || order.created_at || Date.now();
-  const invoiceDate = new Date(rawDate).toLocaleString();
+  const rawDate = order.createdAt || order.created_at || order.createdTime || Date.now();
+  const invoiceDateValue = new Date(rawDate);
+  const invoiceDate = Number.isNaN(invoiceDateValue.getTime())
+    ? "N/A"
+    : invoiceDateValue.toLocaleDateString("en-IN", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+  const invoiceTime = Number.isNaN(invoiceDateValue.getTime())
+    ? "N/A"
+    : invoiceDateValue.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
   const invoiceOrderId = firstNonEmpty(
     order.orderid,
     order.orderId,
@@ -275,6 +291,7 @@ export function printInvoice(
           </div>
           <div class="meta">
             <p><strong>Date:</strong> ${escapeHTML(invoiceDate)}</p>
+            <p><strong>Time:</strong> ${escapeHTML(invoiceTime)}</p>
             <p><strong>Status:</strong> ${escapeHTML(order.status || "-")}</p>
             <p><strong>Payment:</strong> ${escapeHTML(order.paymentStatus || order.payment_status || "-")}</p>
           </div>

@@ -3,7 +3,7 @@ import { createElement } from "../../components/createElement.js";
 import Notify from "../../components/ui/Notify.js";
 import { displayPayment } from "./payment.js";
 import { getCart, validateCoupon as validateCartCoupon, createCheckoutSession } from "./cartAPI.js";
-import { flattenCartItems, toRupees } from "./cart.normalizers.js";
+import { flattenCartItems, inferCartItemType, toRupees } from "./cart.normalizers.js";
 import type { CheckoutPayload } from "./cartAPI.js";
 import type { CartItem } from "./cart.types.js";
 import { ApiError } from "../../api/api.js";
@@ -152,6 +152,26 @@ async function validateCouponPreview({
   }
 }
 
+const CHECKOUT_ADDRESS_KEY = "aravali.checkout.deliveryAddress";
+
+function getRememberedAddress(): string {
+  try {
+    return localStorage.getItem(CHECKOUT_ADDRESS_KEY)?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
+function rememberAddress(address: string): void {
+  try {
+    if (address) {
+      localStorage.setItem(CHECKOUT_ADDRESS_KEY, address);
+    }
+  } catch {
+    // Storage can be unavailable in privacy modes; checkout should still work.
+  }
+}
+
 /* ────────────────────── Address Form ────────────────────── */
 
 function renderAddressForm(
@@ -165,6 +185,7 @@ function renderAddressForm(
     required: true,
     rows: "3",
     class: "address-input",
+    value: getRememberedAddress(),
     placeholder: "Flat No, Street, City, State, ZIP",
   }) as HTMLTextAreaElement;
 
@@ -236,6 +257,8 @@ function renderAddressForm(
     debounceTimer = setTimeout(() => void executeValidation(code), 400);
   });
 
+  addressInput.addEventListener("input", () => rememberAddress(addressInput.value.trim()));
+
   form.onsubmit = async (event: Event) => {
     event.preventDefault();
 
@@ -254,8 +277,11 @@ function renderAddressForm(
       });
     }
 
+    const address = addressInput.value.trim();
+    rememberAddress(address);
+
     onSubmit({
-      address: addressInput.value.trim(),
+      address,
       couponCode: couponState.valid === true ? couponState.code : "",
     });
   };
@@ -268,6 +294,16 @@ function renderAddressForm(
   );
 
   container.replaceChildren(form);
+
+  // --- AUTO-FILL ADDRESS ---
+  try {
+    const rememberedAddress = getRememberedAddress();
+    if (rememberedAddress) {
+      addressInput.value = rememberedAddress;
+    }
+  } catch (error) {
+    console.warn("Failed to retrieve remembered address:", error);
+  }
 }
 
 /* ────────────────────── Summary View ────────────────────── */
@@ -386,11 +422,20 @@ function groupByCategory(
       grouped[category] = [];
     }
 
-    const existing = grouped[category].find((i) => i.itemId === itemId);
+    const existing = grouped[category].find((i) =>
+      String(i.itemId) === String(itemId) &&
+      String(i.entityId ?? "") === String(item.entityId ?? "") &&
+      String(i.itemType ?? "") === String(item.itemType ?? "")
+    );
     if (existing) {
       existing.quantity += Number(item.quantity) || 0;
     } else {
-      grouped[category].push({ ...item, itemId, quantity: Number(item.quantity) || 0 });
+      grouped[category].push({
+        ...item,
+        itemId,
+        itemType: inferCartItemType(category, item.itemType),
+        quantity: Number(item.quantity) || 0,
+      });
     }
   }
 

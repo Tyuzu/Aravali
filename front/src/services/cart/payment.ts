@@ -2,12 +2,13 @@ import { createElement } from "../../components/createElement.js";
 import { showPaymentModal } from "../pay/pay.js";
 import Notify from "../../components/ui/Notify.js";
 import Button from "../../components/base/Button.js";
-import { printInvoice } from "./invoice.js";
+import { printInvoice, type InvoiceOrder } from "./invoice.js";
 import { createCartOrder, clearCart } from "./cartAPI.js";
 import { getState, setState } from "../../state/state.js";
 import { navigate } from "../../routes/navigate.js";
 import { fetchMyProfile } from "../profile/profileAPI.js";
 import type { CartApiResponse } from "./cart.types.js";
+import { inferCartItemType } from "./cart.normalizers.js";
 
 // --- INTERFACES & TYPES ---
 interface OrderItem {
@@ -46,7 +47,8 @@ interface OrderData {
   delivery?: number;
   total?: number;
   totalAmount?: number;
-  [key: string]: unknown;
+  metadata?: Record<string, unknown>; // FIXED: Allow carrying metadata
+  items?: OrderItem[] | Record<string, OrderItem[]>;
 }
 
 /* ────────────────────── Helpers ────────────────────── */
@@ -79,6 +81,7 @@ function groupByCategory(items: OrderItem[] = []): Record<string, OrderItem[]> {
       itemId: item.itemId,
       quantity: item.quantity,
       category: item.category,
+      itemType: inferCartItemType(item.category, item.itemType),
       entityId: item.entityId,
       entityType: item.entityType,
     });
@@ -177,24 +180,68 @@ async function createOrder({
   const res = (await createCartOrder(payload)) as CartApiResponse & {
     farmOrders?: OrderData[];
     order?: OrderData;
+    orders?: OrderData[];
   };
 
   if (!res?.success) {
     throw new Error(res?.message || "Order creation failed");
   }
 
-  const order = res?.farmOrders?.[0] || res?.order;
-  const orderId = order?.orderid || order?.orderId || order?.OrderID;
+  const splitOrders = [
+    ...(Array.isArray(res.farmOrders) ? res.farmOrders : []),
+    ...(Array.isArray(res.orders) ? res.orders : []),
+    ...(res.order ? [res.order] : []),
+  ];
+
+  const uniqueOrders = splitOrders.filter((order, index, all) => {
+    const id = order.orderid || order.orderId || order.OrderID;
+    return id && all.findIndex((candidate) =>
+      (candidate.orderid || candidate.orderId || candidate.OrderID) === id
+    ) === index;
+  });
+
+  const primaryOrder = uniqueOrders[0];
+  const orderId = primaryOrder?.orderid || primaryOrder?.orderId || primaryOrder?.OrderID;
 
   if (!orderId) {
     console.error("Invalid order response:", res);
     throw new Error("Missing order ID");
   }
 
+  const groupedItems: Record<string, OrderItem[]> = {};
+  let subtotal = 0;
+  let discount = 0;
+  let tax = 0;
+  let delivery = 0;
+  let total = 0;
+
+  uniqueOrders.forEach((order) => {
+    subtotal += Number(order.subtotal) || 0;
+    discount += Number(order.discount) || 0;
+    tax += Number(order.tax) || 0;
+    delivery += Number(order.delivery) || 0;
+    total += Number(order.total) || Number(order.totalAmount) || 0;
+
+    const orderItems = flattenItems(order.items);
+    orderItems.forEach((item) => {
+      const category = item.category || "products";
+      if (!groupedItems[category]) groupedItems[category] = [];
+      groupedItems[category].push(item);
+    });
+  });
+
+  const fallbackItems = flattenItems(items);
+  const aggregatedItems = Object.values(groupedItems).flat();
+
   return {
-    ...order,
+    ...primaryOrder,
     orderid: orderId,
-    total: order?.total || order?.totalAmount || 0,
+    items: aggregatedItems.length > 0 ? aggregatedItems : fallbackItems,
+    subtotal,
+    discount,
+    tax,
+    delivery,
+    total,
   };
 }
 
@@ -291,9 +338,19 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
         id: "print-invoice-btn",
         events: {
           click: async () => {
+            const invoiceWindow = window.open("", "_blank");
+            if (!invoiceWindow) {
+              Notify("Pop-up blocked! Please allow windows to view invoice.", {
+                type: "warning",
+                duration: 5000,
+              });
+              return;
+            }
+
             const profileReady = await ensureProfileReadyForInvoice();
 
             if (!profileReady) {
+              invoiceWindow.close();
               Notify(
                 "Please add your name and phone number to your profile before printing an invoice.",
                 {
@@ -306,10 +363,20 @@ export function displayPayment(container: HTMLElement, sessionData: SessionData 
               return;
             }
 
-            printInvoice(createdOrder!, items);
+            if (!createdOrder) {
+              invoiceWindow.close();
+              Notify("Order summary is not available yet.", { type: "warning", duration: 3000 });
+              return;
+            }
+
+            printInvoice(
+              createdOrder as unknown as InvoiceOrder,
+              createdOrder.items || items,
+              invoiceWindow
+            );
           },
         },
-        classes: "secondary-button",
+        classes: "buttonx secondary",
       });
 
       successContainer.append(printBtn);

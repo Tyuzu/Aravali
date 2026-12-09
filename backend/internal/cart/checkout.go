@@ -159,7 +159,11 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 			Address string `json:"address"`
 			Coupon  string `json:"coupon"`
 			Items   map[string][]struct {
-				ItemID string `json:"itemId"`
+				ItemID     string `json:"itemId"`
+				ItemType   string `json:"itemType"`
+				Category   string `json:"category"`
+				EntityID   string `json:"entityId"`
+				EntityType string `json:"entityType"`
 			} `json:"items"`
 		}
 
@@ -226,20 +230,53 @@ func CreateCheckoutSession(app *infra.Deps) http.HandlerFunc {
 
 		if len(payload.Items) > 0 {
 			selected := make(map[string]struct{})
-			for _, payloadItems := range payload.Items {
+			for category, payloadItems := range payload.Items {
 				for _, payloadItem := range payloadItems {
 					itemID := strings.TrimSpace(payloadItem.ItemID)
-					if itemID != "" {
-						selected[itemID] = struct{}{}
+					if itemID == "" {
+						continue
 					}
+
+					itemType := strings.TrimSpace(payloadItem.ItemType)
+					itemCategory := strings.TrimSpace(payloadItem.Category)
+					entityID := strings.TrimSpace(payloadItem.EntityID)
+					entityType := strings.TrimSpace(payloadItem.EntityType)
+					if itemCategory == "" {
+						itemCategory = strings.TrimSpace(category)
+					}
+
+					key := strings.Join([]string{itemID, itemType, itemCategory, entityID, entityType}, "|")
+					selected[key] = struct{}{}
 				}
 			}
 
 			if len(selected) > 0 {
 				filtered := make([]CartItem, 0, len(selected))
 				for _, cartItem := range cartItems {
-					if _, ok := selected[strings.TrimSpace(cartItem.ItemID)]; ok {
+					key := strings.Join([]string{
+						strings.TrimSpace(cartItem.ItemID),
+						strings.TrimSpace(cartItem.ItemType),
+						strings.TrimSpace(cartItem.Category),
+						strings.TrimSpace(cartItem.EntityID),
+						strings.TrimSpace(cartItem.EntityType),
+					}, "|")
+					if _, ok := selected[key]; ok {
 						filtered = append(filtered, cartItem)
+						continue
+					}
+
+					for selectedKey := range selected {
+						parts := strings.Split(selectedKey, "|")
+						if len(parts) > 0 && strings.TrimSpace(parts[0]) == strings.TrimSpace(cartItem.ItemID) {
+							selectedCategory := ""
+							if len(parts) > 2 {
+								selectedCategory = parts[2]
+							}
+							if selectedCategory == "" || strings.EqualFold(selectedCategory, cartItem.Category) {
+								filtered = append(filtered, cartItem)
+							}
+							break
+						}
 					}
 				}
 				cartItems = filtered

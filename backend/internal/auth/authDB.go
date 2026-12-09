@@ -119,8 +119,12 @@ func RotateRefreshTokenForUser(ctx context.Context, app *infra.Deps, userID, new
 }
 
 func VerifyUserEmail(ctx context.Context, app *infra.Deps, email string) (any, error) {
-	update := map[string]any{"email_verified": true}
-	return app.DB.Update(ctx, UsersCollection, map[string]any{"email": email}, update)
+	update := map[string]any{
+		"email_verified": true,
+		"is_verified":    true,
+		"updated_at":     time.Now(),
+	}
+	return app.DB.Update(ctx, UsersCollection, map[string]any{"email": email}, map[string]any{"$set": update})
 }
 
 func MigrateUserPasswordHash(ctx context.Context, app *infra.Deps, userID, passwordHash string) (any, error) {

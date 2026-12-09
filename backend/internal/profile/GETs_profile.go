@@ -91,6 +91,8 @@ func GetUserProfile(app *infra.Deps) http.HandlerFunc {
 			IsFollowing:    isFollowing,
 			Online:         online,
 			LastLogin:      user.LastLogin,
+			IsVerified:     user.IsVerified,
+			EmailVerified:  user.EmailVerified,
 		}
 
 		utils.RespondWithJSON(w, http.StatusOK, response)

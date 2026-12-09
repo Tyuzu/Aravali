@@ -1,6 +1,6 @@
 import "../../../css/layout/sticky.css";
 import { createElement } from "../createElement.js";
-import { notifSVG, cartSVG, chatCircleSVG, menuSVG, aSVG } from "../svgs/featherSVGs";
+import { notifSVG, cartSVG, chatCircleSVG, menuSVG, homeSVG } from "../svgs/featherSVGs";
 import { navigate } from "../../routes/navigate.js";
 import { getState, subscribe } from "../../state/state.js";
 import { openNotificationsModal } from "../../services/notifications/notifModal.js";
@@ -63,7 +63,7 @@ function updateNav(container: HTMLElement, extraOptions: StickyExtraOptions = {}
   fragment.appendChild(
     createIconButton({
       classSuffix: "menu",
-      svgMarkup: aSVG,
+      svgMarkup: homeSVG,
       onClick: goHome,
       label: "Open menu",
     })

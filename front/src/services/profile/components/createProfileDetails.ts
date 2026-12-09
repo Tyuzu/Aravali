@@ -2,7 +2,7 @@ import { createProfileActions } from "./createProfileActions.js";
 import { createProfileInfo } from "./createProfileInfo.js";
 import type { UserProfile } from "../profileGenHelpers.js";
 
-export function createProfileDetails(profile: UserProfile, isLoggedIn: boolean): HTMLDivElement {
+export function createProfileDetails(profile: UserProfile, isLoggedIn: boolean, isOwnProfile: boolean = false): HTMLDivElement {
   const profileDetails = document.createElement("div");
   profileDetails.className = "profile-details";
 
@@ -19,7 +19,7 @@ export function createProfileDetails(profile: UserProfile, isLoggedIn: boolean):
   bio.textContent = profile.bio || "";
 
   const profileActions = createProfileActions(profile, isLoggedIn);
-  const profileInfo = createProfileInfo(profile);
+  const profileInfo = createProfileInfo(profile, isOwnProfile);
 
   profileDetails.append(profileActions, name, username, bio, profileInfo);
   return profileDetails;

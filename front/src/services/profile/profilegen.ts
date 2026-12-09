@@ -150,7 +150,7 @@ function profilGen(
     section,
     createBanner(profile, isCreator),
     createAvatar(profile, isCreator),
-    createProfileDetails(profile, isLoggedIn),
+    createProfileDetails(profile, isLoggedIn, isCreator),
     createStatistics(profile),
     suggs
   );

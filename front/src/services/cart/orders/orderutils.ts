@@ -256,6 +256,21 @@ export function formatDate(dateStr: string | number): string {
       });
 }
 
+export function formatTime(dateStr: string | number): string {
+  if (!dateStr) {
+    return "N/A";
+  }
+
+  const d = new Date(dateStr);
+  return Number.isNaN(d.getTime())
+    ? "N/A"
+    : d.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+}
+
 export function formatINR(val: number = 0, isPaise: boolean = false): string {
   const rupees = isPaise ? val / 100 : val;
   return new Intl.NumberFormat("en-IN", {

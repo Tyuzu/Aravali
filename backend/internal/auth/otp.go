@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -22,7 +23,6 @@ import (
 	"scav/infra"
 	"scav/infra/mq"
 	"scav/utils"
-	"scav/utils/logger"
 )
 
 const OTPExpiry = 10 * time.Minute
@@ -118,7 +118,7 @@ func ProcessOTPRequest(ctx context.Context, app *infra.Deps, rawEmail string) er
 
 	if err = SendEmailOTP(email, otp); err != nil {
 		_ = DeleteOTPCache(ctx, app, email)
-		return errors.New("Failed to send OTP")
+		return fmt.Errorf("failed to send OTP: %w", err)
 	}
 
 	_ = mq.PublishWithMeta(ctx, app.MQ, mqevent.OTPRequested, mqevent.OTPRequestedPayload{})
@@ -132,6 +132,7 @@ func ProcessOTPVerification(ctx context.Context, app *infra.Deps, rawEmail, inpu
 	}
 
 	storedHashedOTP, err := GetOTPCache(ctx, app, email)
+	// fmt.Println("storedHashedOTP: ", storedHashedOTP)
 	if err != nil || len(storedHashedOTP) == 0 {
 		return ErrOTPInvalidOrExpired
 	}
@@ -197,73 +198,82 @@ func SendEmailOTP(toEmail, otp string) error {
 		return err
 	}
 
-	go func(recipient string) {
-		from := strings.TrimSpace(os.Getenv("SMTP_USER"))
-		pass := os.Getenv("SMTP_PASS")
-		host := strings.TrimSpace(os.Getenv("SMTP_HOST"))
-		port := strings.TrimSpace(os.Getenv("SMTP_PORT"))
-		if from == "" || pass == "" || host == "" || port == "" {
-			logger.Printf("warn: SMTP not configured")
-			return
+	from := strings.TrimSpace(os.Getenv("SMTP_USER"))
+	pass := os.Getenv("SMTP_PASS")
+	host := strings.TrimSpace(os.Getenv("SMTP_HOST"))
+	port := strings.TrimSpace(os.Getenv("SMTP_PORT"))
+	if from == "" || pass == "" || host == "" || port == "" {
+		return errors.New("SMTP not configured")
+	}
+
+	parsedFrom, err := mail.ParseAddress(from)
+	if err != nil || parsedFrom == nil || parsedFrom.Address == "" {
+		return errors.New("invalid SMTP sender address")
+	}
+	fromAddr := parsedFrom.Address
+
+	portNum, err := strconv.Atoi(port)
+	if err != nil || portNum < 1 || portNum > 65535 {
+		return errors.New("invalid SMTP port")
+	}
+	if strings.ContainsAny(host, "\r\n\t ") || strings.Contains(host, "/") {
+		return errors.New("invalid SMTP host")
+	}
+
+	serverAddr := net.JoinHostPort(host, port)
+	var client *smtp.Client
+	if portNum == 465 {
+		tlsConn, dialErr := tls.Dial("tcp", serverAddr, &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12})
+		if dialErr != nil {
+			return fmt.Errorf("failed to connect to SMTP server: %w", dialErr)
 		}
-		parsedFrom, err := mail.ParseAddress(from)
-		if err != nil || parsedFrom == nil || parsedFrom.Address == "" {
-			logger.Printf("warn: invalid SMTP sender address")
-			return
+		client, err = smtp.NewClient(tlsConn, host)
+	} else {
+		client, err = smtp.Dial(serverAddr)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to connect to SMTP server: %w", err)
+	}
+	defer func() { _ = client.Close() }()
+
+	if err := client.Hello("localhost"); err != nil {
+		return fmt.Errorf("failed to start SMTP conversation: %w", err)
+	}
+	if portNum != 465 {
+		ok, _ := client.Extension("STARTTLS")
+		if ok {
+			if err := client.StartTLS(&tls.Config{ServerName: host, MinVersion: tls.VersionTLS12}); err != nil {
+				return fmt.Errorf("failed to start SMTP TLS: %w", err)
+			}
 		}
-		fromAddr := parsedFrom.Address
-		portNum, err := strconv.Atoi(port)
-		if err != nil || portNum < 1 || portNum > 65535 {
-			logger.Printf("warn: invalid SMTP port")
-			return
-		}
-		if strings.ContainsAny(host, "\r\n\t ") || strings.Contains(host, "/") {
-			logger.Printf("warn: invalid SMTP host")
-			return
-		}
-		msg := fmt.Appendf(nil, "Subject: Email Verification\r\n\r\nYour OTP is: %s\r\nIt expires in 10 minutes.\r\n", otp)
-		auth := smtp.PlainAuth("", fromAddr, pass, host)
-		serverAddr := net.JoinHostPort(host, port)
-		client, err := smtp.Dial(serverAddr)
-		if err != nil {
-			logger.Printf("warn: failed to connect to SMTP server: %v", err)
-			return
-		}
-		defer func() { _ = client.Close() }()
-		if err := client.Hello("localhost"); err != nil {
-			logger.Printf("warn: failed to start SMTP conversation: %v", err)
-			return
-		}
-		if err := client.Auth(auth); err != nil {
-			logger.Printf("warn: failed to authenticate SMTP client: %v", err)
-			return
-		}
-		if err := client.Mail(fromAddr); err != nil {
-			logger.Printf("warn: failed to set SMTP sender: %v", err)
-			return
-		}
-		if err := client.Rcpt(recipient); err != nil {
-			logger.Printf("warn: failed to set SMTP recipient: %v", err)
-			return
-		}
-		wc, err := client.Data()
-		if err != nil {
-			logger.Printf("warn: failed to open SMTP data writer: %v", err)
-			return
-		}
-		if _, err := wc.Write(msg); err != nil {
-			logger.Printf("warn: failed to write SMTP message: %v", err)
-			_ = wc.Close()
-			return
-		}
-		if err := wc.Close(); err != nil {
-			logger.Printf("warn: failed to close SMTP data writer: %v", err)
-			return
-		}
-		if err := client.Quit(); err != nil {
-			logger.Printf("warn: failed to quit SMTP session: %v", err)
-		}
-	}(recipient)
+	}
+
+	if err := client.Auth(smtp.PlainAuth("", fromAddr, pass, host)); err != nil {
+		return fmt.Errorf("failed to authenticate SMTP client: %w", err)
+	}
+	if err := client.Mail(fromAddr); err != nil {
+		return fmt.Errorf("failed to set SMTP sender: %w", err)
+	}
+	if err := client.Rcpt(recipient); err != nil {
+		return fmt.Errorf("failed to set SMTP recipient: %w", err)
+	}
+
+	wc, err := client.Data()
+	if err != nil {
+		return fmt.Errorf("failed to open SMTP data writer: %w", err)
+	}
+
+	message := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: Email Verification\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour OTP is: %s\r\nIt expires in 10 minutes.\r\n", fromAddr, recipient, otp)
+	if _, err := wc.Write([]byte(message)); err != nil {
+		_ = wc.Close()
+		return fmt.Errorf("failed to write SMTP message: %w", err)
+	}
+	if err := wc.Close(); err != nil {
+		return fmt.Errorf("failed to close SMTP message: %w", err)
+	}
+	if err := client.Quit(); err != nil {
+		return fmt.Errorf("failed to quit SMTP session: %w", err)
+	}
 	return nil
 }
 

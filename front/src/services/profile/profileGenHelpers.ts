@@ -11,7 +11,9 @@ export interface UserProfile {
   bio?: string;
   is_following?: boolean;
   last_login?: string | Date;
+  email?: string;
   is_verified?: boolean;
+  email_verified?: boolean;
   wallet_balance?: number;
   followerscount?: number;
   followscount?: number;

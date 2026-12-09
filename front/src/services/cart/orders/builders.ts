@@ -4,6 +4,7 @@ import {
   getOrderProducts,
   getOrderSummaryMeta,
   formatDate,
+  formatTime,
   formatINR,
   capitalize,
   downloadReceipt,
@@ -124,11 +125,11 @@ function buildDesktopOrdersTable(
   state: OrderPageState,
   rerender: RerenderCallback
 ): HTMLElement {
-  const headers = ["", "Order ID", "Date", "Type", "Total", "Status", "Payment", "Actions"];
+  const headers = ["", "Order ID", "Date", "Time", "Type", "Total", "Status", "Payment", "Actions"];
 
   const tbodyChildren = orders.length
     ? orders.flatMap((order) => buildExpandableOrderRows(order, state, rerender))
-    : [createElement("tr", {}, [createElement("td", { colspan: "8" }, ["No orders found."])])];
+    : [createElement("tr", {}, [createElement("td", { colspan: "9" }, ["No orders found."])])];
 
   return createElement("table", { class: "orders-table" }, [
     createElement("thead", {}, [
@@ -209,6 +210,7 @@ function buildExpandableOrderRows(
       ]),
       createElement("td", {}, [String(meta.orderId || order.orderId)]),
       createElement("td", {}, [formatDate(order.createdAt)]),
+      createElement("td", {}, [formatTime(order.createdAt)]),
       createElement("td", {}, [capitalize(valOrFallback(meta.orderType))]),
       createElement("td", {}, [formatINR(order.total || 0, true)]),
       createElement("td", {}, [capitalize(valOrFallback(meta.status))]),
@@ -243,7 +245,7 @@ function buildDesktopOrderDetailRow(
   approvedList: string
 ): HTMLElement {
   return createElement("tr", { class: "order-detail-row" }, [
-    createElement("td", { colspan: "8" }, [
+    createElement("td", { colspan: "9" }, [
       createElement("div", { class: "order-detail-grid" }, [
         createElement("p", {}, [`Payment: ${capitalize(valOrFallback(meta.payment as string))}`]),
         createElement("p", {}, [`Address: ${addressInfo}`]),
@@ -319,6 +321,7 @@ function buildExpandableOrderCard(
       }),
     ]),
     createElement("p", {}, [`Date: ${formatDate(order.createdAt)}`]),
+    createElement("p", {}, [`Time: ${formatTime(order.createdAt)}`]),
     createElement("p", {}, [`Type: ${capitalize(valOrFallback(meta.orderType))}`]),
     createElement("p", {}, [`Status: ${capitalize(valOrFallback(meta.status))}`]),
     createElement("p", {}, [`Payment: ${capitalize(valOrFallback(meta.payment))}`]),

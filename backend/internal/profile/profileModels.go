@@ -13,6 +13,8 @@ type UserProfileResponse struct {
 	Avatar         string            `json:"avatar" bson:"avatar"`
 	Banner         string            `json:"banner" bson:"banner"`
 	IsFollowing    bool              `json:"is_following" bson:"is_following"` // Added here
+	IsVerified     bool              `json:"is_verified" bson:"is_verified"`
+	EmailVerified  bool              `json:"email_verified" bson:"email_verified"`
 	FollowersCount int               `json:"followerscount" bson:"followerscount"`
 	FollowingCount int               `json:"followscount" bson:"followscount"`
 	SocialLinks    map[string]string `json:"social_links,omitempty" bson:"social_links,omitempty"`

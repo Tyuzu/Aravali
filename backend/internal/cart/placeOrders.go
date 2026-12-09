@@ -67,7 +67,10 @@ func PlaceOrder(app *infra.Deps) http.HandlerFunc {
 		validatedGroupedItems := make(map[string][]CartItem)
 
 		for _, item := range allItems {
-			details, err := lookupItemDetails(ctx, item.ItemID, app)
+			if strings.TrimSpace(item.ItemType) == "" {
+				item.ItemType = resolveLookupTypeAlias("", item.Category)
+			}
+			details, err := lookupItemDetailsByType(ctx, item.ItemID, item.ItemType, item.Category, app)
 			if err != nil {
 				http.Error(w, fmt.Sprintf("Item %s is no longer available", item.ItemID), http.StatusBadRequest)
 				return
@@ -99,6 +102,7 @@ func PlaceOrder(app *infra.Deps) http.HandlerFunc {
 				CartItem{
 					ItemID:     item.ItemID,
 					ItemName:   details.Name,
+					ItemType:   resolveLookupTypeAlias(item.ItemType, category),
 					Quantity:   item.Quantity,
 					Price:      price,
 					Category:   category,

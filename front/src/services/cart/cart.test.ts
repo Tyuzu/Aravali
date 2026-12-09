@@ -35,3 +35,8 @@ test("itemType is inferred for legacy cart payloads", () => {
   assert.equal(inferCartItemType("menu"), "menu");
   assert.equal(inferCartItemType("unknown", "merch"), "merch");
 });
+
+test("mixed category items infer distinct item types", () => {
+  assert.equal(inferCartItemType("crops", "vegetables"), "vegetables");
+  assert.equal(inferCartItemType("products", "tool"), "tool");
+});
