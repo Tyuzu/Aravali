@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -122,9 +123,11 @@ func VerifyUserEmail(ctx context.Context, app *infra.Deps, email string) (any, e
 	update := map[string]any{
 		"email_verified": true,
 		"is_verified":    true,
+		"email":          strings.ToLower(strings.TrimSpace(email)),
 		"updated_at":     time.Now(),
 	}
-	return app.DB.Update(ctx, UsersCollection, map[string]any{"email": email}, map[string]any{"$set": update})
+	pattern := "^" + regexp.QuoteMeta(strings.ToLower(strings.TrimSpace(email))) + "$"
+	return app.DB.Update(ctx, UsersCollection, map[string]any{"email_contains": pattern}, map[string]any{"$set": update})
 }
 
 func MigrateUserPasswordHash(ctx context.Context, app *infra.Deps, userID, passwordHash string) (any, error) {

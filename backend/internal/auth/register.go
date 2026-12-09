@@ -95,11 +95,16 @@ func BuildUser(input SignUpRequest) (User, error) {
 		return User{}, err
 	}
 
+	normalizedEmail, err := sanitizeEmailAddress(input.Email)
+	if err != nil {
+		return User{}, err
+	}
+
 	now := time.Now()
 	user := User{
 		UserID:        "u" + utils.GenerateRandomString(10),
 		Username:      input.Username,
-		Email:         input.Email,
+		Email:         normalizedEmail,
 		Password:      "",
 		PasswordHash:  string(hashedPassword),
 		Role:          []string{"user"},

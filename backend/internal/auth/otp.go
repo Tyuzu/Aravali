@@ -19,6 +19,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/resend/resend-go/v4"
+
 	"scav/config/mqevent"
 	"scav/infra"
 	"scav/infra/mq"
@@ -196,6 +198,29 @@ func SendEmailOTP(toEmail, otp string) error {
 	recipient, err := sanitizeEmailAddress(toEmail)
 	if err != nil {
 		return err
+	}
+
+	if apiKey := strings.TrimSpace(os.Getenv("RESEND_API_KEY")); apiKey != "" {
+		client := resend.NewClient(apiKey)
+		from := strings.TrimSpace(os.Getenv("RESEND_FROM"))
+		if from == "" {
+			from = "onboarding@resend.dev"
+		}
+		params := &resend.SendEmailRequest{
+			From:    from,
+			To:      []string{recipient},
+			Subject: "Email Verification",
+			Text:    fmt.Sprintf("Your OTP is: %s\nIt expires in 10 minutes.", otp),
+			Html:    fmt.Sprintf("<p>Your OTP is: <strong>%s</strong></p><p>It expires in 10 minutes.</p>", otp),
+		}
+		sent, err := client.Emails.Send(params)
+		if err != nil {
+			return fmt.Errorf("Resend delivery failed: %w", err)
+		}
+		if sent == nil || strings.TrimSpace(sent.Id) == "" {
+			return errors.New("Resend returned no email ID")
+		}
+		return nil
 	}
 
 	from := strings.TrimSpace(os.Getenv("SMTP_USER"))

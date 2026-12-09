@@ -124,6 +124,7 @@ export function createProfileInfo(profile: UserProfile, isOwnProfile: boolean = 
           verifyButton.remove();
           status.textContent = "Email verified successfully.";
           modal.close();
+          window.setTimeout(() => window.location.reload(), 250);
         } catch (error) {
           status.textContent = error instanceof Error ? error.message : "Verification failed.";
           submitButton.disabled = false;
