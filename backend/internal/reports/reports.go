@@ -196,7 +196,7 @@ func GetReports(app *infra.Deps) http.HandlerFunc {
 func UpdateReport(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		reportID := stringTrim(r.PathValue("id"))
+		reportID := stringTrim(utils.GetParam(r, "id"))
 		if reportID == "" {
 			utils.RespondWithError(w, http.StatusBadRequest, "Missing report ID")
 			return
@@ -311,7 +311,7 @@ func CreateAppeal(app *infra.Deps) http.HandlerFunc {
 func UpdateAppeal(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		appealID := stringTrim(r.PathValue("id"))
+		appealID := stringTrim(utils.GetParam(r, "id"))
 		if appealID == "" {
 			utils.RespondWithError(w, http.StatusBadRequest, "Missing appeal ID")
 			return
@@ -426,8 +426,8 @@ func setEntityDeletedFlag(
 func SoftDeleteEntity(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		entityType := stringTrim(r.PathValue("type"))
-		idParam := stringTrim(r.PathValue("id"))
+		entityType := stringTrim(utils.GetParam(r, "type"))
+		idParam := stringTrim(utils.GetParam(r, "id"))
 
 		if entityType == "" || idParam == "" {
 			utils.RespondWithError(w, http.StatusBadRequest, "Missing type or id")

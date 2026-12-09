@@ -121,13 +121,7 @@ export function setupGlobalNavigation(): void {
    HISTORY / BACK / FORWARD
 ========================================================= */
 export function setupHistoryNavigation(): void {
-  let lastPopLocation = getCurrentAppLocation();
   window.addEventListener("popstate", async () => {
-    const location = getCurrentAppLocation();
-    if (location === lastPopLocation) {
-      return;
-    }
-    lastPopLocation = location;
     const navigationId = prepareExternalNavigation();
     try {
       await loadContent(getCurrentAppLocation(), navigationId);

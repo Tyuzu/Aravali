@@ -85,7 +85,8 @@ const LightBox = (div: LightBoxContent): HTMLDivElement | undefined => {
 
   // Back button listener
   function onPopState(e: PopStateEvent): void {
-    if (e.state && (e.state as { lightboxOpen?: boolean }).lightboxOpen) {
+    const state = e.state as { lightboxOpen?: boolean } | null;
+    if (!state?.lightboxOpen) {
       closeLightBox(true);
     }
   }

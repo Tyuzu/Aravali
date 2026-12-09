@@ -21,7 +21,10 @@ func GetAppeals(app *infra.Deps) http.HandlerFunc {
 			status = "pending"
 		}
 
-		filter := map[string]any{"status": status}
+		filter := map[string]any{}
+		if status != "" && status != "all" {
+			filter["status"] = status
+		}
 
 		limit := int64(20)
 		offset := int64(0)

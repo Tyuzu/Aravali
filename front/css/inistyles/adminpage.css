@@ -272,6 +272,292 @@ pre {
   font-size: 0.9rem;
 }
 
+/* Report review */
+.admin-panel > select {
+  width: min(220px, 100%);
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.admin-list:has(.report-card) {
+  grid-template-columns: 1fr;
+}
+
+.admin-list .report-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 22px;
+  border-color: rgb(148 163 184 / 22%);
+  border-radius: 14px;
+  background:
+    linear-gradient(rgb(15 23 42 / 78%), rgb(15 23 42 / 78%)),
+    linear-gradient(135deg, rgb(37 99 235 / 12%), rgb(99 102 241 / 8%));
+  overflow: hidden;
+}
+
+.report-card h3 {
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.08rem, 2vw, 1.25rem);
+  line-height: 1.35;
+}
+
+.report-card p {
+  margin: 7px 0;
+  color: #dbe3ef;
+  line-height: 1.5;
+}
+
+.report-card .status-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border: 1px solid rgb(251 191 36 / 28%);
+  border-radius: 999px;
+  background: rgb(251 191 36 / 12%);
+  color: #fcd34d;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.report-card .status-resolved.status-text {
+  border-color: rgb(74 222 128 / 25%);
+  background: rgb(74 222 128 / 12%);
+  color: #86efac;
+}
+
+.report-card .status-rejected.status-text {
+  border-color: rgb(248 113 113 / 25%);
+  background: rgb(248 113 113 / 12%);
+  color: #fca5a5;
+}
+
+.report-card .update-wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(148 163 184 / 16%);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.report-card .update-wrapper textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 14px;
+  border: 1px solid rgb(148 163 184 / 28%);
+  border-radius: 10px;
+  background: rgb(15 23 42 / 88%);
+  color: #fff;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.report-card .update-wrapper textarea::placeholder {
+  color: #94a3b8;
+}
+
+.report-card .update-wrapper button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.report-card .update-wrapper button:nth-of-type(1) {
+  border-color: rgb(74 222 128 / 38%);
+  background: linear-gradient(135deg, #15803d, #166534);
+}
+
+.report-card .update-wrapper button:nth-of-type(2) {
+  border-color: rgb(251 146 60 / 38%);
+  background: linear-gradient(135deg, #c2410c, #9a3412);
+}
+
+.report-card .update-wrapper button:nth-of-type(3) {
+  border-color: rgb(248 113 113 / 38%);
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+}
+
+.report-card .update-wrapper button:disabled {
+  transform: none;
+  border-color: rgb(148 163 184 / 20%);
+  background: rgb(51 65 85 / 55%);
+  box-shadow: none;
+  filter: none;
+  opacity: 0.48;
+}
+
+.admin-list .report-card .update-wrapper,
+.admin-list .report-card .update-wrapper textarea {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Theme-token overrides */
+.admin-panel {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-elev-3);
+}
+
+.admin-panel > h2,
+.report-card h3 {
+  color: var(--color-fg);
+}
+
+.admin-action-button,
+.admin-panel button,
+.admin-coupon-form button {
+  border-color: var(--color-border);
+  background: var(--color-btn-bg);
+  color: var(--color-btn-fg);
+  box-shadow: var(--shadow-elev-1);
+}
+
+.admin-action-button {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  box-shadow: var(--shadow-elev-2);
+}
+
+.admin-action-button:hover,
+.admin-panel button:hover,
+.admin-coupon-form button:hover {
+  background: var(--color-btn-hover-bg);
+  box-shadow: var(--shadow-elev-2);
+}
+
+.admin-action-button:focus-visible,
+.admin-panel button:focus-visible,
+.admin-coupon-form button:focus-visible,
+.admin-panel input:focus-visible,
+.admin-panel select:focus-visible,
+.admin-panel textarea:focus-visible {
+  outline-color: var(--color-input-focus);
+}
+
+.admin-action-button:disabled,
+.admin-panel button:disabled,
+.admin-coupon-form button:disabled {
+  border-color: var(--color-border-light);
+  background: var(--color-btn-disabled-bg);
+  color: var(--color-btn-disabled-fg);
+  box-shadow: none;
+}
+
+.admin-list .card,
+.admin-list .report-card {
+  border-color: var(--color-border);
+  background: var(--color-card-bg);
+  box-shadow: var(--shadow-elev-1);
+}
+
+.admin-list .card:hover,
+.admin-list .report-card:hover {
+  background: var(--color-card-hover);
+}
+
+.admin-list .card strong,
+.report-card p,
+.empty-state {
+  color: var(--color-muted);
+}
+
+.admin-list .card > div {
+  color: var(--color-fg);
+}
+
+.admin-panel select,
+.admin-panel input,
+.admin-panel textarea,
+.report-card .update-wrapper textarea {
+  border-color: var(--color-input-border);
+  background: var(--color-input-bg);
+  color: var(--color-fg);
+}
+
+.admin-panel select:focus,
+.admin-panel input:focus,
+.admin-panel textarea:focus,
+.report-card .update-wrapper textarea:focus {
+  border-color: var(--color-input-focus);
+}
+
+.report-card .update-wrapper textarea::placeholder {
+  color: var(--color-light);
+}
+
+.empty-state {
+  border-color: var(--color-border);
+  background: var(--color-bg-secondary);
+}
+
+.report-card {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-elev-1);
+}
+
+.report-card .status-pending,
+.report-card .status-text.status-pending,
+.status-pending.status-text {
+  border-color: var(--color-warning);
+  background: var(--color-bg-tertiary);
+  color: var(--color-warning);
+}
+
+.report-card .status-resolved.status-text {
+  border-color: var(--color-success);
+  background: var(--color-bg-tertiary);
+  color: var(--color-success);
+}
+
+.report-card .status-rejected.status-text,
+.status-rejected {
+  border-color: var(--color-danger);
+  background: var(--color-bg-tertiary);
+  color: var(--color-danger);
+}
+
+.report-card .update-wrapper {
+  border-top-color: var(--color-border-light);
+}
+
+.report-card .update-wrapper button:nth-of-type(1) {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-primary-fg);
+}
+
+.report-card .update-wrapper button:nth-of-type(2) {
+  border-color: var(--color-warning);
+  background: var(--color-warning);
+  color: var(--color-primary-fg);
+}
+
+.report-card .update-wrapper button:nth-of-type(3) {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-primary-fg);
+}
+
+.report-card .update-wrapper button:disabled {
+  border-color: var(--color-border-light);
+  background: var(--color-btn-disabled-bg);
+  color: var(--color-btn-disabled-fg);
+}
+
 @media (max-width: 700px) {
   .admin-panel {
     width: calc(100% - 20px);
@@ -286,6 +572,14 @@ pre {
 
   .admin-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-card .update-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .report-card .update-wrapper textarea {
+    grid-column: 1;
   }
 }
 

@@ -1,6 +1,8 @@
 import { listRoleRequests } from "./roleManagement.js";
 import { navigate } from "../../routes/navigate.js";
 import { getModeratorAppeals, getModeratorReports } from "../reporting/reportingAPI.js";
+import { listModeratorApplications } from "./moderatorManagement.js";
+import { listCoupons } from "./couponManagement.js";
 
 /**
  * @param {HTMLElement} container
@@ -76,16 +78,31 @@ export async function displayAdminDash(container: HTMLElement, isLoggedIn: boole
     const approved = requests.filter((item) => item?.status === "approved").length;
     const rejected = requests.filter((item) => item?.status === "rejected").length;
 
-    const reports = await getModeratorReports();
-    const appeals = await getModeratorAppeals();
+    const reports = await getModeratorReports("all");
+    const appeals = await getModeratorAppeals("all");
+    const moderatorApplications = await listModeratorApplications();
+    const coupons = await listCoupons();
+
+    const pendingReports = reports.filter((item) => item?.status === "pending").length;
+    const pendingAppeals = appeals.filter((item) => item?.status === "pending").length;
+    const pendingModeratorApplications = moderatorApplications.filter(
+      (item) => item?.status === "pending"
+    ).length;
+    const activeCoupons = coupons.filter((item) => item?.active).length;
 
     const cards = [
       { label: "Pending Role Requests", value: pending },
       { label: "Approved Role Requests", value: approved },
       { label: "Rejected Role Requests", value: rejected },
       { label: "Total Role Requests", value: requests.length },
+      { label: "Pending Moderator Applications", value: pendingModeratorApplications },
+      { label: "Total Moderator Applications", value: moderatorApplications.length },
+      { label: "Pending Reports", value: pendingReports },
       { label: "Total Reports", value: reports.length },
+      { label: "Pending Appeals", value: pendingAppeals },
       { label: "Total Appeals", value: appeals.length },
+      { label: "Active Coupons", value: activeCoupons },
+      { label: "Total Coupons", value: coupons.length },
     ];
 
     cards.forEach((card) => {

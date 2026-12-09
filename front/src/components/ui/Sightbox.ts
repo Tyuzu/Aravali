@@ -102,7 +102,8 @@ const Sightbox = (
 
   // Back button listener
   function onPopState(e: PopStateEvent): void {
-    if (e.state && (e.state as { sightboxOpen?: boolean }).sightboxOpen) {
+    const state = e.state as { sightboxOpen?: boolean } | null;
+    if (!state?.sightboxOpen) {
       closeSightbox(true);
     }
   }

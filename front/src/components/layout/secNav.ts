@@ -1,5 +1,6 @@
 import { createElement } from "../createElement.js";
 import { makeDraggableScroll } from "../dragnav.js";
+import { navigate } from "../../routes/navigate.js";
 
 export interface NavItemConfig {
   label: string;
@@ -44,8 +45,7 @@ function createMenuItem(itemConfig: NavItemConfig, onSelect: OnSelectHandler): M
     if (typeof callback === "function") {
       callback(itemConfig);
     } else if (href) {
-      window.history.pushState({}, "", href);
-      window.dispatchEvent(new Event("popstate"));
+      void navigate(href);
     }
   });
 
