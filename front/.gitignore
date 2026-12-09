@@ -87,14 +87,10 @@ web_modules/
 .next
 out
 
-# Nuxt.js build / generate output
+# Nuxt.js and frontend build output
 .nuxt
-dist
-dist-farms
-dist-baitos
-dist-events
-dist-places
-dist-social
+dist/
+dist-*
 
 # Gatsby files
 .cache/

@@ -49,7 +49,7 @@ export default defineConfig(({ mode, command }) => {
     ].filter(Boolean),
 
     build: {
-      outDir: isVariantBuild ? `dist-${buildVariant}` : "dist",
+      outDir: isVariantBuild ? `dist/${buildVariant}` : "dist/main",
       // Use Terser for more aggressive production minification after chunk splitting.
       minify: "terser",
       terserOptions: {
