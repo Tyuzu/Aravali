@@ -416,17 +416,17 @@
   background: var(--color-bg-secondary);
 }
 
-.hyperlocal-home .advert {
+/* .hyperlocal-home .advert {
   overflow: hidden;
   border: 1px solid var(--color-border-light);
   border-radius: 16px;
   background: var(--color-card-bg);
-}
+ } 
 
 .hyperlocal-home .ad-card-link {
   border: 0;
   box-shadow: none;
-}
+} */
 
 .hyperlocal-home .listing-tabs-wrapper {
   border-radius: 18px;
@@ -477,7 +477,6 @@
 }
 
 .hyperlocal-home .layout-aside .advert-aside {
-  border-radius: 16px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 

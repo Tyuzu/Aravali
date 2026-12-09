@@ -13,7 +13,6 @@
   max-width: 1440px;
   margin-inline: auto;
   min-height: 100vh;
-  background-color: var(--color-bg-secondary);
   color: var(--color-fg);
   font-family: var(--font-body);
   padding: var(--space-md);

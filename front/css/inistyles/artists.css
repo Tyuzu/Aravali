@@ -17,7 +17,7 @@
   font-size: clamp(1.55rem, 3vw, 2rem);
   line-height: 1.15;
 }
-
+/* 
 .artists-page .top-controls {
   display: flex;
   flex-wrap: wrap;
@@ -38,7 +38,7 @@
 .artists-page .sort-box:focus {
   border-color: var(--color-input-focus, var(--color-primary));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
+} */
 
 .artists-list {
   display: grid;

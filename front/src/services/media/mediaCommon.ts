@@ -131,7 +131,7 @@ export const createAddMediaButton = (
   entityId: string | number,
   list: HTMLElement,
   showUploadForm: ShowUploadFormFn,
-  classes = "primary"
+  classes = "buttonx primary"
 ): HTMLElement | null => {
   if (!isLoggedIn) {
     return null;

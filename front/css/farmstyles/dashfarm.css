@@ -2,7 +2,6 @@
 
 .farmdashpage {
   font-family: var(--font-base);
-  background-color: var(--color-bg-secondary);
   color: var(--color-fg);
   font-size: var(--font-size-base);
   line-height: var(--line-height-normal);

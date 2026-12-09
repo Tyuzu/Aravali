@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -252,7 +253,7 @@ func UpdateItemQuantity(app *infra.Deps) http.HandlerFunc {
 		if payload.Quantity > details.Available {
 			http.Error(
 				w,
-				"Insufficient stock",
+				fmt.Sprintf("%s: insufficient stock (requested %d, available %d)", details.Name, payload.Quantity, details.Available),
 				http.StatusConflict,
 			)
 			return

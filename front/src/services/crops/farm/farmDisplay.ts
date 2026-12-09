@@ -351,7 +351,7 @@ export async function displayFarm(
       id: "gallery-tab",
       render: (tabContainer: HTMLElement) => {
         tabContainer.replaceChildren();
-        displayFanMedia(tabContainer, "farm", normalizedFarmId, isCreator);
+        displayFanMedia(tabContainer, "farm", normalizedFarmId, isLoggedIn);
       },
     },
     {

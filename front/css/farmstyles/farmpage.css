@@ -5,7 +5,6 @@
 .farmpage {
   min-height: 100vh;
   padding: 16px;
-  background: var(--color-space);
 }
 
 /* ─────────── Breadcrumbs ─────────── */
@@ -413,7 +412,7 @@
 }
 
 /* ─────────── Advert Cards ─────────── */
-.advert {
+/*.advert {
   margin-bottom: var(--space-md);
 }
 
@@ -483,7 +482,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-link);
-}
+}*/
 
 @media (width <= 1024px) {
   .layout-aside {
@@ -519,5 +518,119 @@
 
   .aside-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ─────────── Farm Detail Presentation ─────────── */
+.farmpage .tab-contents {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 3%, var(--color-surface)), var(--color-surface));
+}
+
+.farm-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.farm-detail h2 {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light);
+  color: var(--color-fg);
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.farm-detail > p {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 10px;
+  background: var(--color-card-bg, var(--color-bg-secondary));
+  color: var(--color-fg);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.farm-detail > p:last-of-type {
+  grid-column: 1 / -1;
+}
+
+.farm-detail .availability-widget {
+  grid-column: 1 / -1;
+  padding: 12px;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-card-bg, var(--color-bg-secondary));
+}
+
+.availability-title {
+  display: flex;
+  align-items: center;
+  color: var(--color-fg);
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.availability-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.availability-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+}
+
+.day-name {
+  color: var(--color-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.day-hours {
+  color: var(--color-fg);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.farm-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+@media (max-width: 520px) {
+  .farmpage .tab-contents {
+    padding: 12px;
+  }
+
+  .farm-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .farm-detail h2,
+  .farm-detail > p,
+  .farm-detail .availability-widget,
+  .farm-actions {
+    grid-column: 1;
+  }
+
+  .availability-item {
+    align-items: flex-start;
   }
 }

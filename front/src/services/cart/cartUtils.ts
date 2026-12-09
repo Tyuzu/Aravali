@@ -26,7 +26,7 @@ export function renderCartCategory({
   updateGrandTotal,
   displayCheckout,
 }: RenderCartCategoryProps): void {
-  const categoryItems = cart[category];
+  let categoryItems = cart[category];
   if (!Array.isArray(categoryItems) || !categoryItems.length) {
     return;
   }

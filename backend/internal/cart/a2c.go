@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -131,7 +132,34 @@ func AddToCart(app *infra.Deps) http.HandlerFunc {
 		if request.Quantity > itemDetails.Available {
 			http.Error(
 				w,
-				"Insufficient stock",
+				fmt.Sprintf("%s: insufficient stock (requested %d, available %d)", itemDetails.Name, request.Quantity, itemDetails.Available),
+				http.StatusConflict,
+			)
+			return
+		}
+
+		cartItems, err := getCartItemsFromDB(ctx, userID, app)
+		if err != nil {
+			log.Printf("AddToCart existing cart lookup failed user=%s item=%s: %v", userID, request.ItemID, err)
+			http.Error(w, "Failed to validate cart quantity", http.StatusInternalServerError)
+			return
+		}
+
+		existingQuantity := 0
+		for _, cartItem := range cartItems {
+			if cartItem.ItemID == request.ItemID &&
+				cartItem.Category == itemDetails.Category &&
+				cartItem.EntityID == itemDetails.EntityID &&
+				cartItem.EntityType == itemDetails.EntityType {
+				existingQuantity += cartItem.Quantity
+			}
+		}
+
+		totalRequested := existingQuantity + request.Quantity
+		if totalRequested > itemDetails.Available {
+			http.Error(
+				w,
+				fmt.Sprintf("%s: insufficient stock (requested %d, available %d)", itemDetails.Name, totalRequested, itemDetails.Available),
 				http.StatusConflict,
 			)
 			return
@@ -198,7 +226,7 @@ func AddToCart(app *infra.Deps) http.HandlerFunc {
 			This makes the response useful to the frontend instead of
 			returning a meaningless {"status":"ok"}.
 		*/
-		cartItems, err := getCartItemsFromDB(
+		cartItems, err = getCartItemsFromDB(
 			ctx,
 			userID,
 			app,
