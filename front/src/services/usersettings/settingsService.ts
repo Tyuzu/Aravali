@@ -10,6 +10,7 @@ import {
   type SettingSchemaItem,
   type SettingsValues,
 } from "./api.js";
+import { applyModerator } from "../admin/moderatorManagement.js";
 
 // --- UI Helpers ---
 
@@ -349,6 +350,56 @@ function createRoleAccessCard(): HTMLElement {
   return createElement("div", { class: "setting-card" }, [info, control]);
 }
 
+function createModeratorAccessCard(): HTMLElement {
+  const existingRoles = Array.isArray(getState("roles")) ? (getState("roles") as string[]) : [];
+  const alreadyModerator = existingRoles.some((role) => role.toLowerCase() === "moderator");
+
+  const title = createElement("h3", { class: "setting-title" }, ["Moderator access"]);
+  const description = createElement("p", { class: "setting-description" }, [
+    alreadyModerator
+      ? "Your account has moderator access."
+      : "Apply to review reports, appeals, and flagged content.",
+  ]);
+  const info = createElement("div", { class: "setting-info" }, [title, description]);
+
+  const reason = createElement("textarea", {
+    class: "setting-input",
+    placeholder: "Tell us why you want moderator access",
+    rows: "3",
+    disabled: alreadyModerator,
+  }) as HTMLTextAreaElement;
+
+  const button = createElement(
+    "button",
+    { class: "buttonx", type: "button", disabled: alreadyModerator },
+    [alreadyModerator ? "Moderator access granted" : "Apply for moderator"]
+  ) as HTMLButtonElement;
+
+  button.addEventListener("click", async () => {
+    const text = reason.value.trim();
+    if (text.length < 10) {
+      showToast("Please provide at least 10 characters.", true);
+      reason.focus();
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      await applyModerator(text);
+      showToast("Moderator application submitted.");
+      reason.value = "";
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to submit moderator application.";
+      showToast(message, true);
+    } finally {
+      button.disabled = alreadyModerator;
+    }
+  });
+
+  const control = createElement("div", { class: "setting-control" }, [reason, button]);
+  return createElement("div", { class: "setting-card" }, [info, control]);
+}
+
 function renderSettings(
   container: HTMLElement,
   schema: SettingSchemaItem[],
@@ -376,7 +427,10 @@ function renderSettings(
 
   const roleSection = createElement("section", { class: "settings-category" }, [
     createElement("h2", { class: "settings-category-title" }, ["Access Requests"]),
-    createElement("div", { class: "settings-category-body" }, [createRoleAccessCard()]),
+    createElement("div", { class: "settings-category-body" }, [
+      createRoleAccessCard(),
+      createModeratorAccessCard(),
+    ]),
   ]);
   fragment.appendChild(roleSection);
 

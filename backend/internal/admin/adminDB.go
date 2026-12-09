@@ -41,6 +41,10 @@ func UpdateRoleApplicationStatus(ctx context.Context, d db.Database, appID, stat
 }
 
 // Moderator applications
+func GetModeratorApplicationByID(ctx context.Context, d db.Database, id string, result *ModeratorApplication) error {
+	return d.FindOne(ctx, moderatorApplicationsCollection, map[string]any{"id": id}, result)
+}
+
 func FindModeratorApplicationByUser(ctx context.Context, d db.Database, userID string, result *ModeratorApplication) error {
 	return d.FindOne(ctx, moderatorApplicationsCollection, map[string]any{"userid": userID}, result)
 }

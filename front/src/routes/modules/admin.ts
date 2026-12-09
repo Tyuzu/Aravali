@@ -56,6 +56,28 @@ export const adminRoutes: AdminRoute[] = [
     },
   },
 
+  {
+    path: "/admin/reports",
+    component: () => import("../../pages/admin/reportReview.js"),
+    functionName: "ReportReviewPage",
+    meta: {
+      requiresAuth: true,
+      roles: ["admin", "moderator"],
+      title: "Content Reports",
+    },
+  },
+
+  {
+    path: "/admin/appeals",
+    component: () => import("../../pages/admin/appealReview.js"),
+    functionName: "AppealReviewPage",
+    meta: {
+      requiresAuth: true,
+      roles: ["admin", "moderator"],
+      title: "Content Appeals",
+    },
+  },
+
   /* =======================================================
      DASHBOARD
   ======================================================= */

@@ -1,4 +1,13 @@
-db.users.updateOne(
-  { username: "bob" },
+// Run with: mongosh "mongodb://localhost:27017/Aravali" utilities/roleAdd.mongodb --file --eval "const adminUsername='YOUR_USERNAME'"
+const adminUsername = typeof adminUsername !== "undefined" ? adminUsername : "ara";
+
+if (!adminUsername || adminUsername === "YOUR_USERNAME") {
+  throw new Error("Set adminUsername to an existing account username.");
+}
+
+const result = db.users.updateOne(
+  { username: adminUsername },
   { $addToSet: { role: "admin" } }
 );
+
+print(`${adminUsername}: matched=${result.matchedCount} modified=${result.modifiedCount}`);

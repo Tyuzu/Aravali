@@ -12,7 +12,7 @@ import (
 
 func AddAdminRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *middleware.RateLimiter) {
 	authMid := middleware.Authenticate(app)
-	modOnly := middleware.Chain(authMid, middleware.RequireRoles("moderator"))
+	modOnly := middleware.Chain(authMid, middleware.RequireRoles("moderator", "admin"))
 	adminOnly := middleware.Chain(authMid, middleware.RequireRoles("admin"))
 
 	router.HandlerFunc(http.MethodPost, "/api/v1/admin/role/request", middleware.Chain(rateLimiter.Limit, authMid)(ApplyForRole(app)))

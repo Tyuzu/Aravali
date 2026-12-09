@@ -76,6 +76,10 @@ func ListRoleRequests(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		if applications == nil {
+			applications = []RoleApplication{}
+		}
+
 		utils.RespondWithJSON(w, http.StatusOK, applications)
 	}
 }

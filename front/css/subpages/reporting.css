@@ -1,0 +1,149 @@
+.report-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.report-modal-intro {
+  margin: 0;
+  color: var(--color-muted, #b8bcc7);
+  font-size: 0.925rem;
+  line-height: 1.5;
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.report-field label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+
+.report-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.optional-label {
+  color: var(--color-muted, #b8bcc7);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.report-modal-content .input-select,
+.report-modal-content .input-textarea {
+  width: 100%;
+  border: 1px solid var(--color-border, #4a4f5c);
+  border-radius: 8px;
+  background: var(--color-bg-secondary, #151821);
+  color: var(--color-fg);
+  font: inherit;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.report-modal-content .input-select {
+  min-height: 44px;
+  padding: 0.65rem 2.25rem 0.65rem 0.75rem;
+}
+
+.report-modal-content .input-textarea {
+  min-height: 112px;
+  padding: 0.75rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.report-modal-content .input-select:focus,
+.report-modal-content .input-textarea:focus {
+  border-color: var(--color-accent, #7c9cff);
+  box-shadow: 0 0 0 3px rgb(124 156 255 / 18%);
+  outline: none;
+}
+
+.report-modal-content .input-select:disabled,
+.report-modal-content .input-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.field-help,
+.character-count {
+  color: var(--color-muted, #aeb3bf);
+  font-size: 0.75rem;
+}
+
+.character-count {
+  align-self: flex-end;
+  line-height: 1;
+}
+
+.report-modal-content .error-message {
+  min-height: 1.25em;
+  margin: 0;
+  color: var(--color-error, #ff7b7b);
+  font-size: 0.85rem;
+}
+
+.report-modal-content .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border, rgb(255 255 255 / 12%));
+}
+
+.report-modal-content .modal-actions button {
+  min-width: 96px;
+  min-height: 42px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-modal-content .modal-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.report-modal-content .button-primary {
+  border: 1px solid var(--color-primary, #6f86ff);
+  background: var(--color-primary, #6f86ff);
+  color: #fff;
+}
+
+.report-modal-content .button-primary:not(:disabled):hover {
+  background: var(--color-primary-hover, #5f76ed);
+}
+
+.report-modal-content .button-secondary {
+  border: 1px solid var(--color-border, #4a4f5c);
+  background: transparent;
+  color: var(--color-fg);
+}
+
+.report-modal-content .button-secondary:hover {
+  background: var(--color-bg-tertiary, rgb(255 255 255 / 8%));
+}
+
+@media (width <= 600px) {
+  .report-modal-content {
+    gap: 0.85rem;
+  }
+
+  .report-modal-content .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .report-modal-content .modal-actions button {
+    width: 100%;
+  }
+}

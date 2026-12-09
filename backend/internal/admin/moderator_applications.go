@@ -90,6 +90,23 @@ func FetchModeratorApplications(ctx context.Context, app *infra.Deps, status str
 }
 
 func ProcessApproveModerator(ctx context.Context, app *infra.Deps, id string) error {
+	var application ModeratorApplication
+	if err := GetModeratorApplicationByID(ctx, app.DB, id, &application); err != nil {
+		return ErrModAppNotFound
+	}
+
+	var user struct {
+		Role []string `json:"role" bson:"role"`
+	}
+	if err := GetUserRoles(ctx, app.DB, application.UserID, &user); err != nil {
+		return ErrModAppNotFound
+	}
+
+	user.Role = MergeRoleList(user.Role, "moderator")
+	if _, err := UpdateUserRoles(ctx, app.DB, application.UserID, user.Role); err != nil {
+		return err
+	}
+
 	now := time.Now().UTC()
 	if _, err := UpdateModeratorApplicationStatus(ctx, app.DB, id, "approved"); err != nil {
 		return ErrModAppNotFound

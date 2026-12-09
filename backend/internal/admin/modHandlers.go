@@ -20,6 +20,8 @@ func ApplyModerator(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		payload.UserID = utils.GetUserIDFromRequest(r)
+
 		appx, err := ProcessApplyModerator(r.Context(), app, payload)
 		if err != nil {
 			switch {
@@ -49,6 +51,10 @@ func ListModeratorApplications(app *infra.Deps) http.HandlerFunc {
 				"error": "Failed to fetch applications",
 			})
 			return
+		}
+
+		if applications == nil {
+			applications = []ModeratorApplication{}
 		}
 
 		utils.RespondWithJSON(w, http.StatusOK, applications)

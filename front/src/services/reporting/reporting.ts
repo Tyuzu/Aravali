@@ -4,6 +4,7 @@ import Modal from "../../components/ui/Modal.js";
 import Notify from "../../components/ui/Notify.js";
 import Button from "../../components/base/Button.js";
 import { submitAppeal, submitReport, type ApiResponse } from "./api.js";
+import "../../../css/subpages/reporting.css";
 
 export type TargetType = "post" | "comment" | "user" | "item" | string;
 
@@ -65,35 +66,57 @@ export function reportEntity(
     return;
   }
 
-  const content = createElement("div", { class: "flex vflex report-modal-content" });
+  const content = createElement("div", { class: "report-modal-content" });
 
+  const intro = createElement("p", { class: "report-modal-intro" }, [
+    "Help us understand what is wrong with this content.",
+  ]);
+
+  const reasonField = createElement("div", { class: "report-field" });
   const reasonLabel = createElement("label", { htmlFor: "report-reason" }, ["Reason"]);
   const reasonSelect = createElement(
     "select",
-    { id: "report-reason", class: "input-select" },
+    {
+      id: "report-reason",
+      class: "input-select",
+      "aria-describedby": "report-reason-help",
+    },
     REPORT_REASONS.map((opt) => createElement("option", { value: opt.value }, [opt.label]))
   ) as HTMLSelectElement;
+  const reasonHelp = createElement(
+    "small",
+    { id: "report-reason-help", class: "field-help" },
+    ["Required"]
+  );
+  reasonField.append(reasonLabel, reasonSelect, reasonHelp);
 
-  const notesLabel = createElement("label", { htmlFor: "report-notes" }, ["Notes (optional)"]);
+  const notesField = createElement("div", { class: "report-field" });
+  const notesLabelRow = createElement("div", { class: "report-label-row" }, [
+    createElement("label", { htmlFor: "report-notes" }, ["Additional details"]),
+    createElement("span", { class: "optional-label" }, ["Optional"]),
+  ]);
   const notesTextarea = createElement(
     "textarea",
     {
       id: "report-notes",
       class: "input-textarea",
       rows: "4",
-      placeholder: "Add details if needed…",
+      maxlength: "1000",
+      placeholder: "Add context that may help reviewers…",
+      "aria-describedby": "report-notes-count",
     },
     []
   ) as HTMLTextAreaElement;
+  const notesCount = createElement("small", {
+    id: "report-notes-count",
+    class: "character-count",
+  }, ["0 / 1000"]);
+  notesField.append(notesLabelRow, notesTextarea, notesCount);
 
   const messageP = createElement("p", {
     class: "error-message",
-    style: {
-      color: "var(--color-error, #c00)",
-      fontSize: "0.85rem",
-      minHeight: "1.2em",
-      margin: "0.5rem 0",
-    },
+    role: "alert",
+    "aria-live": "polite",
   }) as HTMLParagraphElement;
 
   let submitBtnNode: HTMLButtonElement;
@@ -102,11 +125,20 @@ export function reportEntity(
   const { close } = Modal({
     title: "Report Content",
     content,
+    size: "medium",
   });
 
   const handleSubmit = async () => {
+    if (!reasonSelect.value) {
+      messageP.textContent = "Please select a reason.";
+      reasonSelect.focus();
+      return;
+    }
+
     submitBtnNode.disabled = true;
     cancelBtnNode.disabled = true;
+    reasonSelect.disabled = true;
+    notesTextarea.disabled = true;
     submitBtnNode.textContent = "Submitting…";
     messageP.textContent = "";
 
@@ -143,16 +175,18 @@ export function reportEntity(
         Notify("You already reported this item.", { type: "info" });
         return;
       }
-      messageP.textContent = "Network error. Try again.";
+      messageP.textContent = "We couldn't submit your report. Please try again.";
     } finally {
+      reasonSelect.disabled = false;
+      notesTextarea.disabled = false;
       submitBtnNode.disabled = !reasonSelect.value;
       cancelBtnNode.disabled = false;
-      submitBtnNode.textContent = "Submit";
+      submitBtnNode.textContent = "Submit Report";
     }
   };
 
   submitBtnNode = Button({
-    title: "Submit",
+    title: "Submit Report",
     type: "button",
     disabled: true,
     classes: "button-primary",
@@ -168,15 +202,24 @@ export function reportEntity(
 
   const actionsRow = createElement(
     "div",
-    { class: "flex hflex modal-actions", style: { gap: "0.5rem", marginTop: "1rem" } },
+    { class: "modal-actions" },
     [cancelBtnNode, submitBtnNode]
   );
 
-  content.append(reasonLabel, reasonSelect, notesLabel, notesTextarea, messageP, actionsRow);
+  content.append(intro, reasonField, notesField, messageP, actionsRow);
 
   reasonSelect.addEventListener("change", () => {
     submitBtnNode.disabled = !reasonSelect.value;
+    if (reasonSelect.value) {
+      messageP.textContent = "";
+    }
   });
+
+  notesTextarea.addEventListener("input", () => {
+    notesCount.textContent = `${notesTextarea.value.length} / 1000`;
+  });
+
+  requestAnimationFrame(() => reasonSelect.focus());
 }
 
 /**
@@ -191,24 +234,42 @@ export function appealContent(targetId: string, targetType: TargetType): void {
     return;
   }
 
-  const content = createElement("div", { class: "flex vflex appeal-modal-content" });
+  const content = createElement("div", { class: "report-modal-content" });
 
-  const info = createElement("p", {}, ["Explain why this content should be restored."]);
+  const info = createElement("p", { class: "report-modal-intro" }, [
+    "Explain clearly why you believe this content should be restored.",
+  ]);
 
+  const notesField = createElement("div", { class: "report-field" });
+  const textareaLabel = createElement("label", { htmlFor: "appeal-notes" }, ["Appeal explanation"]);
   const textarea = createElement(
     "textarea",
-    { id: "appeal-notes", class: "input-textarea", rows: "5", placeholder: "Your explanation…" },
+    {
+      id: "appeal-notes",
+      class: "input-textarea",
+      rows: "5",
+      minlength: "10",
+      maxlength: "1000",
+      placeholder: "Include relevant context for your appeal…",
+      "aria-describedby": "appeal-notes-help appeal-notes-count",
+    },
     []
   ) as HTMLTextAreaElement;
+  const help = createElement(
+    "small",
+    { id: "appeal-notes-help", class: "field-help" },
+    ["Minimum 10 characters"]
+  );
+  const count = createElement("small", {
+    id: "appeal-notes-count",
+    class: "character-count",
+  }, ["0 / 1000"]);
+  notesField.append(textareaLabel, textarea, help, count);
 
   const messageP = createElement("p", {
     class: "error-message",
-    style: {
-      color: "var(--color-error, #c00)",
-      fontSize: "0.85rem",
-      minHeight: "1.2em",
-      margin: "0.5rem 0",
-    },
+    role: "alert",
+    "aria-live": "polite",
   }) as HTMLParagraphElement;
 
   let submitBtnNode: HTMLButtonElement;
@@ -217,19 +278,29 @@ export function appealContent(targetId: string, targetType: TargetType): void {
   const { close } = Modal({
     title: "Submit Appeal",
     content,
+    size: "medium",
   });
 
   const handleSubmit = async () => {
+    const explanation = textarea.value.trim();
+    if (explanation.length < 10) {
+      messageP.textContent = "Please provide at least 10 characters.";
+      textarea.focus();
+      return;
+    }
+
     submitBtnNode.disabled = true;
     cancelBtnNode.disabled = true;
+    textarea.disabled = true;
     submitBtnNode.textContent = "Submitting…";
     messageP.textContent = "";
 
     try {
       const res: ApiResponse = await submitAppeal({
+        userid: userId,
         targetId,
         targetType,
-        reason: textarea.value.trim(),
+        reason: explanation,
       });
 
       const isSuccess = Boolean(
@@ -250,9 +321,10 @@ export function appealContent(targetId: string, targetType: TargetType): void {
       if (error?.status === 409) {
         messageP.textContent = "You already have a pending appeal.";
       } else {
-        messageP.textContent = "Network error. Try again.";
+        messageP.textContent = "We couldn't submit your appeal. Please try again.";
       }
     } finally {
+      textarea.disabled = false;
       submitBtnNode.disabled = textarea.value.trim().length < 10;
       cancelBtnNode.disabled = false;
       submitBtnNode.textContent = "Submit Appeal";
@@ -276,13 +348,19 @@ export function appealContent(targetId: string, targetType: TargetType): void {
 
   const actionsRow = createElement(
     "div",
-    { class: "flex hflex modal-actions", style: { gap: "0.5rem", marginTop: "1rem" } },
+    { class: "modal-actions" },
     [cancelBtnNode, submitBtnNode]
   );
 
-  content.append(info, textarea, messageP, actionsRow);
+  content.append(info, notesField, messageP, actionsRow);
 
   textarea.addEventListener("input", () => {
     submitBtnNode.disabled = textarea.value.trim().length < 10;
+    count.textContent = `${textarea.value.length} / 1000`;
+    if (textarea.value.trim().length >= 10) {
+      messageP.textContent = "";
+    }
   });
+
+  requestAnimationFrame(() => textarea.focus());
 }

@@ -254,7 +254,7 @@ func CreateAppeal(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		payload.UserID = stringTrim(payload.UserID)
+		payload.UserID = stringTrim(getActorID(r))
 		payload.TargetType = stringTrim(payload.TargetType)
 		payload.TargetID = stringTrim(payload.TargetID)
 		payload.Reason = stringTrim(payload.Reason)

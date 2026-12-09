@@ -15,12 +15,14 @@ export async function submitRoleRequest(
 }
 
 export async function listMyRoleRequests(): Promise<RoleApplication[]> {
-  return await apiFetch("/admin/role/requests/me", "GET");
+  const response = await apiFetch<RoleApplication[] | null>("/admin/role/requests/me", "GET");
+  return Array.isArray(response) ? response : [];
 }
 
 export async function listRoleRequests(status?: string): Promise<RoleApplication[]> {
   const qs = status ? `?status=${encodeURIComponent(status)}` : "";
-  return await apiFetch(`/admin/role/requests${qs}`, "GET");
+  const response = await apiFetch<RoleApplication[] | null>(`/admin/role/requests${qs}`, "GET");
+  return Array.isArray(response) ? response : [];
 }
 
 export async function approveRoleRequest(id: string): Promise<{ message: string; role?: string }> {
