@@ -10,6 +10,8 @@
 
 .farmdashpage {
   width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
   min-height: 100vh;
   background-color: var(--color-bg-secondary);
   color: var(--color-fg);
@@ -20,9 +22,9 @@
 
 .tabs-container {
   width: 100%;
-  background-color: var(--color-surface);
+  background: var(--color-surface);
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg, 12px);
   overflow: hidden;
   box-shadow: var(--shadow-elev-1);
 }
@@ -56,11 +58,26 @@
 .dashboard-section h3,
 .orders-page h2,
 .my-farms-page h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border-light);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-heading);
-  margin: 0 0 var(--space-sm) 0;
+  margin: 0;
   color: var(--color-fg);
+}
+
+.dashboard-section > p,
+.crop-distribution > p {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-bg-secondary);
+  border: 1px dashed var(--color-border-light);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
 }
 
 .dashboard-section p {
@@ -94,16 +111,16 @@
 
 .stats-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-md);
-  margin-bottom: var(--space-md);
+  margin-bottom: 0;
 }
 
 .stat-card {
   background-color: var(--color-card-bg);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-card);
-  padding: var(--space-md);
+  padding: clamp(var(--space-sm), 2vw, var(--space-md));
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--color-fg);
@@ -111,6 +128,11 @@
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  border-left: 3px solid var(--color-primary);
+  line-height: var(--line-height-normal);
 }
 
 .stat-card:hover {
@@ -118,6 +140,10 @@
   background-color: var(--color-card-hover);
   box-shadow: var(--shadow-elev-3);
   border-color: var(--color-border);
+}
+
+.dashboard-section .stats-summary {
+  margin-top: var(--space-sm);
 }
 
 /* ==========================================================================
@@ -360,6 +386,44 @@
   font-size: var(--font-size-sm);
 }
 
+.farm-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-md);
+}
+
+.farm-extra h3,
+.farm-extra > div {
+  grid-column: 1 / -1;
+}
+
+.farm-extra > p {
+  margin: 0;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  color: var(--color-fg);
+}
+
+.farm-extra h4 {
+  margin: var(--space-md) 0 var(--space-sm);
+}
+
+.farm-availability {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.farm-availability li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+}
+
 /* ==========================================================================
    RESPONSIVE LAYOUT ADJUSTMENTS
    ========================================================================== */
@@ -400,5 +464,14 @@
 
   .bulk-actions-section button {
     width: 100%;
+  }
+
+  .farm-extra,
+  .farm-availability {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    min-height: 58px;
   }
 }

@@ -124,3 +124,49 @@
   margin: 0 0 var(--space-xs) 0;
   color: var(--color-fg);
 }
+
+/* --- Grid and List View Modes --- */
+.events-list.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+.events-list.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.events-list.list .event-card {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.events-list.list .event-link,
+.events-list.list .event-card img {
+  height: 180px;
+}
+
+.events-list.list .event-card img {
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+.events-list.list .event-info {
+  min-width: 0;
+}
+
+@media (width < 600px) {
+  .events-list.list .event-card {
+    grid-template-columns: 1fr;
+  }
+
+  .events-list.list .event-link,
+  .events-list.list .event-card img {
+    height: auto;
+  }
+
+  .events-list.list .event-card img {
+    aspect-ratio: 16 / 9;
+  }
+}

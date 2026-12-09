@@ -210,10 +210,17 @@
 }
 
 /* Vertical (Stacked Card) */
+.ad-layout-vertical .ad-slot {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
 .ad-layout-vertical .ad-card-link {
   flex-direction: column;
   align-items: stretch;
   gap: 0;
+  height: auto;
   padding: 0;
 }
 

@@ -28,6 +28,7 @@
   },
   "nav": {
     "dash": "Dash",
+    "farmdash": "FarmDash",
     "farms": "Farms",
     "products": "Products",
     "grocery": "Grocery",

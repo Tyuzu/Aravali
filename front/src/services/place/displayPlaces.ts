@@ -188,19 +188,17 @@ export async function displayPlaces(isLoggedIn: boolean, container: HTMLElement)
 
 // ---------- CARD BUILDER ----------
 function createPlaceCard(place: Place): HTMLElement {
+  const fallbackImage = "/assets/fallbacks.png";
   const bannerUrl = place.banner
-    ? resolveImagePath(EntityType.PLACE, PictureType.THUMB, place.banner)
-    : resolveImagePath(EntityType.DEFAULT, PictureType.STATIC, "placeholder.png");
+    ? resolveImagePath(EntityType.PLACE, PictureType.THUMB, place.banner, fallbackImage)
+    : fallbackImage;
 
   const image = Imagex({
     src: bannerUrl,
+    fallback: fallbackImage,
     alt: `${place.name || "Unnamed"} Banner`,
     loading: "lazy",
   }) as HTMLImageElement;
-
-  image.onerror = () => {
-    image.src = resolveImagePath(EntityType.DEFAULT, PictureType.STATIC, "placeholder.png");
-  };
 
   const metaRow = createElement(
     "div",
@@ -215,7 +213,7 @@ function createPlaceCard(place: Place): HTMLElement {
       "a",
       {
         href: `/place/${place.placeid}`,
-        style: "text-decoration:none;color:inherit;display:block;",
+        style: "text-decoration:none;color:inherit;",
       },
       [
         image,

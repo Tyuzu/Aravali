@@ -124,7 +124,7 @@ const createNav = (): HTMLDivElement => {
     { href: "/", label: t("nav.home", {}, "Home") },
     {
       href: "/dash/farms",
-      label: t("nav.dash", {}, "Dash"),
+      label: t("nav.farmdash", {}, "FarmDash"),
       feature: "farms",
       roles: ["farmer", "admin"],
     },

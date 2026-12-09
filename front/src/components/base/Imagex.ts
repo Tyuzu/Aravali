@@ -26,7 +26,7 @@ export interface ImagexAttributes extends Omit<
  */
 const Imagex = (attributes: ImagexAttributes = {}, _children?: any[]): HTMLElement => {
   const {
-    fallback = "/assets/icon-192.png",
+    fallback = "/assets/fallbacks.png",
     decodeAsync = true,
     classes,
     class: className,

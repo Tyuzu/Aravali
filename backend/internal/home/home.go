@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"scav/config"
 	"scav/infra"
 	"scav/utils"
 
@@ -93,7 +94,7 @@ func categoryProjection(category string) (string, func(map[string]any) HomeCard)
 		}
 
 	case "Posts":
-		return "posts", func(doc map[string]any) HomeCard {
+		return config.Collections.BlogPostsCollection, func(doc map[string]any) HomeCard {
 			id, _ := doc["postid"].(string)
 			banner, _ := doc["thumb"].(string)
 			title, _ := doc["title"].(string)
