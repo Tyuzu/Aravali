@@ -43,11 +43,19 @@ try {
 const proxyPaths = ["/api/v1", "/ws", "/static"];
 
 const apps = [
-  { name: "baitos", dir: "dist-baitos", port: 3001 },
-  { name: "events", dir: "dist-events", port: 3002 },
-  { name: "farms", dir: "dist-farms", port: 3003 },
-  { name: "places", dir: "dist-places", port: 3004 },
-  { name: "social", dir: "dist-social", port: 3005 },
+  { name: "baitos", dir: "dist/baitos", port: 3001 },
+  { name: "events", dir: "dist/events", port: 3002 },
+  { name: "farms", dir: "dist/farms", port: 3003 },
+  { name: "places", dir: "dist/places", port: 3004 },
+  { name: "social", dir: "dist/social", port: 3005 },
+  { name: "admin", dir: "dist/admin", port: 3006 },
+  { name: "chats", dir: "dist/chats", port: 3007 },
+  { name: "delivery", dir: "dist/delivery", port: 3008 },
+  { name: "main", dir: "dist/main", port: 3009 },
+  { name: "maps", dir: "dist/maps", port: 3010 },
+  { name: "music", dir: "dist/music", port: 3011 },
+  { name: "pay", dir: "dist/pay", port: 3012 },
+  { name: "reporting", dir: "dist/reporting", port: 3013 },
 ];
 
 const mimeTypes = {
