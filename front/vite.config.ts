@@ -5,10 +5,25 @@ import { visualizer } from "rollup-plugin-visualizer";
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const buildVariant = String(env.VITE_APP_VARIANT || process.env.VITE_APP_VARIANT || "")
+  const requestedVariant = String(env.VITE_APP_VARIANT || process.env.VITE_APP_VARIANT || "")
     .trim()
     .toLowerCase();
-  const isVariantBuild = ["farms", "baitos", "events", "places", "social"].includes(buildVariant);
+  const buildVariant = requestedVariant === "chat" ? "chats" : requestedVariant;
+  const isVariantBuild = [
+    "farms",
+    "baitos",
+    "events",
+    "places",
+    "social",
+    "chat",
+    "chats",
+    "delivery",
+    "admin",
+    "reporting",
+    "pay",
+    "music",
+    "maps",
+  ].includes(buildVariant);
   const isProd = mode === "production" || isVariantBuild;
   const isDevServer = command === "serve";
 

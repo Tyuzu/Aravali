@@ -16,6 +16,11 @@ export const DOMAIN_FEATURE_MAP: Record<string, FeatureKey[]> = {
   "events.netlify.app": ["core", "events"],
   "baito.netlify.app": ["core", "baito", "chats", "places"],
   "chats.netlify.app": ["core", "chats"],
+  "delivery.netlify.app": ["core", "delivery"],
+  "pay.netlify.app": ["core", "pay"],
+  "music.netlify.app": ["core", "music"],
+  "maps.netlify.app": ["core", "maps"],
+  "reporting.netlify.app": ["core", "reporting"],
   "admin.netlify.app": ["core", "admin"],
   "social.netlify.app": ["core", "social", "chats"],
 
@@ -75,6 +80,31 @@ export const DOMAIN_METADATA: Record<string, DomainMetadata> = {
     logo: "/logos/admin.svg",
     favicon: "/favicons/admin.ico",
   },
+  "delivery.netlify.app": {
+    title: "Delivery",
+    description: "Create, manage, and track deliveries.",
+    theme: "theme-amber",
+  },
+  "pay.netlify.app": {
+    title: "Pay",
+    description: "Payments, wallet, cart, and orders.",
+    theme: "theme-emerald",
+  },
+  "music.netlify.app": {
+    title: "Music",
+    description: "Discover and play music.",
+    theme: "theme-purple",
+  },
+  "maps.netlify.app": {
+    title: "GTA Map",
+    description: "Explore the GTA-style interactive map.",
+    theme: "theme-emerald",
+  },
+  "reporting.netlify.app": {
+    title: "Reporting",
+    description: "Moderation, reports, appeals, and administration.",
+    theme: "theme-slate",
+  },
 
   // Defaults for Local Development & Main Domain
   localhost: {
@@ -106,8 +136,12 @@ export const DOMAIN_PRIMARY_FEATURE_MAP: Record<string, FeatureKey | null> = {
   "events.netlify.app": "events",
   "baito.netlify.app": "baito",
   "chats.netlify.app": "chats",
+  "delivery.netlify.app": "delivery",
+  "pay.netlify.app": "pay",
+  "music.netlify.app": "music",
+  "maps.netlify.app": "maps",
+  "reporting.netlify.app": "reporting",
   "social.netlify.app": "social",
-  "admin.netlify.app": "admin",
   localhost: null,
   "127.0.0.1": null,
   "indium.netlify.app": null,
@@ -129,7 +163,24 @@ function getBuildVariant(): string | null {
   const variant = String(env.VITE_APP_VARIANT || "")
     .trim()
     .toLowerCase();
-  return ["farms", "baitos", "events", "places", "social"].includes(variant) ? variant : null;
+  const supportedVariants = [
+    "farms",
+    "baitos",
+    "events",
+    "places",
+    "social",
+    "chat",
+    "chats",
+    "delivery",
+    "admin",
+    "reporting",
+    "pay",
+    "music",
+    "maps",
+  ];
+  return supportedVariants.includes(variant)
+    ? (variant === "chat" ? "chats" : variant)
+    : null;
 }
 
 /** Returns allowed features for the current hostname or URL override. */

@@ -30,6 +30,8 @@ import { deliveryRoutes } from "./modules/delivery.js";
 import { legalRoutes } from "./modules/legal.js";
 import { docsRoutes } from "./modules/docs.js";
 import { errorRoutes } from "./modules/errors.js";
+import { musicRoutes } from "./modules/music.js";
+import { mapsRoutes } from "./modules/maps.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -92,12 +94,6 @@ const coreRoutes: Route[] = [
     functionName: "DomainHome",
     meta: { title: "Home" },
   },
-  {
-    path: "/map",
-    component: () => import("../pages/gtamap/mapgta.js"),
-    functionName: "MapGTA",
-    meta: { title: "Map" },
-  },
 ];
 
 /* =========================================================
@@ -106,8 +102,6 @@ const coreRoutes: Route[] = [
 
 const coreModuleRoutes: Route[] = [
   ...accountRoutes,
-  ...commerceRoutes,
-  ...deliveryRoutes,
   ...legalRoutes,
   ...docsRoutes,
   ...errorRoutes,
@@ -119,12 +113,17 @@ const coreModuleRoutes: Route[] = [
 
 const featureModules: Record<string, Route[]> = {
   admin: adminRoutes,
+  reporting: adminRoutes,
   farms: farmsRoutes,
   events: eventsRoutes,
   baito: baitoRoutes,
   social: socialRoutes,
   chats: chatsRoutes,
   places: placesRoutes,
+  delivery: deliveryRoutes,
+  pay: commerceRoutes,
+  music: musicRoutes,
+  maps: mapsRoutes,
 };
 
 /* =========================================================

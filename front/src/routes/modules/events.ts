@@ -60,15 +60,6 @@ export const eventsRoutes: AppRoute[] = [
     },
   },
 
-  {
-    path: "/music",
-    component: () => import("../../pages/music/musiv.js"),
-    functionName: "Music",
-    meta: {
-      title: "Music",
-    },
-  },
-
   /* =======================================================
      DYNAMIC ROUTES
   ======================================================= */

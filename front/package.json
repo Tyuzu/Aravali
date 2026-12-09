@@ -29,7 +29,15 @@
     "check:project": "node scripts/check-project.mjs",
     "check:backend": "node scripts/check-backend-health.mjs",
     "verify": "npm run check:project && npm run check:backend",
-    "fix:css": "npx stylelint \"css/**/*.css\" --fix"
+    "fix:css": "npx stylelint \"css/**/*.css\" --fix",
+    "build:chat": "node scripts/build-variant.mjs chat",
+    "build:chats": "node scripts/build-variant.mjs chats",
+    "build:delivery": "node scripts/build-variant.mjs delivery",
+    "build:admin": "node scripts/build-variant.mjs admin",
+    "build:reporting": "node scripts/build-variant.mjs reporting",
+    "build:pay": "node scripts/build-variant.mjs pay",
+    "build:music": "node scripts/build-variant.mjs music",
+    "build:maps": "node scripts/build-variant.mjs maps"
   },
   "author": "scav",
   "license": "ISC",

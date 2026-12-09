@@ -4,10 +4,28 @@ const variant = String(process.argv[2] || "")
   .trim()
   .toLowerCase();
 
-if (!["farms", "baitos", "events", "places", "social"].includes(variant)) {
-  console.error("Usage: node scripts/build-variant.mjs <farms|baitos|events|places|social>");
+const supportedVariants = [
+  "farms",
+  "baitos",
+  "events",
+  "places",
+  "social",
+  "chat",
+  "chats",
+  "delivery",
+  "admin",
+  "reporting",
+  "pay",
+  "music",
+  "maps",
+];
+
+if (!supportedVariants.includes(variant)) {
+  console.error(`Usage: node scripts/build-variant.mjs <${supportedVariants.join("|")}>`);
   process.exit(1);
 }
+
+const outputVariant = variant === "chat" ? "chats" : variant;
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
@@ -24,7 +42,7 @@ function run(command, args) {
       shell: process.platform === "win32",
       env: {
         ...process.env,
-        VITE_APP_VARIANT: variant,
+        VITE_APP_VARIANT: outputVariant,
       },
     });
 
@@ -44,7 +62,7 @@ function run(command, args) {
 try {
   await run(npm, ["run", "generate-sitemap"]);
   await run(npm, ["exec", "--", "vite", "build", "--mode", "production"]);
-  console.log(`Built ${variant} frontend into dist-${variant}`);
+  console.log(`Built ${variant} frontend into dist-${outputVariant}`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
