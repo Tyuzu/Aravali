@@ -232,6 +232,7 @@ export function cancelScheduledRefresh(): void {
     clearTimeout(refreshTimer);
     refreshTimer = null;
   }
+  refreshGeneration += 1;
 }
 
 function waitForTokenChange(
@@ -267,8 +268,11 @@ function waitForTokenChange(
 ========================================================= */
 let refreshPromise: Promise<boolean> | null = null;
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+let refreshGeneration = 0;
 
 export async function refreshToken(): Promise<boolean> {
+  const refreshGenerationAtStart = refreshGeneration;
+
   if (refreshTimer) {
     clearTimeout(refreshTimer);
     refreshTimer = null;
@@ -324,6 +328,11 @@ export async function refreshToken(): Promise<boolean> {
 
           const claims = extractJwtClaims(token);
           if (!parseJwt(token)) {
+            success = false;
+            return;
+          }
+
+          if (refreshGeneration !== refreshGenerationAtStart) {
             success = false;
             return;
           }
@@ -391,6 +400,10 @@ export async function refreshToken(): Promise<boolean> {
 
     if (lockResult && "lockedByOtherTab" in lockResult && lockResult.lockedByOtherTab) {
       success = await waitForTokenChange(previousToken);
+    }
+
+    if (refreshGeneration !== refreshGenerationAtStart) {
+      success = false;
     }
 
     if (success) {

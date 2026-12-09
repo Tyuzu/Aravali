@@ -276,6 +276,18 @@ export async function renderPage(): Promise<void> {
 /* =========================================================
    AUTH REACTIVITY & CROSS-TAB SYNC
 ========================================================= */
+subscribe("isLoggedIn", () => {
+  updateLayout(true);
+
+  if (!layoutState.isHydrated) {
+    return;
+  }
+
+  loadContent(getCurrentAppLocation()).catch((error) => {
+    console.error("[AUTH] Failed to re-render content after auth change:", error);
+  });
+});
+
 subscribe("token", (token: unknown) => {
   updateLayout(true);
 
