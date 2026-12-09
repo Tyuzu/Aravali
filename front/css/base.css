@@ -4,16 +4,20 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
 body {
   line-height: 1.5;
   font-size: var(--font-size-base);
   font-family: var(--font-body);
   color: var(--color-fg);
   background: var(--color-bg);
-  margin: 0 auto;
-  width: 100%;
-  min-height: 100dvh;
-  max-width: var(--max-width);
+  margin: 0;
+  overflow-x: hidden;
 }
 
 a {
@@ -358,4 +362,33 @@ textarea {
 
 .edit-banner-pic:hover {
   background-color: var(--color-surface);
+}
+
+#app {
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#app > :is(#pageheader, #primary-nav, #secnav, #content, #pagefooter) {
+  width: 100%;
+  min-width: 0;
+}
+
+#app > #pageheader,
+#app > #primary-nav,
+#app > #secnav,
+#app > #pagefooter {
+  flex: 0 0 auto;
+}
+
+#app > #content {
+  flex: 1 0 auto;
+}
+
+.route-loading {
+  min-height: calc(100dvh - 86px);
+  width: 100%;
 }

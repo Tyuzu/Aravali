@@ -12,6 +12,8 @@
   flex-direction: column;
   justify-content: center;
   width: 100%;
+  height: var(--ad-slot-height, 180px);
+  min-height: var(--ad-slot-height, 180px);
   background-color: var(--color-card-bg);
   /* border: 1px solid var(--color-border); */
   border-radius: var(--radius-card);
@@ -31,6 +33,16 @@
   padding: var(--space-md);
   background-color: var(--color-bg-secondary);
   border-style: dashed;
+}
+
+.ad-slot[data-ad-state="waiting"] {
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+}
+
+.ad-slot[data-ad-state="refreshing"] {
+  opacity: 1;
 }
 
 /* ==========================================================================
@@ -229,8 +241,8 @@
    Skeleton & Waiting State (.ad-skeleton, .ad-fallback-text)
    ========================================================================== */
 .ad-slot[data-ad-state="waiting"] {
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
 }
 
 .ad-skeleton {
@@ -332,27 +344,31 @@
 @media (max-width: 640px) {
   .ad-layout-horizontal .ad-card-link,
   .ad-layout-banner .ad-card-link {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: var(--space-sm);
-    padding: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
   }
 
-  .ad-layout-horizontal .ad-card-media,
+  .ad-layout-horizontal .ad-card-media {
+    width: 112px;
+    height: 84px;
+  }
+
   .ad-layout-banner .ad-card-media {
-    width: 100%;
-    height: 156px;
+    width: 104px;
+    height: 64px;
   }
 
   .ad-layout-horizontal .ad-card-title,
   .ad-layout-banner .ad-card-title {
-    white-space: normal;
+    white-space: nowrap;
   }
 
   .ad-layout-horizontal .ad-card-desc,
   .ad-layout-banner .ad-card-desc {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
   }
 
   .ad-layout-compact .ad-card-media {
@@ -361,14 +377,14 @@
   }
 
   .ad-skeleton {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
   }
 
   .ad-skeleton-img {
-    flex: none;
-    width: 100%;
-    height: 132px;
+    flex: 0 0 104px;
+    width: 104px;
+    height: 64px;
   }
 }
 

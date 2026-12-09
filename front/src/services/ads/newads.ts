@@ -204,6 +204,9 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
     }
   });
 
+  // Replace only an existing rendered card. Refreshes preserve the reserved
+  // slot size and do not insert a second ad or a page-changing skeleton.
+  slotEl.querySelectorAll(".ad-card-link").forEach((oldCard) => oldCard.remove());
   slotEl.appendChild(anchor);
 
   if (impressionObserver && adData.id) {
@@ -243,7 +246,10 @@ const sharedAdObserver: IntersectionObserver | null =
 async function triggerAdInitialization(slotEl: HTMLElement, config: AdConfig): Promise<void> {
   const { adNetworkInit, fallbackNetworks = [], debug } = config;
 
-  slotEl.setAttribute("data-ad-state", "loading");
+  const previousState = slotEl.getAttribute("data-ad-state");
+  if (previousState !== "loaded" && previousState !== "refreshing") {
+    slotEl.setAttribute("data-ad-state", "loading");
+  }
 
   const networksToTry: AdFetcher[] = [];
   if (typeof adNetworkInit === "function") {
@@ -304,8 +310,8 @@ function startRefreshTimer(slotEl: HTMLElement, config: AdConfig): void {
       console.warn(`[Ad System] Auto-refreshing slot: ${slotEl.id}`);
     }
 
-    slotEl.setAttribute("data-ad-state", "waiting");
-    triggerAdInitialization(slotEl, config);
+    slotEl.setAttribute("data-ad-state", "refreshing");
+    void triggerAdInitialization(slotEl, config);
   }, interval);
 
   adRefreshTimers.set(slotEl, timerId);
@@ -318,9 +324,6 @@ function stopRefreshTimer(slotEl: HTMLElement): void {
   }
 }
 
-/**
- * Clean up memory references, refresh timers, and observers for an ad element.
- */
 export function destroyAdSlot(slotEl: HTMLElement | null): void {
   if (!slotEl) {
     return;
@@ -331,9 +334,6 @@ export function destroyAdSlot(slotEl: HTMLElement | null): void {
   adConfigs.delete(slotEl);
 }
 
-/**
- * Creates an ad slot element and registers lazy-loading observer.
- */
 export function advertEmbed(
   page?: string,
   position = "",
@@ -342,7 +342,6 @@ export function advertEmbed(
   adCounter++;
 
   const resolvedPage = resolvePageContext(page);
-
   const {
     category = "",
     layout = "horizontal",
@@ -363,7 +362,7 @@ export function advertEmbed(
     compact: 90,
   };
   const resolvedHeight = height === "auto" ? (layoutDefaultHeights[layout] ?? 180) : height;
-  const styleMinH = typeof resolvedHeight === "number" ? `${resolvedHeight}px` : resolvedHeight;
+  const styleHeight = typeof resolvedHeight === "number" ? `${resolvedHeight}px` : resolvedHeight;
 
   const slotEl = createElement(
     "div",
@@ -375,7 +374,7 @@ export function advertEmbed(
       "data-category": category,
       "data-ad-layout": layout,
       "data-ad-state": "waiting",
-      style: { minHeight: styleMinH, contain: "layout paint" },
+      style: { height: styleHeight, minHeight: styleHeight, contain: "layout paint" },
     },
     [
       createElement("div", { class: "ad-skeleton" }, [
@@ -398,15 +397,12 @@ export function advertEmbed(
     adConfigs.set(slotEl, config);
     sharedAdObserver.observe(slotEl);
   } else {
-    triggerAdInitialization(slotEl, config);
+    void triggerAdInitialization(slotEl, config);
   }
 
   return slotEl;
 }
 
-/**
- * Wraps an ad slot in a semantically appropriate `<section>` container.
- */
 export function adspace(position = "", page?: string, options: AdEmbedOptions = {}): HTMLElement {
   const sanitizePos = position || "default";
   const resolvedPage = resolvePageContext(page);

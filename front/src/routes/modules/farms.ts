@@ -6,7 +6,7 @@ export const farmsRoutes: AppRoute[] = [
   ======================================================= */
 
   {
-    path: "/dash",
+    path: "/dash/farms",
     component: () => import("../../pages/dash/dash.js"),
     functionName: "Dash",
     meta: {

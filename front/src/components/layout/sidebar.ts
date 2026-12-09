@@ -49,7 +49,7 @@ const LINKS: NavLinkConfig[] = [
   { href: "/grocery", label: "Grocery" },
   { href: "/recipes", label: "Recipes" },
   { href: "/farms", label: "Farms" },
-  { href: "/dash", label: "Dash" },
+  { href: "/dash/farms", label: "Dash" },
 ];
 
 /* ---------------------------------- */
