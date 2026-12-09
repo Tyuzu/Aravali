@@ -123,23 +123,52 @@
   --color-selection-bg: #0078d4;
   --color-selection-fg: #ffffff;
 
-  /* Fluent Depth / Elevation Shadows */
-  --shadow-elev-0: none;
-  --shadow-elev-1: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.06);
-  --shadow-elev-2: 0 4px 8px rgba(0, 0, 0, 0.08), 0 0 2px rgba(0, 0, 0, 0.06);
-  --shadow-elev-3: 0 16px 32px rgba(0, 0, 0, 0.12), 0 0 8px rgba(0, 0, 0, 0.08);
+  /* Component z-index scale */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 500;
+  --z-overlay: 1000;
+  --z-modal: 2000;
+  --z-toast: 3000;
+  --z-critical: 4000;
 
-  /* Semantic Color Aliases */
-  --color-fg-muted: var(--color-muted);
-  --color-fg-inverse: var(--color-primary-fg);
-  --color-success-bg: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
-  --color-warning-bg: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
-  --color-danger-bg: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
-  --color-error-bg: color-mix(in srgb, var(--color-error) 12%, var(--color-surface));
-  --color-info-bg: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
-  --color-overlay-subtle: rgba(0, 0, 0, 0.08);
-  --color-overlay-medium: rgba(0, 0, 0, 0.5);
-  --color-overlay-strong: rgba(0, 0, 0, 0.8);
+  /* Shared semantic compatibility aliases */
+  --font-size-md: var(--font-size-lg);
+  --font-weight-semibold: var(--font-weight-medium);
+  --border-color: var(--color-border);
+  --border-style: solid;
+  --border-width: 1px;
+  --surface: var(--color-surface);
+  --surface-color: var(--color-surface);
+  --text-color: var(--color-fg);
+  --tooltip-background: var(--color-tooltip-bg);
+  --tooltip-color: var(--color-tooltip-fg);
+  --elevation-4: var(--shadow-elev-2);
+  --elevation-6: var(--shadow-elev-3);
+  --shadow-card-hover: var(--shadow-elev-3);
+  --disabled-color: var(--color-btn-disabled-bg);
+  --success-color: var(--color-success);
+  --success-color-hover: var(--color-success);
+  --color-error-hover: var(--color-error);
+  --color-warning-hover: var(--color-warning);
+  --color-danger-light: var(--color-danger-bg);
+  --color-info-light: var(--color-info-bg);
+  --color-border-subtle: var(--color-border-light);
+  --color-border-hover: var(--color-primary);
+  --color-bg-input: var(--color-input-bg);
+  --color-bg-surface: var(--color-surface);
+  --color-bg-territary: var(--color-bg-tertiary);
+  --color-background: var(--color-bg);
+  --header-bg-start: var(--color-bg-secondary);
+  --header-bg-end: var(--color-surface);
+  --body-bg-color: var(--color-bg);
+  --theme-border-color: var(--color-border);
+  --theme-color-gradient: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  --theme-shadow-inset: inset 0 0 0 1px var(--color-border-light);
+  --theme-color-link: var(--color-link);
+  --theme-color-link-hover: var(--color-link-hover);
+  --i: 0;
 }
 
 /* Base OS Dark Preference Auto-Detection */
@@ -943,4 +972,11 @@
   --shadow-elev-1: 0 0 0 1px #ffffff;
   --shadow-elev-2: 0 0 0 2px #ffffff;
   --shadow-elev-3: 0 0 0 3px #ffffff;
+}
+
+/* Global fallbacks for components used outside themed selectors */
+:root {
+  --color-danger-bg: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  --color-info-bg: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
+  --gta-marker-scale: 1;
 }
