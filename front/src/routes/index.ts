@@ -201,9 +201,11 @@ export async function loadContent(
 
   showPageLoadingIndicator();
   main.replaceChildren(
-    createElement("p", { class: "route-loading", role: "status", "aria-live": "polite" }, [
-      "Loading…",
-    ])
+    createElement(
+      "div",
+      { class: "route-loading-skeleton", role: "status", "aria-live": "polite", "aria-label": "Loading page" },
+      [createElement("span", { class: "sr-only" }, ["Loading…"])]
+    )
   );
 
   try {

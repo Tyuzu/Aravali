@@ -388,7 +388,80 @@ textarea {
   flex: 1 0 auto;
 }
 
+/* =========================================================
+   Cumulative Layout Shift (CLS) shell stability
+   Reserve the dynamically hydrated shell regions before JS renders.
+   ========================================================= */
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+#app > #pageheader {
+  min-height: 43px;
+}
+
+#app > #primary-nav {
+  min-height: 49px;
+}
+
+#app > #pagefooter {
+  min-height: 160px;
+}
+
 .route-loading {
-  min-height: calc(100dvh - 86px);
+  min-height: 100dvh;
   width: 100%;
+  display: block;
+  contain: layout paint;
+}
+
+.route-loading-skeleton {
+  min-height: 100dvh;
+  width: 100%;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  contain: layout paint;
+}
+
+.route-loading-skeleton::before,
+.route-loading-skeleton::after {
+  content: "";
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+}
+
+.route-loading-skeleton::before {
+  height: clamp(180px, 32vw, 360px);
+}
+
+.route-loading-skeleton::after {
+  height: 96px;
+  width: min(100%, 720px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
