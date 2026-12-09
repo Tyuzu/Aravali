@@ -4,7 +4,7 @@
 }
 
 .accordion-section {
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--border-color, #ccc);
   margin-bottom: 1rem;
 }
 
@@ -22,12 +22,12 @@
   padding: 10px;
 
   /* background: linear-gradient(180deg, #a2a2a2, #777777, #a2a2a2); */
-  background: linear-gradient(180deg, #ddd, #fff, #ddd);
+  background: linear-gradient(180deg, var(--header-bg-start, #ddd), var(--header-bg-end, #fff), var(--header-bg-start, #ddd));
   cursor: pointer;
   color: rgb(0 0 0);
 }
 
 .accordion-body {
   padding: 10px;
-  background-color: #fff;
+  background-color: var(--body-bg-color, #fff);
 }

@@ -11,11 +11,11 @@
 }
 
 .toast.success {
-  background-color: #4caf50;
+  background-color: var(--color-success);
 }
 
 .toast.error {
-  background-color: #f44336;
+  background-color: var(--color-error);
 }
 
 @keyframes fadeInOut {

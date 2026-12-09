@@ -20,14 +20,14 @@
 }
 
 .breadcrumb__link {
-  color: #06c;
+  color: var(--theme-color-link, #06c);
   text-decoration: none;
   transition: color 0.15s ease-in-out;
 }
 
 .breadcrumb__link:hover {
   text-decoration: underline;
-  color: #049;
+  color: var(--theme-color-link-hover, #049);
 }
 
 .breadcrumb__text {

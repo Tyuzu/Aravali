@@ -78,6 +78,8 @@
   --color-fg: #242424;
   --color-muted: #616161;
   --color-light: #8a8a8a;
+  --color-fg-muted: var(--color-muted);
+  --color-fg-inverse: var(--color-primary-fg);
 
   /* Communication Blue Palette */
   --color-primary: #0078d4;
@@ -126,6 +128,18 @@
   --shadow-elev-1: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.06);
   --shadow-elev-2: 0 4px 8px rgba(0, 0, 0, 0.08), 0 0 2px rgba(0, 0, 0, 0.06);
   --shadow-elev-3: 0 16px 32px rgba(0, 0, 0, 0.12), 0 0 8px rgba(0, 0, 0, 0.08);
+
+  /* Semantic Color Aliases */
+  --color-fg-muted: var(--color-muted);
+  --color-fg-inverse: var(--color-primary-fg);
+  --color-success-bg: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
+  --color-warning-bg: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+  --color-danger-bg: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  --color-error-bg: color-mix(in srgb, var(--color-error) 12%, var(--color-surface));
+  --color-info-bg: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
+  --color-overlay-subtle: rgba(0, 0, 0, 0.08);
+  --color-overlay-medium: rgba(0, 0, 0, 0.5);
+  --color-overlay-strong: rgba(0, 0, 0, 0.8);
 }
 
 /* Base OS Dark Preference Auto-Detection */
@@ -207,6 +221,8 @@
   --color-fg: #242424;
   --color-muted: #616161;
   --color-light: #8a8a8a;
+  --color-fg-muted: var(--color-muted);
+  --color-fg-inverse: var(--color-primary-fg);
   --color-primary: #0078d4;
   --color-primary-fg: #ffffff;
   --color-primary-hover: #106ebe;
@@ -256,6 +272,8 @@
   --color-fg: #ffffff;
   --color-muted: #d0d0d0;
   --color-light: #adadad;
+  --color-fg-muted: var(--color-muted);
+  --color-fg-inverse: var(--color-primary-fg);
   --color-primary: #2899f5;
   --color-primary-fg: #000000;
   --color-primary-hover: #0078d4;

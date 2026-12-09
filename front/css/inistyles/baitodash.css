@@ -65,10 +65,10 @@
 .baito-admin-card {
   min-width: 0;
   padding: 18px;
-  border: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+  border: 1px solid var(--color-border, #d8dde7);
   border-radius: 14px;
   background: var(--color-bg-secondary, var(--color-bg));
-  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  box-shadow: var(--elevation-4);
   transition:
     transform 160ms ease,
     border-color 160ms ease,
@@ -79,7 +79,7 @@
 .baito-admin-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--color-btn-bg, #3478f6) 35%, var(--color-border, #d8dde7));
-  box-shadow: 0 12px 28px rgb(0 0 0 / 12%);
+  box-shadow: var(--elevation-6);
 }
 
 .application-card h4,
@@ -141,7 +141,7 @@
   max-width: 100%;
   margin: 14px 0;
   padding: 12px 14px;
-  border: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+  border: 1px solid var(--color-border, #d8dde7);
   border-radius: 10px;
   background: var(--color-bg-secondary, var(--color-bg));
 }
@@ -159,7 +159,7 @@
 .app-card {
   margin: 8px 0;
   padding: 12px;
-  border: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
+  border: 1px solid var(--color-border, #d8dde7);
   border-radius: 10px;
   cursor: pointer;
 }

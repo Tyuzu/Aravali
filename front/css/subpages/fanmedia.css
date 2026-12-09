@@ -50,9 +50,9 @@
 
 .delete-fanmade-btn:hover,
 .delete-media-btn:hover {
-  background-color: #dc2626;
+  background-color: var(--color-error-hover);
 }
 
 .report-btn:hover {
-  background-color: #eab308;
+  background-color: var(--color-warning-hover);
 }

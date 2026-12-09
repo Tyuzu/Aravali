@@ -7,13 +7,13 @@
 /*   
   .pagination button {
     padding: 5px 10px;
-    border: 1px solid #ccc;
-    background-color: #fff;
+    border: 1px solid var(--border-color, #ccc);
+    background-color: var(--surface-color, #fff);
     cursor: pointer;
   }
    */
 
 .pagination button:disabled {
-  background-color: #f0f0f0;
+  background-color: var(--disabled-color, #f0f0f0);
   cursor: not-allowed;
 }

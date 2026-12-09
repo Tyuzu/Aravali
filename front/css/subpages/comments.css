@@ -40,6 +40,7 @@
 
 .comments-section .comment:hover {
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  background-color: #005ea2;
 }
 
 /* Avatar */

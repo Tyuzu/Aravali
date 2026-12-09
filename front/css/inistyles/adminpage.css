@@ -39,7 +39,7 @@
 }
 
 .admin-action-button {
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary));
   border-color: rgb(129 140 248 / 75%);
   box-shadow: 0 8px 20px rgb(37 99 235 / 18%);
 }

@@ -58,7 +58,7 @@
 .buttonx.btn-danger:hover,
 .buttonx.danger:hover {
   background-color: var(--color-danger);
-  color: #fff;
+  color: var(--color-fg);
 }
 
 /* Outline Variant */
@@ -70,5 +70,5 @@
 
 .buttonx.outline:hover {
   background-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-fg);
 }

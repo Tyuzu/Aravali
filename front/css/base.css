@@ -211,7 +211,7 @@ textarea {
 .tab-button[aria-selected="true"] {
   color: var(--color-primary);
   background: var(--color-surface);
-  box-shadow: 0 1px 5px rgb(15 23 42 / 10%);
+  box-shadow: var(--shadow-elev-2);
   font-weight: var(--font-weight-bold);
 }
 
@@ -323,8 +323,8 @@ textarea {
   white-space: normal;
 
   /* Visual styling for visibility and contrast */
-  background-color: #ffffff;
-  color: #0f172a;
+  background-color: var(--color-surface);
+  color: var(--color-fg);
   font-family:
     system-ui,
     -apple-system,

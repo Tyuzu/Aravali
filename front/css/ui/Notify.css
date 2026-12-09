@@ -22,16 +22,16 @@
 }
 
 .notify.success {
-  background-color: #4caf50;
+  background-color: var(--color-success);
 }
 .notify.error {
-  background-color: #f44336;
+  background-color: var(--color-error);
 }
 .notify.info {
-  background-color: #2196f3;
+  background-color: var(--color-info);
 }
 .notify.warning {
-  background-color: #ff9800;
+  background-color: var(--color-warning);
 }
 
 .notify.hide {
