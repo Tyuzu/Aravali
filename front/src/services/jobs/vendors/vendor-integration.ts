@@ -16,6 +16,62 @@ import { deleteVendor } from "./vendorService.js";
 import { fetchUserById } from "../api.js";
 import Notify from "../../../components/ui/Notify.js";
 import { createElement } from "../../../components/createElement.js";
+import type { ModalResult } from "../../../components/ui/Modal.js";
+import type { VendorRecord } from "./vendorUtils.js";
+
+interface VendorMutationResponse {
+  success?: boolean;
+  error?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
+interface VendorRequestsResponse {
+  success?: boolean;
+  error?: string;
+  requests?: VendorRequest[];
+}
+
+interface VendorRequest {
+  hiringid?: string | number;
+  hiringID?: string | number;
+  status?: string;
+  eventid?: string | number;
+  eventId?: string | number;
+  hiredby?: string;
+  hiredBy?: string;
+  [key: string]: unknown;
+}
+
+interface AvailabilitySlot {
+  slotid?: string | number;
+  start_date?: string;
+  end_date?: string;
+  notes?: string;
+  [key: string]: unknown;
+}
+
+interface AvailabilityResponse {
+  success?: boolean;
+  error?: string;
+  slots?: AvailabilitySlot[];
+}
+
+interface VendorUserResponse {
+  success?: boolean;
+  error?: string;
+  is_vendor?: boolean;
+  vendor_profile?: VendorRecord;
+  [key: string]: unknown;
+}
+
+interface VendorActionDetail {
+  userId?: string;
+  vendorId?: string | number | null;
+  response?: unknown;
+  mode?: "create" | "edit" | "delete";
+  [key: string]: unknown;
+}
 
 interface RenderSummaryOptions {
   allowRemove?: boolean;
@@ -31,9 +87,9 @@ async function renderEventVendorSummary(
   const { allowRemove = false, showManageButton = true, onManageClick = null } = options;
 
   try {
-    const response: any = await fetchEventVendors(eventId);
+    const response = await fetchEventVendors<VendorRecord[] | VendorMutationResponse>(eventId);
 
-    if (response?.success === false) {
+    if (!Array.isArray(response) && response.success === false) {
       container.innerHTML = "";
       container.appendChild(createElement("p", {}, "Failed to load vendors."));
       return;
@@ -51,7 +107,7 @@ async function renderEventVendorSummary(
     } else {
       const list = createElement("div", { class: "hired-vendors-list" }) as HTMLElement;
 
-      vendors.forEach((vendor: any) => {
+      vendors.forEach((vendor) => {
         const item = createElement("div", { class: "vendor-summary-item" }) as HTMLElement;
 
         const vendorId = getVendorId(vendor);
@@ -242,7 +298,7 @@ export async function addVendorSelectionToEventCreation(
 
 export async function showVendorProfile(userId: string, container: HTMLElement): Promise<void> {
   try {
-    const user: any = await fetchUserById(userId);
+    const user = await fetchUserById<VendorUserResponse>(userId);
 
     if (user?.success === false) {
       console.error("API error loading user:", user.error);
@@ -331,7 +387,7 @@ export async function showVendorProfile(userId: string, container: HTMLElement):
               deleteBtn.textContent = "Deleting...";
 
               try {
-                const response: any = await deleteVendor(vendorId);
+                const response = await deleteVendor<VendorMutationResponse>(vendorId);
 
                 if (response?.success === false) {
                   throw new Error(response?.error || "Failed to delete vendor profile.");
@@ -393,7 +449,7 @@ async function refreshVendorRequests(container: HTMLElement): Promise<void> {
   container.replaceChildren();
 
   try {
-    const response: any = await getMyVendorRequests();
+    const response = await getMyVendorRequests<VendorRequestsResponse>();
     if (!response) {
       throw new Error("No response from server.");
     }
@@ -501,25 +557,25 @@ async function refreshVendorRequests(container: HTMLElement): Promise<void> {
 }
 
 async function handleVendorRequestAction(
-  request: any,
+  request: VendorRequest,
   status: string,
   acceptButton: HTMLButtonElement,
   rejectButton: HTMLButtonElement,
   container: HTMLElement
 ): Promise<void> {
-  if (!request || (!request.hiringid && !request.hiringID)) {
+  const rawHiringId = request.hiringid ?? request.hiringID;
+  if (rawHiringId === null || rawHiringId === undefined) {
     Notify("Missing request data.", { type: "error", duration: 3000 });
     return;
   }
-
-  const hiringId = request.hiringid || request.hiringID;
+  const hiringId = String(rawHiringId);
   const actionLabel = status === "accepted" ? "Accept" : "Reject";
 
   try {
     acceptButton.disabled = true;
     rejectButton.disabled = true;
 
-    const result: any = await updateVendorHiringStatus(hiringId, status);
+    const result = await updateVendorHiringStatus<VendorMutationResponse>(hiringId, status);
     if (result?.success === false) {
       throw new Error(result.error || "Failed to update request status.");
     }
@@ -567,7 +623,7 @@ function createProfileField(labelText: string, valueText: string): HTMLElement {
 }
 
 export async function openVendorRegistration(
-  onSuccess: ((detail: any) => void | Promise<void>) | null = null
+  onSuccess: ((detail: VendorActionDetail) => void | Promise<void>) | null = null
 ): Promise<void> {
   const { modal, body } = createModal({
     title: "Register as a Vendor",
@@ -596,14 +652,14 @@ export async function openVendorRegistration(
 
 export async function openEditVendorProfile(
   userId: string,
-  existingVendorProfile: Record<string, any> | null = null,
-  onSuccess: ((detail: any) => void | Promise<void>) | null = null
+  existingVendorProfile: VendorRecord | null = null,
+  onSuccess: ((detail: VendorActionDetail) => void | Promise<void>) | null = null
 ): Promise<void> {
   let vendorData = existingVendorProfile;
 
   try {
     if (!vendorData) {
-      const user: any = await fetchUserById(userId);
+      const user = await fetchUserById<VendorUserResponse>(userId);
 
       if (user?.success === false) {
         throw new Error(user?.error || "Failed to load vendor profile.");
@@ -695,7 +751,7 @@ export async function openEditVendorProfile(
             }
 
             try {
-              const response: any = await createAvailability(vendorId, {
+              const response = await createAvailability<VendorMutationResponse>(vendorId, {
                 start_date: startDate,
                 end_date: endDate,
                 notes,
@@ -773,7 +829,7 @@ export async function openEditVendorProfile(
               deleteBtn.textContent = "Deleting...";
 
               try {
-                const response: any = await deleteVendor(vendorId);
+                const response = await deleteVendor<VendorMutationResponse>(vendorId);
 
                 if (response?.success === false) {
                   throw new Error(response?.error || "Failed to delete vendor profile.");
@@ -821,7 +877,7 @@ export async function openEditVendorProfile(
       async function loadAvailability(): Promise<void> {
         availabilityList.textContent = "Loading availability...";
         try {
-          const response: any = await fetchAvailability(vendorId!);
+          const response = await fetchAvailability<AvailabilityResponse>(vendorId!);
           if (response?.success === false) {
             throw new Error(response?.error || "Failed to load availability.");
           }
@@ -844,8 +900,12 @@ export async function openEditVendorProfile(
                   click: async () => {
                     (removeBtn as HTMLButtonElement).disabled = true;
                     removeBtn.textContent = "Removing...";
+                    if (slot.slotid === null || slot.slotid === undefined) {
+                      Notify("Missing availability slot ID.", { type: "error", duration: 3000 });
+                      return;
+                    }
                     try {
-                      const deleted: any = await deleteAvailability(vendorId!, slot.slotid);
+                      const deleted = await deleteAvailability<VendorMutationResponse>(vendorId!, String(slot.slotid));
                       if (deleted?.success === false) {
                         throw new Error(
                           deleted?.error || deleted?.message || "Failed to remove slot."

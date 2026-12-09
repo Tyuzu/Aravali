@@ -1,8 +1,8 @@
 import { apiFetch } from "../../api/api.js";
-import type { DisplayItemsOptions, ItemPayload, ItemType } from "./types.js";
+import type { DisplayItemsOptions, FarmItem, ItemPayload, ItemType } from "./types.js";
 
 export interface FarmItemsResponse {
-  items?: any[];
+  items?: FarmItem[];
   total?: number;
   [key: string]: unknown;
 }

@@ -1,5 +1,6 @@
 import { displayCropCard } from "../crop/displayCropCard.js";
 import { fetchCategoryItems } from "../api.js";
+import type { CropCardData } from "../crop/displayCropCard.js";
 
 export interface CategoryFilters {
   minPrice?: string | number;
@@ -8,21 +9,20 @@ export interface CategoryFilters {
   region?: string;
   lat?: string | number;
   lng?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-export interface CropItem {
+export interface CropItem extends CropCardData {
   id?: string | number;
-  name?: string;
+  name: string;
   category?: string;
-  price?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface CategoryItemsResponse {
   success: boolean;
   crops?: CropItem[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -76,7 +76,7 @@ export async function renderCategoryItems(
 
     const queryString = params.toString();
 
-    const res = (await fetchCategoryItems(queryString)) as CategoryItemsResponse;
+    const res = await fetchCategoryItems<CategoryItemsResponse>(queryString);
 
     if (!res?.success || !Array.isArray(res?.crops) || res.crops.length === 0) {
       container.replaceChildren();
@@ -93,10 +93,10 @@ export async function renderCategoryItems(
       const cardData = {
         name: crop.name || "",
         price: Number(crop.price || 0),
-        unit: (crop as any).unit || "kg",
-        quantity: Number((crop as any).quantity || 0),
-        banner: (crop as any).banner,
-        farmName: (crop as any).farmName,
+        unit: crop.unit || "kg",
+        quantity: Number(crop.quantity || 0),
+        banner: crop.banner,
+        farmName: crop.farmName,
         cropid: crop.id,
       };
       const card = displayCropCard(cardData);

@@ -57,8 +57,7 @@ export function getUserAvatarSrc(user: Partial<UserState> = {}): string {
     return resolveImagePath(EntityType.USER, PictureType.THUMB, avatar);
   }
 
-  const userid = mergedUser.userid || mergedUser.id || "default";
-  return resolveImagePath(EntityType.USER, PictureType.THUMB, `${userid}.jpg`);
+  return "/assets/icon-192.png";
 }
 
 export function createProfileSection(): HTMLDivElement {

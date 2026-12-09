@@ -15,6 +15,6 @@ export async function createJob(
   return await apiFetch(`/jobs/${entityType}/${entityId}`, "POST", payload);
 }
 
-export async function fetchUserById(userId: string): Promise<any> {
-  return await apiFetch(`/users/${userId}`, "GET");
+export async function fetchUserById<T = unknown>(userId: string): Promise<T> {
+  return await apiFetch<T>(`/users/${userId}`, "GET");
 }

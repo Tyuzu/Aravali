@@ -26,9 +26,9 @@ export async function fetchMyFarms(): Promise<unknown> {
   return await apiFetch("/dash/farms");
 }
 
-export async function fetchCategoryItems(queryString: string = ""): Promise<unknown> {
+export async function fetchCategoryItems<T = unknown>(queryString: string = ""): Promise<T> {
   const endpoint = `/crops${queryString ? `?${queryString}` : ""}`;
-  return await apiFetch(endpoint);
+  return await apiFetch<T>(endpoint);
 }
 
 export async function acceptFarmOrder<T = unknown>(orderId: string | number): Promise<T> {

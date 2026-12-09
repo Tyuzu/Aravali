@@ -9,6 +9,25 @@ import { fetchFarmItems, fetchFarmCategories } from "../products/api.js";
 import Imagex from "../../components/base/Imagex.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import { apiFetch } from "../../api/api.js";
+import type { ModalResult } from "../../components/ui/Modal.js";
+
+interface RecipePickerItem {
+  cropid?: string | number;
+  cropId?: string | number;
+  productid?: string | number;
+  productId?: string | number;
+  id?: string | number;
+  name?: string;
+  category?: string;
+  banner?: string;
+  images?: string | string[];
+  [key: string]: unknown;
+}
+
+interface CropCatalogueResponse {
+  success?: boolean;
+  crops?: RecipePickerItem[];
+}
 
 let ingredientPickerCounter = 0;
 
@@ -223,16 +242,14 @@ function renderRecipeForm(
                   )
                 );
               } else {
-                const response = await apiFetch<{ success?: boolean; crops?: any[] }>(
-                  "/crops/catalogue"
-                );
+                const response = await apiFetch<CropCatalogueResponse>("/crops/catalogue");
                 const categories = Array.from(
                   new Set(
                     (response.crops || [])
-                      .map((crop: any) => String(crop.category || "").trim())
+                      .map((crop) => String(crop.category || "").trim())
                       .filter(Boolean)
                   )
-                ) as string[];
+                );
                 categories.forEach((category) =>
                   categorySelect.appendChild(
                     createElement("option", { value: category }, [category])
@@ -250,7 +267,7 @@ function renderRecipeForm(
           let searchSeq = 0;
           let active = true;
 
-          const modalRefHolder: { ref?: any } = {};
+          const modalRefHolder: { ref?: ModalResult<unknown> } = {};
 
           const doSearch = async () => {
             window.clearTimeout(typingTimer);
@@ -264,7 +281,7 @@ function renderRecipeForm(
               const seq = ++searchSeq;
               try {
                 const itemType = itemTypeSelect.value;
-                let items: any[] = [];
+                let items: RecipePickerItem[] = [];
 
                 if (itemType === "product") {
                   const resp = await fetchFarmItems("product", {
@@ -272,18 +289,18 @@ function renderRecipeForm(
                     limit: 20,
                     category: cat,
                   });
-                  items = resp.items || [];
+                  items = (resp.items || []) as unknown as RecipePickerItem[];
                 } else {
                   const params = new URLSearchParams();
                   if (cat) {
                     params.set("category", cat);
                   }
                   params.set("inStock", "true");
-                  const response = await apiFetch<{ success?: boolean; crops?: any[] }>(
+                  const response = await apiFetch<CropCatalogueResponse>(
                     `/crops${params.size ? `?${params.toString()}` : ""}`
                   );
                   items = (response.crops || [])
-                    .filter((crop: any) => {
+                    .filter((crop) => {
                       if (!q) {
                         return true;
                       }
@@ -306,7 +323,7 @@ function renderRecipeForm(
                   return;
                 }
 
-                items.forEach((it: any) => {
+                items.forEach((it) => {
                   const itemType = itemTypeSelect.value;
                   const itemId =
                     itemType === "crop"
@@ -545,7 +562,7 @@ function renderRecipeForm(
         form.reset();
       }
 
-      const modalRefHolder: { ref?: any } = {};
+      const modalRefHolder: { ref?: ModalResult<unknown> } = {};
       const modalRef = Modal({
         title: "Recipe Saved",
         content: createElement("div", {}, [createElement("p", {}, ["Recipe saved successfully!"])]),

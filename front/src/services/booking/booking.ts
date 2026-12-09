@@ -7,7 +7,7 @@ import Modal from "../../components/ui/Modal.js";
 import Notify from "../../components/ui/Notify.js";
 import { fetchUserMeta } from "../../utils/usersMeta.js";
 import { genId, bookingStorage, bookingApi } from "./bookingApi.js";
-import type { CreateBookingPayload } from "./bookingApi.js";
+import type { BookingStorageInstance, CreateBookingPayload } from "./bookingApi.js";
 import { BookingItem, PricingTier, BookingSlot } from "./bookingManager.js";
 
 export interface BookingApiInstance {
@@ -33,7 +33,7 @@ export interface DisplayBookingOptions {
 
 type BookingActionResult = { ok: boolean; reason?: string };
 
-type RefreshFunction = () => Promise<any> | void;
+type RefreshFunction = () => Promise<unknown> | void;
 
 const activeSeatCount = (
   bookings: BookingItem[],
@@ -55,7 +55,7 @@ function parseSeatCount(value: unknown, maximum: number): number {
 
 // ---------- Helpers ----------
 
-function confirmAction(message: string, action: () => any): void {
+function confirmAction(message: string, action: () => void): void {
   if (window.confirm(message)) {
     action();
   }
@@ -70,14 +70,18 @@ function notifySuccess(msg: string, duration: number = 2000): void {
   Notify(msg, { type: "success", duration });
 }
 
-function withRefresh(action: (...args: any[]) => Promise<any>, refreshers: RefreshFunction[] = []) {
-  return async (...args: any[]) => {
-    const ok = await action(...args);
-    if (ok) {
+function withRefresh<TArgs extends unknown[], TResult>(
+  action: (...args: TArgs) => Promise<TResult>,
+  refreshers: RefreshFunction[] = []
+): (...args: TArgs) => Promise<TResult> {
+  return async (...args: TArgs): Promise<TResult> => {
+    const result = await action(...args);
+    if (result) {
       for (const fn of refreshers) {
         await fn();
       }
     }
+    return result;
   };
 }
 
@@ -304,7 +308,7 @@ function renderTierManager(
       class: "tier-form",
       events: {
         submit: withRefresh(
-          async (e: SubmitEvent) => {
+          async (e: Event) => {
             e.preventDefault();
             const formEl = e.currentTarget as HTMLFormElement;
             const tier: PricingTier = {
@@ -362,7 +366,7 @@ function renderTierManager(
 
 function renderAdminUi(
   api: BookingApiInstance,
-  storage: any,
+  storage: BookingStorageInstance,
   modalContent: HTMLElement,
   refreshBookings: RefreshFunction,
   entityType: string,
@@ -452,7 +456,7 @@ function renderAdminUi(
       class: "slot-gen-panel",
       events: {
         submit: withRefresh(
-          async (e: SubmitEvent) => {
+          async (e: Event) => {
             e.preventDefault();
             const formEl = e.currentTarget as HTMLFormElement;
             const tierId = (formEl.querySelector("#tier-select") as HTMLSelectElement).value;
@@ -522,7 +526,7 @@ function renderAdminUi(
       class: "slot-gen-panel manual-slot-panel",
       events: {
         submit: withRefresh(
-          async (e: SubmitEvent) => {
+          async (e: Event) => {
             e.preventDefault();
             const formEl = e.currentTarget as HTMLFormElement;
             const tierId = (formEl.querySelector("#manual-tier-select") as HTMLSelectElement).value;
@@ -682,7 +686,7 @@ function renderAdminUi(
 
 function renderUserUi(
   api: BookingApiInstance,
-  storage: any,
+  storage: BookingStorageInstance,
   modalContent: HTMLElement,
   userId: string,
   refreshBookings: RefreshFunction,
@@ -740,7 +744,7 @@ function renderUserUi(
           class: "tier-booking-form",
           events: {
             submit: withRefresh(
-              async (e: SubmitEvent) => {
+              async (e: Event) => {
                 e.preventDefault();
                 if (rem <= 0) {
                   return false;
@@ -862,7 +866,7 @@ function renderUserUi(
             class: "slot-actions",
             events: {
               submit: withRefresh(
-                async (e: SubmitEvent) => {
+                async (e: Event) => {
                   e.preventDefault();
                   if (rem <= 0) {
                     return false;
@@ -928,7 +932,7 @@ function renderUserUi(
 
 function openBookingModal(
   api: BookingApiInstance,
-  storage: any,
+  storage: BookingStorageInstance,
   entityType: string,
   entityId: string,
   entityCategory?: string,

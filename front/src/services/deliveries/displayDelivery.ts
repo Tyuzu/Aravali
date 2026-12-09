@@ -25,7 +25,7 @@ interface DeliveryLocation {
 interface CurrentLocation {
   lat?: number | string;
   lng?: number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DeliveryItem {
@@ -42,14 +42,14 @@ interface DeliveryItem {
   handover_otp?: string;
   courier_name?: string;
   courier_id?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DeliveryTracking {
   status?: string;
   eta?: string | number;
   current_location?: CurrentLocation;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DeliveryEvent {
@@ -58,19 +58,29 @@ interface DeliveryEvent {
   status?: string;
   event_type?: string;
   description?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface ProofOfDelivery {
   url?: string;
   timestamp?: string | number;
   recipient_name?: string;
-  [key: string]: any;
+  [key: string]: unknown;
+}
+
+interface DeliveryEventsResponse {
+  events?: DeliveryEvent[];
+  [key: string]: unknown;
+}
+
+interface DeliveryHistoryResponse {
+  history?: DeliveryEvent[];
+  [key: string]: unknown;
 }
 
 interface DisplayDeliveryOptions {
   userRole?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function displayDelivery(
@@ -186,8 +196,8 @@ export async function displayDelivery(
     const [itemRes, trackingRes, eventsRes, historyRes, proofRes] = await Promise.allSettled([
       fetchDeliveryById(deliveryId),
       fetchDeliveryTracking<DeliveryTracking>(deliveryId),
-      fetchDeliveryEvents(deliveryId),
-      fetchStatusHistory(deliveryId),
+      fetchDeliveryEvents<DeliveryEvent[] | DeliveryEventsResponse>(deliveryId),
+      fetchStatusHistory<DeliveryEvent[] | DeliveryHistoryResponse>(deliveryId),
       getProofOfDelivery(deliveryId),
     ]);
 
@@ -196,13 +206,15 @@ export async function displayDelivery(
     const item: DeliveryItem = itemRes.status === "fulfilled" ? itemRes.value : {};
     const tracking: DeliveryTracking = trackingRes.status === "fulfilled" ? trackingRes.value : {};
 
-    const eventsVal: any = eventsRes.status === "fulfilled" ? eventsRes.value : [];
-    const events: DeliveryEvent[] = Array.isArray(eventsVal) ? eventsVal : eventsVal?.events || [];
+    const eventsValue = eventsRes.status === "fulfilled" ? eventsRes.value : [];
+    const events: DeliveryEvent[] = Array.isArray(eventsValue)
+      ? eventsValue
+      : eventsValue.events ?? [];
 
-    const historyVal: any = historyRes.status === "fulfilled" ? historyRes.value : [];
-    const history: DeliveryEvent[] = Array.isArray(historyVal)
-      ? historyVal
-      : historyVal?.history || [];
+    const historyValue = historyRes.status === "fulfilled" ? historyRes.value : [];
+    const history: DeliveryEvent[] = Array.isArray(historyValue)
+      ? historyValue
+      : historyValue.history ?? [];
 
     const proof: ProofOfDelivery | null = proofRes.status === "fulfilled" ? proofRes.value : null;
 

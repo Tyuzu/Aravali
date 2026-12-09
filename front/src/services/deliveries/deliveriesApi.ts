@@ -112,12 +112,12 @@ export async function fetchDeliveryLocation(deliveryId: string | number): Promis
   return await apiFetch(`${BASE_URL}/${deliveryId}/location`, "GET");
 }
 
-export async function fetchDeliveryEvents(deliveryId: string | number): Promise<unknown> {
-  return await apiFetch(`${BASE_URL}/${deliveryId}/events`, "GET");
+export async function fetchDeliveryEvents<T = unknown>(deliveryId: string | number): Promise<T> {
+  return await apiFetch<T>(`${BASE_URL}/${deliveryId}/events`, "GET");
 }
 
-export async function fetchStatusHistory(deliveryId: string | number): Promise<unknown> {
-  return await apiFetch(`${BASE_URL}/${deliveryId}/status-history`, "GET");
+export async function fetchStatusHistory<T = unknown>(deliveryId: string | number): Promise<T> {
+  return await apiFetch<T>(`${BASE_URL}/${deliveryId}/status-history`, "GET");
 }
 
 export async function addProofOfDelivery(

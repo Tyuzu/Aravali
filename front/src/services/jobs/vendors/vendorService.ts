@@ -26,9 +26,9 @@ export async function fetchVendor(vendorId: string): Promise<VendorRecord> {
   return apiFetch<VendorRecord>(`/vendors/${vendorId}`, "GET");
 }
 
-export async function fetchEventVendors(eventId: string): Promise<VendorRecord[]> {
+export async function fetchEventVendors<T = VendorRecord[]>(eventId: string): Promise<T> {
   requireId(eventId, "Event ID");
-  return apiFetch<VendorRecord[]>(`/vendors/events/${eventId}`, "GET");
+  return apiFetch<T>(`/vendors/events/${eventId}`, "GET");
 }
 
 export async function createVendor(payload: VendorPayload): Promise<VendorRecord> {
@@ -40,9 +40,9 @@ export async function updateVendor(vendorId: string, payload: VendorPayload): Pr
   return apiFetch<VendorRecord>(`/vendors/vendor/${vendorId}`, "PATCH", payload);
 }
 
-export async function deleteVendor(vendorId: string): Promise<unknown> {
+export async function deleteVendor<T = unknown>(vendorId: string): Promise<T> {
   requireId(vendorId, "Vendor ID");
-  return apiFetch(`/vendors/vendor/${vendorId}`, "DELETE");
+  return apiFetch<T>(`/vendors/vendor/${vendorId}`, "DELETE");
 }
 
 export async function hireEventVendor(eventId: string, vendorId: string): Promise<unknown> {
@@ -72,18 +72,18 @@ export async function updateVendorHiringStatus<T = unknown>(hiringId: string, st
   return apiFetch<T>(`/vendors/hiring/${hiringId}/status`, "PATCH", { status });
 }
 
-export async function createAvailability(
+export async function createAvailability<T = unknown>(
   vendorId: string,
   slot: Record<string, unknown>
-): Promise<unknown> {
+): Promise<T> {
   requireId(vendorId, "Vendor ID");
-  return apiFetch(`/vendors/vendor/${vendorId}/availability`, "POST", slot);
+  return apiFetch<T>(`/vendors/vendor/${vendorId}/availability`, "POST", slot);
 }
 
-export async function deleteAvailability(vendorId: string, slotId: string): Promise<unknown> {
+export async function deleteAvailability<T = unknown>(vendorId: string, slotId: string): Promise<T> {
   requireId(vendorId, "Vendor ID");
   requireId(slotId, "Slot ID");
-  return apiFetch(`/vendors/vendor/${vendorId}/availability/${slotId}`, "DELETE");
+  return apiFetch<T>(`/vendors/vendor/${vendorId}/availability/${slotId}`, "DELETE");
 }
 
 export async function fetchMyVendor(): Promise<VendorRecord> {

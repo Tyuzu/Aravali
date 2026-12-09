@@ -3,18 +3,19 @@ import { createVendor, updateVendor } from "./vendorService.js";
 import { dispatchVendorEvent, VENDOR_EVENTS } from "./vendorEvents.js";
 import { isValidEmail, normalizeErrorMessage } from "./vendorUtils.js";
 import { createElement } from "../../../components/createElement.js";
+import type { ElementAttributes } from "../../../components/createElement.js";
 
 interface VendorFormOptions {
   mode?: "create" | "edit";
-  initialData?: Record<string, any>;
-  vendorId?: string | null;
+  initialData?: VendorFormData;
+  vendorId?: string | number | null;
 }
 
 export function vendorForm(
   _anacon: HTMLElement,
   isLoggedIn: boolean,
   eventId?: string,
-  onSuccess: ((detail: any) => void | Promise<void>) | null = null,
+  onSuccess: ((detail: VendorActionDetail) => void | Promise<void>) | null = null,
   options: VendorFormOptions = {}
 ): HTMLFormElement {
   const mode = options.mode === "edit" ? "edit" : "create";
@@ -157,9 +158,9 @@ export function vendorForm(
 interface SubmitOptions {
   isLoggedIn: boolean;
   eventId?: string;
-  onSuccess?: ((detail: any) => void | Promise<void>) | null;
+  onSuccess?: ((detail: VendorActionDetail) => void | Promise<void>) | null;
   mode: "create" | "edit";
-  vendorId?: string | null;
+  vendorId?: string | number | null;
 }
 
 async function handleVendorSubmit(
@@ -223,7 +224,7 @@ async function handleVendorSubmit(
   }
 
   try {
-    const payload: Record<string, any> = {
+    const payload: VendorFormData = {
       name,
       category,
       ...(eventId && { eventid: eventId }),
@@ -233,9 +234,9 @@ async function handleVendorSubmit(
       ...(location && { location }),
     };
 
-    const response: any =
+    const response: VendorMutationResponse =
       mode === "edit" && vendorId
-        ? await updateVendor(vendorId, payload)
+        ? await updateVendor(String(vendorId), payload)
         : await createVendor(payload);
 
     if (response?.success === false) {
@@ -253,7 +254,7 @@ async function handleVendorSubmit(
       }
     );
 
-    const detail = {
+    const detail: VendorActionDetail = {
       eventId,
       vendorId:
         vendorId ??
@@ -306,20 +307,53 @@ async function handleVendorSubmit(
   }
 }
 
-function createInput(attributes: Record<string, any>): HTMLElement {
-  const safeAttributes = { ...attributes };
-  if (safeAttributes["className"]) {
+function createInput(attributes: ElementAttributes): HTMLElement {
+  const safeAttributes: ElementAttributes = { ...attributes };
+  if (typeof safeAttributes["className"] === "string") {
     safeAttributes["class"] = safeAttributes["className"];
     delete safeAttributes["className"];
   }
   return createElement("input", safeAttributes);
 }
 
-function createTextarea(attributes: Record<string, any>): HTMLElement {
-  const safeAttributes = { ...attributes };
-  if (safeAttributes["className"]) {
+function createTextarea(attributes: ElementAttributes): HTMLElement {
+  const safeAttributes: ElementAttributes = { ...attributes };
+  if (typeof safeAttributes["className"] === "string") {
     safeAttributes["class"] = safeAttributes["className"];
     delete safeAttributes["className"];
   }
   return createElement("textarea", safeAttributes);
+}
+
+interface VendorFormData {
+  name?: string;
+  category?: string;
+  description?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  full_name?: string;
+  vendorid?: string | number;
+  vendor_id?: string | number;
+  vendorId?: string | number;
+  id?: string | number;
+  [key: string]: unknown;
+}
+
+interface VendorMutationResponse {
+  success?: boolean;
+  vendorid?: string | number;
+  vendor_id?: string | number;
+  id?: string | number;
+  data?: { vendorid?: string | number };
+  [key: string]: unknown;
+}
+
+interface VendorActionDetail {
+  eventId?: string;
+  vendorId: string | number | null;
+  response: VendorMutationResponse;
+  payload: Record<string, unknown>;
+  mode: "create" | "edit";
+  [key: string]: unknown;
 }

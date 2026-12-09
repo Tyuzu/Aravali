@@ -27,13 +27,13 @@ interface Employer {
   avatar?: string;
   name?: string;
   verified?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface Coords {
   lat: number;
   lng: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface Baito {
@@ -60,13 +60,13 @@ export interface Baito {
   description?: string;
   coords?: Coords;
   status?: "open" | "closed" | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface UserState {
-  userid?: string | number | { id?: string | number; [key: string]: any };
+  userid?: string | number | { id?: string | number; [key: string]: unknown };
   id?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Open chat with employer */
@@ -262,11 +262,11 @@ function renderOwnerControls(
   ]) as HTMLElement;
 }
 
-function hasValidDeadline(value: any): boolean {
-  if (!value) {
+function hasValidDeadline(value: unknown): boolean {
+  if (value === null || value === undefined || value === "") {
     return false;
   }
-  const date = value instanceof Date ? value : new Date(value);
+  const date = value instanceof Date ? value : new Date(String(value));
   return !Number.isNaN(date.getTime()) && date.getUTCFullYear() > 1;
 }
 
