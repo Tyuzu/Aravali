@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Scav",
   "short_name": "Scav",
-  "description": "Scav is a mobile-friendly community app for discovery, buying, selling, and managing everyday experiences.",
+  "description": "Discover, buy, sell, and manage everyday experiences.",
   "start_url": "/?source=homescreen",
   "scope": "/",
   "display": "standalone",
@@ -23,27 +23,32 @@
     {
       "src": "/assets/icon-72.png",
       "sizes": "72x72",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/assets/icon-96.png",
       "sizes": "96x96",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/assets/icon-128.png",
       "sizes": "128x128",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "shortcuts": [
@@ -55,7 +60,8 @@
         {
           "src": "/assets/icon-96.png",
           "sizes": "96x96",
-          "type": "image/png"
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     },
@@ -67,7 +73,8 @@
         {
           "src": "/assets/icon-96.png",
           "sizes": "96x96",
-          "type": "image/png"
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     }

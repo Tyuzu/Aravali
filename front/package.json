@@ -8,7 +8,7 @@
     "dev:host": "vite --host 0.0.0.0 --port 5173",
     "preview": "vite preview --host 0.0.0.0",
     "prebuild": "node --experimental-strip-types scripts/generate-manifest.ts",
-    "build": "npm run generate-sitemap && vite build",
+    "build": "npm run generate-sitemap && vite build && node --experimental-strip-types scripts/generate-manifest.ts main dist/main",
     "build:all": "npm run build && npm run build:farms && npm run build:baitos && npm run build:events && npm run build:places && npm run build:social && npm run build:chat && npm run build:delivery && npm run build:admin && npm run build:reporting && npm run build:pay && npm run build:music && npm run build:maps",
     "build:farms": "node scripts/build-variant.mjs farms",
     "build:baitos": "node scripts/build-variant.mjs baitos",

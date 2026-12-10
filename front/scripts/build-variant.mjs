@@ -62,6 +62,12 @@ function run(command, args) {
 try {
   await run(npm, ["run", "generate-sitemap"]);
   await run(npm, ["exec", "--", "vite", "build", "--mode", "production"]);
+  await run(process.execPath, [
+    "--experimental-strip-types",
+    "scripts/generate-manifest.ts",
+    outputVariant,
+    `dist/${outputVariant}`,
+  ]);
   console.log(`Built ${variant} frontend into dist/${outputVariant}`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
