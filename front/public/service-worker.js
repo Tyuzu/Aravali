@@ -1,17 +1,58 @@
-const CACHE_NAME = "scav-pwa-v19";
+const VARIANT = "__PWA_VARIANT__";
+const BUILD_ID = "__PWA_BUILD_ID__";
+const CACHE_NAME = `scav-pwa-${VARIANT || "main"}-${BUILD_ID}`;
 
-const APP_SHELL = ["/", "/index.html", "/manifest.json", "/offline.html", "/offWork.html"];
+const WORKER_DIR = new URL(".", self.location.href).pathname.replace(/\/$/, "");
+const DEPLOYMENT_BASE = WORKER_DIR === "" ? "" : WORKER_DIR;
+const APP_SHELL = [
+  `${DEPLOYMENT_BASE}/`,
+  `${DEPLOYMENT_BASE}/index.html`,
+  `${DEPLOYMENT_BASE}/manifest.json`,
+  `${DEPLOYMENT_BASE}/offline.html`,
+  `${DEPLOYMENT_BASE}/offWork.html`,
+];
+const STATIC_EXTENSIONS = /\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|ico|avif)$/i;
 
-const STATIC_EXTENSIONS = /\.(?:css|js|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|ico)$/i;
+function isDynamicRequest(url) {
+  let pathname = url.pathname;
+  if (DEPLOYMENT_BASE && pathname.startsWith(`${DEPLOYMENT_BASE}/`)) {
+    pathname = pathname.slice(DEPLOYMENT_BASE.length);
+  }
+  return (
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/auth" ||
+    pathname.startsWith("/ws/") ||
+    pathname === "/ws"
+  );
+}
 
-function isCacheableAsset(requestUrl) {
+function isCacheableStatic(requestUrl) {
+  const pathname = requestUrl.pathname;
+  const basePath = DEPLOYMENT_BASE ? `${DEPLOYMENT_BASE}/` : "/";
+  const relativePath =
+    DEPLOYMENT_BASE && pathname.startsWith(basePath)
+      ? pathname.slice(DEPLOYMENT_BASE.length)
+      : pathname;
+
   return (
     requestUrl.origin === self.location.origin &&
-    (requestUrl.pathname.startsWith("/assets/") ||
-      requestUrl.pathname.startsWith("/css/") ||
-      requestUrl.pathname.startsWith("/js/") ||
-      STATIC_EXTENSIONS.test(requestUrl.pathname))
+    !isDynamicRequest(requestUrl) &&
+    (relativePath.startsWith("/assets/") ||
+      relativePath.startsWith("/css/") ||
+      relativePath.startsWith("/js/") ||
+      relativePath.startsWith("/static/") ||
+      STATIC_EXTENSIONS.test(relativePath))
   );
+}
+
+function notifyClients(type, extra = {}) {
+  self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    for (const client of clients) {
+      client.postMessage({ type, variant: VARIANT || "main", buildId: BUILD_ID, ...extra });
+    }
+  });
 }
 
 self.addEventListener("install", (event) => {
@@ -19,6 +60,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => notifyClients("SW_UPDATE_READY", { version: BUILD_ID }))
       .then(() => self.skipWaiting())
   );
 });
@@ -27,20 +69,27 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
+      .then((keys) => {
+        const ownPrefix = `scav-pwa-${VARIANT || "main"}-`;
+        return Promise.all(
           keys
-            .filter((key) => key.startsWith("scav-") && key !== CACHE_NAME)
+            .filter((key) =>
+              (key.startsWith(ownPrefix) && key !== CACHE_NAME) || key === "scav-pwa-v19"
+            )
             .map((key) => caches.delete(key))
-        )
-      )
+        );
+      })
       .then(() => self.clients.claim())
+      .then(() => notifyClients("SW_ACTIVATED", { version: BUILD_ID }))
   );
 });
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") {
     self.skipWaiting();
+  }
+  if (event.data?.type === "GET_SW_VERSION") {
+    notifyClients("SW_VERSION", { version: BUILD_ID });
   }
 });
 
@@ -54,18 +103,28 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (isDynamicRequest(requestUrl)) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
-        .then((response) =>
-          response.ok ? response : caches.match("/offline.html") || caches.match("/")
-        )
-        .catch(() => caches.match("/offline.html") || caches.match("/"))
+        .then((response) => {
+          if (response.ok) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(`${DEPLOYMENT_BASE}/index.html`, responseClone));
+            return response;
+          }
+          return caches.match(`${DEPLOYMENT_BASE}/offline.html`) || caches.match(`${DEPLOYMENT_BASE}/`) || caches.match("/");
+        })
+        .catch(() => caches.match(`${DEPLOYMENT_BASE}/offline.html`) || caches.match(`${DEPLOYMENT_BASE}/`) || caches.match("/"))
     );
     return;
   }
 
-  if (!isCacheableAsset(requestUrl)) {
+  if (!isCacheableStatic(requestUrl)) {
     return;
   }
 

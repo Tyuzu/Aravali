@@ -26,6 +26,7 @@ export default defineConfig(({ mode, command }) => {
   ].includes(buildVariant);
   const isProd = mode === "production" || isVariantBuild;
   const isDevServer = command === "serve";
+  const buildId = String(env.PWA_BUILD_ID || process.env.PWA_BUILD_ID || `${Date.now().toString(36)}-${process.pid}`);
 
   // Default backend target for development vs production deployment
   const BACKEND_TARGET =
@@ -201,6 +202,7 @@ export default defineConfig(({ mode, command }) => {
       __DEV__: JSON.stringify(!isProd),
       __PROD__: JSON.stringify(isProd),
       "import.meta.env.VITE_APP_VARIANT": JSON.stringify(buildVariant),
+      "import.meta.env.VITE_BUILD_ID": JSON.stringify(buildId),
     },
   };
 });

@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const variant = String(process.argv[2] || "")
   .trim()
@@ -26,6 +27,10 @@ if (!supportedVariants.includes(variant)) {
 }
 
 const outputVariant = variant === "chat" ? "chats" : variant;
+const buildId = createHash("sha256")
+  .update(`${outputVariant}:${Date.now()}:${process.env.GITHUB_SHA || process.pid}`)
+  .digest("hex")
+  .slice(0, 16);
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
@@ -43,6 +48,7 @@ function run(command, args) {
       env: {
         ...process.env,
         VITE_APP_VARIANT: outputVariant,
+        PWA_BUILD_ID: buildId,
       },
     });
 
@@ -68,7 +74,12 @@ try {
     outputVariant,
     `dist/${outputVariant}`,
   ]);
-  console.log(`Built ${variant} frontend into dist/${outputVariant}`);
+  await run(process.execPath, [
+    "scripts/generate-service-worker.mjs",
+    outputVariant,
+    `dist/${outputVariant}`,
+  ]);
+  console.log(`Built ${variant} frontend into dist/${outputVariant} (${buildId})`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);

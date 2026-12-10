@@ -3,6 +3,7 @@
 ========================================================= */
 export type ServiceWorkerIncomingMessage =
   | { type: "SW_ACTIVATED"; version?: string }
+  | { type: "SW_UPDATE_READY"; version?: string }
   | { type: "SW_VERSION"; version?: string }
   | { type: string; [key: string]: unknown };
 
@@ -42,7 +43,14 @@ export function setupServiceWorker(): void {
 
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("/service-worker.js", {
+      const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
+      const variant = String(env.VITE_APP_VARIANT || "").trim().toLowerCase();
+      const pathPrefix = variant && window.location.pathname.startsWith(`/${variant}/`) ? `/${variant}` : "";
+      const workerUrl = `${pathPrefix}/service-worker.js`;
+      const scope = pathPrefix ? `${pathPrefix}/` : "/";
+
+      const registration = await navigator.serviceWorker.register(workerUrl, {
+        scope,
         updateViaCache: "none",
       });
 
@@ -53,6 +61,9 @@ export function setupServiceWorker(): void {
       }
 
       if (registration.waiting) {
+        window.dispatchEvent(new CustomEvent("pwa:update-ready", {
+          detail: { variant: variant || "main", buildId: "waiting" },
+        }));
         requestServiceWorkerActivation(registration.waiting);
       }
 
@@ -64,6 +75,9 @@ export function setupServiceWorker(): void {
 
         newWorker.addEventListener("statechange", () => {
           if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+            window.dispatchEvent(new CustomEvent("pwa:update-ready", {
+              detail: { variant: variant || "main", buildId: "new" },
+            }));
             requestServiceWorkerActivation(newWorker);
           }
         });
@@ -123,8 +137,19 @@ function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerIncomingMes
 
   switch (data.type) {
     case "SW_ACTIVATED":
+      window.dispatchEvent(new CustomEvent("pwa:activated", {
+        detail: { version: data.version, buildId: data.version },
+      }));
+      break;
+    case "SW_UPDATE_READY":
+      window.dispatchEvent(new CustomEvent("pwa:update-ready", {
+        detail: { version: data.version, buildId: data.version },
+      }));
       break;
     case "SW_VERSION":
+      window.dispatchEvent(new CustomEvent("pwa:version", {
+        detail: { version: data.version, buildId: data.version },
+      }));
       break;
   }
 }
