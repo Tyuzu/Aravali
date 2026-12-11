@@ -1,4 +1,4 @@
-import Notify from "../../../components/ui/Notify.js";
+import Notify from "../../components/ui/Notify.js";
 import { hireEventVendor, removeEventVendor } from "./vendorService.js";
 import { dispatchVendorEvent, VENDOR_EVENTS } from "./vendorEvents.js";
 import { normalizeErrorMessage } from "./vendorUtils.js";

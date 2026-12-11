@@ -1,4 +1,4 @@
-import { apiFetch } from "../../../api/api.js";
+import { apiFetch } from "../../api/api.js";
 
 function requireId(value: unknown, label: string): void {
   if (value === null || value === undefined || value === "") {

@@ -1,9 +1,9 @@
-import Notify from "../../../components/ui/Notify.js";
+import Notify from "../../components/ui/Notify.js";
 import { hireVendor } from "./hireVendorAction.js";
-import { displayBooking } from "../../booking/booking.js";
-import { getState } from "../../../state/state.js";
+import { displayBooking } from "../booking/booking.js";
+import { getState } from "../../state/state.js";
 import { formatRequestStatus } from "./vendorUtils.js";
-import { createElement } from "../../../components/createElement.js";
+import { createElement } from "../../components/createElement.js";
 
 export interface VendorActionsProps {
   eventId?: string;

@@ -87,7 +87,7 @@ export function createProfileSection(): HTMLDivElement {
     ...(user.is_vendor
       ? [{ href: "/vendors/dashboard", text: "Vendor Dashboard", icon: shopBagSVG }]
       : []),
-    // { href: "/wallet", text: "Wallet", icon: cardSVG },
+    { href: "/wallet", text: "Wallet", icon: cardSVG },
     { href: "/settings", text: "Settings", icon: settingsSVG },
   ];
 

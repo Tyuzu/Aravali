@@ -9,8 +9,8 @@ import {
   updateVendorHiringStatus,
   deleteAvailability,
   createAvailability,
-} from "../../services/jobs/vendors/vendorService.js";
-import { openEditVendorProfile } from "../../services/jobs/vendors/vendor-integration.js";
+} from "../../services/vendors/vendorService.js";
+import { openEditVendorProfile } from "../../services/vendors/vendor-integration.js";
 
 interface VendorProfile {
   vendorid?: string;

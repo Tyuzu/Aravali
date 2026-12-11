@@ -1,6 +1,6 @@
 import { renderVendorActions } from "./vendorActionsComponent.js";
 import { formatRequestStatus } from "./vendorUtils.js";
-import { createElement } from "../../../components/createElement.js";
+import { createElement } from "../../components/createElement.js";
 
 export interface VendorCardContext {
   vendorId?: string | null;

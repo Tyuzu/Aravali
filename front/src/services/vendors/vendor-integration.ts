@@ -13,10 +13,10 @@ import { removeVendor } from "./hireVendorAction.js";
 import { getVendorId, getVendorName, normalizeVendorList } from "./vendorUtils.js";
 import { dispatchVendorEvent, VENDOR_EVENTS } from "./vendorEvents.js";
 import { deleteVendor } from "./vendorService.js";
-import { fetchUserById } from "../api.js";
-import Notify from "../../../components/ui/Notify.js";
-import { createElement } from "../../../components/createElement.js";
-import type { ModalResult } from "../../../components/ui/Modal.js";
+import { fetchUserById } from "../jobs/api.js";
+import Notify from "../../components/ui/Notify.js";
+import { createElement } from "../../components/createElement.js";
+import type { ModalResult } from "../../components/ui/Modal.js";
 import type { VendorRecord } from "./vendorUtils.js";
 
 interface VendorMutationResponse {

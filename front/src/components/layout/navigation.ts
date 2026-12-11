@@ -142,6 +142,13 @@ const createNav = (): HTMLDivElement => {
     { href: "/hire", label: t("nav.hire", {}, "Workers"), feature: "baito" },
     { href: "/posts", label: t("nav.posts", {}, "Posts"), feature: "social" },
     { href: "/artists", label: t("nav.artists", {}, "Artists"), feature: "events" },
+    { href: "/newchats", label: t("nav.newchats", {}, "Newchats"), feature: "chats" },
+    { href: "/merechats", label: t("nav.merechats", {}, "Merechats"), feature: "chats" },
+
+    { href: "/deliveries", label: t("nav.deliveries", {}, "Deliveries"), feature: "farms" },
+    { href: "/maps", label: t("nav.maps", {}, "Maps"), feature: "farms" },
+    { href: "/music", label: t("nav.music", {}, "Music"), feature: "events" },
+    { href: "/hashtags", label: t("nav.hashtags", {}, "Hashtags"), feature: "social" },
   ];
 
   // 2. Filter available items based on domain permissions

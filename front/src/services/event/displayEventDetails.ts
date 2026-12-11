@@ -7,7 +7,7 @@ import { reportEntity } from "../reporting/reporting.js";
 import { EntityType } from "../../utils/imagePaths.js";
 import { starEmptySVG, starFilledSVG } from "../../components/svgs/featherSVGs";
 import { createIconButton } from "../../utils/svgIconButton.js";
-import { hireVendors } from "../jobs/vendors/vendors.js";
+import { hireVendors } from "../vendors/vendors.js";
 import Bannerx from "../../components/base/Bannerx.js";
 import Datex from "../../components/base/Datex.js";
 import { adspace } from "../ads/newads.js";

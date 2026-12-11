@@ -55,7 +55,7 @@ const apps = [
   { name: "maps", dir: "dist/maps", port: 3010 },
   { name: "music", dir: "dist/music", port: 3011 },
   { name: "pay", dir: "dist/pay", port: 3012 },
-  { name: "reporting", dir: "dist/reporting", port: 3013 },
+  { name: "storefront", dir: "dist/storefront", port: 3014 },
 ];
 
 const mimeTypes = {

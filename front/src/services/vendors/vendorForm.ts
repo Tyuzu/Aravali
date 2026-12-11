@@ -1,9 +1,9 @@
-import Notify from "../../../components/ui/Notify.js";
+import Notify from "../../components/ui/Notify.js";
 import { createVendor, updateVendor } from "./vendorService.js";
 import { dispatchVendorEvent, VENDOR_EVENTS } from "./vendorEvents.js";
 import { isValidEmail, normalizeErrorMessage } from "./vendorUtils.js";
-import { createElement } from "../../../components/createElement.js";
-import type { ElementAttributes } from "../../../components/createElement.js";
+import { createElement } from "../../components/createElement.js";
+import type { ElementAttributes } from "../../components/createElement.js";
 
 interface VendorFormOptions {
   mode?: "create" | "edit";

@@ -67,7 +67,6 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.67.0",
-    "vite-plugin-compression2": "^2.5.4",
     "vite-plugin-mkcert": "^2.0.0"
   }
 }
