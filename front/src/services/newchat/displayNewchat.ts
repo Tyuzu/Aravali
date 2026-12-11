@@ -440,6 +440,7 @@ function setupSocketListeners(
   }
 
   socket.addEventListener("open", () => {
+    sendButton.disabled = false;
     if (socket.readyState === WebSocket.OPEN) {
       socket.send(
         JSON.stringify({
@@ -473,30 +474,12 @@ function setupSocketListeners(
   });
 
   socket.addEventListener("close", () => {
+    sendButton.disabled = true;
     activeSocket = null;
   });
 
   socket.addEventListener("error", (error) => {
+    sendButton.disabled = true;
     console.error("WebSocket error:", error);
-  });
-
-  sendButton.addEventListener("click", () => {
-    const input = document.getElementById("messageInput") as HTMLInputElement;
-    const content = input.value.trim();
-
-    if (!content) {
-      return;
-    }
-
-    if (socket.readyState === WebSocket.OPEN) {
-      socket.send(
-        JSON.stringify({
-          action: "chat",
-          content,
-        })
-      );
-
-      input.value = "";
-    }
   });
 }

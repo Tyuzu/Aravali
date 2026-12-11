@@ -83,7 +83,7 @@ export const adminRoutes: AdminRoute[] = [
   ======================================================= */
 
   {
-    path: "/dash/farms",
+    path: "/dash",
     component: () => import("../../pages/dash/dash.js"),
     functionName: "Dash",
     meta: {

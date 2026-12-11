@@ -51,11 +51,6 @@ export interface RenderSharedChatListOptions<T = GenericChat, UserType = string 
   getTimestamp?: (chat: T) => string | number | Date | undefined;
 }
 
-interface ItemClickHandler {
-  element: HTMLLIElement;
-  trigger: () => void;
-}
-
 /* =========================================================
    UTILITY HELPERS
 ========================================================= */
@@ -211,29 +206,24 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
       return;
     }
 
-    let activeChatItem: HTMLLIElement | null = null;
-    const itemClickHandlers: ItemClickHandler[] = [];
-
     chats.forEach((chat) => {
       const chatId = getChatId(chat);
-
-      const selectThisItem = (itemElement: HTMLLIElement): void => {
-        if (activeChatItem) {
-          activeChatItem.classList.remove("chat-item-active");
-          activeChatItem.setAttribute("aria-selected", "false");
-        }
-        itemElement.classList.add("chat-item-active");
-        itemElement.setAttribute("aria-selected", "true");
-        activeChatItem = itemElement;
-        wrapper.classList.add("show-chat");
-
-        renderChat(chatView, chat, { currentUser, isLoggedIn });
-      };
 
       const chatItem = createChatListItem<T, UserType>(
         chat,
         currentUser,
-        () => selectThisItem(chatItem),
+        (e) => {
+          e.preventDefault();
+          list.querySelectorAll<HTMLLIElement>(".chat-item").forEach((item) => {
+            item.classList.remove("chat-item-active");
+            item.setAttribute("aria-selected", "false");
+          });
+          chatItem.classList.add("chat-item-active");
+          chatItem.setAttribute("aria-selected", "true");
+          wrapper.classList.add("show-chat");
+
+          renderChat(chatView, chat, { currentUser, isLoggedIn });
+        },
         { getOtherUser, getLastMessage, getTimestamp }
       );
 
@@ -242,16 +232,7 @@ export async function renderSharedChatList<T = GenericChat, UserType = string | 
       }
 
       list.appendChild(chatItem);
-
-      itemClickHandlers.push({
-        element: chatItem,
-        trigger: () => selectThisItem(chatItem),
-      });
     });
-
-    if (itemClickHandlers.length > 0) {
-      itemClickHandlers[0].trigger();
-    }
   } catch (err) {
     console.error("Error loading chats:", err);
     list.appendChild(

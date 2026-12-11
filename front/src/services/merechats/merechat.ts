@@ -1,8 +1,10 @@
 import { createElement } from "../../components/createElement.js";
 import { closeExistingSocket } from "./chatSocket.js";
 import { t } from "./i18n.js";
-import { safemereFetch, displayOneChat } from "./onechat.js";
+import { safemereFetch, displayOneChat, formatConversationTitle } from "./onechat.js";
 import { renderSharedChatList } from "../chat/sharedChatList.js";
+import { fetchUserMeta } from "../../utils/usersMeta.js";
+import { getState } from "../../state/state.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces                       */
@@ -18,6 +20,10 @@ export interface ChatItem {
   chatid: string | number;
   participants?: (string | number)[];
   lastMessage?: ChatMessageSummary;
+  participantName?: string;
+  conversationTitle?: string;
+  entitytype?: string;
+  entityid?: string | number;
   [key: string]: unknown;
 }
 
@@ -39,7 +45,31 @@ export async function displayChats(
     emptyText: t("chat.no_chats"),
     fetchChats: async (): Promise<ChatItem[]> => {
       const chats = (await safemereFetch<ChatItem[]>("/merechats/all?skip=0&limit=20")) || [];
-      return chats;
+      const user = getState("user") as { userid?: string | number; id?: string | number } | string | number | null;
+      const currentUser = typeof user === "object" && user
+        ? user.userid ?? user.id ?? ""
+        : user ?? "";
+
+      const participantIds = chats.flatMap((chat) =>
+        (Array.isArray(chat.participants) ? chat.participants : []).filter(
+          (participant) => String(participant) !== String(currentUser)
+        )
+      ).map(String);
+
+      const meta = await fetchUserMeta(participantIds);
+
+      return chats.map((chat) => {
+        const otherId = (chat.participants || []).find(
+          (participant) => String(participant) !== String(currentUser)
+        );
+        const data = otherId ? meta[String(otherId)] : undefined;
+        const participantName = data?.name?.trim() || data?.username?.trim() || undefined;
+        return {
+          ...chat,
+          participantName,
+          conversationTitle: formatConversationTitle(chat.entitytype, chat.entityid, participantName),
+        };
+      });
     },
     renderChat: async (chatView: HTMLElement, chat: ChatItem): Promise<void> => {
       const chatId = chat?.chatid;
@@ -64,10 +94,14 @@ export async function displayChats(
       contentContainer.classList.add("has-open-chat");
 
       // Initialize chat connection and render messages
-      await displayOneChat(chatBody, chatId, handleBack);
+      await displayOneChat(chatBody, chatId, handleBack, chat.conversationTitle);
     },
     getChatId: (chat: ChatItem): string | number => chat?.chatid,
     getOtherUser: (chat: ChatItem, currentUser: string | number): string => {
+      if (chat.conversationTitle) {
+        return chat.conversationTitle;
+      }
+
       const participants = Array.isArray(chat?.participants) ? chat.participants : [];
 
       return participants.filter((p) => p !== currentUser).join(", ") || t("chat.unknown");

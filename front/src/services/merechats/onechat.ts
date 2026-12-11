@@ -36,6 +36,25 @@ export interface UserState {
 }
 
 /* ───────────────────────────────────────── */
+/* Conversation labels                       */
+/* ───────────────────────────────────────── */
+
+export function formatConversationTitle(
+  entityType?: string,
+  entityId?: string | number,
+  participantName?: string
+): string | undefined {
+  const type = String(entityType || "").trim().toLowerCase();
+  const id = entityId === undefined || entityId === null ? "" : String(entityId).trim();
+
+  if (type === "farm" && id) return `Farm ${id}`;
+  if (type === "baito" && id) return `Baito ${id}`;
+  if (type === "worker" && id) return `Worker ${id}`;
+
+  return participantName?.trim() || undefined;
+}
+
+/* ───────────────────────────────────────── */
 /* Safe Fetch                                */
 /* ───────────────────────────────────────── */
 
@@ -227,7 +246,8 @@ async function loadHistory(
 export async function displayOneChat(
   containerx: HTMLElement,
   chatid: string | number,
-  onBack?: () => void
+  onBack?: () => void,
+  conversationTitle?: string
 ): Promise<void> {
   let container = containerx.querySelector<HTMLElement>(".onechatcon");
 
@@ -253,8 +273,9 @@ export async function displayOneChat(
     );
   }
 
+  const title = conversationTitle?.trim() || String(chatid);
   headerChildren.push(
-    createElement("span", { class: "chat-title" }, [`${t("chat.with")} ${chatid}`])
+    createElement("span", { class: "chat-title" }, [`${t("chat.with")} ${title}`])
   );
 
   const header = createElement("div", { class: "chat-header" }, headerChildren);
