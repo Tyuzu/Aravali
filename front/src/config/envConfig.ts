@@ -3,14 +3,39 @@
  * Vite + Netlify same-origin API configuration.
  */
 
-export const webSiteName: string = "Aravali";
-
 // Access Vite environment variables safely without TypeScript compiler errors
 const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
 
+const configuredSiteName = String(env.VITE_SITE_NAME || "").trim();
+const buildVariant = String(env.VITE_APP_VARIANT || "").trim().toLowerCase();
+
+const variantSiteNames: Record<string, string> = {
+  farms: "FarmHub",
+  baitos: "BaitoJobs",
+  events: "EventPulse",
+  places: "Places",
+  social: "Community Posts",
+  chats: "MereChat",
+  chat: "MereChat",
+  delivery: "Delivery",
+  admin: "System Admin",
+  reporting: "Reporting",
+  pay: "Pay",
+  music: "Music",
+  maps: "GTA Map",
+};
+
+export const webSiteName: string =
+  configuredSiteName || (buildVariant ? variantSiteNames[buildVariant] : undefined) || "Aravali";
+
 // Normalize base URLs by removing trailing slashes
 const MAIN_URL: string = (env.VITE_MAIN_URL || "").replace(/\/+$/, "");
-const BANNERDROP_URL: string = (env.VITE_BANNERDROP_URL || "").replace(/\/+$/, "");
+// Media/static uploads are intentionally isolated from the application/API origin.
+// The banner-drop value is required for cross-service deployments; MAIN_URL is
+// retained only as a backward-compatible fallback for existing installations.
+const BANNERDROP_URL: string = (
+  env.VITE_BANNERDROP_URL || env.VITE_MAIN_URL || ""
+).replace(/\/+$/, "");
 const MODE: string = env.MODE || "development";
 
 /**

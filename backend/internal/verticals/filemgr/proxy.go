@@ -37,6 +37,9 @@ const (
 var (
 	httpClient = &http.Client{
 		Timeout: ClientTimeout,
+		Transport: &http.Transport{
+			DialContext: safeProxyDialContext,
+		},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) > 10 {
 				return errors.New("too many redirects")
@@ -81,25 +84,33 @@ func ProxyHandler(w http.ResponseWriter, r *http.Request) {
 
 	_ = os.MkdirAll(CacheDir, 0o750)
 
-	cacheKey := target + "|" + r.URL.RawQuery
+	wParam, _ := strconv.Atoi(r.URL.Query().Get("w"))
+	hParam, _ := strconv.Atoi(r.URL.Query().Get("h"))
+	qParam, _ := strconv.Atoi(r.URL.Query().Get("q"))
+	if wParam < 0 || wParam > 4096 {
+		wParam = 0
+	}
+	if hParam < 0 || hParam > 4096 {
+		hParam = 0
+	}
+	if qParam <= 0 || qParam > 100 {
+		qParam = 80
+	}
+
+	format := strings.ToLower(r.URL.Query().Get("format"))
+	if format == "jpeg" || format == "jpg" {
+		format = "jpeg"
+	} else {
+		format = "jpeg"
+	}
+
+	cacheKey := target + "|w=" + strconv.Itoa(wParam) + "|h=" + strconv.Itoa(hParam) + "|q=" + strconv.Itoa(qParam) + "|format=" + format
 	cachePath := filepath.Join(CacheDir, hashURL(cacheKey))
 
 	// Return cached version if fresh
 	if fi, err := os.Stat(cachePath); err == nil && time.Since(fi.ModTime()) < CacheMaxAge {
 		serveCacheFile(w, r, cachePath)
 		return
-	}
-
-	wParam, _ := strconv.Atoi(r.URL.Query().Get("w"))
-	hParam, _ := strconv.Atoi(r.URL.Query().Get("h"))
-	qParam, _ := strconv.Atoi(r.URL.Query().Get("q"))
-	if qParam <= 0 || qParam > 100 {
-		qParam = 80
-	}
-
-	format := strings.ToLower(r.URL.Query().Get("format"))
-	if format == "" || (format != "jpeg" && format != "jpg") {
-		format = "jpeg"
 	}
 
 	resp, err := fetchWithContext(r.Context(), target)
@@ -219,6 +230,10 @@ func normalizeTarget(raw string) (string, error) {
 		return "", err
 	}
 
+	if u.User != nil {
+		return "", errors.New("userinfo not allowed")
+	}
+
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return "", errors.New("unsupported scheme")
 	}
@@ -232,9 +247,12 @@ func normalizeTarget(raw string) (string, error) {
 
 func isAllowedHost(host string) bool {
 	host = strings.ToLower(strings.TrimSpace(host))
-	if host == "" {
-		return false
+	host = strings.TrimSuffix(host, ".")
+	host = strings.Trim(host, "[]")
+	if zone := strings.IndexByte(host, '%'); zone >= 0 {
+		host = host[:zone]
 	}
+
 	if DomainBlocklist[host] {
 		return false
 	}
@@ -281,10 +299,54 @@ func streamFallback(w http.ResponseWriter, r *http.Request, cachePath, contentTy
 }
 
 func streamToCache(src io.Reader, cachePath string) error {
-	return workers.SaveAtomically(cachePath, func(f *os.File) error {
-		_, err := io.Copy(f, src)
+	limited := io.LimitReader(src, MaxImageBytes+1)
+	var written int64
+	if err := workers.SaveAtomically(cachePath, func(f *os.File) error {
+		n, err := io.Copy(f, limited)
+		written = n
+		if err != nil {
+			return err
+		}
+		if written > MaxImageBytes {
+			return errors.New("upstream response too large")
+		}
+		return nil
+	}); err != nil {
 		return err
-	})
+	}
+	return nil
 }
 
 // encoding and atomic save delegated to infra/workers
+
+func safeProxyDialContext(ctx context.Context, network, address string) (net.Conn, error) {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil {
+		return nil, err
+	}
+	if !isAllowedHost(host) {
+		return nil, errors.New("redirect blocked: disallowed host")
+	}
+
+	ips, err := net.LookupIP(host)
+	if err != nil || len(ips) == 0 {
+		return nil, errors.New("host lookup failed")
+	}
+
+	var dialErr error
+	for _, ip := range ips {
+		if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
+			continue
+		}
+
+		conn, err := (&net.Dialer{Timeout: ClientTimeout}).DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+		if err == nil {
+			return conn, nil
+		}
+		dialErr = err
+	}
+	if dialErr != nil {
+		return nil, dialErr
+	}
+	return nil, errors.New("no public address available")
+}

@@ -1,4 +1,4 @@
-import { getState } from "../../state/state.js";
+import { CHATDROP_URL, getState } from "../../state/state.js";
 import { merechatFetch } from "./api.js";
 import { uploadFiles } from "../media/api/mediaApi.js";
 
@@ -40,7 +40,7 @@ export interface CustomError extends Error {
 /* Store & Constants                        */
 /* ───────────────────────────────────────── */
 
-export const FILEDROP_URL = "/api/v1/media/upload";
+export const FILEDROP_URL = CHATDROP_URL;
 
 export const UploadStore = {
   controllers: {} as Record<string, XMLHttpRequest>,

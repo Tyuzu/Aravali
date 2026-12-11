@@ -81,15 +81,29 @@ function isImageType(pictureType: PictureType): boolean {
  * Checks if a hostname points to private networks or localhost.
  */
 function isLocalOrPrivateHost(host: string): boolean {
-  const cleanHost = host.toLowerCase().trim();
+  const cleanHost = host.toLowerCase().trim().replace(/^\[|\]$/g, "").replace(/%25.*$/, "");
 
-  const absoluteMatches = ["localhost", "127.0.0.1", "::1", "0.0.0.0"];
-  if (absoluteMatches.includes(cleanHost)) {
+  if (
+    cleanHost === "localhost" ||
+    cleanHost.endsWith(".localhost") ||
+    cleanHost.endsWith(".local") ||
+    cleanHost === "::1" ||
+    cleanHost === "::" ||
+    cleanHost === "0.0.0.0"
+  ) {
+    return true;
+  }
+
+  // IPv4-mapped IPv6 loopback/private addresses
+  if (/^::ffff:(?:127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2[0-9]|3[0-1])\.)/i.test(cleanHost)) {
+    return true;
+  }
+
+  if (/^127\./.test(cleanHost) || /^10\./.test(cleanHost)) {
     return true;
   }
 
   if (
-    /^10\./.test(cleanHost) ||
     /^192\.168\./.test(cleanHost) ||
     /^169\.254\./.test(cleanHost) ||
     /^100\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\./.test(cleanHost) ||
@@ -98,11 +112,70 @@ function isLocalOrPrivateHost(host: string): boolean {
     return true;
   }
 
-  if (cleanHost.startsWith("fc") || cleanHost.startsWith("fd") || cleanHost.startsWith("fe80:")) {
+  if (/^(?:fc|fd|fe80:)/i.test(cleanHost)) {
     return true;
   }
 
   return false;
+}
+
+function isSameApplicationOrigin(targetUrl: URL, baseUrl: string): boolean {
+  if (!baseUrl) {
+    return false;
+  }
+
+  try {
+    const fallbackOrigin = typeof window !== "undefined" ? window.location.origin : "http://localhost";
+    const targetOrigin = targetUrl.origin;
+    const base = new URL(baseUrl, fallbackOrigin);
+    return targetOrigin === base.origin;
+  } catch {
+    return false;
+  }
+}
+
+function hasUnsafeLocalFilename(filename: string): boolean {
+  if (/^(?:file:|data:|javascript:)/i.test(filename)) {
+    return true;
+  }
+
+  if ([...filename].some((character) => {
+    const code = character.charCodeAt(0);
+    return (code >= 0 && code <= 31) || code === 127 || '<>:"|?*\\/'.includes(character);
+  })) {
+    return true;
+  }
+
+  let decoded = filename;
+  for (let pass = 0; pass < 2; pass += 1) {
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      return true;
+    }
+  }
+
+  return decoded.includes("..") || decoded.includes("\\") || decoded.includes("/");
+}
+
+function hasUnsafeUploadPath(filename: string): boolean {
+  let decoded = filename;
+  for (let pass = 0; pass < 2; pass += 1) {
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      return true;
+    }
+  }
+
+  if (decoded.includes("\\") || decoded.includes("..")) {
+    return true;
+  }
+
+  return [...decoded].some((character) => {
+    const code = character.charCodeAt(0);
+    return (code >= 0 && code <= 31) || code === 127;
+  });
 }
 
 /**
@@ -128,51 +201,48 @@ export function resolveImagePath(
   }
 
   const cleanFilename = filename.trim();
-
-  // Prevent directory traversal and malicious inline protocols
-  if (
-    /^(file:|data:|javascript:)/i.test(cleanFilename) ||
-    cleanFilename.includes("..") ||
-    cleanFilename.includes("%2e%2e")
-  ) {
-    return fallback;
-  }
-
   const baseUrl = (SRC_URL || "").replace(/\/+$/, "");
 
-  // Absolute HTTP(S) Remote Image Handling
+  // Absolute HTTP(S) remote image handling.
   if (/^https?:\/\//i.test(cleanFilename)) {
     try {
       const parsedUrl = new URL(cleanFilename);
+
+      if (parsedUrl.username || parsedUrl.password) {
+        return fallback;
+      }
+
+      // URLs on the application origin are already trusted local assets.
+      if (isSameApplicationOrigin(parsedUrl, baseUrl)) {
+        return parsedUrl.toString();
+      }
 
       if (isLocalOrPrivateHost(parsedUrl.hostname)) {
         return fallback;
       }
 
-      // Do not proxy images hosted directly on the application server
-      if (baseUrl && cleanFilename.startsWith(baseUrl)) {
-        return cleanFilename;
-      }
-
-      return `${baseUrl}/proxy?url=${encodeURIComponent(cleanFilename)}`;
+      return `${baseUrl}/proxy?url=${encodeURIComponent(parsedUrl.toString())}`;
     } catch {
       return fallback;
     }
   }
 
-  // Reject paths with control characters or invalid system characters
-  const hasControlOrInvalidCharacter = Array.from(cleanFilename).some((character) => {
-    const code = character.charCodeAt(0);
-    return (code >= 0 && code <= 31) || code === 127 || '<>:"|?*'.includes(character);
-  });
-  if (hasControlOrInvalidCharacter) {
+  const isUploadPath =
+    cleanFilename.startsWith(`${baseUrl}/uploads/`) ||
+    cleanFilename.startsWith("/uploads/");
+
+  if (isUploadPath) {
+    if (hasUnsafeUploadPath(cleanFilename)) {
+      return fallback;
+    }
+  } else if (hasUnsafeLocalFilename(cleanFilename)) {
     return fallback;
   }
 
   const validPictureType = pictureType as PictureType;
   const validEntityType = entityType as EntityType;
 
-  if (cleanFilename.startsWith(`${baseUrl}/uploads/`) || cleanFilename.startsWith("/uploads/")) {
+  if (isUploadPath) {
     if (cleanFilename.startsWith("/uploads/")) {
       return `${baseUrl}${cleanFilename}`;
     }

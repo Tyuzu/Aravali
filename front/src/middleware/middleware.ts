@@ -1,5 +1,6 @@
 import { getState } from "../state/state.js";
 import { refreshToken } from "../api/apiAuth.js";
+import { webSiteName } from "../config/envConfig.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -333,7 +334,7 @@ export function titleGuard(context: RouteContext): void {
 
   const meta = context.route?.meta || {};
   const { title, description } = meta;
-  document.title = title ? `${title}` : "Aravali";
+  document.title = title ? `${title}` : webSiteName;
   if (description) {
     let metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!metaDescription) {
