@@ -24,7 +24,7 @@ import { baitoRoutes } from "./modules/baito.js";
 import { socialRoutes } from "./modules/social.js";
 import { chatsRoutes } from "./modules/chats.js";
 import { placesRoutes } from "./modules/places.js";
-import { accountRoutes } from "./modules/account.js";
+import { accountRoutes, storefrontRoutes } from "./modules/account.js";
 import { commerceRoutes } from "./modules/commerce.js";
 import { deliveryRoutes } from "./modules/delivery.js";
 import { legalRoutes } from "./modules/legal.js";
@@ -113,7 +113,7 @@ const coreModuleRoutes: Route[] = [
 
 const featureModules: Record<string, Route[]> = {
   admin: adminRoutes,
-  reporting: adminRoutes,
+  storefront: storefrontRoutes,
   farms: farmsRoutes,
   events: eventsRoutes,
   baito: baitoRoutes,

@@ -10,7 +10,11 @@ const assetDir = path.join(publicDir, "assets");
 const requestedVariant = String(process.argv[2] || "")
   .trim()
   .toLowerCase();
-const buildVariant = requestedVariant === "chat" ? "chats" : requestedVariant;
+const buildVariant = requestedVariant === "chat"
+  ? "chats"
+  : requestedVariant === "reporting"
+    ? "admin"
+    : requestedVariant;
 const outputDir = buildVariant
   ? path.resolve(process.argv[3] || `dist/${buildVariant}`)
   : publicDir;
@@ -64,11 +68,11 @@ const variantMetadata: Record<string, {
   social: { name: "Community Posts", shortName: "Social", description: "Share updates, fan media, posts, and community stories.", categories: ["social", "entertainment", "lifestyle"], themeColor: "#db2777", shortcuts: [{ name: "Feed", shortName: "Feed", url: "/posts" }, { name: "Create Post", shortName: "Create", url: "/create-post" }] },
   chats: { name: "MereChat", shortName: "Chats", description: "Connect and message directly with community members.", categories: ["social", "communication", "lifestyle"], themeColor: "#2563eb", shortcuts: [{ name: "Messages", shortName: "Chats", url: "/chats" }, { name: "Contacts", shortName: "Contacts", url: "/contacts" }] },
   delivery: { name: "Delivery", shortName: "Delivery", description: "Create, manage, and track deliveries.", categories: ["business", "navigation", "productivity"], themeColor: "#c77800", shortcuts: [{ name: "Track Delivery", shortName: "Track", url: "/deliveries/track" }, { name: "Deliveries", shortName: "Deliveries", url: "/deliveries" }] },
-  admin: { name: "System Admin", shortName: "Admin", description: "Platform management, moderation, and system controls.", categories: ["business", "productivity", "utilities"], themeColor: "#475569", shortcuts: [{ name: "Dashboard", shortName: "Dashboard", url: "/admin" }, { name: "Reports", shortName: "Reports", url: "/reports" }] },
-  reporting: { name: "Reporting", shortName: "Reports", description: "Moderation, reports, appeals, and administration.", categories: ["business", "productivity", "utilities"], themeColor: "#475569", shortcuts: [{ name: "Reports", shortName: "Reports", url: "/reports" }, { name: "Admin Dashboard", shortName: "Admin", url: "/admin" }] },
+  admin: { name: "System Admin", shortName: "Admin", description: "Platform management, moderation, reports, appeals, and system controls.", categories: ["business", "productivity", "utilities"], themeColor: "#475569", shortcuts: [{ name: "Dashboard", shortName: "Dashboard", url: "/admin" }, { name: "Reports", shortName: "Reports", url: "/admin/reports" }] },
   pay: { name: "Pay", shortName: "Pay", description: "Payments, wallet, cart, checkout, and orders.", categories: ["finance", "shopping", "productivity"], themeColor: "#047857", shortcuts: [{ name: "Wallet", shortName: "Wallet", url: "/wallet" }, { name: "Orders", shortName: "Orders", url: "/orders" }] },
   music: { name: "Music", shortName: "Music", description: "Discover artists, listen, and manage music.", categories: ["music", "entertainment", "lifestyle"], themeColor: "#7c3aed", shortcuts: [{ name: "Music", shortName: "Music", url: "/music" }, { name: "Artists", shortName: "Artists", url: "/artists" }] },
   maps: { name: "GTA Map", shortName: "Map", description: "Explore an interactive GTA-style community map.", categories: ["navigation", "games", "travel"], themeColor: "#047857", shortcuts: [{ name: "Open Map", shortName: "Map", url: "/maps" }, { name: "Places", shortName: "Places", url: "/places" }] },
+  storefront: { name: "Storefront", shortName: "Storefront", description: "Browse and manage unified storefront products and tools.", categories: ["shopping", "business", "lifestyle"], themeColor: "#047857", shortcuts: [{ name: "My Storefront", shortName: "Storefront", url: "/storefront" }, { name: "Browse", shortName: "Browse", url: "/storefront/u" }] },
 };
 
 const metadata = variantMetadata[buildVariant] || variantMetadata.main;

@@ -130,7 +130,7 @@ const createNav = (): HTMLDivElement => {
     },
     { href: "/farms", label: t("nav.farms", {}, "Farms"), feature: "farms" },
     { href: "/grocery", label: t("nav.grocery", {}, "Grocery"), feature: "farms" },
-    { href: "/storefront", label: t("nav.storefront", {}, "Storefront"), feature: "farms" },
+    { href: "/storefront", label: t("nav.storefront", {}, "Storefront"), feature: "storefront" },
     { href: "/recipes", label: t("nav.recipes", {}, "Recipes"), feature: "farms" },
     { href: "/places", label: t("nav.places", {}, "Places"), feature: "places" },
     { href: "/itinerary", label: t("nav.itineraries", {}, "Itinerary"), feature: "places" },
@@ -141,7 +141,7 @@ const createNav = (): HTMLDivElement => {
     { href: "/baitos", label: t("nav.baitos", {}, "Baitos"), feature: "baito" },
     { href: "/hire", label: t("nav.hire", {}, "Workers"), feature: "baito" },
     { href: "/posts", label: t("nav.posts", {}, "Posts"), feature: "social" },
-    { href: "/artists", label: t("nav.artists", {}, "Artists"), feature: "social" },
+    { href: "/artists", label: t("nav.artists", {}, "Artists"), feature: "events" },
   ];
 
   // 2. Filter available items based on domain permissions

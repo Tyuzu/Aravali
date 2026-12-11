@@ -16,6 +16,7 @@ const supportedVariants = [
   "delivery",
   "admin",
   "reporting",
+  "storefront",
   "pay",
   "music",
   "maps",
@@ -26,7 +27,11 @@ if (!supportedVariants.includes(variant)) {
   process.exit(1);
 }
 
-const outputVariant = variant === "chat" ? "chats" : variant;
+const outputVariant = variant === "chat"
+  ? "chats"
+  : variant === "reporting"
+    ? "admin"
+    : variant;
 const buildId = createHash("sha256")
   .update(`${outputVariant}:${Date.now()}:${process.env.GITHUB_SHA || process.pid}`)
   .digest("hex")

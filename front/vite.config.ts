@@ -8,7 +8,11 @@ export default defineConfig(({ mode, command }) => {
   const requestedVariant = String(env.VITE_APP_VARIANT || process.env.VITE_APP_VARIANT || "")
     .trim()
     .toLowerCase();
-  const buildVariant = requestedVariant === "chat" ? "chats" : requestedVariant;
+  const buildVariant = requestedVariant === "chat"
+    ? "chats"
+    : requestedVariant === "reporting"
+      ? "admin"
+      : requestedVariant;
   const isVariantBuild = [
     "farms",
     "baitos",
@@ -19,7 +23,7 @@ export default defineConfig(({ mode, command }) => {
     "chats",
     "delivery",
     "admin",
-    "reporting",
+    "storefront",
     "pay",
     "music",
     "maps",

@@ -25,6 +25,9 @@ export const accountRoutes: AppRoute[] = [
     functionName: "Settings",
     meta: { requiresAuth: true, title: "Account Settings" },
   },
+];
+
+export const storefrontRoutes: AppRoute[] = [
   {
     path: "/storefront",
     component: () => import("../../pages/storefront/storefront.js"),

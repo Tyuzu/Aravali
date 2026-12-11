@@ -20,9 +20,10 @@ export const DOMAIN_FEATURE_MAP: Record<string, FeatureKey[]> = {
   "pay.netlify.app": ["core", "pay"],
   "music.netlify.app": ["core", "music"],
   "maps.netlify.app": ["core", "maps"],
-  "reporting.netlify.app": ["core", "reporting"],
+  "reporting.netlify.app": ["core", "admin"],
   "admin.netlify.app": ["core", "admin"],
   "social.netlify.app": ["core", "social", "chats"],
+  "storefront.netlify.app": ["core", "storefront"],
 
   // Local development, staging, and main hub access
   localhost: ["ALL"],
@@ -101,9 +102,17 @@ export const DOMAIN_METADATA: Record<string, DomainMetadata> = {
     theme: "theme-emerald",
   },
   "reporting.netlify.app": {
-    title: "Reporting",
-    description: "Moderation, reports, appeals, and administration.",
+    title: "System Admin",
+    description: "Platform management, moderation, reports, and appeals.",
     theme: "theme-slate",
+    logo: "/logos/admin.svg",
+    favicon: "/favicons/admin.ico",
+  },
+  "storefront.netlify.app": {
+    title: "Storefront",
+    description: "Browse and manage unified storefront products and tools.",
+    theme: "theme-emerald",
+    logo: "/logos/storefront.svg",
   },
 
   // Defaults for Local Development & Main Domain
@@ -140,8 +149,10 @@ export const DOMAIN_PRIMARY_FEATURE_MAP: Record<string, FeatureKey | null> = {
   "pay.netlify.app": "pay",
   "music.netlify.app": "music",
   "maps.netlify.app": "maps",
-  "reporting.netlify.app": "reporting",
+  "reporting.netlify.app": "admin",
   "social.netlify.app": "social",
+  "admin.netlify.app": "admin",
+  "storefront.netlify.app": "storefront",
   localhost: null,
   "127.0.0.1": null,
   "indium.netlify.app": null,
@@ -173,14 +184,14 @@ function getBuildVariant(): string | null {
     "chats",
     "delivery",
     "admin",
-    "reporting",
+    "storefront",
     "pay",
     "music",
     "maps",
   ];
-  return supportedVariants.includes(variant)
-    ? (variant === "chat" ? "chats" : variant)
-    : null;
+  if (variant === "chat") return "chats";
+  if (variant === "reporting") return "admin";
+  return supportedVariants.includes(variant) ? variant : null;
 }
 
 /** Returns allowed features for the current hostname or URL override. */
