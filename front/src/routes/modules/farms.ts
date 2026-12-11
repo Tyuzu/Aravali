@@ -7,13 +7,13 @@ export const farmsRoutes: AppRoute[] = [
 
   {
     path: "/dash/farms",
-    component: () => import("../../pages/dash/dash.js"),
-    functionName: "Dash",
+    component: () => import("../../pages/farm/farmdash.js"),
+    functionName: "FarmDash",
     meta: {
       requiresAuth: true,
       roles: ["farmer", "admin"],
       roleMatchMode: "ANY",
-      title: "Dashboard",
+      title: "Farm Dashboard",
     },
   },
 
