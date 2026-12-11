@@ -117,6 +117,11 @@
   --color-selection-bg: #0078d4;
   --color-selection-fg: #fff;
 
+  /* Navigation Active States */
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+
   /* Component z-index scale */
   --z-base: 0;
   --z-raised: 10;
@@ -958,6 +963,97 @@
   --shadow-elev-1: 0 0 0 1px #fff;
   --shadow-elev-2: 0 0 0 2px #fff;
   --shadow-elev-3: 0 0 0 3px #fff;
+}
+
+/* Navigation active-state variables for each theme */
+[data-theme="light"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="dark"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="dimmed"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="solarized"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="nord"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="midnight"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="emerald"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="dracula"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="catppuccin"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="gruvbox"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="tokyo-night"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="cyberpunk"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="latte"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="rose-pine"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
+}
+
+[data-theme="high-contrast"] {
+  --color-nav-active-bg: var(--color-primary);
+  --color-nav-active-hover-bg: var(--color-primary-hover);
+  --color-nav-active-fg: var(--color-primary-fg);
 }
 
 /* Global fallbacks for components used outside themed selectors */
