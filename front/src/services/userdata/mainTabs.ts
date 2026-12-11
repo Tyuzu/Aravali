@@ -6,7 +6,7 @@ import type { MainTabsResult } from "./types.js";
  */
 function initializeMainTabs(content: HTMLElement): MainTabsResult {
   const mainTabContainer = createElement("div", { class: "main-tab-container" });
-  const mainTabButtons = createElement("div", { class: "main-tab-buttons" });
+  const mainTabButtons = createElement("div", { class: "main-tab-buttons", role: "tablist" });
   const mainTabContents = createElement("div", { class: "main-tab-contents" });
 
   mainTabContainer.append(mainTabButtons, mainTabContents);

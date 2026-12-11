@@ -14,6 +14,10 @@ const ENTITY_LABELS: Record<string, string> = {
   booking: "Booking ID",
   blogpost: "Blogpost ID",
   collection: "Collection ID",
+  userhome: "Userhome ID",
+  place: "Place ID",
+  event: "Event ID",
+  feedpost: "Feedpost ID",
 };
 
 // Route mapping dictionary

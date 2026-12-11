@@ -15,16 +15,25 @@ export async function RenderImagePost(
   const imageList = document.createElement("ul");
   imageList.className = "preview_image_wrap";
 
-  const fullPaths = media.map((id) =>
-    resolveImagePath(EntityType.CHAT, PictureType.PHOTO, `${id}`)
-  );
+  const fullPaths = media.map((id) => {
+    const value = String(id).trim();
+    if (/^https?:\/\//i.test(value) || value.startsWith("/uploads/")) {
+      return resolveImagePath(EntityType.DEFAULT, PictureType.PHOTO, value);
+    }
+    return resolveImagePath(EntityType.CHAT, PictureType.PHOTO, value);
+  });
 
   media.forEach((id, index) => {
     const li = document.createElement("li");
+    const value = String(id).trim();
 
-    const thumb = resolveImagePath(EntityType.CHAT, PictureType.THUMB, `${id}.jpg`);
+    let thumb: string;
+    if (/^https?:\/\//i.test(value) || value.startsWith("/uploads/")) {
+      thumb = resolveImagePath(EntityType.DEFAULT, PictureType.THUMB, value);
+    } else {
+      thumb = resolveImagePath(EntityType.CHAT, PictureType.THUMB, `${value}.jpg`);
+    }
 
-    // Assuming Imagex utilizes the options-object pattern similar to your Button component
     const img = Imagex({
       src: thumb,
       loading: "lazy",

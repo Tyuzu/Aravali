@@ -13,7 +13,18 @@ async function displayUserProfileData(
   content.replaceChildren(); // Clear any existing content
 
   const contentTabs: EntityType[] = ["userhome", "place", "event", "feedpost"];
-  const subcontentTabs: EntityType[] = ["media", "ticket", "merch", "review"];
+  const subcontentTabs: EntityType[] = [
+    "media",
+    "ticket",
+    "merch",
+    "review",
+    "comment",
+    "like",
+    "favourite",
+    "booking",
+    "blogpost",
+    "collection",
+  ];
 
   // Initialize the main tab structure.
   const { mainTabButtons, mainTabContents } = initializeMainTabs(content);
@@ -29,8 +40,33 @@ async function displayUserProfileData(
   // Set up event listeners for main tab buttons.
   const mainButtons = [contentStructure.mainTabButton, subcontentStructure.mainTabButton];
   mainButtons.forEach((btn, index) => {
-    btn.addEventListener("click", () => {
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", index === 0 ? "true" : "false");
+    btn.tabIndex = 0;
+
+    const activate = () => {
       activateMainTab(index, mainTabButtons, mainTabContents);
+      mainButtons.forEach((button, buttonIndex) => {
+        button.setAttribute("aria-selected", buttonIndex === index ? "true" : "false");
+        button.tabIndex = buttonIndex === index ? 0 : -1;
+      });
+
+      if (index === 1 && subcontentStructure.childTabs.length > 0) {
+        activateChildTab(
+          subcontentStructure.childTabs[0],
+          subcontentStructure.tabContentContainers[0],
+          username,
+          subcontentTabs[0]
+        );
+      }
+    };
+
+    btn.addEventListener("click", activate);
+    btn.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
     });
   });
 

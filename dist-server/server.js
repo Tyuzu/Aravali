@@ -61,6 +61,7 @@ const apps = [
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
@@ -144,6 +145,21 @@ function createSpaServer(app) {
     } else if (existsSync(filePath) && statSync(filePath).isFile()) {
       // Serve the real static file.
     } else {
+      const hasExtension = path.extname(relativePath) !== "";
+      const acceptsHtml = (req.headers.accept || "").includes("text/html");
+
+      if (hasExtension) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Not Found");
+        return;
+      }
+
+      if (!acceptsHtml) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Not Found");
+        return;
+      }
+
       filePath = indexPath;
     }
 

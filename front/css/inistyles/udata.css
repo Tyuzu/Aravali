@@ -112,3 +112,49 @@
 .tab-button {
   flex: 0 0 auto;
 }
+
+.main-tab-button,
+.tab-button {
+  user-select: none;
+}
+
+.main-tab-button:focus-visible,
+.tab-button:focus-visible,
+.tab-retry:focus-visible {
+  outline: 2px solid var(--color-selection-bg, #0078d4);
+  outline-offset: 2px;
+}
+
+.tab-loading {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  color: var(--color-fg);
+  opacity: 0.8;
+}
+
+.tab-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tab-retry {
+  flex: 0 0 auto;
+}
+
+@media (width <= 640px) {
+  .main-tab-buttons {
+    gap: 8px;
+  }
+
+  .main-tab-button {
+    padding: 9px 10px;
+  }
+
+  .tab-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -31,12 +31,18 @@ function activateChildTab(
 
   if (tabButton.parentElement) {
     const allTabButtons = Array.from(tabButton.parentElement.children) as HTMLElement[];
-    allTabButtons.forEach((btn) => btn.classList.remove("active"));
+    allTabButtons.forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-selected", "false");
+      btn.tabIndex = -1;
+    });
   }
 
   // Activate the selected tab.
   contentContainer.style.display = "block";
   tabButton.classList.add("active");
+  tabButton.setAttribute("aria-selected", "true");
+  tabButton.tabIndex = 0;
 
   // Load content if not already loaded.
   if (!contentContainer.dataset.loaded) {
@@ -54,8 +60,16 @@ function createTabButton(
   username: string
 ): HTMLDivElement {
   const tabButton = createElement("div", { class: "tab-button" }, capitalize(entityType));
+  tabButton.setAttribute("role", "tab");
+  tabButton.tabIndex = 0;
   tabButton.addEventListener("click", () => {
     activateChildTab(tabButton, contentContainer, username, entityType);
+  });
+  tabButton.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      activateChildTab(tabButton, contentContainer, username, entityType);
+    }
   });
   return tabButton;
 }
@@ -67,7 +81,10 @@ function createTabStructure(title: string, tabs: EntityType[], username: string)
   const sectionId = `${title.toLowerCase()}-section`;
   const tabSection = createElement("div", { id: sectionId, style: "display: none;" });
   const tabContainer = createElement("div", { class: `${title.toLowerCase()}-tab-container` });
-  const tabButtons = createElement("div", { class: `${title.toLowerCase()}-tab-buttons` });
+  const tabButtons = createElement("div", {
+    class: `${title.toLowerCase()}-tab-buttons`,
+    role: "tablist",
+  });
   const tabContents = createElement("div", { class: `${title.toLowerCase()}-tab-contents` });
 
   tabContainer.append(tabButtons, tabContents);
@@ -81,6 +98,7 @@ function createTabStructure(title: string, tabs: EntityType[], username: string)
       id: `${entityType}-container`,
       class: "tabs-content",
       style: "display: none;",
+      role: "tabpanel",
     });
     tabContents.appendChild(tabContent);
     tabContentContainers.push(tabContent);

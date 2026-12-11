@@ -10,7 +10,12 @@ async function renderTabContent(
   entityType: EntityType
 ): Promise<void> {
   try {
-    container.textContent = "Loading...";
+    container.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "tab-loading";
+    loading.textContent = `Loading ${entityType}…`;
+    container.append(loading);
+
     const data = await fetchUserProfileData(username, entityType);
     renderEntityData(container, data as any, entityType);
   } catch (error) {
@@ -20,7 +25,23 @@ async function renderTabContent(
       duration: 3000,
       dismissible: true,
     });
-    container.textContent = "Error loading data.";
+    container.replaceChildren();
+    const errorState = document.createElement("div");
+    errorState.className = "empty-state tab-error";
+    errorState.textContent = `Could not load ${entityType} data.`;
+
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "buttonx secondary tab-retry";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", () => {
+      delete container.dataset.loaded;
+      void renderTabContent(container, username, entityType);
+      container.dataset.loaded = "true";
+    });
+
+    errorState.appendChild(retry);
+    container.append(errorState);
   }
 }
 
