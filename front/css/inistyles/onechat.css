@@ -226,9 +226,9 @@
   text-align: center;
 }
 
-/* Back button hidden on desktop split view; shown in mobile chat view */
+/* Back button for desktop and mobile chat views */
 .chat-back-button {
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 36px;

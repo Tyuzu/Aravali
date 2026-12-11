@@ -3,6 +3,7 @@ import "../../../css/inistyles/onechat.css";
 import { displayOneChat, safemereFetch, formatConversationTitle } from "../../services/merechats/onechat.js";
 import { fetchUserMeta } from "../../utils/usersMeta.js";
 import { getState } from "../../state/state.js";
+import { navigate } from "../../routes/navigate.js";
 
 export async function OneChatPage(
   isLoggedIn: boolean,
@@ -33,5 +34,10 @@ export async function OneChatPage(
     conversationTitle = formatConversationTitle(chat?.entitytype, chat?.entityid, participantName);
   }
 
-  await displayOneChat(contentContainer, String(resolved), undefined, conversationTitle);
+  await displayOneChat(
+    contentContainer,
+    String(resolved),
+    () => navigate("/merechats"),
+    conversationTitle
+  );
 }

@@ -262,7 +262,7 @@ export async function displayOneChat(
   if (onBack) {
     headerChildren.push(
       Button({
-        title: t("chat.back"),
+        title: `← ${t("chat.back")}`,
         classes: "chat-back-button",
         type: "button",
         "aria-label": t("chat.back"),
