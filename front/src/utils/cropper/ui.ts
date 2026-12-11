@@ -47,29 +47,27 @@ export function getCropConfig(type: CropType = "avatar"): CropConfig {
 }
 
 export function getStageSize(cropTargetW: number, cropTargetH: number): StageSize {
-  const viewportW = Math.max(600, Math.min(window.innerWidth * 0.9, 1200));
-  const viewportH = Math.max(420, Math.min(window.innerHeight * 0.8, 900));
+  const horizontalPadding = window.innerWidth <= 600 ? 12 : 32;
+  const controlReserve = window.innerWidth <= 600 ? 390 : window.innerWidth <= 900 ? 330 : 285;
+  const width = Math.max(280, Math.min(window.innerWidth - horizontalPadding, 1200));
+  const height = Math.max(
+    150,
+    Math.min(window.innerHeight - controlReserve, window.innerWidth <= 600 ? 360 : 520)
+  );
+
+  // Keep the target aspect ratio in mind without allowing the crop UI to overflow.
+  const targetWidth = Math.max(cropTargetW * 1.15, 280);
+  const targetHeight = Math.max(cropTargetH * 1.15, 150);
 
   return {
-    width: Math.max(viewportW, cropTargetW * 1.15),
-    height: Math.max(viewportH, cropTargetH * 1.15),
+    width: Math.min(width, Math.max(targetWidth, width)),
+    height: Math.min(height, Math.max(targetHeight, height)),
   };
 }
 
 export function createOverlay(): HTMLElement {
   return createElement("div", {
     class: "crop-overlay",
-    style: `
-      position:fixed;
-      inset:0;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background:rgba(0,0,0,.65);
-      z-index:4000;
-      padding:12px;
-      box-sizing:border-box;
-    `,
   });
 }
 
@@ -77,34 +75,13 @@ export function createStage(cropTargetW: number, cropTargetH: number): HTMLEleme
   const size = getStageSize(cropTargetW, cropTargetH);
   return createElement("div", {
     class: "crop-stage",
-    style: `
-      width:${size.width}px;
-      height:${size.height}px;
-      max-width:95vw;
-      max-height:90vh;
-      background:#111;
-      position:relative;
-      overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border-radius:8px;
-    `,
+    style: `width:${size.width}px;`,
   });
 }
 
 export function createWrapper(): HTMLElement {
   return createElement("div", {
     class: "crop-wrapper",
-    style: `
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      gap:10px;
-      max-width:96vw;
-      max-height:94vh;
-      overflow:auto;
-    `,
   });
 }
 
@@ -173,5 +150,4 @@ export function unlockBodyScroll(previous: string): void {
 export function resizeStage(stage: HTMLElement, cropTargetW: number, cropTargetH: number): void {
   const size = getStageSize(cropTargetW, cropTargetH);
   stage.style.width = `${size.width}px`;
-  stage.style.height = `${size.height}px`;
 }
