@@ -42,6 +42,9 @@ export interface AddToCartOptions {
   itemType?: string;
   quantity?: number | string;
   isLoggedIn?: boolean;
+  category?: string;
+  entityId?: string;
+  entityType?: string;
   onCartUpdated?: (response: any) => void;
 }
 
@@ -209,7 +212,7 @@ function dispatchCartMutation({ action, itemId, quantity, response }: CartMutati
  * Add an item to the authenticated user's cart.
  */
 export async function addToCart(options: AddToCartOptions = {}): Promise<boolean> {
-  const { itemId, quantity = 1, isLoggedIn, onCartUpdated } = options;
+  const { itemId, quantity = 1, isLoggedIn, onCartUpdated, category, entityId, entityType } = options;
 
   if (CART_CONFIG.USE_LOGIN_HINT && isLoggedIn === false) {
     notify("Please log in to add items to your cart", "warning");
@@ -238,6 +241,9 @@ export async function addToCart(options: AddToCartOptions = {}): Promise<boolean
     itemType: cleanItemType,
     quantity: cleanQuantity,
     idempotencyKey,
+    ...(category ? { category: normalizeDisplayValue(category).toLowerCase() } : {}),
+    ...(entityId ? { entityId: normalizeDisplayValue(entityId) } : {}),
+    ...(entityType ? { entityType: normalizeDisplayValue(entityType).toLowerCase() } : {}),
   };
 
   try {

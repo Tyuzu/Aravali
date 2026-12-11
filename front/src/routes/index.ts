@@ -278,6 +278,9 @@ export async function renderPage(): Promise<void> {
 ========================================================= */
 subscribe("isLoggedIn", () => {
   updateLayout(true);
+  loadContent(getCurrentAppLocation()).catch((error) => {
+    console.error("[AUTH] Failed to refresh UI after authentication change:", error);
+  });
 });
 
 subscribe("token", (token: unknown) => {

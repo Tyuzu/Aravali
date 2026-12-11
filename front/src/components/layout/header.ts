@@ -20,6 +20,7 @@ import Button from "../base/Button.js";
 import { loadTheme, toggleTheme } from "./themeManager.js";
 import createIconButton from "../ui/IconButton.js";
 import { createProfileSection, getUserAvatarSrc, getCurrentUserState } from "./ProfileSection.js";
+import { getPrimaryFeature } from "../../config/domainFeatures.js";
 
 export interface DropdownMenuItem {
   href: string;
@@ -84,16 +85,52 @@ function buildNav(): HTMLDivElement {
     getState("isLoggedIn") ?? Boolean(getState("user")?.id || getState("user")?.userid);
 
   if (isLoggedIn) {
-    const createLinks: DropdownMenuItem[] = [
-      { href: "/create-farm", text: "Farm" },
-      { href: "/create-recipe", text: "Recipe" },
-    ];
-    nav.append(createDropdownMenu("create-menu", "Create", createLinks));
+    const createLinks = getCreationLinks();
+    if (createLinks.length > 0) {
+      nav.append(createDropdownMenu("create-menu", "Create", createLinks));
+    }
   }
 
   nav.append(createIconButton(moonSVG, null, toggleTheme), renderUserSection());
 
   return nav;
+}
+
+function getCreationLinks(): DropdownMenuItem[] {
+  switch (getPrimaryFeature()) {
+    case "baito":
+      return [
+        { href: "/create-baito", text: "Create Baito" },
+        { href: "/baitos/create-profile", text: "Create Worker Profile" },
+      ];
+    case "farms":
+      return [
+        { href: "/create-farm", text: "Create Farm" },
+        { href: "/create-recipe", text: "Create Recipe" },
+        { href: "/storefront?action=create&type=product", text: "Add Product" },
+        { href: "/storefront?action=create&type=tool", text: "Add Tool" },
+      ];
+    case "events":
+      return [
+        { href: "/create-event", text: "Create Event" },
+        { href: "/create-artist", text: "Create Artist" },
+      ];
+    case "places":
+      return [
+        { href: "/create-place", text: "Create Place" },
+        { href: "/create-itinerary", text: "Create Itinerary" },
+      ];
+    case "social":
+      return [{ href: "/create-post", text: "Create Post" }];
+    case "delivery":
+      return [{ href: "/delivery/create", text: "Create Delivery" }];
+    default:
+      // Main hub / local development: keep the existing general creation choices.
+      return [
+        { href: "/create-farm", text: "Create Farm" },
+        { href: "/create-recipe", text: "Create Recipe" },
+      ];
+  }
 }
 
 function enableNavAutoUpdate(initialNavRef: HTMLDivElement): void {

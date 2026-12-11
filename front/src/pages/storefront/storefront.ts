@@ -44,11 +44,22 @@ export async function Storefront(
   const publicUserId = typeof params === "string" ? params : params?.id;
   const ownerId = publicUserId ? String(publicUserId) : "";
   const stateUser = getState("user") as { userid?: string; id?: string } | string | null;
+  const authState = getState("auth") as {
+    isAuthenticated?: boolean;
+    accessToken?: string | null;
+  } | null;
+  const effectiveIsLoggedIn = Boolean(
+    isLoggedIn ||
+      getState("isLoggedIn") ||
+      authState?.isAuthenticated ||
+      authState?.accessToken ||
+      getState("token")
+  );
   const currentUserId =
     typeof stateUser === "string"
       ? stateUser
       : String(stateUser?.userid ?? stateUser?.id ?? getState("userid") ?? "");
-  const isOwner = !ownerId || Boolean(isLoggedIn && currentUserId && ownerId === currentUserId);
+  const isOwner = !ownerId || Boolean(effectiveIsLoggedIn && currentUserId && ownerId === currentUserId);
 
   const page = createElement("div", { class: "storefront-page" });
   content.appendChild(page);
@@ -107,6 +118,13 @@ export async function Storefront(
 
   let kind: StorefrontKind = "all";
   let searchTimer: number | undefined;
+
+  const createParams = new URLSearchParams(window.location.search);
+  const createType = createParams.get("type");
+  const shouldCreate = createParams.get("action") === "create";
+  if (shouldCreate && (createType === "product" || createType === "tool")) {
+    kind = createType;
+  }
 
   function tab(label: string, value: StorefrontKind): HTMLButtonElement {
     const button = createElement(
@@ -264,7 +282,7 @@ export async function Storefront(
         ["Delete"]
       );
       actions.append(edit, deleteButton);
-    } else if (isLoggedIn && stock > 0) {
+    } else if (effectiveIsLoggedIn && stock > 0) {
       const buy = createElement(
         "button",
         {
@@ -276,6 +294,9 @@ export async function Storefront(
                 itemType: item.kind === "merch" ? "merch" : item.kind,
                 quantity: 1,
                 isLoggedIn: true,
+                category: item.category,
+                entityId: item.sourceEntityId,
+                entityType: item.sourceEntityType,
               });
             },
           },
@@ -283,18 +304,33 @@ export async function Storefront(
         ["Add to cart"]
       );
       actions.appendChild(buy);
-    } else if (!isLoggedIn) {
-      actions.appendChild(
-        createElement(
-          "button",
-          { class: "storefront-action", events: { click: () => void navigate("/login") } },
-          ["Sign in"]
-        )
+    } else if (!effectiveIsLoggedIn) {
+      const signInButton = createElement(
+        "button",
+        {
+          class: "storefront-action primary",
+          events: {
+            click: () => {
+              navigate("/login");
+            },
+          },
+        },
+        ["Sign in"]
       );
+      actions.appendChild(signInButton);
     }
 
     return createElement("article", { class: "storefront-card" }, [image, details, actions]);
   }
 
   await load();
+
+  if (isOwner && shouldCreate && (createType === "product" || createType === "tool")) {
+    openItemFormModal(
+      "create",
+      null,
+      createType,
+      () => void load()
+    );
+  }
 }

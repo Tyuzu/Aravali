@@ -716,7 +716,7 @@ func lookupMerchandise(
 
 	if err := app.DB.FindOne(
 		ctx,
-		"merchandise",
+		config.Collections.MerchCollection,
 		map[string]any{"merchid": merchID},
 		&merch,
 	); err != nil {
