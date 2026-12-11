@@ -1,4 +1,5 @@
 import { displayDynamicMap } from "../maps/genericMap.js";
+import { fetchEventsPage } from "./api.js";
 
 // --- Type Definitions / Interfaces ---
 
@@ -36,90 +37,70 @@ export interface MapOptions {
   lockedAreas?: LockedArea[];
 }
 
-// --- DOM Element Reference with Null Check ---
-
-const container = document.getElementById("map-root") as HTMLElement | null;
-
-if (!container) {
-  console.error("Map container element with ID 'map-root' not found.");
-}
-
-// --- Helper Functions ---
-
-// Define map bounds (approximate area)
-const mapBounds: MapBounds = {
-  minLat: 37.7, // South
-  maxLat: 37.83, // North
-  minLon: -122.52, // West
-  maxLon: -122.35, // East
-};
-
-// Simulate API or generated events
-function generateNearbyEvents(userLat: number, userLon: number): MapMarker[] {
-  const events: MapMarker[] = [];
-  for (let i = 0; i < 6; i++) {
-    const offsetLat = (Math.random() - 0.5) * 0.02; // within ~2 km
-    const offsetLon = (Math.random() - 0.5) * 0.02;
-    events.push({
-      lat: userLat + offsetLat,
-      lon: userLon + offsetLon,
-      type: i % 2 === 0 ? "event" : "shop",
-      name: i % 2 === 0 ? `Live Event #${i + 1}` : `Shop #${i + 1}`,
-    });
-  }
-  return events;
-}
-
 // --- Geolocation & Rendering Logic ---
 
-if (navigator.geolocation && container) {
-  // Get current location and render map
+export async function initializeNearbyEvents(container: HTMLElement): Promise<void> {
+  if (!navigator.geolocation) {
+    console.error("Geolocation is not supported by this browser.");
+    return;
+  }
+
   navigator.geolocation.getCurrentPosition(
-    (pos: GeolocationPosition) => {
-      const userLat = pos.coords.latitude;
-      const userLon = pos.coords.longitude;
-
-      const events = generateNearbyEvents(userLat, userLon);
-
-      const mapConfig: MapOptions = {
-        mapImage: "/assets/city-map.jpg",
-        mapWidth: 1200,
-        mapHeight: 800,
-        mapBounds,
-        currentLocation: { lat: userLat, lon: userLon },
-        markers: events,
-        showLegend: true,
-        lockedAreas: [
-          { x: 500, y: 100, width: 150, height: 120, label: "VIP Zone", dependsOn: "access-pass" },
-        ],
-      };
-
-      displayDynamicMap(container, mapConfig);
+    async (position) => {
+      await renderNearbyEvents(container, position.coords.latitude, position.coords.longitude);
     },
-    (err: GeolocationPositionError) => {
-      console.error("Geolocation failed:", err);
-
-      if (!container) {
-        return;
-      }
-
-      // fallback: use static coordinates
-      const fallbackLat = 37.7749;
-      const fallbackLon = -122.4194;
-
-      const events = generateNearbyEvents(fallbackLat, fallbackLon);
-
-      const fallbackConfig: MapOptions = {
-        mapImage: "/assets/city-map.jpg",
-        mapWidth: 1200,
-        mapHeight: 800,
-        mapBounds,
-        currentLocation: { lat: fallbackLat, lon: fallbackLon },
-        markers: events,
-        showLegend: true,
-      };
-
-      displayDynamicMap(container, fallbackConfig);
+    async () => {
+      await renderNearbyEvents(container, 37.7749, -122.4194);
     }
   );
 }
+
+async function renderNearbyEvents(container: HTMLElement, lat: number, lon: number): Promise<void> {
+  type NearbyEvent = {
+    title?: string;
+    name?: string;
+    eventid?: string | number;
+    coords?: { latitude?: number; longitude?: number };
+  };
+
+  let events: NearbyEvent[] = [];
+  try {
+    const response = await fetchEventsPage<NearbyEvent[] | { data?: NearbyEvent[]; events?: NearbyEvent[] }>(1, 100);
+    events = Array.isArray(response) ? response : response.data ?? response.events ?? [];
+  } catch (error) {
+    console.error("Failed to load nearby events:", error);
+  }
+
+  const markers: MapMarker[] = events.flatMap((event) => {
+    const latitude = event.coords?.latitude;
+    const longitude = event.coords?.longitude;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return [];
+    }
+    return [{
+      lat: latitude as number,
+      lon: longitude as number,
+      type: "event",
+      name: event.title || event.name || "Event",
+    }];
+  });
+
+  const mapConfig: MapOptions = {
+    mapImage: "/assets/city-map.jpg",
+    mapWidth: 1200,
+    mapHeight: 800,
+    mapBounds: {
+      minLat: lat - 0.1,
+      maxLat: lat + 0.1,
+      minLon: lon - 0.1,
+      maxLon: lon + 0.1,
+    },
+    currentLocation: { lat, lon },
+    markers,
+    showLegend: true,
+  };
+
+  displayDynamicMap(container, mapConfig);
+}
+
+// This module only initializes when initializeNearbyEvents() is called.

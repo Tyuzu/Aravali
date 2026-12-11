@@ -46,17 +46,38 @@ async function displaySeatingMap(
 /**
  * Function to fetch seat availability from the backend
  */
-async function fetchSeatData(_eventid: string | number): Promise<Seat[]> {
-  // Simulated data structure
-  return [
-    { row: 1, col: 1, status: "available" },
-    { row: 1, col: 2, status: "booked" },
-    { row: 1, col: 3, status: "VIP" },
-    { row: 2, col: 1, status: "available" },
-    { row: 2, col: 2, status: "available" },
-    { row: 2, col: 3, status: "booked" },
-    // More seats...
-  ];
+async function fetchSeatData(eventid: string | number): Promise<Seat[]> {
+  try {
+    const response = await fetch(`/api/v1/events/event/${encodeURIComponent(String(eventid))}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      return [];
+    }
+
+    const event = await response.json() as { seats?: unknown };
+    if (!Array.isArray(event.seats)) {
+      return [];
+    }
+
+    return event.seats.flatMap((seat: unknown): Seat[] => {
+      if (!seat || typeof seat !== "object") {
+        return [];
+      }
+      const candidate = seat as Partial<Seat>;
+      if (!Number.isFinite(candidate.row) || !Number.isFinite(candidate.col)) {
+        return [];
+      }
+      return [{
+        row: Number(candidate.row),
+        col: Number(candidate.col),
+        status: typeof candidate.status === "string" ? candidate.status : "available",
+      }];
+    });
+  } catch (error) {
+    console.error("Failed to load seating data:", error);
+    return [];
+  }
 }
 
 /**

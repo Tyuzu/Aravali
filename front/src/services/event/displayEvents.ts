@@ -29,12 +29,14 @@ function buildListViewToggle(onChange: (mode: ViewMode) => void): HTMLElement {
   let currentView: ViewMode = "grid";
 
   const toggleWrapper = createElement("div", { class: "view-toggle" }, []) as HTMLElement;
-  const gridBtn = createElement("button", { class: "active" }, ["🔳 Grid"]) as HTMLButtonElement;
-  const listBtn = createElement("button", {}, ["📋 List"]) as HTMLButtonElement;
+  const gridBtn = createElement("button", { type: "button", class: "active", "aria-pressed": "true" }, ["🔳 Grid"]) as HTMLButtonElement;
+  const listBtn = createElement("button", { type: "button", "aria-pressed": "false" }, ["📋 List"]) as HTMLButtonElement;
 
   const updateButtons = () => {
     gridBtn.classList.toggle("active", currentView === "grid");
     listBtn.classList.toggle("active", currentView === "list");
+    gridBtn.setAttribute("aria-pressed", String(currentView === "grid"));
+    listBtn.setAttribute("aria-pressed", String(currentView === "list"));
   };
 
   gridBtn.addEventListener("click", () => {
@@ -203,13 +205,15 @@ function createEventCard(ev: EventItem): HTMLElement {
   const priceDisplay = minPrice > 0 ? `${currency} ${minPrice}` : "Free";
 
   const isPast = new Date(ev.date).getTime() < Date.now();
-  const savedEvents = getSavedEvents();
-  let isSaved = savedEvents.includes(ev.eventid);
+  let isSaved = getSavedEvents().includes(normalizeSavedEventId(ev.eventid));
 
   const saveToggle = createElement(
     "span",
     {
       title: "Save Event",
+      role: "button",
+      tabindex: "0",
+      "aria-pressed": String(isSaved),
       style: `cursor:pointer;font-size:18px;color:${isSaved ? "gold" : "gray"};margin-left:auto;`,
       events: {
         click: (e: Event) => {
@@ -219,6 +223,14 @@ function createEventCard(ev: EventItem): HTMLElement {
           isSaved = !isSaved;
           saveToggle.textContent = isSaved ? "★" : "☆";
           saveToggle.style.color = isSaved ? "gold" : "gray";
+          saveToggle.setAttribute("aria-pressed", String(isSaved));
+        },
+        keydown: (e: Event) => {
+          const keyboardEvent = e as KeyboardEvent;
+          if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+            keyboardEvent.preventDefault();
+            saveToggle.click();
+          }
         },
       },
     },
@@ -233,9 +245,15 @@ function createEventCard(ev: EventItem): HTMLElement {
       events: {
         click: (e: Event) => {
           e.preventDefault();
-          navigator.clipboard.writeText(`${location.origin}/event/${ev.eventid}`);
-          shareBtn.textContent = "Link Copied";
-          setTimeout(() => (shareBtn.textContent = "Share"), 1500);
+          navigator.clipboard?.writeText(`${location.origin}/event/${ev.eventid}`)
+          .then(() => {
+            shareBtn.textContent = "Link Copied";
+            setTimeout(() => (shareBtn.textContent = "Share"), 1500);
+          })
+          .catch(() => {
+            shareBtn.textContent = "Copy unavailable";
+            setTimeout(() => (shareBtn.textContent = "Share"), 1500);
+          });
         },
       },
     },
@@ -285,16 +303,24 @@ function createEventCard(ev: EventItem): HTMLElement {
   return createElement("div", { class: "event-card" }, [bannerLink, eventInfo]);
 }
 
-function getSavedEvents(): (string | number)[] {
+function normalizeSavedEventId(id: string | number): string {
+  return String(id);
+}
+
+function getSavedEvents(): string[] {
   try {
-    return JSON.parse(localStorage.getItem("saved_events") || "[]");
+    const value = JSON.parse(localStorage.getItem("saved_events") || "[]");
+    return Array.isArray(value) ? value.map(normalizeSavedEventId) : [];
   } catch {
     return [];
   }
 }
 
 function toggleSaveEvent(id: string | number): void {
+  const normalizedId = normalizeSavedEventId(id);
   let saved = getSavedEvents();
-  saved = saved.includes(id) ? saved.filter((eid) => eid !== id) : [...saved, id];
+  saved = saved.includes(normalizedId)
+    ? saved.filter((eid) => eid !== normalizedId)
+    : [...saved, normalizedId];
   localStorage.setItem("saved_events", JSON.stringify(saved));
 }

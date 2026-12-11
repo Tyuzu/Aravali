@@ -61,6 +61,45 @@ func EditEvent(app *infra.Deps) http.HandlerFunc {
 // DeleteEvent deletes an event and its related data
 func DeleteEvent(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		eventID := utils.GetParam(r, "eventid")
+		if eventID == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Missing event ID")
+			return
+		}
 
+		userID := utils.GetUserIDFromRequest(r)
+		if userID == "" {
+			utils.RespondWithError(w, http.StatusUnauthorized, "Authentication required")
+			return
+		}
+
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+
+		var existing Event
+		if err := findEventByID(ctx, app, eventID, &existing); err != nil {
+			utils.RespondWithError(w, http.StatusNotFound, "Event not found")
+			return
+		}
+		if existing.CreatorID != userID {
+			utils.RespondWithError(w, http.StatusForbidden, "Only the event creator can delete this event")
+			return
+		}
+
+		deleted, err := deleteEvent(ctx, app, eventID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to delete event")
+			return
+		}
+		if deleted == 0 {
+			utils.RespondWithError(w, http.StatusNotFound, "Event not found")
+			return
+		}
+
+		if err := mq.PublishWithMeta(ctx, app.MQ, mqevent.EventDeletedEvent, mqevent.EventDeletedPayload{}); err != nil {
+			log.Printf("failed to publish event deleted event: %v", err)
+		}
+
+		utils.RespondWithJSON(w, http.StatusOK, map[string]any{"eventid": eventID, "deleted": true})
 	}
 }

@@ -151,8 +151,14 @@ async function submitEvent(
   let time = (form.querySelector("#event-time") as HTMLInputElement)?.value || "00:00:00";
   if (time.length === 5) {
     time += ":00";
-  } // ensure HH:MM:SS
-  payload.date = new Date(`${date}T${time}`).toISOString();
+  }
+
+  const eventDate = new Date(`${date}T${time}`);
+  if (!date || !Number.isFinite(eventDate.getTime())) {
+    Notify("Please select a valid event date and time.", { type: "error", duration: 3000 });
+    return;
+  }
+  payload.date = eventDate.toISOString();
 
   const formData = new FormData();
   formData.append("event", JSON.stringify(payload));
@@ -167,8 +173,6 @@ async function submitEvent(
   }
 
   try {
-    const url = eventId ? `/events/event/${eventId}` : `/events/event`;
-    const method = eventId ? "PUT" : "POST";
     const result: any = eventId
       ? await updateEventRequest(eventId, formData)
       : await createEventRequest(formData);
@@ -208,6 +212,10 @@ function generateEventForm(
   section.appendChild(createElement("h2", {}, [eventData.eventid ? "Edit Event" : "Create Event"]));
 
   const form = createElement("form", { class: "event-form" }) as HTMLFormElement;
+
+  const existingDate = eventData.date ? new Date(eventData.date) : null;
+  const hasValidExistingDate = Boolean(existingDate && Number.isFinite(existingDate.getTime()));
+
   const fields: FormFieldConfig[] = [
     {
       type: "select",
@@ -256,14 +264,14 @@ function generateEventForm(
       type: "date",
       id: "event-date",
       label: "Date",
-      value: eventData.date ? new Date(eventData.date).toISOString().split("T")[0] : "",
+      value: hasValidExistingDate && existingDate ? existingDate.toISOString().split("T")[0] : "",
       required: true,
     },
     {
       type: "time",
       id: "event-time",
       label: "Time",
-      value: eventData.date ? new Date(eventData.date).toTimeString().split(" ")[0] : "",
+      value: hasValidExistingDate && existingDate ? existingDate.toTimeString().split(" ")[0] : "",
       required: true,
     },
   ];
@@ -303,6 +311,9 @@ function generateEventForm(
   container.appendChild(section);
 
   const placeInput = form.querySelector("#event-place") as HTMLInputElement | null;
+  if (placeInput && eventData.placeid != null) {
+    placeInput.dataset.id = String(eventData.placeid);
+  }
   if (placeInput) {
     addAutoConListeners(placeInput);
   }

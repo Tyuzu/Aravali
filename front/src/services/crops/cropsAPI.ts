@@ -1,4 +1,4 @@
-import { apiFetch } from "../../api/api.js";
+import { apiFetch, type ApiFetchOptions } from "../../api/api.js";
 
 export async function createCropForFarm(
   farmId: string,
@@ -18,8 +18,12 @@ export async function fetchFarmDetails<T = unknown>(farmId: string | number): Pr
   return await apiFetch<T>(`/farms/farm/${farmId}`);
 }
 
-export async function fetchFarms(page: number, limit: number): Promise<unknown> {
-  return await apiFetch(`/farms?page=${page}&limit=${limit}`);
+export async function fetchFarms(
+  page: number,
+  limit: number,
+  options: ApiFetchOptions = {}
+): Promise<unknown> {
+  return await apiFetch(`/farms?page=${page}&limit=${limit}`, "GET", null, options);
 }
 
 export async function fetchMyFarms(): Promise<unknown> {

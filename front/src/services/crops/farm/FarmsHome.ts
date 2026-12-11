@@ -82,11 +82,18 @@ function getTopRated(farms: Farm[], limit = 3): Farm[] {
 
 // ---------- API ----------
 
-async function fetchFarms(page: number): Promise<Farm[]> {
+interface RouteRenderContext {
+  signal?: AbortSignal;
+}
+
+async function fetchFarms(page: number, signal?: AbortSignal): Promise<Farm[]> {
   try {
-    const res = (await fetchFarmList(page, PAGE_SIZE)) as FetchFarmsResponse;
+    const res = (await fetchFarmList(page, PAGE_SIZE, { signal })) as FetchFarmsResponse;
     return Array.isArray(res?.farms) ? res.farms : [];
   } catch (error) {
+    if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+      return [];
+    }
     console.error("Failed to fetch farms:", error);
     return [];
   }
@@ -240,7 +247,11 @@ function Sidebar(isLoggedIn: boolean, stateRef: AppState): SidebarController {
 
 // ---------- Main Entry ----------
 
-export async function displayFarms(content: HTMLElement | null, loggedIn: boolean): Promise<void> {
+export async function displayFarms(
+  content: HTMLElement | null,
+  loggedIn: boolean,
+  context?: RouteRenderContext
+): Promise<void> {
   if (!content) {
     return;
   }
@@ -249,6 +260,7 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
 
   const state = createInitialState();
   const sentinel = createElement("div", { class: "farm__sentinel" }) as HTMLElement;
+  const routeSignal = context?.signal;
 
   const toggleFavorite: ToggleFavoriteCallback = (farmId: string | number) => {
     const id = String(farmId);
@@ -304,12 +316,18 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
   commit();
 
   async function loadNextPage(): Promise<void> {
-    if (state.isLoading || !state.hasMore) {
+    if (routeSignal?.aborted || state.isLoading || !state.hasMore) {
       return;
     }
 
     state.isLoading = true;
-    const batch = await fetchFarms(state.page);
+    const batch = await fetchFarms(state.page, routeSignal);
+
+    if (routeSignal?.aborted) {
+      state.isLoading = false;
+      observer.disconnect();
+      return;
+    }
 
     if (batch.length) {
       state.farms.push(...batch);
@@ -327,7 +345,7 @@ export async function displayFarms(content: HTMLElement | null, loggedIn: boolea
   }
 
   async function onIntersect(entries: IntersectionObserverEntry[]): Promise<void> {
-    if (!entries.some((e) => e.isIntersecting)) {
+    if (routeSignal?.aborted || !entries.some((e) => e.isIntersecting)) {
       return;
     }
 

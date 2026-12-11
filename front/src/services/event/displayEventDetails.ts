@@ -11,6 +11,9 @@ import { hireVendors } from "../jobs/vendors/vendors.js";
 import Bannerx from "../../components/base/Bannerx.js";
 import Datex from "../../components/base/Datex.js";
 import { adspace } from "../ads/newads.js";
+import { apiFetch } from "../../api/api.js";
+import { navigate } from "../../routes/navigate.js";
+import Notify from "../../components/ui/Notify.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -105,10 +108,20 @@ const createSocialLinks = (links?: Record<string, string>): HTMLElement | null =
   }
   const container = createElement("div", { class: "event-social-links" }) as HTMLElement;
   Object.entries(links).forEach(([platform, url]) => {
+    let safeUrl: string | null = null;
+    try {
+      const parsed = new URL(url, window.location.origin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        safeUrl = parsed.toString();
+      }
+    } catch {
+      safeUrl = null;
+    }
+    if (!safeUrl) {
+      return;
+    }
     container.appendChild(
-      createElement("a", { href: url, class: "social-link", target: "_blank", rel: "noopener" }, [
-        platform,
-      ])
+      createElement("a", { href: safeUrl, class: "social-link", target: "_blank", rel: "noopener noreferrer" }, [platform])
     );
   });
   return container;
@@ -126,20 +139,24 @@ const createCustomFields = (fields?: Record<string, string | number>): HTMLEleme
 };
 
 // Save/unsave functionality
-const getSavedEvents = (): (string | number)[] => {
+const normalizeSavedEventId = (id: string | number): string => String(id);
+
+const getSavedEvents = (): string[] => {
   try {
-    return JSON.parse(localStorage.getItem("saved_events") || "[]");
+    const value = JSON.parse(localStorage.getItem("saved_events") || "[]");
+    return Array.isArray(value) ? value.map(normalizeSavedEventId) : [];
   } catch {
     return [];
   }
 };
 
 const toggleSaveEvent = (id: string | number): void => {
+  const normalizedId = normalizeSavedEventId(id);
   let saved = getSavedEvents();
-  if (saved.includes(id)) {
-    saved = saved.filter((eid) => eid !== id);
+  if (saved.includes(normalizedId)) {
+    saved = saved.filter((eid) => eid !== normalizedId);
   } else {
-    saved.push(id);
+    saved.push(normalizedId);
   }
   localStorage.setItem("saved_events", JSON.stringify(saved));
 };
@@ -147,7 +164,8 @@ const toggleSaveEvent = (id: string | number): void => {
 const createSaveButton = (eventid: string | number): HTMLElement => {
   const fillStar = createIconButton({ svgMarkup: starFilledSVG, classSuffix: "" });
   const emptyStar = createIconButton({ svgMarkup: starEmptySVG, classSuffix: "" });
-  const isInitiallySaved = getSavedEvents().includes(eventid);
+  const normalizedId = normalizeSavedEventId(eventid);
+  const isInitiallySaved = getSavedEvents().includes(normalizedId);
 
   const icon = createElement(
     "span",
@@ -159,8 +177,15 @@ const createSaveButton = (eventid: string | number): HTMLElement => {
       events: {
         click: () => {
           toggleSaveEvent(eventid);
-          const nowSaved = getSavedEvents().includes(eventid);
+          const nowSaved = getSavedEvents().includes(normalizedId);
           icon.replaceChildren(nowSaved ? fillStar : emptyStar);
+        },
+        keydown: (event: Event) => {
+          const keyboardEvent = event as KeyboardEvent;
+          if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+            event.preventDefault();
+            (icon as HTMLElement).click();
+          }
         },
       },
     },
@@ -353,7 +378,22 @@ export async function displayEventDetails(
 // Delete Event
 async function deleteEvent(isLoggedIn: boolean, eventId: string | number): Promise<void> {
   if (!isLoggedIn) {
+    Notify("Please log in to delete this event.", { type: "warning", duration: 3000 });
     return;
   }
-  void eventId;
+
+  if (!window.confirm("Are you sure you want to delete this event? This cannot be undone.")) {
+    return;
+  }
+
+  try {
+    await apiFetch(`/events/event/${encodeURIComponent(String(eventId))}`, "DELETE");
+    Notify("Event deleted successfully.", { type: "success", duration: 3000 });
+    navigate("/events", { replace: true });
+  } catch (error: unknown) {
+    Notify(`Error deleting event: ${error instanceof Error ? error.message : "Unknown error"}`, {
+      type: "error",
+      duration: 4000,
+    });
+  }
 }

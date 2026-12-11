@@ -241,6 +241,35 @@ export async function apiFetch<TData = unknown>(
 
   try {
     const url = /^https?:\/\//i.test(endpoint) ? endpoint : `${baseUrl}${endpoint}`;
+
+    if (method === "GET" && !options.signal?.aborted) {
+      const key = getInflightRequestKey(url, method, mergedOptions);
+
+      const completed = completedGetResponses.get(key);
+      if (completed && completed.expiresAt > Date.now()) {
+        return completed.value as TData;
+      }
+      completedGetResponses.delete(key);
+
+      const existing = inflightGetRequests.get(key);
+      if (existing) {
+        return await existing as TData;
+      }
+
+      const request = apixFetch<TData>(url, method, body, mergedOptions);
+      inflightGetRequests.set(key, request);
+      try {
+        const value = await request;
+        completedGetResponses.set(key, {
+          value,
+          expiresAt: Date.now() + GET_RESPONSE_CACHE_MS,
+        });
+        return value;
+      } finally {
+        inflightGetRequests.delete(key);
+      }
+    }
+
     return await apixFetch<TData>(url, method, body, mergedOptions);
   } catch (error: unknown) {
     if (isAbortError(error) || (error instanceof ApiError && error.kind === "timeout")) {
@@ -317,3 +346,40 @@ export const musicFetch = <T = unknown>(
 ) => apiFetch<T>(endpoint, method, body, options, { baseUrl: MUSIC_URL });
 
 export { apixFetch, API_URL, SRC_URL };
+
+const inflightGetRequests = new Map<string, Promise<unknown>>();
+const completedGetResponses = new Map<string, { value: unknown; expiresAt: number }>();
+const GET_RESPONSE_CACHE_MS = 1_000;
+const navigationScopeIds = new WeakMap<AbortController, number>();
+let nextNavigationScopeId = 1;
+
+function getNavigationScopeId(): number {
+  const scope = getNavigationRequestScope();
+  let id = navigationScopeIds.get(scope);
+  if (!id) {
+    id = nextNavigationScopeId++;
+    navigationScopeIds.set(scope, id);
+  }
+  return id;
+}
+
+function getInflightRequestKey(
+  url: string,
+  method: HttpMethod,
+  options: ApiFetchOptions
+): string {
+  const headers = Object.entries(options.headers ?? {})
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([name, value]) => `${name}:${value}`)
+    .join("|");
+  const token = getState("token") as string | null | undefined;
+  return JSON.stringify([
+    method,
+    url,
+    headers,
+    options.auth !== false,
+    options.credentials ?? "include",
+    options.responseType ?? "json",
+    token ?? "",
+  ]);
+}

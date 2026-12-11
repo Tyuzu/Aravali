@@ -86,3 +86,7 @@ func listEvents(ctx context.Context, app *infra.Deps, filter map[string]any, opt
 func countEvents(ctx context.Context, app *infra.Deps, filter map[string]any) (int64, error) {
 	return app.DB.CountDocuments(ctx, eventsCollection, filter)
 }
+
+func deleteEvent(ctx context.Context, app *infra.Deps, eventID string) (int64, error) {
+	return app.DB.DeleteOne(ctx, eventsCollection, map[string]any{"eventid": eventID})
+}

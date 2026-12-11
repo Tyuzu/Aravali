@@ -28,6 +28,9 @@ export interface EventData extends Omit<EventDetailData, "id" | "eventid"> {
   eventid: string | number;
   creatorid?: string | number;
   date: string | Date;
+  status?: string;
+  start_date_time?: string | Date;
+  end_date_time?: string | Date;
   seating?: unknown;
   contactInfo?: unknown;
   success?: boolean;
@@ -73,8 +76,26 @@ async function displayEventMerchTab(
   }
 }
 
-const getEventStatus = (eventDate: string | Date): "ongoing" | "active" =>
-  new Date(eventDate) <= new Date() ? "ongoing" : "active";
+const getEventStatus = (eventData: EventData): "ongoing" | "active" => {
+  const explicitStatus = String(eventData.status ?? "").toLowerCase();
+  if (explicitStatus === "ongoing" || explicitStatus === "past" || explicitStatus === "completed") {
+    return "ongoing";
+  }
+
+  const endValue = eventData.end_date_time ?? eventData.date;
+  const startValue = eventData.start_date_time ?? eventData.date;
+  const endTime = new Date(endValue).getTime();
+  const startTime = new Date(startValue).getTime();
+  const now = Date.now();
+
+  if (Number.isFinite(endTime) && endTime <= now) {
+    return "ongoing";
+  }
+  if (Number.isFinite(startTime) && startTime <= now && (!Number.isFinite(endTime) || endTime > now)) {
+    return "ongoing";
+  }
+  return "active";
+};
 
 const createVenue = async (
   container: HTMLElement,
@@ -123,7 +144,7 @@ const setupTabs = (
   isLoggedIn: boolean
 ): TabItem[] => {
   const tabs: TabItem[] = [];
-  const status = getEventStatus(eventData.date);
+  const status = getEventStatus(eventData);
 
   if (status === "active") {
     tabs.push(
