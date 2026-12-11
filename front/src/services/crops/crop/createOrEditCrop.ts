@@ -1,4 +1,4 @@
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { createFormGroup } from "../../../components/form/createFormGroupEnhanced";
 import { cropCategoryMap } from "./cropCategories";
 

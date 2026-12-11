@@ -5,7 +5,7 @@ import { displayWorkerProfile } from "./displayWorkerProfile";
 import { displayManageWorkerProfile } from "./displayManageWorkerProfile";
 import { displayCreateOrEditBaitoProfile } from "../create/createBaitoProfile";
 import { getWorker } from "../api.js";
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { Worker } from "./WorkerModal";
 
 /**

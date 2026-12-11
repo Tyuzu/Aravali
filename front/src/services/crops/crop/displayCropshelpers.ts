@@ -1,4 +1,4 @@
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { navigate } from "../../../routes/navigate";
 import Notify from "../../../components/ui/Notify";
 

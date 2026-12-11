@@ -12,7 +12,7 @@ import {
 import { createBanner } from "./components/bannerView";
 import { createAvatar } from "./components/avatarView";
 import { othusrdata } from "../userdata/otheruserdata";
-import { createElement } from "../../components/createElement";
+import { createElement } from "../../components/createElement.js";
 
 export type LoadUserDataCallback = (
   isLoggedIn: boolean,

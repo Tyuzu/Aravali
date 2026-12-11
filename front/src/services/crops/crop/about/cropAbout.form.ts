@@ -1,4 +1,4 @@
-import { createElement } from "../../../../components/createElement";
+import { createElement } from "../../../../components/createElement.js";
 import { createCropAbout, updateCropAbout } from "./cropAbout.api";
 import { splitLines } from "./cropAbout.helpers";
 import type { CropAbout } from "./cropAbout.types";

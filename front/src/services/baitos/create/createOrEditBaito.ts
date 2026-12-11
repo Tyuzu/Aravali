@@ -1,6 +1,6 @@
 // createOrEditBaito.ts
 
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { navigate } from "../../../routes/navigate";
 import { updateBaito, createBaito } from "../api.js";
 import { createFormGroup } from "../../../components/form/createFormGroupEnhanced";

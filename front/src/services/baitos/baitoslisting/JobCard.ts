@@ -1,6 +1,6 @@
 // buildCard.ts
 
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import Button from "../../../components/base/Button";
 import { navigate } from "../../../routes/navigate";
 import { formatRelativeTime } from "../../../utils/dateUtils";

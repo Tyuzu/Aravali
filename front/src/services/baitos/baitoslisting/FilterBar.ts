@@ -2,7 +2,7 @@
 
 import { categoryMap } from "./utils";
 import Button from "../../../components/base/Button";
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 
 // ---------------------------------
 // INTERFACES & TYPES

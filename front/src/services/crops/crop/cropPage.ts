@@ -1,5 +1,5 @@
 import { createUserControls } from "../farm/displayFarmHelpers";
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { apiFetch } from "../../../api/api";
 import { navigate } from "../../../routes/navigate";
 import Notify from "../../../components/ui/Notify";

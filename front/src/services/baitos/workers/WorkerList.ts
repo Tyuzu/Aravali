@@ -1,6 +1,6 @@
 // renderWorkerList.ts
 
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { HireWorkerCard } from "./WorkerCard";
 import { Worker } from "./WorkerModal"; // import Worker interface from WorkerModal
 

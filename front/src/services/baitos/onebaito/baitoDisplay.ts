@@ -1,6 +1,6 @@
 // baitoDisplay.ts
 
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { SRC_URL } from "../../../api/api";
 import { deleteBaito, applyToBaito, fetchRelated, getBaito, getApplications } from "../api.js";
 import { getState } from "../../../state/state";

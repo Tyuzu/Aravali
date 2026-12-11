@@ -1,4 +1,4 @@
-import { createElement } from "../../../../components/createElement";
+import { createElement } from "../../../../components/createElement.js";
 import Imagex from "../../../../components/base/Imagex";
 import { resolveImagePath, PictureType, EntityType } from "../../../../utils/imagePaths";
 import { createUserControls } from "../../farm/displayFarmHelpers";

@@ -1,4 +1,4 @@
-import { createElement } from "../../../../components/createElement";
+import { createElement } from "../../../../components/createElement.js";
 import type { FilterValues } from "../types";
 
 interface FilterFormOptions {

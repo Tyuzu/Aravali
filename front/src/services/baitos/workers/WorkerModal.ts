@@ -1,7 +1,7 @@
 // openHireWorkerModal.ts
 
 import Modal from "../../../components/ui/Modal";
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { resolveImagePath, EntityType, PictureType } from "../../../utils/imagePaths";
 import Imagex from "../../../components/base/Imagex";
 

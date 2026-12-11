@@ -1,6 +1,6 @@
 // displayHireWorkers.ts
 
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { Button } from "../../../components/base/Button";
 import { navigate } from "../../../routes/navigate";
 import { renderWorkerList } from "./WorkerList";

@@ -1,5 +1,5 @@
 import Imagex from "../../../../components/base/Imagex";
-import { createElement } from "../../../../components/createElement";
+import { createElement } from "../../../../components/createElement.js";
 import type { GrowingConditions, NutritionalValue } from "./cropAbout.types";
 
 export function splitLines(text: unknown): string[] {

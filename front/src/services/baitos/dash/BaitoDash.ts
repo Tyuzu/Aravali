@@ -1,7 +1,7 @@
 // BaitoDash.ts
 
 import { getApplications, deleteApplication, getMine, getApplicants } from "../api.js";
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { formatRelativeTime } from "../../../utils/dateUtils";
 import { navigate } from "../../../routes/navigate";
 import Notify from "../../../components/ui/Notify";

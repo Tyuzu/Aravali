@@ -1,6 +1,6 @@
 // displayWorkerProfile.ts
 
-import { createElement } from "../../../components/createElement";
+import { createElement } from "../../../components/createElement.js";
 import { Button } from "../../../components/base/Button";
 import { getWorker, getSlots } from "../api.js";
 import { resolveImagePath, EntityType, PictureType } from "../../../utils/imagePaths";
