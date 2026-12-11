@@ -62,37 +62,37 @@ const resetRotation = (video: HTMLVideoElement): void => {
   updateTransform(video);
 };
 
-function setupTouch(video: HTMLVideoElement): void {
-  video.addEventListener(
-    "touchstart",
-    (event: TouchEvent) => {
-      if (event.touches.length === 1) {
-        isDragging = true;
-        startX = (event.touches[0]?.clientX ?? startX) - panX;
-        startY = (event.touches[0]?.clientY ?? startY) - panY;
-      }
-    },
-    { passive: false }
-  );
+function setupTouch(video: HTMLVideoElement): () => void {
+  const onTouchStart = (event: TouchEvent): void => {
+    if (event.touches.length === 1) {
+      isDragging = true;
+      startX = (event.touches[0]?.clientX ?? startX) - panX;
+      startY = (event.touches[0]?.clientY ?? startY) - panY;
+    }
+  };
+  const onTouchMove = (event: TouchEvent): void => {
+    if (!isDragging || event.touches.length !== 1) {
+      return;
+    }
+    panX = (event.touches[0]?.clientX ?? startX) - startX;
+    panY = (event.touches[0]?.clientY ?? startY) - startY;
+    constrainPan(video);
+    updateTransform(video);
+  };
+  const onTouchEnd = (): boolean => (isDragging = false);
 
-  video.addEventListener(
-    "touchmove",
-    (event: TouchEvent) => {
-      if (!isDragging || event.touches.length !== 1) {
-        return;
-      }
-      panX = (event.touches[0]?.clientX ?? startX) - startX;
-      panY = (event.touches[0]?.clientY ?? startY) - startY;
-      constrainPan(video);
-      updateTransform(video);
-    },
-    { passive: false }
-  );
+  video.addEventListener("touchstart", onTouchStart, { passive: false });
+  video.addEventListener("touchmove", onTouchMove, { passive: false });
+  video.addEventListener("touchend", onTouchEnd);
 
-  video.addEventListener("touchend", () => (isDragging = false));
+  return () => {
+    video.removeEventListener("touchstart", onTouchStart);
+    video.removeEventListener("touchmove", onTouchMove);
+    video.removeEventListener("touchend", onTouchEnd);
+  };
 }
 
-export function setupGestures(video: HTMLVideoElement): void {
+export function setupGestures(video: HTMLVideoElement): () => void {
   const onWheel = (e: WheelEvent): void => {
     e.preventDefault();
     changeZoom(e.deltaY, e, video);
@@ -127,7 +127,16 @@ export function setupGestures(video: HTMLVideoElement): void {
   video.addEventListener("mouseup", onMouseUp);
   video.addEventListener("mouseleave", onMouseUp);
 
-  setupTouch(video);
+  const cleanupTouch = setupTouch(video);
+
+  return () => {
+    cleanupTouch();
+    video.removeEventListener("wheel", onWheel);
+    video.removeEventListener("mousedown", onMouseDown);
+    video.removeEventListener("mousemove", onMouseMove);
+    video.removeEventListener("mouseup", onMouseUp);
+    video.removeEventListener("mouseleave", onMouseUp);
+  };
 }
 
 export { changeZoom, updateTransform, flipVideo, rotateVideo, resetRotation, constrainPan };

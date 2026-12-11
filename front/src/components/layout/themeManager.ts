@@ -82,10 +82,13 @@ export function toggleTheme(): void {
 /**
  * Reacts to system dark/light mode changes if the user hasn't set an explicit override
  */
-export function listenForSystemThemeChanges(): void {
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+export function listenForSystemThemeChanges(): () => void {
+  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const onChange = (e: MediaQueryListEvent): void => {
     if (!localStorage.getItem("theme")) {
       applyTheme(e.matches ? "dark" : "light", false);
     }
-  });
+  };
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
 }

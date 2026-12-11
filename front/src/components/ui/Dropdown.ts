@@ -28,7 +28,7 @@ const Dropdown = ({
   onChange = () => {},
   defaultText = "Select an option",
 }: DropdownProps = {}): HTMLDivElement => {
-  const container = document.createElement("div");
+  const container = document.createElement("div") as HTMLDivElement & { destroy: () => void };
   container.className = "dropdown";
 
   const button = document.createElement("button");
@@ -75,13 +75,17 @@ const Dropdown = ({
     menu.classList.toggle("show");
   });
 
-  // Close dropdown when clicking outside
-  document.addEventListener("click", () => {
+  const closeMenuOnOutsideClick = (): void => {
     menu.classList.remove("show");
-  });
+  };
+
+  document.addEventListener("click", closeMenuOnOutsideClick);
 
   container.appendChild(button);
   container.appendChild(menu);
+  container.destroy = () => {
+    document.removeEventListener("click", closeMenuOnOutsideClick);
+  };
 
   return container;
 };
@@ -91,7 +95,7 @@ export function createDropdownMenu(
   labelText: string,
   items: DropdownMenuItem[],
   toggleElement?: HTMLElement
-): HTMLDivElement {
+): HTMLDivElement & { destroy: () => void } {
   const toggle = toggleElement ?? document.createElement("button");
   if (!toggleElement) {
     toggle.id = id;
@@ -145,15 +149,21 @@ export function createDropdownMenu(
     menu.appendChild(itemEl);
   });
 
-  toggle.addEventListener("click", (e: MouseEvent) => {
+  const onToggleClick = (e: MouseEvent): void => {
     e.stopPropagation();
     menu.classList.toggle("open");
-  });
+  };
+  const closeMenuOnOutsideClick = (): void => menu.classList.remove("open");
 
-  document.addEventListener("click", () => menu.classList.remove("open"));
+  toggle.addEventListener("click", onToggleClick);
+  document.addEventListener("click", closeMenuOnOutsideClick);
 
-  const container = document.createElement("div");
+  const container = document.createElement("div") as HTMLDivElement & { destroy: () => void };
   container.className = "header-content-dropdown";
+  container.destroy = () => {
+    toggle.removeEventListener("click", onToggleClick);
+    document.removeEventListener("click", closeMenuOnOutsideClick);
+  };
   container.append(toggle, menu);
   return container;
 }

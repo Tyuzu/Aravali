@@ -29,8 +29,8 @@ const normalizeRoles = (value: unknown): string[] => {
 };
 
 const getCurrentUserRoles = (): string[] => {
-  const state = getState() as Record<string, any> | null;
-  const authRoles = normalizeRoles(state?.auth?.roles ?? state?.roles);
+  const state = getState();
+  const authRoles = normalizeRoles(state.auth?.roles ?? state.roles);
   const userRoles = normalizeRoles(
     state?.userProfile?.roles ?? state?.user?.roles ?? state?.user?.role ?? state?.userProfile?.role
   );

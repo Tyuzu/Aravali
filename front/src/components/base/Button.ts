@@ -15,7 +15,10 @@ export interface ButtonOptions {
 /**
  * Button component with enhanced functionality
  */
-const Button = (...args: any[]): HTMLButtonElement => {
+function Button(...args: unknown[]): HTMLButtonElement;
+function Button(options: ButtonOptions): HTMLButtonElement;
+function Button(title: string, id?: string, options?: ButtonOptions, classes?: string): HTMLButtonElement;
+function Button(...args: unknown[]): HTMLButtonElement {
   // Support two call styles: Button(options) and legacy Button(title, id, options?, classes?)
   let opts: ButtonOptions = {};
 

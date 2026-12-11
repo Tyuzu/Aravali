@@ -94,9 +94,9 @@ const createThemeController = () => {
     applyTheme(nextTheme, true);
   };
 
-  const listenForSystemThemeChanges = (): void => {
+  const listenForSystemThemeChanges = (): (() => void) => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    mediaQuery.addEventListener("change", (e) => {
+    const onChange = (e: MediaQueryListEvent): void => {
       let hasSavedOverride = false;
       try {
         hasSavedOverride = Boolean(localStorage.getItem(STORAGE_KEY));
@@ -107,7 +107,9 @@ const createThemeController = () => {
       if (!hasSavedOverride) {
         applyTheme(getDefaultRetroTheme(e.matches), false);
       }
-    });
+    };
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
   };
 
   return {

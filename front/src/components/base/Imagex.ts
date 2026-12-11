@@ -1,4 +1,5 @@
 import { createElement } from "../createElement.js";
+import type { ChildInput, ElementAttributes } from "../createElement.js";
 
 export interface ImagexAttributes extends Omit<
   Partial<HTMLImageElement>,
@@ -24,7 +25,7 @@ export interface ImagexAttributes extends Omit<
  * - Prevents infinite error loops
  * - Leverages declarative events and attributes from createElement
  */
-const Imagex = (attributes: ImagexAttributes = {}, _children?: any[]): HTMLElement => {
+const Imagex = (attributes: ImagexAttributes = {}, _children?: readonly ChildInput[]): HTMLImageElement => {
   const {
     fallback = "/assets/fallbacks.png",
     decodeAsync = true,
@@ -80,8 +81,8 @@ const Imagex = (attributes: ImagexAttributes = {}, _children?: any[]): HTMLEleme
     },
   };
 
-  // Cast rest as Record<string, any> to satisfy createElement's ElementAttributes parameter check
-  return createElement("img", rest as Record<string, any>);
+  // Keep attribute handling type-safe through createElement's public interface.
+  return createElement("img", rest as ElementAttributes) as HTMLImageElement;
 };
 
 export { Imagex };
