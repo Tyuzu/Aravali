@@ -31,7 +31,6 @@
   --font-weight-regular: 400;
   --font-weight-medium: 700;
   --font-weight-bold: 900;
-
   --line-height-tight: 1.2;
   --line-height-heading: 1.15;
   --line-height-normal: 1.4;
@@ -89,50 +88,42 @@
   --color-bg: #fff8e7;
   --color-bg-secondary: #ffecb8;
   --color-bg-tertiary: #ffd6a5;
-  --color-surface: #ffffff;
+  --color-surface: #fff;
   --color-space: #ffe5ec;
-  --color-overlay: rgba(29, 29, 29, 0.65);
-  --color-backdrop: rgba(255, 248, 231, 0.85);
+  --color-overlay: rgb(29 29 29 / 0.65);
+  --color-backdrop: rgb(255 248 231 / 0.85);
   --color-highlight: #ffea00;
-
   --color-fg: #141414;
   --color-muted: #4a4a4a;
   --color-light: #6e6e6e;
-
   --color-primary: #ff2a85;
-  --color-primary-fg: #ffffff;
+  --color-primary-fg: #fff;
   --color-primary-hover: #d9166b;
   --color-secondary: #00bbf9;
   --color-accent: #9b5de5;
-
   --color-success: #00c46a;
   --color-warning: #ffbe0b;
   --color-danger: #ff3b30;
   --color-error: #ff3b30;
   --color-info: #00bbf9;
-
   --color-border: #141414;
   --color-border-light: #141414;
   --stroke-svg: #141414;
-
   --color-btn-bg: var(--color-primary);
-  --color-btn-fg: #ffffff;
+  --color-btn-fg: #fff;
   --color-btn-hover-bg: var(--color-primary-hover);
   --color-btn-disabled-bg: #e0dcd3;
   --color-btn-disabled-fg: #8c8881;
-  --color-input-bg: #ffffff;
+  --color-input-bg: #fff;
   --color-input-border: #141414;
   --color-input-focus: #00bbf9;
-
-  --color-card-bg: #ffffff;
+  --color-card-bg: #fff;
   --color-card-hover: #fff2cc;
   --radius-card: var(--radius-md);
   --shadow-card: var(--shadow-elev-2);
-
   --color-tooltip-bg: #141414;
   --color-tooltip-fg: #ffea00;
   --radius-tooltip: var(--radius-full);
-
   --color-link: #7b2cbf;
   --color-link-hover: #ff2a85;
   --color-selection-bg: #ffea00;
@@ -157,53 +148,45 @@
 
   --font-base: "Trebuchet MS", "Comic Sans MS", sans-serif;
   --font-heading: "Arial Black", "Impact", sans-serif;
-
   --radius-xs: 6px;
   --radius-sm: 9999px; /* Pill buttons */
   --radius-md: 20px;
   --radius-lg: 28px;
   --border-width: 3px;
   --border-style: solid;
-
   --color-bg: #fff8e7;
   --color-bg-secondary: #ffecb8;
   --color-bg-tertiary: #a0e7e5;
-  --color-surface: #ffffff;
+  --color-surface: #fff;
   --color-space: #fbe7c6;
-  --color-overlay: rgba(20, 20, 20, 0.7);
-  --color-backdrop: rgba(255, 248, 231, 0.9);
+  --color-overlay: rgb(20 20 20 / 0.7);
+  --color-backdrop: rgb(255 248 231 / 0.9);
   --color-highlight: #ffea00;
-
   --color-fg: #141414;
   --color-muted: #3d3d3d;
-  --color-light: #666666;
-
+  --color-light: #666;
   --color-primary: #ff2a85;
-  --color-primary-fg: #ffffff;
+  --color-primary-fg: #fff;
   --color-primary-hover: #e01e72;
   --color-secondary: #00bbf9;
   --color-accent: #fee440;
-
   --color-success: #00d27f;
   --color-warning: #ff9f1c;
-  --color-danger: #ff3333;
-  --color-error: #ff3333;
+  --color-danger: #f33;
+  --color-error: #f33;
   --color-info: #00bbf9;
-
   --color-border: #141414;
   --color-border-light: #141414;
   --stroke-svg: #141414;
-
   --color-btn-bg: #ff2a85;
-  --color-btn-fg: #ffffff;
+  --color-btn-fg: #fff;
   --color-btn-hover-bg: #00bbf9;
   --color-btn-disabled-bg: #dedad0;
   --color-btn-disabled-fg: #7a7770;
-  --color-input-bg: #ffffff;
+  --color-input-bg: #fff;
   --color-input-border: #141414;
   --color-input-focus: #ff2a85;
-
-  --color-card-bg: #ffffff;
+  --color-card-bg: #fff;
   --color-card-hover: #fff3b0;
   --color-tooltip-bg: #141414;
   --color-tooltip-fg: #fee440;
@@ -211,7 +194,6 @@
   --color-link-hover: #ff2a85;
   --color-selection-bg: #fee440;
   --color-selection-fg: #141414;
-
   --shadow-elev-1: 3px 3px 0px #141414;
   --shadow-elev-2: 6px 6px 0px #141414;
   --shadow-elev-3: 10px 10px 0px #00bbf9, 13px 13px 0px #141414;
@@ -225,70 +207,63 @@
 
   --font-base: "Lucida Grande", "Verdana", "Geneva", sans-serif;
   --font-heading: "Verdana", "Tahoma", sans-serif;
-
   --radius-xs: 8px;
   --radius-sm: 9999px; /* Glossy Jelly Pills */
   --radius-md: 18px;
   --radius-lg: 26px;
   --border-width: 1px;
   --border-style: solid;
-
   --color-bg: #e6f2ff;
   --color-bg-secondary: #d4e8ff;
   --color-bg-tertiary: #bddbff;
-  --color-surface: rgba(255, 255, 255, 0.85);
+  --color-surface: rgb(255 255 255 / 0.85);
   --color-space: #cbe2ff;
-  --color-overlay: rgba(0, 40, 90, 0.45);
-  --color-backdrop: rgba(230, 242, 255, 0.78);
+  --color-overlay: rgb(0 40 90 / 0.45);
+  --color-backdrop: rgb(230 242 255 / 0.78);
   --color-highlight: #b8f2ff;
-
   --color-fg: #0b2545;
   --color-muted: #3b5978;
   --color-light: #6482a1;
-
-  --color-primary: #0077ff;
-  --color-primary-fg: #ffffff;
+  --color-primary: #07f;
+  --color-primary-fg: #fff;
   --color-primary-hover: #005ce6;
   --color-secondary: #00d4ff;
   --color-accent: #ff47a3;
-
   --color-success: #16c76c;
-  --color-warning: #ffaa00;
+  --color-warning: #fa0;
   --color-danger: #ff3b5c;
   --color-error: #ff3b5c;
-  --color-info: #00aaff;
-
+  --color-info: #0af;
   --color-border: #7cb5f5;
   --color-border-light: #b8daff;
   --stroke-svg: #005ce6;
 
   /* Glossy Gel Button Gradient & Inner Specular Highlight */
-  --color-btn-bg: linear-gradient(180deg, #66b8ff 0%, #0077ff 50%, #0055cc 100%);
-  --color-btn-fg: #ffffff;
+  --color-btn-bg: linear-gradient(180deg, #66b8ff 0%, #07f 50%, #05c 100%);
+  --color-btn-fg: #fff;
   --color-btn-hover-bg: linear-gradient(180deg, #85c7ff 0%, #1a88ff 50%, #0066eb 100%);
   --color-btn-disabled-bg: #cfe0f5;
   --color-btn-disabled-fg: #7b96b5;
-  --color-input-bg: #ffffff;
+  --color-input-bg: #fff;
   --color-input-border: #7cb5f5;
-  --color-input-focus: #0077ff;
-
-  --color-card-bg: rgba(255, 255, 255, 0.92);
+  --color-input-focus: #07f;
+  --color-card-bg: rgb(255 255 255 / 0.92);
   --color-card-hover: #f2f8ff;
   --color-tooltip-bg: #0b2545;
-  --color-tooltip-fg: #ffffff;
-  --color-link: #0066dd;
+  --color-tooltip-fg: #fff;
+  --color-link: #06d;
   --color-link-hover: #ff47a3;
-  --color-selection-bg: #0077ff;
-  --color-selection-fg: #ffffff;
+  --color-selection-bg: #07f;
+  --color-selection-fg: #fff;
 
   /* Multi-layered Gel & Pinstripe Shadows */
-  --shadow-elev-1: 0 3px 6px rgba(0, 85, 204, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --shadow-elev-2: 0 8px 18px rgba(0, 85, 204, 0.22), inset 0 2px 1px rgba(255, 255, 255, 0.95);
-  --shadow-elev-3: 0 16px 32px rgba(0, 85, 204, 0.28), inset 0 2px 2px rgba(255, 255, 255, 1);
+  --shadow-elev-1: 0 3px 6px rgb(0 85 204 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --shadow-elev-2: 0 8px 18px rgb(0 85 204 / 0.22), inset 0 2px 1px rgb(255 255 255 / 0.95);
+  --shadow-elev-3: 0 16px 32px rgb(0 85 204 / 0.28), inset 0 2px 2px rgb(255 255 255 / 1);
   --shadow-btn:
-    0 4px 10px rgba(0, 119, 255, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.85),
-    inset 0 -2px 3px rgba(0, 45, 128, 0.4);
-  --shadow-btn-active: 0 1px 3px rgba(0, 119, 255, 0.3), inset 0 2px 4px rgba(0, 45, 128, 0.5);
+    0 4px 10px rgb(0 119 255 / 0.35), inset 0 2px 2px rgb(255 255 255 / 0.85),
+    inset 0 -2px 3px rgb(0 45 128 / 0.4);
+  --shadow-btn-active: 0 1px 3px rgb(0 119 255 / 0.3), inset 0 2px 4px rgb(0 45 128 / 0.5);
 }
 
 /* --- 3. Windows 95 / 98 Classic (Chiseled 3D Bevels) --- */
@@ -306,60 +281,53 @@
   --radius-lg: 6px;
   --border-width: 2px;
   --border-style: outset;
-
   --color-bg: #008080; /* Classic Win95 Teal Desktop */
   --color-bg-secondary: #c0c0c0;
   --color-bg-tertiary: #dfdfdf;
   --color-surface: #c0c0c0;
   --color-space: #b5b5b5;
-  --color-overlay: rgba(0, 0, 0, 0.5);
-  --color-backdrop: rgba(192, 192, 192, 0.92);
+  --color-overlay: rgb(0 0 0 / 0.5);
+  --color-backdrop: rgb(192 192 192 / 0.92);
   --color-highlight: #000080;
-
-  --color-fg: #000000;
+  --color-fg: #000;
   --color-muted: #383838;
   --color-light: #595959;
-
   --color-primary: #000080; /* Win95 Titlebar Navy */
-  --color-primary-fg: #ffffff;
+  --color-primary-fg: #fff;
   --color-primary-hover: #1084d0;
   --color-secondary: #808080;
   --color-accent: #008080;
-
   --color-success: #008000;
   --color-warning: #808000;
   --color-danger: #800000;
-  --color-error: #ff0000;
+  --color-error: #f00;
   --color-info: #000080;
-
   --color-border: #808080;
-  --color-border-light: #ffffff;
-  --stroke-svg: #000000;
-
+  --color-border-light: #fff;
+  --stroke-svg: #000;
   --color-btn-bg: #c0c0c0;
-  --color-btn-fg: #000000;
+  --color-btn-fg: #000;
   --color-btn-hover-bg: #d4d0c8;
   --color-btn-disabled-bg: #c0c0c0;
   --color-btn-disabled-fg: #808080;
-  --color-input-bg: #ffffff;
+  --color-input-bg: #fff;
   --color-input-border: #808080;
   --color-input-focus: #000080;
-
   --color-card-bg: #c0c0c0;
   --color-card-hover: #cacaca;
   --color-tooltip-bg: #ffffe1;
-  --color-tooltip-fg: #000000;
-  --color-link: #0000ee;
+  --color-tooltip-fg: #000;
+  --color-link: #00e;
   --color-link-hover: #551a8b;
   --color-selection-bg: #000080;
-  --color-selection-fg: #ffffff;
+  --color-selection-fg: #fff;
 
   /* 3D Chiseled Outset Bevel Shadows */
-  --shadow-elev-1: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 1px 1px 0 #000000;
-  --shadow-elev-2: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #808080, 2px 2px 0 #000000;
-  --shadow-elev-3: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #404040, 4px 4px 0 #000000;
-  --shadow-btn: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #808080, 1px 1px 0 #000000;
-  --shadow-btn-active: inset 2px 2px 0 #404040, inset -2px -2px 0 #ffffff;
+  --shadow-elev-1: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 1px 1px 0 #000;
+  --shadow-elev-2: inset 2px 2px 0 #fff, inset -2px -2px 0 #808080, 2px 2px 0 #000;
+  --shadow-elev-3: inset 2px 2px 0 #fff, inset -2px -2px 0 #404040, 4px 4px 0 #000;
+  --shadow-btn: inset 2px 2px 0 #fff, inset -2px -2px 0 #808080, 1px 1px 0 #000;
+  --shadow-btn-active: inset 2px 2px 0 #404040, inset -2px -2px 0 #fff;
 }
 
 /* --- 4. Vaporwave / 90s Mallsoft (Neon Sunset & Cyber Grid) --- */
@@ -368,43 +336,36 @@
 
   --font-base: "Trebuchet MS", "Lucida Sans Unicode", sans-serif;
   --font-heading: "Impact", "Arial Black", sans-serif;
-
   --radius-xs: 6px;
   --radius-sm: 9999px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --border-width: 2px;
   --border-style: solid;
-
   --color-bg: #190933;
   --color-bg-secondary: #260e4d;
   --color-bg-tertiary: #36146b;
   --color-surface: #230c47;
   --color-space: #2f115e;
-  --color-overlay: rgba(12, 3, 26, 0.8);
-  --color-backdrop: rgba(25, 9, 51, 0.85);
+  --color-overlay: rgb(12 3 26 / 0.8);
+  --color-backdrop: rgb(25 9 51 / 0.85);
   --color-highlight: #ff71ce;
-
   --color-fg: #fffbfe;
   --color-muted: #d6b8ff;
   --color-light: #9d75d9;
-
   --color-primary: #ff71ce; /* Hot Flamingo Pink */
   --color-primary-fg: #190933;
   --color-primary-hover: #01cdfe; /* Electric Cyan */
   --color-secondary: #01cdfe;
   --color-accent: #05ffa1; /* Mint Laser */
-
   --color-success: #05ffa1;
   --color-warning: #fffb96;
   --color-danger: #ff3864;
   --color-error: #ff3864;
   --color-info: #01cdfe;
-
   --color-border: #01cdfe;
   --color-border-light: #ff71ce;
   --stroke-svg: #01cdfe;
-
   --color-btn-bg: linear-gradient(90deg, #ff71ce 0%, #b967ff 50%, #01cdfe 100%);
   --color-btn-fg: #120426;
   --color-btn-hover-bg: linear-gradient(90deg, #05ffa1 0%, #01cdfe 100%);
@@ -413,7 +374,6 @@
   --color-input-bg: #130629;
   --color-input-border: #ff71ce;
   --color-input-focus: #01cdfe;
-
   --color-card-bg: #230c47;
   --color-card-hover: #2f115e;
   --color-tooltip-bg: #ff71ce;
@@ -424,10 +384,10 @@
   --color-selection-fg: #190933;
 
   /* Dual Neon Tube Glow + Hard Retro Drop */
-  --shadow-elev-1: 3px 3px 0 #01cdfe, 0 0 10px rgba(255, 113, 206, 0.4);
-  --shadow-elev-2: 5px 5px 0 #ff71ce, 0 0 18px rgba(1, 205, 254, 0.45);
-  --shadow-elev-3: 8px 8px 0 #05ffa1, 0 0 28px rgba(255, 113, 206, 0.6);
-  --shadow-btn: 0 4px 0 #01cdfe, 0 0 14px rgba(255, 113, 206, 0.65);
+  --shadow-elev-1: 3px 3px 0 #01cdfe, 0 0 10px rgb(255 113 206 / 0.4);
+  --shadow-elev-2: 5px 5px 0 #ff71ce, 0 0 18px rgb(1 205 254 / 0.45);
+  --shadow-elev-3: 8px 8px 0 #05ffa1, 0 0 28px rgb(255 113 206 / 0.6);
+  --shadow-btn: 0 4px 0 #01cdfe, 0 0 14px rgb(255 113 206 / 0.65);
   --shadow-btn-active: 0 1px 0 #01cdfe;
 }
 
@@ -438,66 +398,57 @@
   --font-base: "Comic Sans MS", "Verdana", cursive, sans-serif;
   --font-heading: "Times New Roman", "Impact", serif;
   --font-mono: "Courier New", monospace;
-
   --radius-xs: 8px;
   --radius-sm: 16px;
   --radius-md: 20px;
   --radius-lg: 28px;
   --border-width: 3px;
   --border-style: dashed; /* Classic GeoCities dashed frames */
-
-  --color-bg: #000022; /* Starfield Midnight Navy */
-  --color-bg-secondary: #000044;
+  --color-bg: #002; /* Starfield Midnight Navy */
+  --color-bg-secondary: #004;
   --color-bg-tertiary: #0b0b66;
   --color-surface: #070736;
   --color-space: #0d0d4f;
-  --color-overlay: rgba(0, 0, 0, 0.85);
-  --color-backdrop: rgba(0, 0, 34, 0.9);
-  --color-highlight: #ffff00;
-
-  --color-fg: #00ff00; /* Hacker Lime Text */
-  --color-muted: #00ffff;
-  --color-light: #ff00ff;
-
-  --color-primary: #ffff00; /* Construction Yellow */
-  --color-primary-fg: #000000;
-  --color-primary-hover: #00ff00;
-  --color-secondary: #ff00ff; /* Hot Magenta */
-  --color-accent: #00ffff;
-
-  --color-success: #00ff00;
-  --color-warning: #ffff00;
-  --color-danger: #ff0000;
-  --color-error: #ff0000;
-  --color-info: #00ffff;
-
-  --color-border: #ff00ff;
-  --color-border-light: #00ffff;
-  --stroke-svg: #ffff00;
-
-  --color-btn-bg: #ffff00;
-  --color-btn-fg: #000000;
-  --color-btn-hover-bg: #00ff00;
+  --color-overlay: rgb(0 0 0 / 0.85);
+  --color-backdrop: rgb(0 0 34 / 0.9);
+  --color-highlight: #ff0;
+  --color-fg: #0f0; /* Hacker Lime Text */
+  --color-muted: #0ff;
+  --color-light: #f0f;
+  --color-primary: #ff0; /* Construction Yellow */
+  --color-primary-fg: #000;
+  --color-primary-hover: #0f0;
+  --color-secondary: #f0f; /* Hot Magenta */
+  --color-accent: #0ff;
+  --color-success: #0f0;
+  --color-warning: #ff0;
+  --color-danger: #f00;
+  --color-error: #f00;
+  --color-info: #0ff;
+  --color-border: #f0f;
+  --color-border-light: #0ff;
+  --stroke-svg: #ff0;
+  --color-btn-bg: #ff0;
+  --color-btn-fg: #000;
+  --color-btn-hover-bg: #0f0;
   --color-btn-disabled-bg: #1a1a4d;
   --color-btn-disabled-fg: #5c5c99;
-  --color-input-bg: #000000;
-  --color-input-border: #00ff00;
-  --color-input-focus: #ffff00;
-
+  --color-input-bg: #000;
+  --color-input-border: #0f0;
+  --color-input-focus: #ff0;
   --color-card-bg: #070736;
   --color-card-hover: #0f0f52;
-  --color-tooltip-bg: #ffff00;
-  --color-tooltip-fg: #000000;
-  --color-link: #00ffff;
-  --color-link-hover: #ff00ff;
-  --color-selection-bg: #ff00ff;
-  --color-selection-fg: #ffffff;
-
-  --shadow-elev-1: 4px 4px 0 #ff00ff;
-  --shadow-elev-2: 6px 6px 0 #00ffff;
-  --shadow-elev-3: 8px 8px 0 #ffff00;
-  --shadow-btn: 4px 4px 0 #ff00ff;
-  --shadow-btn-active: 1px 1px 0 #ff00ff;
+  --color-tooltip-bg: #ff0;
+  --color-tooltip-fg: #000;
+  --color-link: #0ff;
+  --color-link-hover: #f0f;
+  --color-selection-bg: #f0f;
+  --color-selection-fg: #fff;
+  --shadow-elev-1: 4px 4px 0 #f0f;
+  --shadow-elev-2: 6px 6px 0 #0ff;
+  --shadow-elev-3: 8px 8px 0 #ff0;
+  --shadow-btn: 4px 4px 0 #f0f;
+  --shadow-btn-active: 1px 1px 0 #f0f;
 }
 
 /* --- 6. Game Boy Pocket / Dot-Matrix LCD --- */
@@ -507,43 +458,36 @@
   --font-base: "Courier New", "Lucida Console", monospace;
   --font-heading: "Arial Black", "Courier New", monospace;
   --font-mono: "Courier New", monospace;
-
   --radius-xs: 4px;
   --radius-sm: 9999px; /* Pill A/B Buttons */
   --radius-md: 14px;
   --radius-lg: 22px;
   --border-width: 3px;
   --border-style: solid;
-
   --color-bg: #9bbc0f; /* Classic Pea-Soup LCD */
   --color-bg-secondary: #8bac0f;
   --color-bg-tertiary: #7b9c0e;
   --color-surface: #9bbc0f;
   --color-space: #8bac0f;
-  --color-overlay: rgba(15, 56, 15, 0.75);
-  --color-backdrop: rgba(155, 188, 15, 0.9);
+  --color-overlay: rgb(15 56 15 / 0.75);
+  --color-backdrop: rgb(155 188 15 / 0.9);
   --color-highlight: #306230;
-
   --color-fg: #0f380f; /* Darkest Pixel Green */
   --color-muted: #224d22;
   --color-light: #306230;
-
   --color-primary: #8b1d52; /* DMG Magenta A/B Button Accent */
   --color-primary-fg: #e2f0a8;
   --color-primary-hover: #6e1440;
   --color-secondary: #306230;
   --color-accent: #0f380f;
-
   --color-success: #0f380f;
   --color-warning: #306230;
   --color-danger: #8b1d52;
   --color-error: #8b1d52;
   --color-info: #306230;
-
   --color-border: #0f380f;
   --color-border-light: #306230;
   --stroke-svg: #0f380f;
-
   --color-btn-bg: #8b1d52;
   --color-btn-fg: #e2f0a8;
   --color-btn-hover-bg: #0f380f;
@@ -552,7 +496,6 @@
   --color-input-bg: #adc928;
   --color-input-border: #0f380f;
   --color-input-focus: #8b1d52;
-
   --color-card-bg: #a5c418;
   --color-card-hover: #b1cf23;
   --color-tooltip-bg: #0f380f;
@@ -561,7 +504,6 @@
   --color-link-hover: #8b1d52;
   --color-selection-bg: #0f380f;
   --color-selection-fg: #9bbc0f;
-
   --shadow-elev-1: 3px 3px 0 #306230;
   --shadow-elev-2: 5px 5px 0 #0f380f;
   --shadow-elev-3: 8px 8px 0 #0f380f;

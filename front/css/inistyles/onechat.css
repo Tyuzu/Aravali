@@ -266,8 +266,7 @@
   gap: var(--space-sm);
   padding: var(--space-md);
   background-color: var(--color-bg-secondary);
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden auto;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -543,7 +542,7 @@
 /* ==========================================================================
    Mobile Viewports (< 768px)
    ========================================================================== */
-@media (max-width: 767px) {
+@media (width <= 767px) {
   .chat-wrapper {
     grid-template-columns: 1fr;
     height: 100dvh;

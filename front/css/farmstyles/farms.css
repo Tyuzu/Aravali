@@ -4,8 +4,9 @@
 
 .farmspage {
   --farm-radius: 18px;
+
   background:
-    radial-gradient(circle at top right, rgba(74, 144, 226, 0.08), transparent 30rem),
+    radial-gradient(circle at top right, rgb(74 144 226 / 0.08), transparent 30rem),
     var(--color-bg);
   box-sizing: border-box;
   width: 100%;
@@ -123,7 +124,7 @@
   border: 1px solid var(--color-border-light);
   border-radius: var(--farm-radius);
   background-color: var(--color-card-bg);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.12);
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast),
@@ -314,7 +315,7 @@
 
 .aside-section {
   border-radius: var(--farm-radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
 }
 
 .aside-section-title {
@@ -397,6 +398,7 @@
 /* ==========================================================================
    ADVERTISEMENT UNITS
    ========================================================================== */
+
 /*
 .advert {
   width: 100%;
@@ -483,17 +485,18 @@
   color: var(--color-link);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-}*/
+} */
 
 /* Vertical Aside Ad Overrides */
-/*.ad-layout-vertical .ad-card-link {
+
+/* .ad-layout-vertical .ad-card-link {
   flex-direction: column;
 }
 
 .ad-layout-vertical .ad-card-media {
   width: 100%;
   height: 100px;
-}*/
+} */
 
 /* ==========================================================================
    FARM SIDEBAR POLISH
@@ -540,7 +543,7 @@
     color-mix(in srgb, var(--color-card-bg) 96%, var(--color-primary) 4%),
     var(--color-card-bg)
   );
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
 }
 
 .farmspage .aside-section:hover {
@@ -563,7 +566,7 @@
   border: 1px solid var(--color-border-light);
   border-radius: 16px;
   background: var(--color-card-bg);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
 }
 
 .farmspage .advert-aside .ad-slot {
@@ -640,8 +643,8 @@
   min-height: 140px;
   border: 1px dashed color-mix(in srgb, var(--color-border) 75%, var(--color-primary) 25%);
   background:
-    linear-gradient(rgba(74, 144, 226, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(74, 144, 226, 0.05) 1px, transparent 1px), var(--color-bg-secondary);
+    linear-gradient(rgb(74 144 226 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(74 144 226 / 0.05) 1px, transparent 1px), var(--color-bg-secondary);
   background-size: 20px 20px;
 }
 
@@ -691,7 +694,7 @@
   width: 100%;
 }
 
-@media (min-width: 601px) and (max-width: 960px) {
+@media (width >= 601px) and (width <= 960px) {
   .farm__filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -701,7 +704,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .two-column.farm-page {
     grid-template-columns: minmax(0, 1fr);
   }

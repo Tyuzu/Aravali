@@ -558,7 +558,7 @@ pre {
   color: var(--color-btn-disabled-fg);
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .admin-panel {
     width: calc(100% - 20px);
     margin: 10px auto;
@@ -583,7 +583,7 @@ pre {
   }
 }
 
-@media (max-width: 420px) {
+@media (width <= 420px) {
   .admin-list {
     grid-template-columns: 1fr;
   }

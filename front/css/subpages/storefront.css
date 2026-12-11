@@ -303,7 +303,7 @@
 }
 
 /* Responsive Adjustments */
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .storefront-page {
     padding: var(--space-md) var(--container-padding);
   }

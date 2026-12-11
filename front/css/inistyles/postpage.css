@@ -28,7 +28,7 @@
 .post-data h2 {
   font-size: 1.85rem;
   font-weight: 600;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.5rem;
   letter-spacing: -0.01em;
   color: var(--color-fg);
 }
@@ -66,7 +66,7 @@
 }
 
 .post-body p {
-  margin: 0 0 1rem 0;
+  margin: 0 0 1rem;
 }
 
 .image-group {
@@ -151,7 +151,7 @@
 .user-profile-card .bio {
   font-size: 0.8rem;
   color: var(--color-muted);
-  margin: 2px 0 0 0;
+  margin: 2px 0 0;
 }
 
 /* ==========================================================================
@@ -217,7 +217,7 @@
 .related-posts h4 {
   font-size: 1.1rem;
   font-weight: 600;
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 0.75rem;
   color: var(--color-fg);
 }
 
@@ -231,7 +231,7 @@
    RESPONSIVE DESIGN
    ========================================================================== */
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
   .postpage {
     border-radius: 0;
     border: none;

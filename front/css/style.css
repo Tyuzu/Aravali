@@ -2,8 +2,7 @@
 @import url("theme.css");
 @import url("base.css");
 @import url("misc.css");
-
-@import url(layout/layoutnew.css);
+@import url("layout/layoutnew.css");
 
 /* @import url(layout/lameout.css); */
 

@@ -42,6 +42,7 @@
     opacity: 0;
     transform: translateY(4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -235,7 +236,7 @@
 
 .success-button {
   background-color: var(--color-success);
-  color: #ffffff;
+  color: #fff;
   border-color: transparent;
 }
 
@@ -245,7 +246,7 @@
 
 .danger-button {
   background-color: var(--color-danger);
-  color: #ffffff;
+  color: #fff;
   border-color: transparent;
 }
 
@@ -342,7 +343,7 @@
 .payment-paid,
 .status-delivered {
   background-color: var(--color-success);
-  color: #ffffff;
+  color: #fff;
 }
 
 .payment-pending,
@@ -427,7 +428,7 @@
    RESPONSIVE LAYOUT ADJUSTMENTS
    ========================================================================== */
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .orders-table {
     display: block;
     overflow-x: auto;
@@ -444,7 +445,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .farmdashpage {
     padding: var(--space-sm);
   }

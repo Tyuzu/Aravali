@@ -1,5 +1,5 @@
 :root {
-  --notification-bg: #ffffff;
+  --notification-bg: #fff;
   --notification-surface: #f8fafc;
   --notification-border: #e2e8f0;
   --notification-text: #0f172a;
@@ -83,8 +83,8 @@
 }
 
 .notification-filter-btn.is-active {
-  background: rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.25);
+  background: rgb(37 99 235 / 0.1);
+  border-color: rgb(37 99 235 / 0.25);
   color: var(--notification-accent);
 }
 
@@ -118,14 +118,14 @@
 
 .notification-summary__chip--warning {
   color: #b45309;
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.2);
+  background: rgb(245 158 11 / 0.1);
+  border-color: rgb(245 158 11 / 0.2);
 }
 
 .notification-summary__chip--error {
   color: var(--notification-error);
-  background: rgba(220, 38, 38, 0.08);
-  border-color: rgba(220, 38, 38, 0.15);
+  background: rgb(220 38 38 / 0.08);
+  border-color: rgb(220 38 38 / 0.15);
 }
 
 .notification-loading,
@@ -245,12 +245,12 @@
 
 .notification-action-bar__btn--success {
   background: var(--notification-success);
-  color: #ffffff;
+  color: #fff;
 }
 
 .notification-action-bar__btn--danger {
   background: var(--notification-error);
-  color: #ffffff;
+  color: #fff;
 }
 
 .notification-empty-state {
@@ -272,7 +272,7 @@
   font-size: 0.82rem;
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .notification-toolbar {
     align-items: stretch;
   }

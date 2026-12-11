@@ -56,9 +56,11 @@
 .modal--small .modal-dialog {
   width: 300px;
 }
+
 .modal--medium .modal-dialog {
   width: 500px;
 }
+
 .modal--large .modal-dialog {
   width: 800px;
 }

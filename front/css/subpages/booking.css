@@ -76,7 +76,7 @@
 
 /* Booking modal surfaces */
 .booking-overlay {
-  background: rgba(0, 0, 0, 0.48);
+  background: rgb(0 0 0 / 0.48);
 }
 
 .booking-modal {

@@ -22,7 +22,7 @@
   border: 1px solid var(--color-border, #e6e6e6);
   border-radius: var(--radius-md, 8px);
   min-width: 150px;
-  box-shadow: var(--shadow-elev-1, 0 6px 12px rgba(0, 0, 0, 0.06));
+  box-shadow: var(--shadow-elev-1, 0 6px 12px rgb(0 0 0 / 0.06));
   z-index: var(--z-dropdown);
   padding: var(--space-xxs, 6px) 0;
 }
@@ -76,7 +76,7 @@
   background-color: var(--color-card-bg, #fff);
   border: 1px solid var(--color-border, #e6e6e6);
   border-radius: 8px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.06);
   display: none;
   z-index: var(--z-dropdown);
 }

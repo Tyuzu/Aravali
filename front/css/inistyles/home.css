@@ -137,6 +137,7 @@
 /* Listing Tabs & Panels */
 .listing-tabs-wrapper {
   background-color: var(--color-card-bg);
+
   /* border: 1px solid var(--color-border); */
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-elev-1);
@@ -376,7 +377,7 @@
     color-mix(in srgb, var(--color-card-bg) 96%, var(--color-primary) 4%),
     var(--color-card-bg)
   );
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 0.08);
 }
 
 .hyperlocal-home .nav-grid {
@@ -389,7 +390,7 @@
   padding: 0.65rem 0.35rem;
   border-radius: 14px;
   background: var(--color-card-bg);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.05);
 }
 
 .hyperlocal-home .nav-icon > span:first-child {
@@ -407,7 +408,7 @@
   border: 1px solid var(--color-border-light);
   border-radius: 16px;
   background: var(--color-card-bg);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.07);
 }
 
 .hyperlocal-home .search-input {
@@ -430,7 +431,7 @@
 
 .hyperlocal-home .listing-tabs-wrapper {
   border-radius: 18px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 0.08);
 }
 
 .hyperlocal-home .tab-buttons {
@@ -473,11 +474,11 @@
     color-mix(in srgb, var(--color-card-bg) 94%, var(--color-primary) 6%),
     var(--color-card-bg)
   );
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
 }
 
 .hyperlocal-home .layout-aside .advert-aside {
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
 }
 
 @media (width <= 960px) {

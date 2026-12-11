@@ -34,12 +34,14 @@
   padding: 12px;
   max-width: 260px;
 }
+
 .menu-card.product-card img {
   width: 100%;
   height: 160px;
   object-fit: cover;
   border-radius: 6px;
 }
+
 .menu-card.product-card .tag {
   display: inline-block;
   background: #f0f0f0;

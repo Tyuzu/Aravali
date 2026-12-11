@@ -42,7 +42,7 @@
   left: 0;
   width: 100%;
   background: #fff;
-  border: 1px solid theme('borderColor');
+  border: 1px solid var(--color-border-light, #d9dde3);
   border-top: none;
   border-radius: 0 0 8px 8px;
   max-height: 180px;

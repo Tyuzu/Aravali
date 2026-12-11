@@ -58,7 +58,7 @@
   align-items: start;
 }
 
-@media (max-width: 1024px) {
+@media (width <= 1024px) {
   .two-column.farm-layout {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -87,6 +87,7 @@
 }
 
 /* ─────────── Tabs System ─────────── */
+
 /* .tabs-container {
   background: var(--color-surface);
   border-radius: var(--radius-md);
@@ -361,7 +362,7 @@
 }
 
 .availability-status-pill.is-closed {
-  background-color: rgba(168, 0, 0, 0.1);
+  background-color: rgb(168 0 0 / 0.1);
   color: var(--color-danger);
 }
 
@@ -412,7 +413,8 @@
 }
 
 /* ─────────── Advert Cards ─────────── */
-/*.advert {
+
+/* .advert {
   margin-bottom: var(--space-md);
 }
 
@@ -482,7 +484,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-link);
-}*/
+} */
 
 @media (width <= 1024px) {
   .layout-aside {
@@ -614,7 +616,7 @@
   padding-top: 2px;
 }
 
-@media (max-width: 520px) {
+@media (width <= 520px) {
   .farmpage .tab-contents {
     padding: 12px;
   }

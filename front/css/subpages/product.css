@@ -27,7 +27,7 @@
 }
 
 .product-content h1 {
-  margin: 0 0 8px 0;
+  margin: 0 0 8px;
   font-size: 28px;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .product-tags {
-  margin: 6px 0 12px 0;
+  margin: 6px 0 12px;
 }
 
 .product-rating {
@@ -108,10 +108,11 @@
   margin-top: 12px;
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .product-layout {
     grid-template-columns: 1fr;
   }
+
   .product-image-block {
     min-height: 220px;
   }

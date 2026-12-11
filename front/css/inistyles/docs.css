@@ -196,7 +196,7 @@
 }
 
 /* Responsive Adjustments */
-@media (max-width: 768px) {
+@media (width <= 768px) {
   .about-page {
     padding: var(--space-md) var(--container-padding);
   }

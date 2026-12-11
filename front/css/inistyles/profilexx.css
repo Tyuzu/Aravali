@@ -65,7 +65,7 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-tooltip-fg);
   background-color: var(--color-overlay);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgb(255 255 255 / 0.25);
   border-radius: var(--radius-sm);
   cursor: pointer;
   backdrop-filter: blur(4px);
@@ -316,7 +316,7 @@
 }
 
 /* Responsive adjustments */
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .profilepage {
     padding: var(--space-sm);
   }

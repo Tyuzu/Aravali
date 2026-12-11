@@ -8,6 +8,7 @@
   font-family: var(--font-base);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-normal);
+
   /* padding: var(--space-lg); */
   max-width: var(--max-width-lg);
   margin: 0 auto;
@@ -45,7 +46,7 @@
 }
 
 .owner-badge {
-  background-color: rgba(16, 124, 65, 0.1);
+  background-color: rgb(16 124 65 / 0.1);
   color: var(--color-success);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
@@ -176,6 +177,7 @@
 }
 
 /* ─────────── Tabs System ─────────── */
+
 /* .tabs-container {
   background: var(--color-surface);
   border-radius: var(--radius-md);

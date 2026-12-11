@@ -76,6 +76,7 @@
 
 .toggle-switch input:checked {
   background-color: blue;
+
   /* Dynamic track color state */
 }
 

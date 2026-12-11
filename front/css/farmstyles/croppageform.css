@@ -59,7 +59,7 @@
 .filter-minimize-btn:hover,
 .filter-minimize-btn:focus-visible {
   border-color: var(--color-btn-bg, #0056b3);
-  background: rgba(128, 128, 128, 0.12);
+  background: rgb(128 128 128 / 0.12);
 }
 
 .filter-controls.minimized {

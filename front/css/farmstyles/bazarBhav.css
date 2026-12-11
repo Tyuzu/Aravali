@@ -7,11 +7,11 @@
   flex-direction: column;
   gap: var(--space-md, 16px);
   margin-bottom: var(--space-lg, 24px);
-  background-color: var(--color-surface, #ffffff);
+  background-color: var(--color-surface, #fff);
   padding: var(--space-lg, 24px);
   border: 1px solid var(--color-border, #e0e0e0);
   border-radius: var(--radius-md, 8px);
-  box-shadow: var(--shadow-elev-1, 0 2px 4px rgba(0, 0, 0, 0.04));
+  box-shadow: var(--shadow-elev-1, 0 2px 4px rgb(0 0 0 / 0.04));
 }
 
 .mp-title {
@@ -34,7 +34,7 @@
   font-size: var(--font-size-sm, 0.875rem);
   font-family: var(--font-base);
   color: var(--color-fg, #242424);
-  background-color: var(--color-input-bg, #ffffff);
+  background-color: var(--color-input-bg, #fff);
   border: 1px solid var(--color-input-border, #8a8a8a);
   border-radius: var(--radius-sm, 4px);
   transition: border-color var(--transition-fast);
@@ -112,7 +112,7 @@
 
 .mp-filter-btn.active {
   background-color: var(--color-primary, #0078d4);
-  color: var(--color-primary-fg, #ffffff);
+  color: var(--color-primary-fg, #fff);
   border-color: var(--color-primary, #0078d4);
 }
 
@@ -120,7 +120,7 @@
   padding: 6px 12px;
   font-size: var(--font-size-sm, 0.875rem);
   font-family: var(--font-base);
-  background-color: var(--color-surface, #ffffff);
+  background-color: var(--color-surface, #fff);
   color: var(--color-fg, #242424);
   border: 1px solid var(--color-border, #e0e0e0);
   border-radius: var(--radius-sm, 4px);
@@ -159,11 +159,11 @@
 
 /* Price Card Component */
 .mp-price-card {
-  background-color: var(--color-surface, #ffffff);
+  background-color: var(--color-surface, #fff);
   border: 1px solid var(--color-border, #e0e0e0);
   border-radius: var(--radius-md, 8px);
   padding: var(--space-md, 16px);
-  box-shadow: var(--shadow-elev-1, 0 2px 4px rgba(0, 0, 0, 0.04));
+  box-shadow: var(--shadow-elev-1, 0 2px 4px rgb(0 0 0 / 0.04));
   display: flex;
   flex-direction: column;
   gap: var(--space-md, 16px);
@@ -174,7 +174,7 @@
 
 .mp-price-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-elev-2, 0 4px 8px rgba(0, 0, 0, 0.08));
+  box-shadow: var(--shadow-elev-2, 0 4px 8px rgb(0 0 0 / 0.08));
 }
 
 .mp-card-meta {
@@ -251,12 +251,12 @@
 }
 
 .mp-trend-pill.positive {
-  background-color: rgba(16, 124, 65, 0.1);
+  background-color: rgb(16 124 65 / 0.1);
   color: var(--color-success, #107c41);
 }
 
 .mp-trend-pill.negative {
-  background-color: rgba(209, 52, 56, 0.1);
+  background-color: rgb(209 52 56 / 0.1);
   color: var(--color-error, #d13438);
 }
 
@@ -288,7 +288,7 @@
   width: 12px;
   height: 12px;
   background-color: var(--color-primary, #0078d4);
-  border: 2px solid var(--color-surface, #ffffff);
+  border: 2px solid var(--color-surface, #fff);
   border-radius: var(--radius-circle, 50%);
   box-shadow: var(--shadow-elev-1);
 }
@@ -305,7 +305,7 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: var(--space-xl, 32px);
-  background-color: var(--color-surface, #ffffff);
+  background-color: var(--color-surface, #fff);
   border: 1px dashed var(--color-border, #e0e0e0);
   border-radius: var(--radius-md, 8px);
   color: var(--color-muted, #616161);
@@ -333,7 +333,7 @@
   left: 0;
   width: 100dvw;
   height: 100dvh;
-  background-color: var(--color-overlay, rgba(0, 0, 0, 0.5));
+  background-color: var(--color-overlay, rgb(0 0 0 / 0.5));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -344,10 +344,10 @@
 }
 
 .mp-modal-content {
-  background-color: var(--color-surface, #ffffff);
+  background-color: var(--color-surface, #fff);
   color: var(--color-fg, #242424);
   border-radius: var(--radius-lg, 12px);
-  box-shadow: var(--shadow-elev-3, 0 16px 32px rgba(0, 0, 0, 0.12));
+  box-shadow: var(--shadow-elev-3, 0 16px 32px rgb(0 0 0 / 0.12));
   width: 100%;
   max-width: 680px;
   max-height: 85vh;
@@ -367,7 +367,7 @@
 .mp-modal-title {
   font-size: var(--font-size-xl, 1.5rem);
   font-weight: var(--font-weight-bold, 700);
-  margin: 0 0 4px 0;
+  margin: 0 0 4px;
   color: var(--color-fg, #242424);
 }
 
@@ -438,13 +438,14 @@
     opacity: 0;
     transform: scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .mp-modal-tr {
     grid-template-columns: 1fr 1fr 1fr;
     font-size: var(--font-size-xs, 0.75rem);

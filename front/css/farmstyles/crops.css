@@ -219,6 +219,7 @@
 /* =========================================================
    CROP CARD & MEDIA
    ========================================================= */
+
 /* 
 .crop-card {
   width: calc(33% - (var(--space-md) / 2));
@@ -397,7 +398,7 @@
     color-mix(in srgb, var(--color-bg-secondary) 92%, var(--color-primary) 8%),
     var(--color-bg-secondary)
   );
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.08);
 }
 
 .catalogue-layout > .layout-aside .advert {
@@ -455,13 +456,13 @@
   border: 1px solid var(--color-border-light);
   border-radius: 14px;
   background: var(--color-card-bg);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
 }
 
 .catalogue-layout > .layout-aside .aside-section:hover {
   border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
   background: var(--color-card-bg);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 8px 22px rgb(15 23 42 / 0.09);
 }
 
 .catalogue-layout > .layout-aside .aside-section-title {

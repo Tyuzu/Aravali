@@ -244,7 +244,7 @@
   outline: none;
 }
 
-@media (max-width: 720px) {
+@media (width <= 720px) {
   .baitosdashpage {
     padding: 16px 12px 32px;
   }

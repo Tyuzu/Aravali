@@ -61,6 +61,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -163,7 +164,7 @@
 }
 
 /* Mobile Adjustments */
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .two-column,
   .page-layout {
     padding: var(--space-md) var(--container-padding);

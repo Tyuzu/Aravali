@@ -222,15 +222,18 @@
   background: #fff7ed;
   color: #c2410c;
 }
+
 .status-accepted,
 .status-hired {
   background: #ecfdf5;
   color: #15803d;
 }
+
 .status-rejected {
   background: #fef2f2;
   color: #b91c1c;
 }
+
 .status-completed {
   background: #eff6ff;
   color: #1d4ed8;
@@ -357,7 +360,7 @@
   color: #991b1b;
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .vendor-dashboard-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -379,7 +382,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .vendor-dashboard {
     padding: 12px;
   }

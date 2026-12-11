@@ -316,7 +316,7 @@ figcaption {
   }
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .media-gallery-wrapper {
     padding: 14px;
   }

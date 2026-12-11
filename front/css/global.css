@@ -15,7 +15,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -25,7 +25,9 @@ body {
   line-height: var(--line-height-normal);
   color: var(--color-fg);
   background-color: var(--color-bg);
+
   /* selection-background-color: var(--color-selection-bg); */
+
   /* selection-color: var(--color-selection-fg); */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -56,15 +58,19 @@ h6 {
 h1 {
   font-size: var(--font-size-3xl);
 }
+
 h2 {
   font-size: var(--font-size-2xl);
 }
+
 h3 {
   font-size: var(--font-size-xl);
 }
+
 h4 {
   font-size: var(--font-size-lg);
 }
+
 h5,
 h6 {
   font-size: var(--font-size-base);
