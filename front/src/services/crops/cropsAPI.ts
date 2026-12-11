@@ -63,8 +63,28 @@ export async function fetchIncomingFarmOrders<T = unknown>(url: string): Promise
   return await apiFetch<T>(url);
 }
 
-export async function fetchWeather(): Promise<unknown> {
-  return await apiFetch("/weather");
+export async function fetchWeather<T = unknown>(lat?: number, lng?: number): Promise<T> {
+  let latitude = lat;
+  let longitude = lng;
+
+  if (typeof latitude !== "number" || typeof longitude !== "number") {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      throw new Error("Geolocation is unavailable");
+    }
+
+    const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 15 * 60 * 1000,
+      });
+    });
+    latitude = position.coords.latitude;
+    longitude = position.coords.longitude;
+  }
+
+  const query = `?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`;
+  return await apiFetch<T>(`/weather${query}`);
 }
 
 export default {

@@ -205,7 +205,8 @@ function profilGen(
       },
     });
 
-    appendChildren(section, loadUserDataButton, udata);
+    // appendChildren(section, loadUserDataButton, udata);
+    appendChildren(section); // temporary removal, will re-add once backend is functional
   } else {
     const kc = createElement("div");
     if (profile.userid) {
