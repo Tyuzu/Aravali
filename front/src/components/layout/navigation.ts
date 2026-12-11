@@ -122,12 +122,7 @@ const createNav = (): HTMLDivElement => {
   // 1. Master list of navigation items mapped to feature keys
   const allNavItems: NavItemConfig[] = [
     { href: "/", label: t("nav.home", {}, "Home") },
-    {
-      href: "/dash/farms",
-      label: t("nav.farmdash", {}, "FarmDash"),
-      feature: "farms",
-      roles: ["farmer", "admin"],
-    },
+    { href: "/dash", label: t("nav.dash", {}, "Dashboards") },
     { href: "/farms", label: t("nav.farms", {}, "Farms"), feature: "farms" },
     { href: "/grocery", label: t("nav.grocery", {}, "Grocery"), feature: "farms" },
     { href: "/storefront", label: t("nav.storefront", {}, "Storefront"), feature: "storefront" },
@@ -144,11 +139,17 @@ const createNav = (): HTMLDivElement => {
     { href: "/artists", label: t("nav.artists", {}, "Artists"), feature: "events" },
     { href: "/newchats", label: t("nav.newchats", {}, "Newchats"), feature: "chats" },
     { href: "/merechats", label: t("nav.merechats", {}, "Merechats"), feature: "chats" },
-
     { href: "/deliveries", label: t("nav.deliveries", {}, "Deliveries"), feature: "farms" },
     { href: "/maps", label: t("nav.maps", {}, "Maps"), feature: "farms" },
     { href: "/music", label: t("nav.music", {}, "Music"), feature: "events" },
     { href: "/hashtags", label: t("nav.hashtags", {}, "Hashtags"), feature: "social" },
+    { href: "/search", label: t("nav.search", {}, "Search"), feature: "all" },
+    // {
+    //   href: "/dash/farms",
+    //   label: t("nav.farmdash", {}, "FarmDash"),
+    //   feature: "farms",
+    //   roles: ["farmer", "admin"],
+    // },
   ];
 
   // 2. Filter available items based on domain permissions
