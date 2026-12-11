@@ -27,11 +27,12 @@ func TestGetMarketHighlights(t *testing.T) {
 	}
 
 	for _, key := range []string{"activeDeals", "seasonalPicks", "cropTrends", "announcements", "showcase"} {
-		if _, ok := payload[key]; !ok {
+		items, ok := payload[key]
+		if !ok {
 			t.Fatalf("missing key %q in payload: %#v", key, payload)
 		}
-		if len(payload[key]) == 0 {
-			t.Fatalf("key %q should contain at least one highlight item", key)
+		if len(items) != 0 {
+			t.Fatalf("key %q should be empty when no database is configured", key)
 		}
 	}
 }

@@ -63,13 +63,26 @@
 }
 
 .filter-controls.minimized {
+  width: fit-content;
+  min-width: 220px;
+  max-width: calc(100% - 2rem);
+  margin: 0.25rem 0 1.25rem;
   gap: 0;
-  padding-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
   max-height: 64px;
+}
+
+.filter-controls.open {
+  width: 100%;
+  margin: 0 0 1.25rem;
 }
 
 .filter-controls.minimized fieldset {
   width: 100%;
+}
+
+.filter-controls.minimized .filter-legend {
+  margin: 0;
 }
 
 .filter-controls.minimized .filter-row,

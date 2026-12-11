@@ -102,6 +102,7 @@ export function setupFilterInteractions({
     filterForm.reset();
     onFiltered(listings);
     filterForm.classList.remove("open");
+    setMinimized(true);
   };
 
   const setMinimized = (minimized: boolean): void => {
@@ -110,22 +111,27 @@ export function setupFilterInteractions({
     minimizeButton.setAttribute("aria-expanded", minimized ? "false" : "true");
     minimizeButton.setAttribute("aria-label", minimized ? "Restore filters" : "Minimize filters");
     minimizeButton.title = minimized ? "Restore filters" : "Minimize filters";
+
+    if (minimized) {
+      filterForm.classList.remove("open");
+    } else {
+      filterForm.classList.add("open");
+    }
   };
+
+  setMinimized(true);
 
   minimizeButton.addEventListener("click", () => {
     setMinimized(!filterForm.classList.contains("minimized"));
   });
 
   toggleFiltersBtn.addEventListener("click", () => {
-    filterForm.classList.toggle("open");
-    if (filterForm.classList.contains("open")) {
-      setMinimized(false);
-    }
+    setMinimized(!filterForm.classList.contains("open") ? false : true);
   });
 
   applyButton.addEventListener("click", () => {
     applyFilters();
-    filterForm.classList.remove("open");
+    setMinimized(true);
   });
   resetButton.addEventListener("click", resetFilters);
 
@@ -133,7 +139,7 @@ export function setupFilterInteractions({
     if (e.key === "Enter") {
       e.preventDefault();
       applyFilters();
-      filterForm.classList.remove("open");
+      setMinimized(true);
     }
   });
 }

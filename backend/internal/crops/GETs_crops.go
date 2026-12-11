@@ -4,13 +4,16 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"scav/config"
 	"scav/infra"
 	"scav/internal/farms"
 	"scav/utils"
@@ -220,31 +223,16 @@ type MarketHighlightItem struct {
 
 func GetMarketHighlights(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		fallback := map[string][]MarketHighlightItem{
-			"activeDeals": {
-				{ID: "deal-1", Text: "Fresh harvest offers are arriving this week from nearby farms."},
-				{ID: "deal-2", Text: "Weekend market bundles on leafy greens and tomatoes are in stock."},
-			},
-			"seasonalPicks": {
-				{ID: "season-1", Text: "Seasonal favourites are at their peak quality and freshness."},
-				{ID: "season-2", Text: "Cool-weather staples are selling fast across local mandis."},
-			},
-			"cropTrends": {
-				{ID: "trend-1", Text: "Demand is trending up for high-value, low-water crops."},
-				{ID: "trend-2", Text: "Farmers are pacing harvests around buyer demand and weather."},
-			},
-			"announcements": {
-				{ID: "announce-1", Text: "New supply loads are hitting the market every morning."},
-				{ID: "announce-2", Text: "Farm-to-door delivery slots are open for premium produce."},
-			},
-			"showcase": {
-				{ID: "showcase-1", Text: "Farmer spotlight: fresh, traceable produce from trusted growers."},
-				{ID: "showcase-2", Text: "Community harvest stories are now live for the latest market arrivals."},
-			},
+		empty := map[string][]MarketHighlightItem{
+			"activeDeals":   {},
+			"seasonalPicks": {},
+			"cropTrends":    {},
+			"announcements": {},
+			"showcase":      {},
 		}
 
 		if app == nil || app.DB == nil {
-			utils.RespondWithJSON(w, http.StatusOK, fallback)
+			utils.RespondWithJSON(w, http.StatusOK, empty)
 			return
 		}
 
@@ -252,59 +240,159 @@ func GetMarketHighlights(app *infra.Deps) http.HandlerFunc {
 		defer cancel()
 
 		crops, err := getAllCrops(ctx, app.DB)
-		if err != nil || len(crops) == 0 {
-			utils.RespondWithJSON(w, http.StatusOK, fallback)
+		if err != nil {
+			utils.RespondWithJSON(w, http.StatusInternalServerError, utils.M{
+				"success": false,
+				"message": "Failed to fetch market highlights",
+			})
 			return
 		}
 
-		seen := map[string]bool{}
-		cropNames := make([]string, 0, len(crops))
-		for _, crop := range crops {
-			name := strings.TrimSpace(crop.Name)
-			if name == "" {
-				continue
-			}
-			k := strings.ToLower(name)
-			if !seen[k] {
-				seen[k] = true
-				cropNames = append(cropNames, name)
-			}
-		}
-		if len(cropNames) == 0 {
-			utils.RespondWithJSON(w, http.StatusOK, fallback)
-			return
-		}
-
-		sequence := append([]string{}, cropNames...)
-		if len(sequence) > 5 {
-			sequence = sequence[:5]
-		}
-
-		payload := map[string][]MarketHighlightItem{
-			"activeDeals": {
-				{ID: "deal-1", Text: "Fresh deals on " + sequence[0] + " are flowing in this week."},
-				{ID: "deal-2", Text: "Local buyers are picking up " + sequence[min(1, len(sequence)-1)] + " at competitive prices."},
-			},
-			"seasonalPicks": {
-				{ID: "season-1", Text: "Seasonal pick: " + sequence[0] + " is at peak quality."},
-				{ID: "season-2", Text: "Best of the season: " + sequence[min(2, len(sequence)-1)] + " is stocked and fresh."},
-			},
-			"cropTrends": {
-				{ID: "trend-1", Text: "Supply is rising for " + sequence[0] + " across nearby farms."},
-				{ID: "trend-2", Text: "Market demand remains strong for " + sequence[min(3, len(sequence)-1)] + "."},
-			},
-			"announcements": {
-				{ID: "announce-1", Text: "New harvest arrivals are expected for " + sequence[0] + "."},
-				{ID: "announce-2", Text: "Fresh collections of " + sequence[min(4, len(sequence)-1)] + " are now available."},
-			},
-			"showcase": {
-				{ID: "showcase-1", Text: "Farmer showcase: " + sequence[0] + " from a trusted local grower."},
-				{ID: "showcase-2", Text: "Spotlight crop: " + sequence[min(1, len(sequence)-1)] + " bringing in premium quality."},
-			},
-		}
-
-		utils.RespondWithJSON(w, http.StatusOK, payload)
+		utils.RespondWithJSON(w, http.StatusOK, buildMarketHighlights(crops))
 	}
+}
+
+func buildMarketHighlights(crops []farms.Crop) map[string][]MarketHighlightItem {
+	payload := map[string][]MarketHighlightItem{
+		"activeDeals":   {},
+		"seasonalPicks": {},
+		"cropTrends":    {},
+		"announcements": {},
+		"showcase":      {},
+	}
+
+	available := make([]farms.Crop, 0, len(crops))
+	seen := map[string]bool{}
+	for _, crop := range crops {
+		name := strings.TrimSpace(crop.Name)
+		if name == "" || crop.OutOfStock {
+			continue
+		}
+		key := strings.ToLower(name)
+		if !seen[key] {
+			seen[key] = true
+			available = append(available, crop)
+		}
+	}
+
+	for _, crop := range available {
+		if crop.Discount <= 0 {
+			continue
+		}
+		total := crop.Price
+		if crop.Discount < 100 {
+			total = crop.Price * (1 - crop.Discount/100)
+		}
+		payload["activeDeals"] = append(payload["activeDeals"], MarketHighlightItem{
+			ID:   "deal-" + crop.CropId,
+			Text: fmt.Sprintf("%s is listed at ₹%.2f, %s off (stock: %d %s).", crop.Name, total, formatPercentage(crop.Discount), crop.Quantity, crop.Unit),
+		})
+		if len(payload["activeDeals"]) == 3 {
+			break
+		}
+	}
+
+	for _, crop := range available {
+		if !crop.Featured && crop.HarvestDate == nil {
+			continue
+		}
+		text := fmt.Sprintf("%s is available", crop.Name)
+		if crop.HarvestDate != nil {
+			text += "; recorded harvest date: " + crop.HarvestDate.Format("02 Jan 2006")
+		}
+		text += fmt.Sprintf(" (stock: %d %s).", crop.Quantity, crop.Unit)
+		payload["seasonalPicks"] = append(payload["seasonalPicks"], MarketHighlightItem{
+			ID:   "season-" + crop.CropId,
+			Text: text,
+		})
+		if len(payload["seasonalPicks"]) == 3 {
+			break
+		}
+	}
+
+	for _, crop := range available {
+		text := ""
+		if len(crop.PriceHistory) >= 2 {
+			history := append([]farms.PricePoint(nil), crop.PriceHistory...)
+			sort.Slice(history, func(i, j int) bool { return history[i].Date.Before(history[j].Date) })
+			latest := history[len(history)-1].Price
+			previous := history[len(history)-2].Price
+			change := 0.0
+			if previous != 0 {
+				change = ((latest - previous) / previous) * 100
+			}
+			text = fmt.Sprintf("%s price changed by %+.1f%% from ₹%.2f to ₹%.2f.", crop.Name, change, previous, latest)
+		} else {
+			text = fmt.Sprintf("%s has %d %s in current stock at ₹%.2f per %s.", crop.Name, crop.Quantity, crop.Unit, crop.Price, crop.Unit)
+		}
+		payload["cropTrends"] = append(payload["cropTrends"], MarketHighlightItem{
+			ID:   "trend-" + crop.CropId,
+			Text: text,
+		})
+		if len(payload["cropTrends"]) == 3 {
+			break
+		}
+	}
+
+	announcements := append([]farms.Crop(nil), available...)
+	sort.Slice(announcements, func(i, j int) bool {
+		if announcements[i].UpdatedAt.Equal(announcements[j].UpdatedAt) {
+			return announcements[i].CreatedAt.After(announcements[j].CreatedAt)
+		}
+		return announcements[i].UpdatedAt.After(announcements[j].UpdatedAt)
+	})
+	for _, crop := range announcements {
+		when := crop.UpdatedAt
+		if when.IsZero() {
+			when = crop.CreatedAt
+		}
+		text := fmt.Sprintf("%s listing was updated", crop.Name)
+		if !when.IsZero() {
+			text += " on " + when.Format("02 Jan 2006")
+		}
+		text += fmt.Sprintf("; %d %s available", crop.Quantity, crop.Unit)
+		if crop.FarmName != "" {
+			text += " from " + crop.FarmName
+		}
+		payload["announcements"] = append(payload["announcements"], MarketHighlightItem{
+			ID:   "announce-" + crop.CropId,
+			Text: text + ".",
+		})
+		if len(payload["announcements"]) == 3 {
+			break
+		}
+	}
+
+	showcase := append([]farms.Crop(nil), available...)
+	sort.SliceStable(showcase, func(i, j int) bool {
+		if showcase[i].Featured != showcase[j].Featured {
+			return showcase[i].Featured
+		}
+		return showcase[i].Quantity > showcase[j].Quantity
+	})
+	for _, crop := range showcase {
+		text := crop.Name
+		if crop.FarmName != "" {
+			text += " by " + crop.FarmName
+		}
+		text += fmt.Sprintf(" — %d %s listed at ₹%.2f per %s.", crop.Quantity, crop.Unit, crop.Price, crop.Unit)
+		payload["showcase"] = append(payload["showcase"], MarketHighlightItem{
+			ID:   "showcase-" + crop.CropId,
+			Text: text,
+		})
+		if len(payload["showcase"]) == 3 {
+			break
+		}
+	}
+
+	return payload
+}
+
+func formatPercentage(value float64) string {
+	if value == float64(int(value)) {
+		return strconv.Itoa(int(value)) + "%"
+	}
+	return strconv.FormatFloat(value, 'f', 1, 64) + "%"
 }
 
 /* ---------------------------------------------------- */
@@ -359,6 +447,236 @@ func GetCropTypes(app *infra.Deps) http.HandlerFunc {
 		utils.RespondWithJSON(w, http.StatusOK, utils.M{
 			"success":   true,
 			"cropTypes": result,
+		})
+	}
+}
+
+type BazaarMandiDetail struct {
+	Market   string  `json:"market"`
+	District string  `json:"district"`
+	State    string  `json:"state"`
+	Min      float64 `json:"min"`
+	Modal    float64 `json:"modal"`
+	Max      float64 `json:"max"`
+	Updated  string  `json:"updated"`
+}
+
+type BazaarPriceItem struct {
+	Crop     string              `json:"crop"`
+	Category string              `json:"category"`
+	Market   string              `json:"market"`
+	District string              `json:"district"`
+	State    string              `json:"state"`
+	Min      float64             `json:"min"`
+	Modal    float64             `json:"modal"`
+	Max      float64             `json:"max"`
+	Trend    float64             `json:"trend"`
+	Updated  string              `json:"updated"`
+	Mandis   []BazaarMandiDetail `json:"mandis"`
+}
+
+func guessBazaarCategory(name, category string) string {
+	if strings.TrimSpace(category) != "" {
+		return strings.TrimSpace(category)
+	}
+
+	key := strings.ToLower(name)
+	switch {
+	case strings.Contains(key, "wheat") || strings.Contains(key, "rice") || strings.Contains(key, "maize") || strings.Contains(key, "corn") || strings.Contains(key, "barley") || strings.Contains(key, "millet"):
+		return "Grains"
+	case strings.Contains(key, "soy") || strings.Contains(key, "bean") || strings.Contains(key, "lentil") || strings.Contains(key, "pea") || strings.Contains(key, "gram"):
+		return "Legumes"
+	case strings.Contains(key, "cotton") || strings.Contains(key, "jute") || strings.Contains(key, "coffee") || strings.Contains(key, "tea"):
+		return "Oilseeds"
+	case strings.Contains(key, "onion") || strings.Contains(key, "tomato") || strings.Contains(key, "potato") || strings.Contains(key, "carrot") || strings.Contains(key, "cabbage"):
+		return "Vegetables"
+	default:
+		return "Other"
+	}
+}
+
+func medianBazaarPrice(prices []float64) float64 {
+	if len(prices) == 0 {
+		return 0
+	}
+	sorted := append([]float64(nil), prices...)
+	sort.Float64s(sorted)
+	middle := len(sorted) / 2
+	if len(sorted)%2 == 1 {
+		return sorted[middle]
+	}
+	return (sorted[middle-1] + sorted[middle]) / 2
+}
+
+func bazaarCropTrend(crop farms.Crop) float64 {
+	history := append([]farms.PricePoint(nil), crop.PriceHistory...)
+	if len(history) < 2 {
+		return 0
+	}
+
+	sort.Slice(history, func(i, j int) bool {
+		return history[i].Date.Before(history[j].Date)
+	})
+	previous := history[len(history)-2].Price
+	latest := history[len(history)-1].Price
+	if previous == 0 {
+		return 0
+	}
+	return ((latest - previous) / previous) * 100
+}
+
+func bazaarUpdatedAt(t time.Time) string {
+	if t.IsZero() {
+		return "Live from database"
+	}
+
+	delta := time.Since(t)
+	switch {
+	case delta < time.Minute:
+		return "Updated just now"
+	case delta < time.Hour:
+		return fmt.Sprintf("Updated %d mins ago", int(delta/time.Minute))
+	case delta < 24*time.Hour:
+		return fmt.Sprintf("Updated %d hours ago", int(delta/time.Hour))
+	default:
+		return t.Format("02 Jan 2006")
+	}
+}
+
+func GetBazaarBhav(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+
+		if app == nil || app.DB == nil {
+			utils.RespondWithJSON(w, http.StatusOK, utils.M{"success": true, "prices": []BazaarPriceItem{}})
+			return
+		}
+
+		crops, err := getAllCrops(ctx, app.DB)
+		if err != nil {
+			utils.RespondWithJSON(w, http.StatusInternalServerError, utils.M{
+				"success": false,
+				"message": "Failed to fetch Bazaar Bhav prices",
+			})
+			return
+		}
+
+		farmIDs := make([]string, 0)
+		seenFarmIDs := make(map[string]bool)
+		for _, crop := range crops {
+			if crop.FarmID != "" && !seenFarmIDs[crop.FarmID] {
+				seenFarmIDs[crop.FarmID] = true
+				farmIDs = append(farmIDs, crop.FarmID)
+			}
+		}
+
+		farmMap := make(map[string]farms.Farm)
+		if len(farmIDs) > 0 {
+			var dbFarms []farms.Farm
+			if err := app.DB.FindMany(ctx, config.Collections.FarmsCollection, map[string]any{
+				"farmid": map[string]any{"$in": farmIDs},
+			}, &dbFarms); err == nil {
+				for _, farm := range dbFarms {
+					farmMap[farm.FarmID] = farm
+				}
+			}
+		}
+
+		type aggregate struct {
+			item       BazaarPriceItem
+			prices     []float64
+			trends     []float64
+			latestTime time.Time
+		}
+		groups := make(map[string]*aggregate)
+
+		for _, crop := range crops {
+			if crop.OutOfStock || crop.Quantity <= 0 || crop.Price <= 0 || strings.TrimSpace(crop.Name) == "" {
+				continue
+			}
+
+			key := strings.ToLower(strings.TrimSpace(crop.Name))
+			farm := farmMap[crop.FarmID]
+			market := strings.TrimSpace(farm.Name)
+			if market == "" {
+				market = strings.TrimSpace(crop.FarmName)
+			}
+			if market == "" {
+				market = "Unknown market"
+			}
+
+			district := strings.TrimSpace(farm.Location)
+			if district == "" {
+				district = strings.TrimSpace(crop.Notes)
+			}
+			if district == "" {
+				district = "Unknown location"
+			}
+
+			if groups[key] == nil {
+				groups[key] = &aggregate{item: BazaarPriceItem{
+					Crop:     strings.TrimSpace(crop.Name),
+					Category: guessBazaarCategory(crop.Name, crop.Category),
+					Mandis:   []BazaarMandiDetail{},
+				}}
+			}
+
+			group := groups[key]
+			group.prices = append(group.prices, crop.Price)
+			group.trends = append(group.trends, bazaarCropTrend(crop))
+			if crop.UpdatedAt.After(group.latestTime) {
+				group.latestTime = crop.UpdatedAt
+			}
+
+			group.item.Mandis = append(group.item.Mandis, BazaarMandiDetail{
+				Market:   market,
+				District: district,
+				State:    "",
+				Min:      crop.Price,
+				Modal:    crop.Price,
+				Max:      crop.Price,
+				Updated:  bazaarUpdatedAt(crop.UpdatedAt),
+			})
+		}
+
+		prices := make([]BazaarPriceItem, 0, len(groups))
+		for _, group := range groups {
+			item := group.item
+			item.Min = group.prices[0]
+			item.Max = group.prices[0]
+			for _, price := range group.prices {
+				if price < item.Min {
+					item.Min = price
+				}
+				if price > item.Max {
+					item.Max = price
+				}
+			}
+			item.Modal = medianBazaarPrice(group.prices)
+			item.Trend = 0
+			for _, trend := range group.trends {
+				item.Trend += trend
+			}
+			if len(group.trends) > 0 {
+				item.Trend /= float64(len(group.trends))
+			}
+			item.Updated = bazaarUpdatedAt(group.latestTime)
+			if len(item.Mandis) > 0 {
+				item.Market = item.Mandis[0].Market
+				item.District = item.Mandis[0].District
+				item.State = item.Mandis[0].State
+			}
+			prices = append(prices, item)
+		}
+
+		sort.Slice(prices, func(i, j int) bool {
+			return strings.ToLower(prices[i].Crop) < strings.ToLower(prices[j].Crop)
+		})
+
+		utils.RespondWithJSON(w, http.StatusOK, utils.M{
+			"success": true,
+			"prices":  prices,
 		})
 	}
 }

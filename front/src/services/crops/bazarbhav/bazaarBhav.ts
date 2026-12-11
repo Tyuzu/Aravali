@@ -1,5 +1,6 @@
 import { createElement } from "../../../components/createElement.js";
 import Modal from "../../../components/ui/Modal.js";
+import { apiFetch } from "../../../api/api.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -40,7 +41,7 @@ interface AppState {
    MOCK DATA WITH COMPREHENSIVE REGIONAL COVERAGE
    ========================================================= */
 
-const PRICE_DATA: PriceItem[] = [
+const LEGACY_PRICE_DATA: PriceItem[] = [
   {
     crop: "Wheat",
     category: "Grains",
@@ -268,8 +269,8 @@ let appContainer: HTMLElement | null = null;
 let gridContainer: HTMLElement | null = null;
 let searchInputRef: HTMLInputElement | null = null;
 
-const categories: string[] = ["All", ...Array.from(new Set(PRICE_DATA.map((x) => x.category)))];
-const trendingCrops: string[] = ["Onion", "Wheat", "Tomato"];
+let categories: string[] = ["All"];
+let trendingCrops: string[] = [];
 
 /* =========================================================
    ADVANCED FILTER & REGIONAL SEARCH LOGIC
@@ -590,6 +591,13 @@ function renderGrid(): void {
   gridContainer.className = `mp-grid-container layout-${state.view}`;
   gridContainer.replaceChildren();
 
+  if (marketLoadError) {
+    gridContainer.appendChild(createElement("p", { class: "mp-empty-state-reset" }, [
+      "Live prices could not be loaded. Please refresh or try again later.",
+    ]));
+    return;
+  }
+
   const activeDataset = getProcessedData();
 
   if (activeDataset.length === 0) {
@@ -602,13 +610,114 @@ function renderGrid(): void {
   });
 }
 
-export function displayBazarBhav(rootContainer: HTMLElement | null): void {
+let PRICE_DATA: PriceItem[] = [];
+let marketLoadError = false;
+let marketLoadPromise: Promise<void> | null = null;
+let marketLoadCachedAt = 0;
+const MARKET_LOAD_CACHE_MS = 30_000;
+
+interface RawCropType {
+  Name?: string;
+  Category?: string;
+  MinPrice?: number;
+  MaxPrice?: number;
+  AvailableCount?: number;
+  Unit?: string;
+}
+
+interface CropsTypeResponse {
+  success?: boolean;
+  cropTypes?: RawCropType[];
+}
+
+interface CropListingApiItem {
+  farmid?: string;
+  cropid?: string;
+  farmName?: string;
+  location?: string;
+  breed?: string;
+  pricePerKg?: number;
+  availableQtyKg?: number;
+  unit?: string;
+  updatedAt?: string;
+  outOfStock?: boolean;
+}
+
+interface CropListingsResponse {
+  success?: boolean;
+  name?: string;
+  category?: string;
+  listings?: CropListingApiItem[];
+}
+
+const guessCategory = (name: string): string => {
+  const key = name.toLowerCase();
+  if (/rice|wheat|maize|corn|barley|millet/.test(key)) return "Grains";
+  if (/soy|bean|lentil|pea|gram/.test(key)) return "Legumes";
+  if (/cotton|jute|coffee|tea|tobacco/.test(key)) return "Oilseeds";
+  if (/onion|tomato|potato|carrot|cabbage|vegetable/.test(key)) return "Vegetables";
+  return "Other";
+};
+
+interface BazaarBhavResponse {
+  success?: boolean;
+  prices?: PriceItem[];
+}
+
+async function loadMarketPrices(): Promise<void> {
+  if (marketLoadCachedAt > 0 && Date.now() - marketLoadCachedAt < MARKET_LOAD_CACHE_MS) {
+    return;
+  }
+
+  if (marketLoadPromise) {
+    return marketLoadPromise;
+  }
+
+  marketLoadPromise = apiFetch<BazaarBhavResponse>(
+    "/market/bazaarbhav",
+    "GET",
+    null,
+    { timeoutMs: 8_000, notify: false }
+  ).then((response) => {
+    if (!response.success || !Array.isArray(response.prices)) {
+      throw new Error("Invalid Bazaar Bhav response");
+    }
+    PRICE_DATA = response.prices;
+    marketLoadCachedAt = Date.now();
+  }).finally(() => {
+    marketLoadPromise = null;
+  });
+
+  return marketLoadPromise;
+}
+
+export async function displayBazarBhav(rootContainer: HTMLElement | null): Promise<void> {
   if (!rootContainer) {
     return;
   }
   appContainer = rootContainer;
   appContainer.replaceChildren();
 
+  gridContainer = createElement("div", { class: `mp-grid-container layout-${state.view}` }, [
+    createElement("p", { class: "mp-loading-state" }, ["Loading live market prices…"]),
+  ]);
+  appContainer.appendChild(gridContainer);
+
+  marketLoadError = false;
+  try {
+    await loadMarketPrices();
+  } catch {
+    marketLoadError = true;
+    PRICE_DATA = [];
+  }
+
+  categories = ["All", ...Array.from(new Set(PRICE_DATA.map((item) => item.category)))];
+  trendingCrops = [...PRICE_DATA]
+    .sort((a, b) => (b.max - b.min) - (a.max - a.min))
+    .slice(0, 3)
+    .map((item) => item.crop);
+
+  appContainer.replaceChildren();
   const dashboardHeader = createHeaderComponent();
   gridContainer = createElement("div", { class: `mp-grid-container layout-${state.view}` });
 

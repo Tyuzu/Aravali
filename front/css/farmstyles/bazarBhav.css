@@ -319,6 +319,19 @@
   color: var(--color-fg, #242424);
 }
 
+/* Loading State */
+.mp-loading-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--space-xl, 32px);
+  background: var(--color-surface, #fff);
+  border: 1px dashed var(--color-border, #e0e0e0);
+  border-radius: var(--radius-md, 8px);
+  color: var(--color-muted, #616161);
+  font-size: var(--font-size-sm, 0.875rem);
+  cursor: default;
+}
+
 /* ==========================================================================
    Mandi Modal Overlay & Content Styles
    ========================================================================== */

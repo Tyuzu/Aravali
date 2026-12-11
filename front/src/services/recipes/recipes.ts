@@ -68,10 +68,9 @@ export async function displayRecipes(container: HTMLElement, isLoggedIn: boolean
   });
 
   const asideContent = createAsideContent({
-    title: t("recipes.filters", {}, "Filters"),
+    title: t("recipes.actions", {}, "Actions"),
     sections: [
       {
-        title: t("recipes.actions", {}, "Actions"),
         content: actionsWrapper,
         className: "aside-actions-section",
       },
