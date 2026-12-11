@@ -20,7 +20,7 @@ export function showLoadingOverlay(content: HTMLElement, text: string = "Loading
       {
         class: "music-loading-overlay",
         style:
-          "position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.8); z-index:9999;",
+          "position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.8);",
       },
       [textNode]
     ) as HTMLElement;

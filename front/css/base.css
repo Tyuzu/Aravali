@@ -317,7 +317,7 @@ textarea {
   position: fixed;
   top: 1rem;
   left: 1rem;
-  z-index: 9999;
+  z-index: var(--z-critical);
   width: auto;
   height: auto;
   padding: 0.75rem 1.25rem;
@@ -464,4 +464,22 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Shared page-state utilities (page-specific CSS should only customize layout) */
+.filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: var(--space-md);
+  border: 1px dashed var(--color-border-light);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  background: var(--color-bg-secondary);
+  text-align: center;
 }

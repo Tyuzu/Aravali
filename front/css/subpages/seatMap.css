@@ -55,7 +55,7 @@
 .seat.selected {
   stroke: #000;
   stroke-width: 2.5;
-  fill: #ffd54f !important;
+  fill: #ffd54f;
 }
 
 /* Seat labels */
@@ -70,7 +70,7 @@
   border-radius: 4px;
   font-size: 0.85rem;
   display: none;
-  z-index: 2000;
+  z-index: var(--z-modal);
 }
 
 /* Footer with selected seats and buy button */

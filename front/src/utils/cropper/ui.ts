@@ -66,7 +66,7 @@ export function createOverlay(): HTMLElement {
       align-items:center;
       justify-content:center;
       background:rgba(0,0,0,.65);
-      z-index:10000;
+      z-index:4000;
       padding:12px;
       box-sizing:border-box;
     `,

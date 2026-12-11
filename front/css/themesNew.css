@@ -58,6 +58,25 @@
   --border-width: 2px;
   --border-style: solid;
 
+  /* Shared semantic compatibility aliases */
+  --font-size-md: var(--font-size-lg);
+  --font-weight-semibold: var(--font-weight-medium);
+  --border-color: var(--color-border);
+  --surface: var(--color-surface);
+  --surface-color: var(--color-surface);
+  --text-color: var(--color-fg);
+  --tooltip-background: var(--color-tooltip-bg);
+  --tooltip-color: var(--color-tooltip-fg);
+  --elevation-4: var(--shadow-elev-2);
+  --elevation-6: var(--shadow-elev-3);
+  --shadow-card-hover: var(--shadow-elev-3);
+  --disabled-color: var(--color-btn-disabled-bg);
+  --success-color: var(--color-success);
+  --success-color-hover: var(--color-success);
+  --color-error-hover: var(--color-error);
+  --color-warning-hover: var(--color-warning);
+  --ad-slot-height: 180px;
+
   /* Motion & Animation - Snappy 90s Clicks & Bouncy Springs */
   --transition-fast: 80ms steps(2, end);
   --transition-medium: 180ms cubic-bezier(0.34, 1.56, 0.64, 1);

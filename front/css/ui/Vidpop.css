@@ -1,7 +1,7 @@
 /* General Styles */
 #video-player {
-  width: 100vw;
-  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
   background-color: #000;
   border-radius: 10px;
   justify-content: center;
@@ -46,7 +46,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  z-index: 999;
+  z-index: var(--z-overlay);
 }
 
 .dropup-menu.hidden {
@@ -179,8 +179,7 @@
   background: rgb(0 0 0 / 60%);
   padding: 8px 12px;
   border-radius: 4px;
-  z-index: 999;
-  pointer-events: none;
+  z-index: var(--z-overlay);
 }
 
 .time-display {
@@ -188,4 +187,8 @@
   color: white;
   padding: 0 10px;
   align-items: center;
+}
+
+#video-player {
+  z-index: var(--z-overlay);
 }

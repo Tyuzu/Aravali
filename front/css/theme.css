@@ -144,6 +144,7 @@
   --text-color: var(--color-fg);
   --tooltip-background: var(--color-tooltip-bg);
   --tooltip-color: var(--color-tooltip-fg);
+  --ad-slot-height: 180px;
   --elevation-4: var(--shadow-elev-2);
   --elevation-6: var(--shadow-elev-3);
   --shadow-card-hover: var(--shadow-elev-3);

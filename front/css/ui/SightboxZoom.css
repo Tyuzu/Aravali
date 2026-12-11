@@ -2,7 +2,7 @@
 .sightboxz {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -102,4 +102,10 @@
 
 .sightboxz .reset-zoom-btn:hover {
   background: rgb(0 0 0 / 80%);
+}
+
+/* Stacking Context for Zoom */
+.sightboxz .zoom-container {
+  z-index: var(--z-modal);
+  inset: 0;
 }

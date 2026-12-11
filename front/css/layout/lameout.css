@@ -4,7 +4,7 @@
 #content,
 .content-main {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Removes standard blue outline when focusing the main wrapper via keyboard/skip links */
@@ -79,7 +79,7 @@
     position: sticky;
     top: var(--space-md); /* Sticks to top of viewport when scrolling */
 
-    /* max-height: calc(100vh - var(--space-lg)); */
+    /* max-height: calc(100dvh - var(--space-lg)); */
     overflow-y: auto; /* Scrollable inside sidebar if content exceeds screen */
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) transparent;

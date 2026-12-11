@@ -1,6 +1,6 @@
 .context-ctx {
   position: absolute;
-  z-index: 10000;
+  z-index: var(--z-critical);
   min-width: 160px;
 
   /* background: #222; */

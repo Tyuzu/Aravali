@@ -107,7 +107,7 @@
 .itinerary-layout {
   width: 100%;
   max-width: 1180px;
-  min-height: calc(100vh - 128px);
+  min-height: calc(100dvh - 128px);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(280px, 0.78fr) minmax(420px, 1.22fr);

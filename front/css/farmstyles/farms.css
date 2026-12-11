@@ -9,7 +9,7 @@
     var(--color-bg);
   box-sizing: border-box;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: var(--space-md) var(--space-sm);
   color: var(--color-fg);
   font-family: var(--font-body);
@@ -386,7 +386,7 @@
 }
 
 .farm__featured-rating {
-  color: var(--color-accent) !important;
+  color: var(--color-warning);
   font-weight: var(--font-weight-medium);
 }
 
@@ -666,7 +666,7 @@
 }
 
 .farmspage .farm__featured-rating {
-  color: var(--color-warning) !important;
+  color: var(--color-warning);
 }
 
 .farmspage .farm__featured .farm__button {

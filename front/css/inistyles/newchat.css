@@ -278,7 +278,7 @@
   top: calc(100% + var(--space-xs));
   right: 0;
   left: auto;
-  width: min(280px, calc(100vw - 16px));
+  width: min(280px, calc(100dvw - 16px));
   display: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-xs);
@@ -336,7 +336,7 @@
 
 .chat-box.chat-fullscreen,
 .chat-box:fullscreen {
-  width: 100vw;
+  width: 100dvw;
   height: 100dvh;
   border-radius: 0;
   background: var(--color-bg);

@@ -16,7 +16,7 @@
 
   /* max-width: 480px;
   padding: var(--space-xxs) var(--space-sm); */
-  z-index: 100;
+  z-index: var(--z-critical);
 }
 
 /* Icon Buttons */
@@ -109,6 +109,6 @@
     border-bottom: none;
     padding-bottom: calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
     backdrop-filter: blur(12px);
-    z-index: 9999;
+    z-index: var(--z-critical);
   }
 }

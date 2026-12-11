@@ -133,7 +133,7 @@
   font-weight: var(--font-weight-bold);
   min-width: 20px;
   text-align: center;
-  color: var(--color-fg) !important;
+  color: var(--color-fg);
 }
 
 /* Action Rows & Cart Subtotals */
