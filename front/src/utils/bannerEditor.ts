@@ -155,7 +155,9 @@ export async function updateImageWithCrop({
         ? response.data
         : [];
 
-    const attachment = attachments.find((a) => (a.key || a.Key) === stateKey || a.filename);
+    const attachment =
+      attachments.find((a) => (a.key || a.Key) === stateKey) ??
+      (attachments.length === 1 && attachments[0]?.filename ? attachments[0] : undefined);
 
     if (!attachment || !attachment.filename) {
       throw new Error("Upload succeeded but no matching file record was returned.");
@@ -364,7 +366,7 @@ function pickFile(): Promise<File | null> {
         if (!input.files || input.files.length === 0) {
           cleanup(null);
         }
-      }, 300);
+      }, 500);
     };
 
     input.addEventListener(

@@ -79,7 +79,8 @@
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 3px;
-  z-index: 2;
+  z-index: calc(var(--z-modal) + 10);
+  pointer-events: auto;
 }
 
 .sightboxz-close:hover {
@@ -98,6 +99,8 @@
   cursor: pointer;
   position: absolute;
   left: 0;
+  top: 10px;
+  z-index: 3;
 }
 
 .sightboxz .reset-zoom-btn:hover {

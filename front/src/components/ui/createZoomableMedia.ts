@@ -60,14 +60,21 @@ export const createZoomableMedia = (
   const resetZoomBtn = createElement(
     "button",
     {
+      type: "button",
       class: "reset-zoom-btn",
       "aria-label": "Reset Zoom State",
     },
     [document.createTextNode("Reset Zoom")]
   ) as HTMLButtonElement;
 
-  resetZoomBtn.addEventListener("click", () => {
+  resetZoomBtn.addEventListener("click", (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
     resetZoom();
+  });
+
+  resetZoomBtn.addEventListener("pointerdown", (event: PointerEvent) => {
+    event.stopPropagation();
   });
 
   let mediaEl: HTMLElement;
@@ -101,9 +108,19 @@ export const createZoomableMedia = (
     state.offsetX = 0;
     state.offsetY = 0;
     state.zoomIndex = 0;
+    state.isDragging = false;
+    state.isPinching = false;
     state.momentum = false;
-    if (momentumFrameId) {
+    state.pinchDistance = 0;
+    state.startX = 0;
+    state.startY = 0;
+    state.velocityX = 0;
+    state.velocityY = 0;
+    state.lastMoveX = 0;
+    state.lastMoveY = 0;
+    if (momentumFrameId !== null) {
       cancelAnimationFrame(momentumFrameId);
+      momentumFrameId = null;
     }
     applyTransform(true);
   }

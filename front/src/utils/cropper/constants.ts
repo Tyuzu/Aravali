@@ -6,12 +6,6 @@ import {
   ControlConfigItem,
 } from "./types.js";
 
-export const CROPPER_VERSION = "1.5.13" as const;
-
-export const JS_SRC = `https://unpkg.com/cropperjs@${CROPPER_VERSION}/dist/cropper.min.js` as const;
-export const CSS_HREF =
-  `https://unpkg.com/cropperjs@${CROPPER_VERSION}/dist/cropper.min.css` as const;
-
 export const CROP_SIZES: Record<CropPresetType, CropDimension> = {
   avatar: { width: 300, height: 300 },
   banner: { width: 700, height: 300 },

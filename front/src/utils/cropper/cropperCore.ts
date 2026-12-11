@@ -18,28 +18,109 @@ export function createCropper({
   cropTargetH,
   onReady,
 }: CreateCropperOptions): CropperCompatInstance {
-  const cropper = new Cropper(image);
+  const template = `
+    <cropper-canvas background>
+      <cropper-image rotatable scalable skewable translatable></cropper-image>
+      <cropper-shade hidden></cropper-shade>
+      <cropper-handle action="select" plain hidden></cropper-handle>
+      <cropper-selection initial-coverage="1">
+        <cropper-grid role="grid" bordered covered></cropper-grid>
+        <cropper-crosshair centered></cropper-crosshair>
+        <cropper-handle action="move" theme-color="transparent"></cropper-handle>
+      </cropper-selection>
+    </cropper-canvas>`;
+
+  const cropper = new Cropper(image, { template });
 
   const imageElement = cropper.getCropperImage() as unknown as {
     $ready?: (callback?: (image: HTMLImageElement) => unknown) => Promise<HTMLImageElement>;
     $rotate?: (angle: number | string, x?: number, y?: number) => unknown;
     $zoom?: (scale: number, x?: number, y?: number) => unknown;
+    $move?: (x: number, y: number) => unknown;
   } | null;
 
-  const selection = cropper.getCropperSelection() as unknown as {
+  const selection = cropper.getCropperSelection() as unknown as (HTMLElement & {
     aspectRatio: number;
     x: number;
     y: number;
     width: number;
     height: number;
+    movable: boolean;
+    resizable: boolean;
+    zoomable: boolean;
     $change?: (x: number, y: number, width?: number, height?: number, aspectRatio?: number) => unknown;
     $reset?: () => unknown;
     $center?: () => unknown;
     $toCanvas?: (options?: { width?: number; height?: number }) => Promise<HTMLCanvasElement>;
-  } | null;
+  }) | null;
 
   if (selection) {
     selection.aspectRatio = aspectRatio;
+    selection.movable = false;
+    selection.resizable = false;
+    selection.zoomable = false;
+  }
+
+  if (imageElement?.$ready && selection) {
+    void imageElement.$ready().then(() => {
+      const moveHandle = selection.querySelector<HTMLElement>('cropper-handle[action="move"]');
+      const selectHandle = cropper.container.querySelector<HTMLElement>('cropper-handle[action="select"]');
+
+      if (moveHandle) {
+        moveHandle.setAttribute("theme-color", "transparent");
+        moveHandle.style.background = "transparent";
+        moveHandle.style.opacity = "1";
+        moveHandle.style.cursor = "move";
+
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const onPointerDown = (event: PointerEvent): void => {
+          dragging = true;
+          lastX = event.clientX;
+          lastY = event.clientY;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          moveHandle.setPointerCapture?.(event.pointerId);
+        };
+
+        const onPointerMove = (event: PointerEvent): void => {
+          if (!dragging) {
+            return;
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const deltaX = event.clientX - lastX;
+          const deltaY = event.clientY - lastY;
+          lastX = event.clientX;
+          lastY = event.clientY;
+          imageElement.$move?.(deltaX, deltaY);
+        };
+
+        const onPointerUp = (event: PointerEvent): void => {
+          if (!dragging) {
+            return;
+          }
+          dragging = false;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          moveHandle.releasePointerCapture?.(event.pointerId);
+        };
+
+        moveHandle.addEventListener("pointerdown", onPointerDown, { capture: true });
+        moveHandle.addEventListener("pointermove", onPointerMove, { capture: true });
+        moveHandle.addEventListener("pointerup", onPointerUp, { capture: true });
+        moveHandle.addEventListener("pointercancel", onPointerUp, { capture: true });
+      }
+
+      if (selectHandle) {
+        selectHandle.hidden = true;
+        selectHandle.style.display = "none";
+      }
+    });
+  } else {
+    onReady?.(cropper);
   }
 
   const compat: CropperCompatInstance = {

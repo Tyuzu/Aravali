@@ -44,7 +44,7 @@ export function exportWithFilters(
 
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return croppedCanvas;
+    throw new Error("Unable to create a 2D canvas context.");
   }
 
   ctx.save();
@@ -81,14 +81,16 @@ export async function exportBlob({
     throw new Error("getCroppedCanvas returned null. Ensure image is loaded properly.");
   }
 
-  const filteredCanvas = exportWithFilters(canvas, filterManager);
-  const blob = await toBlobAsync(filteredCanvas, "image/jpeg", quality);
-
-  // Prevent memory leaks on large canvas buffers
-  canvas.width = 0;
-  canvas.height = 0;
-  filteredCanvas.width = 0;
-  filteredCanvas.height = 0;
-
-  return blob;
+  let filteredCanvas: HTMLCanvasElement | null = null;
+  try {
+    filteredCanvas = exportWithFilters(canvas, filterManager);
+    return await toBlobAsync(filteredCanvas, "image/jpeg", quality);
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    if (filteredCanvas) {
+      filteredCanvas.width = 0;
+      filteredCanvas.height = 0;
+    }
+  }
 }

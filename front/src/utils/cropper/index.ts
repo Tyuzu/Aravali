@@ -34,6 +34,12 @@ export function openCropperWithCropperJSBoundedFixedBox({
   return new Promise((resolve) => {
     let cropper: ReturnType<typeof createCropper> | null = null;
     let objectUrl: string | null = null;
+    let isCleaned = false;
+    let isExporting = false;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
 
     const previousOverflow = lockBodyScroll();
     const filterManager = new FilterManager();
@@ -48,8 +54,17 @@ export function openCropperWithCropperJSBoundedFixedBox({
     objectUrl = image.src;
     filterManager.setStage(stage);
     mountOverlay(overlay);
+    requestAnimationFrame(() => {
+      const firstControl = overlay.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled])");
+      firstControl?.focus();
+    });
 
     function cleanup(): void {
+      if (isCleaned) {
+        return;
+      }
+      isCleaned = true;
+
       window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKeyDown);
 
@@ -60,6 +75,7 @@ export function openCropperWithCropperJSBoundedFixedBox({
         URL.revokeObjectURL(objectUrl);
       }
       overlay.parentNode?.removeChild(overlay);
+      previouslyFocused?.focus?.();
     }
 
     const onResize = debounce(() => {
@@ -75,6 +91,30 @@ export function openCropperWithCropperJSBoundedFixedBox({
         e.preventDefault();
         cleanup();
         resolve(null);
+        return;
+      }
+
+      if (e.key === "Tab") {
+        const focusable = Array.from(
+          overlay.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])' 
+          )
+        ).filter((element) => !element.hasAttribute("hidden"));
+
+        if (focusable.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
 
@@ -121,9 +161,14 @@ export function openCropperWithCropperJSBoundedFixedBox({
       zoomOutBtn?.addEventListener("click", () => zoomOut(cropper));
 
       confirmBtn?.addEventListener("click", async () => {
-        if (!cropper) {
+        if (!cropper || isCleaned || isExporting) {
           return;
         }
+
+        isExporting = true;
+        confirmBtn.disabled = true;
+        confirmBtn.setAttribute("aria-busy", "true");
+
         try {
           const dpr = Math.max(1, window.devicePixelRatio || 1);
           const blob = await exportBlob({
@@ -137,8 +182,9 @@ export function openCropperWithCropperJSBoundedFixedBox({
           resolve(blob);
         } catch (err: unknown) {
           console.error("Crop export failed:", err);
-          cleanup();
-          resolve(null);
+          isExporting = false;
+          confirmBtn.disabled = false;
+          confirmBtn.removeAttribute("aria-busy");
         }
       });
     })();

@@ -34,7 +34,18 @@ export async function updateBanner(): Promise<boolean> {
       entityId: profile.userid,
     })) as BannerResponse | null;
 
-    if (!response?.banner) {
+    const attachments = Array.isArray(response)
+      ? response
+      : Array.isArray((response as unknown as { data?: unknown[] })?.data)
+        ? ((response as unknown as { data: Array<{ key?: string; Key?: string; filename?: string }> }).data)
+        : [];
+
+    const banner =
+      typeof (response as BannerResponse | null)?.banner === "string"
+        ? (response as BannerResponse).banner
+        : attachments.find((item) => (item.key || item.Key) === "banner")?.filename;
+
+    if (!banner) {
       throw new Error("No banner returned from server.");
     }
 
@@ -44,7 +55,7 @@ export async function updateBanner(): Promise<boolean> {
       {
         userProfile: {
           ...currentProfile,
-          banner: response.banner,
+          banner,
         },
       },
       true
@@ -54,7 +65,7 @@ export async function updateBanner(): Promise<boolean> {
 
     const preview = document.getElementById("banner-picture-preview") as HTMLImageElement | null;
     if (preview) {
-      const basePath = resolveImagePath(EntityType.USER, PictureType.BANNER, response.banner);
+      const basePath = resolveImagePath(EntityType.USER, PictureType.BANNER, banner);
       const separator = basePath.includes("?") ? "&" : "?";
       preview.src = `${basePath}${separator}t=${Date.now()}`;
     }

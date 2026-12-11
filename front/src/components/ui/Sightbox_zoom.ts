@@ -23,20 +23,21 @@ const Sightbox = (
     events: { click: () => closeSightbox() },
   });
 
-  const { container, resetZoomBtn } = createZoomableMedia(mediaSrc, mediaType);
+  const { container, resetZoomBtn, destroy } = createZoomableMedia(mediaSrc, mediaType);
 
   const closeButton = createIconButton({
     classSuffix: "sightboxz-close bonw",
     svgMarkup: xSVG,
-    onClick: () => closeSightbox(),
+    onClick: (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closeSightbox();
+    },
     label: "",
     ariaLabel: "Close",
   }) as HTMLElement;
 
   const contentChildren: HTMLElement[] = [container, closeButton];
-  if (resetZoomBtn) {
-    contentChildren.push(resetZoomBtn as HTMLElement);
-  }
 
   const content = createElement(
     "div",
@@ -101,6 +102,7 @@ const Sightbox = (
     }
 
     window.removeEventListener("keydown", onKeyDown);
+    destroy();
     sightbox.remove();
 
     // Smoothly restore client focus target state

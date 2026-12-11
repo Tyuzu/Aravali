@@ -35,7 +35,18 @@ const (
 )
 
 var (
-	httpClient      = &http.Client{Timeout: ClientTimeout}
+	httpClient = &http.Client{
+		Timeout: ClientTimeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) > 10 {
+				return errors.New("too many redirects")
+			}
+			if !isAllowedHost(req.URL.Hostname()) {
+				return errors.New("redirect blocked: disallowed host")
+			}
+			return nil
+		},
+	}
 	DomainBlocklist = map[string]bool{}
 	DomainAllowlist = map[string]bool{}
 	fetchSem        = make(chan struct{}, MaxFetchers)

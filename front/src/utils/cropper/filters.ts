@@ -26,7 +26,13 @@ export class FilterManager implements IFilterManager {
   }
 
   public setAdjustment(key: AdjustmentKey, value: number | string): void {
-    const numericValue = typeof value === "string" ? parseFloat(value) : value;
+    const parsedValue = typeof value === "string" ? parseFloat(value) : value;
+    if (!Number.isFinite(parsedValue)) {
+      return;
+    }
+
+    const config = CONTROL_CONFIG[key];
+    const numericValue = Math.min(config.max, Math.max(config.min, parsedValue));
     this.adjustments[key] = numericValue;
 
     const reg = this.controls.get(key);
@@ -62,9 +68,17 @@ export class FilterManager implements IFilterManager {
     if (!this.stage) {
       return;
     }
-    const imgWrapper = this.stage.querySelector<HTMLElement>(".cropper-container");
-    if (imgWrapper) {
-      imgWrapper.style.filter = this.getFilterString();
+
+    const filterString = this.getFilterString();
+    const cropperImage = this.stage.querySelector<HTMLElement>("cropper-image");
+    const legacyWrapper = this.stage.querySelector<HTMLElement>(".cropper-container");
+
+    if (cropperImage) {
+      cropperImage.style.filter = filterString;
+      cropperImage.style.willChange = "filter, transform";
+    }
+    if (legacyWrapper) {
+      legacyWrapper.style.filter = filterString;
     }
   }
 

@@ -70,6 +70,30 @@
   display: block;
 }
 
+/* Fix CropperJS v2 move handle: the image, not the selection, should move. */
+.crop-overlay cropper-selection {
+  --theme-color: transparent;
+}
+
+.crop-overlay cropper-handle[action="move"] {
+  --theme-color: transparent !important;
+  background: transparent !important;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: move;
+}
+
+.crop-overlay cropper-handle[action="select"] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.crop-overlay cropper-image {
+  filter: none;
+  transform-origin: center;
+  will-change: filter, transform;
+}
+
 /* ==========================================================================
    Controls Panel (Sidebar on Desktop, Bottom Sheet on Mobile)
    ========================================================================== */

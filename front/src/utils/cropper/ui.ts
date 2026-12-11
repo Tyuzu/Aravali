@@ -68,6 +68,9 @@ export function getStageSize(cropTargetW: number, cropTargetH: number): StageSiz
 export function createOverlay(): HTMLElement {
   return createElement("div", {
     class: "crop-overlay",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Image cropper",
   });
 }
 

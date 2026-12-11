@@ -15,15 +15,17 @@ export interface ControlsResult {
   buttons: ToolbarButtons;
 }
 
-function makeButton(className: string, text: string): HTMLButtonElement {
-  return createElement(
+function makeButton(className: string, text: string, ariaLabel?: string): HTMLButtonElement {
+  const button = createElement(
     "button",
     {
       type: "button",
       class: `btn-control ${className}`.trim(),
+      ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
     },
     [text]
   ) as HTMLButtonElement;
+  return button;
 }
 
 function createAdjustmentControl({
@@ -53,8 +55,8 @@ function createAdjustmentControl({
   let plusButton: HTMLButtonElement | null = null;
 
   if (showStepButtons) {
-    minusButton = makeButton(`btn-${key}-minus btn-step`, "－");
-    plusButton = makeButton(`btn-${key}-plus btn-step`, "＋");
+    minusButton = makeButton(`btn-${key}-minus btn-step`, "－", `Decrease ${label}`);
+    plusButton = makeButton(`btn-${key}-plus btn-step`, "＋", `Increase ${label}`);
     row.appendChild(minusButton);
   }
 
@@ -65,6 +67,7 @@ function createAdjustmentControl({
     step: String(cfg.step),
     value: String(currentVal),
     class: "range-input",
+    "aria-label": label,
   }) as HTMLInputElement;
 
   row.appendChild(input);
@@ -113,13 +116,13 @@ function createToolbar(filterManager: IFilterManager): {
   const toolbar = createElement("div", { class: "controls-toolbar" }) as HTMLDivElement;
 
   const buttons: ToolbarButtons = {
-    rotateLeft: makeButton("rotate-left", "⟲"),
-    rotateRight: makeButton("rotate-right", "⟳"),
-    zoomOut: makeButton("zoom-out", "－"),
-    zoomIn: makeButton("zoom-in", "＋"),
-    reset: makeButton("reset-adjustments", "Reset Adjustments"),
-    confirm: makeButton("confirm", "Crop & Upload"),
-    cancel: makeButton("cancel", "Cancel"),
+    rotateLeft: makeButton("rotate-left", "⟲", "Rotate left"),
+    rotateRight: makeButton("rotate-right", "⟳", "Rotate right"),
+    zoomOut: makeButton("zoom-out", "－", "Zoom out"),
+    zoomIn: makeButton("zoom-in", "＋", "Zoom in"),
+    reset: makeButton("reset-adjustments", "Reset Adjustments", "Reset adjustments"),
+    confirm: makeButton("confirm", "Crop & Upload", "Crop and upload image"),
+    cancel: makeButton("cancel", "Cancel", "Cancel image cropping"),
   };
 
   buttons.reset.addEventListener("click", () => filterManager.resetAdjustments());
