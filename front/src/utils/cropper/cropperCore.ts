@@ -3,11 +3,10 @@ import { CreateCropperOptions } from "./types.js";
 
 type CropperCompatInstance = {
   destroy?: () => void;
-  crop?: () => void;
   rotate?: (angle: number) => void;
   zoom?: (scale: number) => void;
   reset?: () => void;
-  getCroppedCanvas?: (options?: Record<string, unknown>) => HTMLCanvasElement | null;
+  getCroppedCanvas?: (options?: Record<string, unknown>) => Promise<HTMLCanvasElement | null> | HTMLCanvasElement | null;
   getContainerData?: () => { width: number; height: number };
   setCropBoxData?: (data: { left: number; top: number; width: number; height: number }) => void;
 };
@@ -19,48 +18,66 @@ export function createCropper({
   cropTargetH,
   onReady,
 }: CreateCropperOptions): CropperCompatInstance {
-  const CropperClass = (window as any).Cropper || (Cropper as any);
+  const cropper = new Cropper(image);
 
-  if (!CropperClass) {
-    throw new Error("CropperJS is not loaded.");
+  const imageElement = cropper.getCropperImage() as unknown as {
+    $ready?: (callback?: (image: HTMLImageElement) => unknown) => Promise<HTMLImageElement>;
+    $rotate?: (angle: number | string, x?: number, y?: number) => unknown;
+    $zoom?: (scale: number, x?: number, y?: number) => unknown;
+  } | null;
+
+  const selection = cropper.getCropperSelection() as unknown as {
+    aspectRatio: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    $change?: (x: number, y: number, width?: number, height?: number, aspectRatio?: number) => unknown;
+    $reset?: () => unknown;
+    $center?: () => unknown;
+    $toCanvas?: (options?: { width?: number; height?: number }) => Promise<HTMLCanvasElement>;
+  } | null;
+
+  if (selection) {
+    selection.aspectRatio = aspectRatio;
   }
 
-  const cropperInstance = new CropperClass(image, {
-    viewMode: 1,
-    dragMode: "move",
-    autoCrop: true,
-    autoCropArea: 1,
-    responsive: true,
-    restore: true,
-    modal: true,
-    guides: false,
-    center: true,
-    background: false,
-    movable: true,
-    zoomable: true,
-    rotatable: true,
-    scalable: false,
-    cropBoxResizable: false,
-    cropBoxMovable: false,
-    aspectRatio,
-
-    ready(this: CropperCompatInstance) {
-      try {
-        centerCropBox(this, cropTargetW, cropTargetH);
-        this.crop?.();
-      } catch {
-        try {
-          this.crop?.();
-        } catch {
-          // noop
-        }
+  const compat: CropperCompatInstance = {
+    destroy: () => cropper.destroy(),
+    rotate: (angle: number) => imageElement?.$rotate?.(`${angle}deg`),
+    zoom: (scale: number) => imageElement?.$zoom?.(scale),
+    reset: () => selection?.$reset?.(),
+    getCroppedCanvas: async (options) => {
+      if (!selection?.$toCanvas) {
+        return null;
       }
-
-      onReady?.(this as any);
+      return selection.$toCanvas({
+        width: typeof options?.width === "number" ? options.width : undefined,
+        height: typeof options?.height === "number" ? options.height : undefined,
+      });
     },
-  }) as CropperCompatInstance;
+    getContainerData: () => {
+      const rect = cropper.container.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    },
+    setCropBoxData: (data) => {
+      selection?.$change?.(data.left, data.top, data.width, data.height, aspectRatio);
+    },
+  };
 
-  return cropperInstance;
+  if (imageElement?.$ready) {
+    void imageElement.$ready().then(() => {
+      if (selection) {
+        centerCropBox(compat, cropTargetW, cropTargetH);
+        selection.$center?.();
+      }
+      onReady?.(cropper);
+    });
+  } else {
+    onReady?.(cropper);
+  }
+
+  return compat;
 }
 
 export function destroyCropper(cropper: CropperCompatInstance | null): void {
@@ -95,22 +112,22 @@ export function resizeCropper(cropper: CropperCompatInstance | null): void {
   }
 }
 
-export function getCroppedCanvas(
+export async function getCroppedCanvas(
   cropper: CropperCompatInstance | null,
   width: number,
   height: number
-): HTMLCanvasElement | null {
+): Promise<HTMLCanvasElement | null> {
   if (!cropper) {
     return null;
   }
 
   return (
-    cropper.getCroppedCanvas?.({
+    (await cropper.getCroppedCanvas?.({
       width,
       height,
       imageSmoothingEnabled: true,
       imageSmoothingQuality: "high",
-    }) ?? null
+    })) ?? null
   );
 }
 

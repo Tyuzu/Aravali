@@ -173,9 +173,10 @@ export function resolveImagePath(
   const validEntityType = entityType as EntityType;
 
   if (cleanFilename.startsWith(`${baseUrl}/uploads/`) || cleanFilename.startsWith("/uploads/")) {
-    return cleanFilename.startsWith("/")
-      ? `${baseUrl}${cleanFilename}`
-      : `${baseUrl}/${cleanFilename}`;
+    if (cleanFilename.startsWith("/uploads/")) {
+      return `${baseUrl}${cleanFilename}`;
+    }
+    return cleanFilename;
   }
 
   const folder = PictureSubfolders[validPictureType] || "misc";

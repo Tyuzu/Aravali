@@ -1,4 +1,5 @@
 import { createElement, ElementAttributes } from "../components/createElement.js";
+import { debounce } from "./deutils.js";
 
 /* =========================================================
    TYPES & INTERFACES
@@ -73,20 +74,6 @@ const sortOptionsByType: Record<string, SortOption[]> = {
     { value: "views", label: "Sort by Views" },
   ],
 };
-
-/**
- * Creates a debounced utility function wrapper
- */
-function debounce<T extends (...args: any[]) => void>(
-  fn: T,
-  delay = 250
-): (...args: Parameters<T>) => void {
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  return (...args: Parameters<T>) => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn(...args), delay);
-  };
-}
 
 /* =========================================================
    COMPONENT & FILTER CONTROLS

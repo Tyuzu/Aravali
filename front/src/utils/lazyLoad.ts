@@ -178,7 +178,7 @@ export function deferNonCritical(tasks: IdleTaskCallback[] = []): void {
  * Thread-Safe Operational Batch Processor Queue Manager
  * Correctly processes overflowing chunks across interval boundaries.
  */
-export class TaskBatcher<T = any> {
+export class TaskBatcher<T = unknown> {
   private processFn: TaskProcessor<T>;
   private batchSize: number;
   private delayMs: number;

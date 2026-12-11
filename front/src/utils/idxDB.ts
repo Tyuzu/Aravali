@@ -59,14 +59,16 @@ function normalizeLogEntry<T extends Partial<SystemLogEntry>>(value: T): T & Sys
   }
 
   return {
+    ...value,
     id: value.id ?? `log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     userId: String(value.userId),
     title: String(value.title ?? "System Message"),
     message: String(value.message ?? ""),
     type: normalizeLogType(value.type),
     isRead: Boolean(value.isRead),
-    createdAt: value.createdAt ? new Date(value.createdAt).toISOString() : new Date().toISOString(),
-    ...value,
+    createdAt: value.createdAt && !Number.isNaN(new Date(value.createdAt).getTime())
+      ? new Date(value.createdAt).toISOString()
+      : new Date().toISOString(),
   } as T & SystemLogEntry;
 }
 
@@ -130,7 +132,13 @@ function openDB(): Promise<IDBDatabase> {
 
     request.onsuccess = () => {
       const db = request.result;
-      db.onversionchange = () => db.close();
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      db.onclose = () => {
+        dbPromise = null;
+      };
       resolve(db);
     };
 

@@ -57,5 +57,5 @@ export function loadCss(href: string = CSS_HREF): Promise<HTMLLinkElement> {
 }
 
 export async function ensureCropper(): Promise<void> {
-  await Promise.all([loadCss(), loadScript()]);
+  return Promise.resolve();
 }

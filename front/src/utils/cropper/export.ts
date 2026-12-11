@@ -1,7 +1,9 @@
 import { IFilterManager } from "./types.js";
 
 type CropperCompatInstance = {
-  getCroppedCanvas?: (options?: Record<string, unknown>) => HTMLCanvasElement | null;
+  getCroppedCanvas?: (
+    options?: Record<string, unknown>
+  ) => Promise<HTMLCanvasElement | null> | HTMLCanvasElement | null;
 };
 
 export interface ExportBlobOptions {
@@ -68,12 +70,12 @@ export async function exportBlob({
   }
 
   const canvas =
-    cropper.getCroppedCanvas?.({
+    (await cropper.getCroppedCanvas?.({
       width: cropWidth,
       height: cropHeight,
       imageSmoothingEnabled: true,
       imageSmoothingQuality: "high",
-    }) ?? null;
+    })) ?? null;
 
   if (!canvas) {
     throw new Error("getCroppedCanvas returned null. Ensure image is loaded properly.");

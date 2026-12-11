@@ -29,84 +29,133 @@ export interface CheckFileApiResponse {
  */
 export async function GetFileHash(
   file: Blob | File,
-  chunkSize: number = 2 * 1024 * 1024
+  _chunkSize: number = SHA256_CHUNK_SIZE
 ): Promise<string> {
-  if (!window.crypto || !window.crypto.subtle) {
-    throw new Error("Crypto API unavailable. Secure context (HTTPS) or local loopback required.");
+  if (!file || !(file instanceof Blob)) {
+    throw new Error("A valid file asset is required for hashing.");
   }
-
-  const totalSize = file.size;
-
-  // If the file is small, process it directly to reduce overhead
-  if (totalSize <= chunkSize) {
-    return new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Failed to read file asset buffer."));
-      reader.onload = async (e: ProgressEvent<FileReader>) => {
-        try {
-          const buffer = e.target?.result as ArrayBuffer;
-          if (!buffer) {
-            throw new Error("File buffer load returned empty state.");
-          }
-          const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
-          resolve(bufferToHex(hashBuffer));
-        } catch (err) {
-          reject(err);
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    });
-  }
-
-  // For larger files, compute a fast composite structural fingerprint
-  const sampleChunks: Blob[] = [
-    file.slice(0, chunkSize), // Start
-    file.slice(Math.floor(totalSize / 2), Math.floor(totalSize / 2) + chunkSize), // Middle
-    file.slice(totalSize - chunkSize, totalSize), // End
-  ];
-
-  const combinedBlob = new Blob(sampleChunks);
-
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Failed parsing composite file streams."));
-    reader.onload = async (e: ProgressEvent<FileReader>) => {
-      try {
-        const buffer = e.target?.result as ArrayBuffer;
-        if (!buffer) {
-          throw new Error("Composite file buffer read returned empty state.");
-        }
-        const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
-        resolve(bufferToHex(hashBuffer));
-      } catch (err) {
-        reject(err);
-      }
-    };
-    reader.readAsArrayBuffer(combinedBlob);
-  });
+  return sha256File(file);
 }
 
-/**
- * Highly optimized Uint8Array to Hex string conversion algorithm.
- * Avoids creating thousands of micro-string allocations.
- */
-function bufferToHex(buffer: ArrayBuffer): string {
-  const view = new DataView(buffer);
-  let hex = "";
+const SHA256_CHUNK_SIZE = 64 * 1024;
 
-  for (let i = 0; i < view.byteLength; i += 4) {
-    // Process 4 bytes at a time as a single 32-bit unsigned integer
-    if (i + 4 <= view.byteLength) {
-      hex += view.getUint32(i).toString(16).padStart(8, "0");
-    } else {
-      // Clean up remaining tail elements
-      for (let j = i; j < view.byteLength; j++) {
-        hex += view.getUint8(j).toString(16).padStart(2, "0");
+const SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+  0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+  0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+  0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+  0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+  0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
+  0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function rotateRight(value: number, shift: number): number {
+  return (value >>> shift) | (value << (32 - shift));
+}
+
+function sha256Transform(state: Uint32Array, block: Uint8Array, offset: number): void {
+  const words = new Uint32Array(64);
+  for (let i = 0; i < 16; i += 1) {
+    const index = offset + i * 4;
+    words[i] =
+      (block[index] << 24) |
+      (block[index + 1] << 16) |
+      (block[index + 2] << 8) |
+      block[index + 3];
+  }
+  for (let i = 16; i < 64; i += 1) {
+    const s0 = rotateRight(words[i - 15], 7) ^ rotateRight(words[i - 15], 18) ^ (words[i - 15] >>> 3);
+    const s1 = rotateRight(words[i - 2], 17) ^ rotateRight(words[i - 2], 19) ^ (words[i - 2] >>> 10);
+    words[i] = (words[i - 16] + s0 + words[i - 7] + s1) | 0;
+  }
+
+  let a = state[0];
+  let b = state[1];
+  let c = state[2];
+  let d = state[3];
+  let e = state[4];
+  let f = state[5];
+  let g = state[6];
+  let h = state[7];
+
+  for (let i = 0; i < 64; i += 1) {
+    const sum1 = rotateRight(e, 6) ^ rotateRight(e, 11) ^ rotateRight(e, 25);
+    const choice = (e & f) ^ (~e & g);
+    const temp1 = (h + sum1 + choice + SHA256_K[i] + words[i]) | 0;
+    const sum0 = rotateRight(a, 2) ^ rotateRight(a, 13) ^ rotateRight(a, 22);
+    const majority = (a & b) ^ (a & c) ^ (b & c);
+    const temp2 = (sum0 + majority) | 0;
+
+    h = g;
+    g = f;
+    f = e;
+    e = (d + temp1) | 0;
+    d = c;
+    c = b;
+    b = a;
+    a = (temp1 + temp2) | 0;
+  }
+
+  state[0] = (state[0] + a) | 0;
+  state[1] = (state[1] + b) | 0;
+  state[2] = (state[2] + c) | 0;
+  state[3] = (state[3] + d) | 0;
+  state[4] = (state[4] + e) | 0;
+  state[5] = (state[5] + f) | 0;
+  state[6] = (state[6] + g) | 0;
+  state[7] = (state[7] + h) | 0;
+}
+
+async function sha256File(file: Blob): Promise<string> {
+  const state = new Uint32Array([
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ]);
+  const pending = new Uint8Array(128);
+  let pendingLength = 0;
+  let totalLength = 0;
+
+  for (let offset = 0; offset < file.size; offset += SHA256_CHUNK_SIZE) {
+    const bytes = new Uint8Array(await file.slice(offset, offset + SHA256_CHUNK_SIZE).arrayBuffer());
+    totalLength += bytes.length;
+
+    let inputOffset = 0;
+    while (inputOffset < bytes.length) {
+      const copyLength = Math.min(64 - pendingLength, bytes.length - inputOffset);
+      pending.set(bytes.subarray(inputOffset, inputOffset + copyLength), pendingLength);
+      pendingLength += copyLength;
+      inputOffset += copyLength;
+
+      if (pendingLength === 64) {
+        sha256Transform(state, pending, 0);
+        pendingLength = 0;
       }
     }
   }
 
-  return hex;
+  const bitLength = totalLength * 8;
+  pending[pendingLength++] = 0x80;
+  if (pendingLength > 56) {
+    pending.fill(0, pendingLength, 64);
+    sha256Transform(state, pending, 0);
+    pendingLength = 0;
+  }
+  pending.fill(0, pendingLength, 56);
+  const view = new DataView(pending.buffer);
+  view.setUint32(56, Math.floor(bitLength / 0x100000000), false);
+  view.setUint32(60, bitLength >>> 0, false);
+  sha256Transform(state, pending, 0);
+
+  return Array.from(state, (word) => (word >>> 0).toString(16).padStart(8, "0")).join("");
 }
 
 /* =========================================================

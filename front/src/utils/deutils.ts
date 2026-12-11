@@ -1,26 +1,26 @@
-export function debounce<T extends (...args: any[]) => void>(
-  fn: T,
+export function debounce<TArgs extends unknown[]>(
+  fn: (...args: TArgs) => void,
   delay: number = 200
-): (...args: Parameters<T>) => void {
-  let timer: number | null = null;
-  return function (this: any, ...args: Parameters<T>) {
+): (...args: TArgs) => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  return function (this: unknown, ...args: TArgs): void {
     if (timer !== null) {
       clearTimeout(timer);
     }
-    timer = window.setTimeout(() => fn.apply(this, args), delay);
+    timer = setTimeout(() => fn.apply(this, args), delay);
   };
 }
 
-export function throttle<T extends (...args: any[]) => void>(
-  fn: T,
+export function throttle<TArgs extends unknown[]>(
+  fn: (...args: TArgs) => void,
   delay: number = 200
-): (...args: Parameters<T>) => void {
-  let timer: number | null = null;
-  return function (this: any, ...args: Parameters<T>) {
+): (...args: TArgs) => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  return function (this: unknown, ...args: TArgs): void {
     if (timer !== null) {
       return;
     }
-    timer = window.setTimeout(() => {
+    timer = setTimeout(() => {
       fn.apply(this, args);
       timer = null;
     }, delay);

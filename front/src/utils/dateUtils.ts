@@ -22,8 +22,23 @@ export function formatRelativeTime(dateInput: DateInput): string {
     return "";
   }
 
-  const diff = Date.now() - timestamp;
-  const minutes = Math.floor(diff / 60000);
+  const diff = timestamp - Date.now();
+  if (diff > 0) {
+    const minutes = Math.max(1, Math.floor(diff / 60000));
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (minutes < 60) {
+      return `in ${minutes} min`;
+    }
+    if (hours < 24) {
+      return `in ${hours}h`;
+    }
+    return `in ${days}d`;
+  }
+
+  const elapsed = Date.now() - timestamp;
+  const minutes = Math.floor(elapsed / 60000);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
