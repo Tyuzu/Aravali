@@ -2,6 +2,7 @@ import { navigate } from "../../routes/navigate.js";
 import { generateEventForm, EventFormInputData } from "./createOrEditEvent.js";
 import Notify from "../../components/ui/Notify.js";
 import { fetchEventById } from "./api.js";
+import { t } from "../../i18n/i18n.js";
 
 /** Create a new event */
 function createEvent(isLoggedIn: boolean, container: HTMLElement): void {
@@ -16,7 +17,7 @@ async function editEvent(
   container: HTMLElement
 ): Promise<void> {
   if (!isLoggedIn) {
-    Notify("Please log in to edit an event.", {
+    Notify(t("events.login_prompt"), {
       type: "warning",
       duration: 3000,
       dismissible: true,

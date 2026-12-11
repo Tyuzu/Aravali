@@ -45,6 +45,9 @@
     "tools": "Tools",
     "more": "More"
   },
+  "events": {
+    "login_prompt": "Please log in to edit an event"
+  },
   "baito": {
     "yourProfile": "Your Profile",
     "skills": "Skills",

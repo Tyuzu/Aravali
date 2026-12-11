@@ -42,6 +42,9 @@
     "tools": "Herramientas",
     "more": "Más"
   },
+  "events": {
+    "login_prompt": "Inicia sesión para editar un evento"
+  },
   "baito": {
     "yourProfile": "Tu Perfil",
     "skills": "Habilidades",

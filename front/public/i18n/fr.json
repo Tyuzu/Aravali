@@ -42,6 +42,9 @@
     "tools": "Outils",
     "more": "Plus"
   },
+  "events": {
+    "login_prompt": "Veuillez vous connecter pour modifier un événement"
+  },
   "baito": {
     "yourProfile": "Votre Profil",
     "skills": "Compétences",

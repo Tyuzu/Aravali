@@ -42,6 +42,9 @@
     "tools": "ツール",
     "more": "もっと見る"
   },
+  "events": {
+    "login_prompt": "イベントを編集するにはログインしてください"
+  },
   "baito": {
     "yourProfile": "あなたのプロフィール",
     "skills": "スキル",

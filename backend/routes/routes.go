@@ -5,6 +5,7 @@ import (
 	"scav/infra"
 	"scav/internal/beats/userdata/metadata"
 	"scav/internal/home"
+	"scav/internal/translation"
 	"scav/middleware"
 	"scav/utils"
 
@@ -29,12 +30,11 @@ func AddUtilityRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *m
 
 func AddMiscRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *middleware.RateLimiter) {
 	router.HandlerFunc(http.MethodGet, "/api/v1/users/meta", rateLimiter.Limit(metadata.GetUsersMeta(app)))
-
+	router.HandlerFunc(http.MethodPost, "/api/v1/translate", rateLimiter.Limit(translation.Translate()))
 	// router.HandlerFunc(http.MethodPost,"/api/v1/check-file", rateLimiter.Limit(filecheck.CheckFileExists))
 	// router.HandlerFunc(http.MethodPost,"/api/v1/upload", rateLimiter.Limit(filecheck.UploadFile))
 	// router.HandlerFunc(http.MethodPost,"/api/v1/feed/remhash", rateLimiter.Limit(filecheck.RemoveUserFile))
 	// router.HandlerFunc(http.MethodGet,"/resize/:folder/*filename", cdn.ServeStatic)
-
 }
 
 // ----------------------- ROUTES -----------------------

@@ -1,12 +1,28 @@
 import { createElement } from "../../../components/createElement.js";
 import Notify from "../../../components/ui/Notify.js";
+import { apiFetch } from "../../../api/api.js";
 
 /* ------------------------------------------------------
     TRANSLATION HELPERS
 ------------------------------------------------------ */
+interface TranslationResponse {
+  translated?: string;
+}
+
 export async function translateText(text: string): Promise<string> {
-  await new Promise((r) => setTimeout(r, 300)); // simulate delay
-  return `[Translated] ${text}`;
+  const target = localStorage.getItem("lang") || "en";
+  const response = await apiFetch<TranslationResponse>(
+    `/translate?from=auto&to=${encodeURIComponent(target)}`,
+    "POST",
+    { text },
+    { notify: false }
+  );
+
+  const translated = response?.translated?.trim();
+  if (!translated) {
+    throw new Error("Translation unavailable");
+  }
+  return translated;
 }
 
 export async function handleTranslationToggle(
@@ -33,7 +49,13 @@ export async function handleTranslationToggle(
       const translated = await translateText(originalText);
       container.append(createElement("p", { class: "translated-text" }, [translated]));
     } catch {
+      container.style.display = "none";
+      toggle.dataset.state = "original";
+      if (toggle.firstChild) {
+        toggle.firstChild.nodeValue = "See Translation";
+      }
       Notify("Translation failed", { type: "error" });
+      return;
     }
   }
 
