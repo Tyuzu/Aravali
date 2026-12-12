@@ -495,9 +495,83 @@
   color: var(--color-text-secondary, #475569);
 }
 
-.ad-card-cta {
-  display: inline-block;
-  font-size: var(--text-xs, 0.75rem);
-  font-weight: var(--font-semibold, 600);
-  color: var(--color-primary, #2563eb);
+/* Theme-safe delivery overrides */
+.deliveries-page .deliveries-header-row h1,
+.deliveries-page .card-title,
+.deliveries-page .detail-item dd,
+.deliveries-page .aside-title,
+.deliveries-page .btn-secondary,
+.deliveries-page .buttonx,
+.deliveries-page .ad-card-title {
+  color: var(--color-fg);
+}
+
+.deliveries-page .detail-item dt,
+.deliveries-page .aside-section-title,
+.deliveries-page .ad-card-desc,
+.deliveries-page .ad-fallback-text {
+  color: var(--color-fg-muted, var(--color-muted));
+}
+
+.deliveries-page,
+.deliveries-page * {
+  box-sizing: border-box;
+}
+
+.deliveries-page .layout-main,
+.deliveries-page .layout-aside {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .deliveries-page {
+    gap: var(--space-4, 1rem);
+  }
+
+  .deliveries-header-row {
+    align-items: flex-start;
+  }
+
+  .deliveries-toolbar {
+    min-width: 0;
+  }
+
+  .deliveries-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card-header,
+  .delivery-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .ad-layout-horizontal .ad-card-link {
+    min-width: 0;
+  }
+
+  .ad-layout-horizontal .ad-card-content {
+    min-width: 0;
+  }
+
+  .ad-layout-horizontal .ad-card-desc {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Theme variable compatibility for deliveries */
+.deliveries-page {
+  --color-text-primary: var(--color-fg);
+  --color-text-secondary: var(--color-muted);
+  --color-text-muted: var(--color-fg-muted);
+  --color-surface-subtle: var(--color-bg-secondary);
+  --color-border-strong: var(--color-border);
+  --color-border-subtle: var(--color-border-light);
+  --color-on-primary: var(--color-primary-fg);
+  --color-primary-hover: var(--color-btn-hover-bg);
+  --color-info-bg: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
+  --color-info-text: var(--color-info);
+  --color-info-border: var(--color-info);
+  --color-warning-bg: var(--color-highlight);
+  --color-warning-text: var(--color-warning);
 }

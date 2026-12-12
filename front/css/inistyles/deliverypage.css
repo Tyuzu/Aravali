@@ -469,3 +469,87 @@
   font-weight: var(--font-semibold, 600);
   color: var(--color-primary, #2563eb);
 }
+
+/* Theme-safe delivery detail overrides */
+.delivery-detail-page .delivery-detail-header-row h1,
+.delivery-detail-page .delivery-card-header h2,
+.delivery-detail-page .delivery-info-group p,
+.delivery-detail-page .history-event,
+.delivery-detail-page .aside-title,
+.delivery-detail-page .buttonx,
+.delivery-detail-page .ad-card-title {
+  color: var(--color-fg);
+}
+
+.delivery-detail-page .step-label,
+.delivery-detail-page .map-status-text,
+.delivery-detail-page .delivery-info-group h3,
+.delivery-detail-page .history-timestamp,
+.delivery-detail-page .aside-section-title,
+.delivery-detail-page .ad-card-desc,
+.delivery-detail-page .ad-fallback-text {
+  color: var(--color-fg-muted, var(--color-muted));
+}
+
+.delivery-detail-page,
+.delivery-detail-page * {
+  box-sizing: border-box;
+}
+
+.delivery-detail-page .layout-main,
+.delivery-detail-page .layout-aside {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .delivery-detail-page {
+    gap: var(--space-4, 1rem);
+  }
+
+  .delivery-card-header,
+  .delivery-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .status-stepper-nav {
+    padding-inline: var(--space-4, 1rem);
+  }
+
+  .delivery-live-map {
+    margin-inline: var(--space-4, 1rem);
+  }
+
+  .history-item {
+    align-items: flex-start;
+  }
+
+  .ad-layout-horizontal .ad-card-link {
+    min-width: 0;
+  }
+
+  .ad-layout-horizontal .ad-card-content {
+    min-width: 0;
+  }
+
+  .ad-layout-horizontal .ad-card-desc {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Theme variable compatibility for delivery details */
+.delivery-detail-page {
+  --color-text-primary: var(--color-fg);
+  --color-text-secondary: var(--color-muted);
+  --color-text-muted: var(--color-fg-muted);
+  --color-surface-subtle: var(--color-bg-secondary);
+  --color-border-strong: var(--color-border);
+  --color-border-subtle: var(--color-border-light);
+  --color-on-primary: var(--color-primary-fg);
+  --color-on-danger: var(--color-primary-fg);
+  --color-primary-hover: var(--color-btn-hover-bg);
+  --color-danger-hover: var(--color-error);
+  --color-info-bg: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
+  --color-info-text: var(--color-info);
+  --color-info-border: var(--color-info);
+}
