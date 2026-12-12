@@ -6,15 +6,6 @@ export const placesRoutes: AppRoute[] = [
   ======================================================= */
 
   {
-    path: "/maps",
-    component: () => import("../../pages/gtamap/mapgta.js"),
-    functionName: "MapGTA",
-    meta: {
-      title: "Map",
-    },
-  },
-
-  {
     path: "/places",
     component: () => import("../../pages/places/places.js"),
     functionName: "Places",

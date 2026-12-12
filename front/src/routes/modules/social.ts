@@ -45,4 +45,26 @@ export const socialRoutes: AppRoute[] = [
       title: "Hashtag",
     },
   },
+
+  /* =======================================================
+     SEARCH AND HASHTAGS INDEX
+  ======================================================= */
+
+  {
+    path: "/search",
+    component: () => import("../../pages/search/search.js"),
+    functionName: "Search",
+    meta: {
+      title: "Search",
+    },
+  },
+
+  {
+    path: "/hashtags",
+    component: () => import("../../pages/hashtag/hashtagPage.js"),
+    functionName: "Hashtag",
+    meta: {
+      title: "Hashtags",
+    },
+  },
 ];
