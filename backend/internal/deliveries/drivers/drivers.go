@@ -231,3 +231,16 @@ func GetCurrentGPS(app *infra.Deps) http.HandlerFunc {
 		utils.RespondWithJSON(w, http.StatusOK, loc)
 	}
 }
+
+func GetMetrics(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		driverID := resolveDriverID(r)
+		tenantID := deliveries.GetTenantIDFromContext(r.Context())
+		metrics, err := getDriverMetrics(r.Context(), app, driverID, tenantID)
+		if err != nil {
+			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to fetch driver metrics")
+			return
+		}
+		utils.RespondWithJSON(w, http.StatusOK, metrics)
+	}
+}

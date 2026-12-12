@@ -63,6 +63,13 @@ export interface DeliveryRecord {
   [key: string]: unknown;
 }
 
+export interface DriverMetrics {
+  earnings?: number;
+  completed?: number;
+  rating?: number | null;
+  [key: string]: unknown;
+}
+
 // --- DELIVERIES ---
 export async function fetchAllDeliveries(
   params: Record<string, string | number | boolean> = {},
@@ -77,7 +84,7 @@ export async function fetchAllDeliveries(
 }
 
 export async function fetchDeliveryById(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}`, "GET");
+  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}`, "GET");
 }
 
 export async function createDeliveryRequest(deliveryData: DeliveryData): Promise<DeliveryRecord> {
@@ -85,7 +92,7 @@ export async function createDeliveryRequest(deliveryData: DeliveryData): Promise
 }
 
 export async function cancelDelivery(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}`, "DELETE");
+  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}`, "DELETE");
 }
 
 // --- LIFECYCLE & STATUS UPDATES ---
@@ -97,51 +104,51 @@ export async function updateDeliveryLifecycle(
   if (action === "cancel") {
     return await cancelDelivery(deliveryId);
   }
-  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${deliveryId}/${action}`, "POST", body);
+  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/${encodeURIComponent(action)}`, "POST", body);
 }
 
 export async function updateDeliveryStatus(
   deliveryId: string | number,
   statusData: StatusData
 ): Promise<StatusData> {
-  return await apiFetch<StatusData>(`${BASE_URL}/${deliveryId}/status`, "PATCH", statusData);
+  return await apiFetch<StatusData>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/status`, "PATCH", statusData);
 }
 
 // --- TRACKING & PROOF ---
 export async function fetchDeliveryTracking<T = unknown>(deliveryId: string | number): Promise<T> {
-  return await apiFetch<T>(`${BASE_URL}/${deliveryId}/tracking`, "GET");
+  return await apiFetch<T>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/tracking`, "GET");
 }
 
 export async function fetchDeliveryLocation(deliveryId: string | number): Promise<unknown> {
-  return await apiFetch(`${BASE_URL}/${deliveryId}/location`, "GET");
+  return await apiFetch(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/location`, "GET");
 }
 
 export async function fetchDeliveryEvents<T = unknown>(deliveryId: string | number): Promise<T> {
-  return await apiFetch<T>(`${BASE_URL}/${deliveryId}/events`, "GET");
+  return await apiFetch<T>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/events`, "GET");
 }
 
 export async function fetchStatusHistory<T = unknown>(deliveryId: string | number): Promise<T> {
-  return await apiFetch<T>(`${BASE_URL}/${deliveryId}/status-history`, "GET");
+  return await apiFetch<T>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/status-history`, "GET");
 }
 
 export async function addProofOfDelivery(
   deliveryId: string | number,
   proofData: ProofData
 ): Promise<ProofData> {
-  return await apiFetch<ProofData>(`${BASE_URL}/${deliveryId}/proof`, "POST", proofData);
+  return await apiFetch<ProofData>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/proof`, "POST", proofData);
 }
 
 export async function getProofOfDelivery(deliveryId: string | number): Promise<ProofData[]> {
-  return await apiFetch<ProofData[]>(`${BASE_URL}/${deliveryId}/proof`, "GET");
+  return await apiFetch<ProofData[]>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/proof`, "GET");
 }
 
 // --- PUBLIC TRACKING ---
 export async function fetchPublicTracking(token: string): Promise<unknown> {
-  return await apiFetch(`/tracking/${token}`, "GET", null, { auth: false });
+  return await apiFetch(`/tracking/${encodeURIComponent(token)}`, "GET", null, { auth: false });
 }
 
 export async function fetchPublicLocation(token: string): Promise<unknown> {
-  return await apiFetch(`/tracking/${token}/location`, "GET", null, { auth: false });
+  return await apiFetch(`/tracking/${encodeURIComponent(token)}/location`, "GET", null, { auth: false });
 }
 
 // --- DRIVER ENDPOINTS ---
@@ -165,6 +172,10 @@ export async function fetchDriverStatus<T = unknown>(): Promise<T> {
   return await apiFetch<T>("/drivers/me/status", "GET");
 }
 
+export async function fetchDriverMetrics(): Promise<DriverMetrics> {
+  return await apiFetch<DriverMetrics>("/drivers/me/metrics", "GET");
+}
+
 export async function fetchAvailableJobs<T = unknown>(options: ApiFetchOptions = {}): Promise<T> {
   return await apiFetch<T>("/drivers/me/deliveries", "GET", null, options);
 }
@@ -174,15 +185,15 @@ export async function fetchActiveDeliveries<T = unknown>(options: ApiFetchOption
 }
 
 export async function claimDelivery(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${deliveryId}/claim`, "POST");
+  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/claim`, "POST");
 }
 
 export async function acceptDriverJob(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${deliveryId}/accept`, "POST");
+  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/accept`, "POST");
 }
 
 export async function rejectDriverJob(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${deliveryId}/reject`, "POST");
+  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/reject`, "POST");
 }
 
 export async function sendGPSLocation(locationData: GPSLocationData): Promise<unknown> {
@@ -203,20 +214,20 @@ export async function listWebhooks(): Promise<WebhookData[]> {
 }
 
 export async function getWebhook(webhookId: string | number): Promise<WebhookData & DeliveryRecord> {
-  return await apiFetch<WebhookData & DeliveryRecord>(`/webhooks/${webhookId}`, "GET");
+  return await apiFetch<WebhookData & DeliveryRecord>(`/webhooks/${encodeURIComponent(String(webhookId))}`, "GET");
 }
 
 export async function updateWebhook(
   webhookId: string | number,
   data: Partial<WebhookData>
 ): Promise<WebhookData & DeliveryRecord> {
-  return await apiFetch<WebhookData & DeliveryRecord>(`/webhooks/${webhookId}`, "PATCH", data);
+  return await apiFetch<WebhookData & DeliveryRecord>(`/webhooks/${encodeURIComponent(String(webhookId))}`, "PATCH", data);
 }
 
 export async function deleteWebhook(webhookId: string | number): Promise<unknown> {
-  return await apiFetch(`/webhooks/${webhookId}`, "DELETE");
+  return await apiFetch(`/webhooks/${encodeURIComponent(String(webhookId))}`, "DELETE");
 }
 
 export async function testWebhook(webhookId: string | number): Promise<unknown> {
-  return await apiFetch(`/webhooks/${webhookId}/test`, "POST");
+  return await apiFetch(`/webhooks/${encodeURIComponent(String(webhookId))}/test`, "POST");
 }

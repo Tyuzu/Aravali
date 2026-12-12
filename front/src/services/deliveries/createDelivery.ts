@@ -54,20 +54,48 @@ export async function CreateDelivery(
       return;
     }
 
-    const formData = new FormData(formElement);
+    const submitButton = formElement.querySelector<HTMLButtonElement>("#btn-submit-delivery");
+    if (submitButton?.disabled) return;
 
-    const payload = {
-      pickup_loc: {
-        address: formData.get("pickupAddress") as string,
-        lat: parseFloat((formData.get("pickupLat") as string) || "0"),
-        lng: parseFloat((formData.get("pickupLng") as string) || "0"),
-      },
-      dropoff_loc: {
-        address: formData.get("dropoffAddress") as string,
-        lat: parseFloat((formData.get("dropoffLat") as string) || "0"),
-        lng: parseFloat((formData.get("dropoffLng") as string) || "0"),
-      },
+    const formData = new FormData(formElement);
+    const pickupLatCheck = String(formData.get("pickupLat") || "").trim();
+    const pickupLngCheck = String(formData.get("pickupLng") || "").trim();
+    const dropoffLatCheck = String(formData.get("dropoffLat") || "").trim();
+    const dropoffLngCheck = String(formData.get("dropoffLng") || "").trim();
+    if ((pickupLatCheck === "") !== (pickupLngCheck === "") || (dropoffLatCheck === "") !== (dropoffLngCheck === "")) {
+      Notify("Provide both latitude and longitude for each location, or leave both blank.", { type: "error" });
+      return;
+    }
+
+    const buildLocation = (address: unknown, lat: string, lng: string) => {
+      const location: { address: string; lat?: number; lng?: number } = { address: String(address || "") };
+      if (lat !== "" && lng !== "") {
+        location.lat = Number(lat);
+        location.lng = Number(lng);
+      }
+      return location;
     };
+
+    const expiresValue = String(formData.get("expiresAt") || "").trim();
+    const payoutValue = String(formData.get("payout") || "").trim();
+    const weightValue = String(formData.get("packageWeight") || "").trim();
+    const payload = {
+      pickup_loc: buildLocation(formData.get("pickupAddress"), pickupLatCheck, pickupLngCheck),
+      dropoff_loc: buildLocation(formData.get("dropoffAddress"), dropoffLatCheck, dropoffLngCheck),
+      pickup_contact: String(formData.get("pickupContact") || "").trim() || undefined,
+      dropoff_contact: String(formData.get("dropoffContact") || "").trim() || undefined,
+      payout: payoutValue ? Number(payoutValue) : undefined,
+      package_weight: weightValue ? Number(weightValue) : undefined,
+      vehicle_type: String(formData.get("vehicleType") || "").trim() || undefined,
+      is_fragile: formData.get("isFragile") === "on",
+      expires_at: expiresValue ? new Date(expiresValue).toISOString() : undefined,
+    };
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting...";
+      submitButton.setAttribute("aria-busy", "true");
+    }
 
     try {
       const res = await createDeliveryRequest(payload);
@@ -81,6 +109,12 @@ export async function CreateDelivery(
       }
     } catch (err: unknown) {
       Notify(err instanceof Error ? err.message : "Failed to schedule delivery", { type: "error" });
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Delivery Order";
+        submitButton.removeAttribute("aria-busy");
+      }
     }
   };
 
@@ -180,6 +214,68 @@ export async function CreateDelivery(
     additionalProps: { step: "any" },
   });
 
+  const pickupContactGroup = createFormGroup({
+    type: "tel",
+    id: "pickupContact",
+    name: "pickupContact",
+    label: "Pickup Contact (Optional)",
+    placeholder: "Phone number",
+  });
+
+  const dropoffContactGroup = createFormGroup({
+    type: "tel",
+    id: "dropoffContact",
+    name: "dropoffContact",
+    label: "Dropoff Contact (Optional)",
+    placeholder: "Phone number",
+  });
+
+  const payoutGroup = createFormGroup({
+    type: "number",
+    id: "payout",
+    name: "payout",
+    label: "Payout (Optional)",
+    placeholder: "0.00",
+    additionalProps: { step: "0.01", min: "0" },
+  });
+
+  const packageWeightGroup = createFormGroup({
+    type: "number",
+    id: "packageWeight",
+    name: "packageWeight",
+    label: "Package Weight kg (Optional)",
+    placeholder: "e.g. 2.5",
+    additionalProps: { step: "0.1", min: "0" },
+  });
+
+  const vehicleTypeGroup = createFormGroup({
+    type: "select",
+    id: "vehicleType",
+    name: "vehicleType",
+    label: "Vehicle Type",
+    placeholder: "Select a vehicle",
+    options: [
+      { value: "bike", label: "Bike" },
+      { value: "car", label: "Car" },
+      { value: "van", label: "Van" },
+      { value: "truck", label: "Truck" },
+    ],
+  });
+
+  const expiresAtGroup = createFormGroup({
+    type: "datetime-local",
+    id: "expiresAt",
+    name: "expiresAt",
+    label: "Job Expiry (Optional)",
+  });
+
+  const fragileGroup = createFormGroup({
+    type: "checkbox",
+    id: "isFragile",
+    name: "isFragile",
+    label: "Fragile Package",
+  });
+
   // Submit Button using the object-configuration syntax
   const submitButton = Button({
     title: "Submit Delivery Order",
@@ -201,10 +297,16 @@ export async function CreateDelivery(
       // Pickup Details Section
       pickupAddressGroup,
       createElement("div", { class: "form-row" }, [pickupLatGroup, pickupLngGroup]),
+      pickupContactGroup,
 
       // Dropoff Details Section
       dropoffAddressGroup,
       createElement("div", { class: "form-row" }, [dropoffLatGroup, dropoffLngGroup]),
+      dropoffContactGroup,
+
+      createElement("div", { class: "form-row" }, [payoutGroup, packageWeightGroup]),
+      createElement("div", { class: "form-row" }, [vehicleTypeGroup, expiresAtGroup]),
+      fragileGroup,
 
       submitButton,
     ]

@@ -13,6 +13,7 @@ import {
   sendGPSLocation,
   fetchActiveDeliveries,
   updateDeliveryStatus,
+  fetchDriverMetrics,
 } from "../../services/deliveries/deliveriesApi.js";
 import { requestDeliveryOTP } from "./deliveryDialogs.js";
 
@@ -49,6 +50,9 @@ interface DriverStatusResponse {
 
 // Keep active tracker references at module scope or attach cleanup to container
 let activeWatchId: number | null = null;
+let lastGpsSentAt = 0;
+let lastGpsLat: number | null = null;
+let lastGpsLng: number | null = null;
 
 export function stopGpsTracker(): void {
   if (activeWatchId !== null) {
@@ -80,7 +84,7 @@ export async function DriverDashboard(
     Button({
       title: "Available Jobs Feed",
       id: "btn-jobs-feed",
-      events: { click: () => navigate("/deliveries/available") },
+      events: { click: () => { localStorage.setItem("user_role", "courier"); navigate("/deliveries/available"); } },
       classes: "buttonx primary",
     }),
     Button({
@@ -169,6 +173,20 @@ export async function DriverDashboard(
 
     activeWatchId = navigator.geolocation.watchPosition(
       async (position) => {
+        const now = Date.now();
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const movedAtLeast25m = lastGpsLat === null || lastGpsLng === null ||
+          (6371000 * 2 * Math.asin(Math.sqrt(
+            Math.sin(((lat - lastGpsLat) * Math.PI / 180) / 2) ** 2 +
+            Math.cos(lastGpsLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) *
+            Math.sin(((lng - lastGpsLng) * Math.PI / 180) / 2) ** 2
+          )) >= 25);
+        if (now - lastGpsSentAt < 10000 || !movedAtLeast25m) return;
+        lastGpsSentAt = now;
+        lastGpsLat = lat;
+        lastGpsLng = lng;
+
         const payload: GpsPayload = {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
@@ -177,7 +195,7 @@ export async function DriverDashboard(
         };
 
         try {
-          await sendGPSLocation(payload);
+          // Throttle GPS updates to prevent flooding
           const speedKmH = Math.round((payload.speed || 0) * 3.6);
           locationReadout.textContent = `📍 Live GPS: ${payload.lat.toFixed(4)}, ${payload.lng.toFixed(4)} (${speedKmH} km/h)`;
         } catch (err: unknown) {
@@ -241,9 +259,9 @@ export async function DriverDashboard(
       "aria-label": "Shift Performance Metrics",
     },
     [
-      createMetricCard("Today's Earnings", "$142.50"),
-      createMetricCard("Completed", "6 Jobs"),
-      createMetricCard("Rating", "4.95 ★"),
+      createMetricCard("Today's Earnings", "Loading..."),
+      createMetricCard("Completed", "Loading..."),
+      createMetricCard("Rating", "N/A"),
     ]
   );
 
@@ -303,9 +321,11 @@ export async function DriverDashboard(
       const activeResponse = typeof activeRes === "object" && activeRes !== null
         ? activeRes as ActiveDeliveriesResponse
         : {};
-      const activeDeliveries: DeliveryJob[] = Array.isArray(activeResponse.deliveries)
-        ? activeResponse.deliveries
-        : [];
+      const activeDeliveries: DeliveryJob[] = Array.isArray(activeRes)
+        ? activeRes as DeliveryJob[]
+        : Array.isArray(activeResponse.deliveries)
+          ? activeResponse.deliveries
+          : [];
 
       activeJobsContainer.replaceChildren();
 
@@ -334,36 +354,77 @@ export async function DriverDashboard(
         });
         navBtn.setAttribute("aria-label", `Navigate to dropoff address for Job ${jobId}`);
 
-        const completeBtn = Button({
-          title: "Complete Handover",
-          id: `btn-complete-${jobId}`,
-          events: {
-            click: async () => {
-              const otp = await requestDeliveryOTP(
-                "Complete Handover",
-                "Enter the 6-digit handover verification OTP"
-              );
+        const actionBtn = (() => {
+          if (jobStatus === "ASSIGNED") {
+            return Button({
+              title: "Accept Delivery",
+              id: `btn-accept-${jobId}`,
+              classes: "buttonx primary",
+              events: {
+                click: async () => {
+                  await updateDeliveryStatus(jobId as string | number, { status: "ACCEPTED" });
+                  await loadDeliveries();
+                },
+              },
+            });
+          }
+          if (jobStatus === "ACCEPTED") {
+            return Button({
+              title: "Mark Picked Up",
+              id: `btn-pickup-${jobId}`,
+              classes: "buttonx primary",
+              events: {
+                click: async () => {
+                  await updateDeliveryStatus(jobId as string | number, { status: "PICKED_UP" });
+                  await loadDeliveries();
+                },
+              },
+            });
+          }
+          if (jobStatus === "PICKED_UP") {
+            return Button({
+              title: "Start Transit",
+              id: `btn-transit-${jobId}`,
+              classes: "buttonx primary",
+              events: {
+                click: async () => {
+                  await updateDeliveryStatus(jobId as string | number, { status: "IN_TRANSIT" });
+                  await loadDeliveries();
+                },
+              },
+            });
+          }
+          if (jobStatus === "IN_TRANSIT") {
+            return Button({
+              title: "Complete Handover",
+              id: `btn-complete-${jobId}`,
+              classes: "buttonx primary",
+              events: {
+                click: async () => {
+                  const otp = await requestDeliveryOTP(
+                    "Complete Handover",
+                    "Enter the 6-digit handover verification OTP"
+                  );
 
-              if (!otp) {
-                return;
-              }
+                  if (!otp) return;
 
-              try {
-                (completeBtn as HTMLButtonElement).disabled = true;
-                await updateDeliveryStatus(jobId as string | number, { status: "DELIVERED", otp });
-                Notify("Delivery completed successfully!", { type: "success" });
-                await loadDeliveries(); // Re-fetch list instead of whole view re-render
-              } catch (err: unknown) {
-                Notify(err instanceof Error ? err.message : "Verification failed.", {
-                  type: "error",
-                });
-                (completeBtn as HTMLButtonElement).disabled = false;
-              }
-            },
-          },
-          classes: "buttonx primary",
-        });
-        completeBtn.setAttribute("aria-label", `Complete handover for Job ${jobId}`);
+                  try {
+                    (actionBtn as HTMLButtonElement).disabled = true;
+                    await updateDeliveryStatus(jobId as string | number, { status: "DELIVERED", otp });
+                    Notify("Delivery completed successfully!", { type: "success" });
+                    await loadDeliveries();
+                  } catch (err: unknown) {
+                    Notify(err instanceof Error ? err.message : "Verification failed.", {
+                      type: "error",
+                    });
+                    (actionBtn as HTMLButtonElement).disabled = false;
+                  }
+                },
+              },
+            });
+          }
+          return null;
+        })();
 
         const card = createElement(
           "article",
@@ -396,7 +457,7 @@ export async function DriverDashboard(
                 ]),
               ]),
             ]),
-            createElement("footer", { class: "job-actions-row" }, [navBtn, completeBtn]),
+            createElement("footer", { class: "job-actions-row" }, actionBtn ? [navBtn, actionBtn] : [navBtn]),
           ]
         );
 
@@ -413,6 +474,13 @@ export async function DriverDashboard(
 
   // Initial Hydration
   try {
+    const metrics = await fetchDriverMetrics();
+    metricsBar.replaceChildren(
+      createMetricCard("Today's Earnings", `$${Number(metrics.earnings || 0).toFixed(2)}`),
+      createMetricCard("Completed", `${Number(metrics.completed || 0)} Jobs`),
+      createMetricCard("Rating", metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`)
+    );
+
     const statusRes = await fetchDriverStatus<DriverStatusResponse>();
     if (statusRes?.is_online || statusRes?.status === "online") {
       statusIndicator.textContent = "ONLINE";
@@ -425,6 +493,14 @@ export async function DriverDashboard(
   } catch (err) {
     console.error("Dashboard hydration error:", err);
   }
+
+  const cleanupObserver = new MutationObserver(() => {
+    if (!document.contains(contentContainer) || contentContainer.childElementCount === 0) {
+      stopGpsTracker();
+      cleanupObserver.disconnect();
+    }
+  });
+  cleanupObserver.observe(document.body, { childList: true, subtree: true });
 }
 
 function createMetricCard(label: string, value: string): HTMLElement {

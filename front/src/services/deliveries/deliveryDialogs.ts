@@ -14,10 +14,10 @@ export function requestDeliveryOTP(
 
     const fieldLabel = document.createElement("label");
     fieldLabel.htmlFor = "delivery-otp-input";
-    fieldLabel.textContent = label;
 
     const input = document.createElement("input");
-    input.id = "delivery-otp-input";
+    input.id = `delivery-otp-input-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    fieldLabel.htmlFor = input.id;
     input.name = "otp";
     input.type = "text";
     input.inputMode = "numeric";
@@ -39,21 +39,22 @@ export function requestDeliveryOTP(
     submit.className = "btn-success";
     submit.textContent = "Verify";
 
-    cancel.addEventListener("click", () => {
+    const closeAndResolve = (value: string | null) => {
       dialog.close();
-      resolve(null);
-    });
+      dialog.remove();
+      resolve(value);
+    };
+
+    cancel.addEventListener("click", () => closeAndResolve(null));
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
       const otp = input.value.trim();
-      dialog.close();
-      resolve(otp);
+      closeAndResolve(otp);
     });
 
-    dialog.addEventListener("cancel", () => resolve(null), { once: true });
-
+    fieldLabel.append(document.createTextNode(label));
     actions.append(cancel, submit);
     form.append(fieldLabel, input, actions);
     dialog.append(heading, form);
@@ -90,15 +91,14 @@ export function confirmDeliveryAction(message: string): Promise<boolean> {
     confirm.className = "btn-danger";
     confirm.textContent = "Confirm";
 
-    cancel.addEventListener("click", () => {
+    const closeAndResolve = (value: boolean) => {
       dialog.close();
-      resolve(false);
-    });
-    confirm.addEventListener("click", () => {
-      dialog.close();
-      resolve(true);
-    });
-    dialog.addEventListener("cancel", () => resolve(false), { once: true });
+      dialog.remove();
+      resolve(value);
+    };
+
+    cancel.addEventListener("click", () => closeAndResolve(false));
+    confirm.addEventListener("click", () => closeAndResolve(true));
 
     actions.append(cancel, confirm);
     dialog.append(heading, actions);

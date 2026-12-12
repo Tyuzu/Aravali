@@ -44,12 +44,13 @@ func UpdateDeliveryStatus(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		if req.Status == StatusCancelled {
+		switch req.Status {
+		case StatusCancelled:
 			if current.UserID != userID {
 				utils.RespondWithError(w, http.StatusForbidden, "Only the sender can cancel this delivery")
 				return
 			}
-		} else if req.Status == StatusAssigned || req.Status == StatusAccepted || req.Status == StatusPickedUp || req.Status == StatusInTransit || req.Status == StatusDelivered {
+		case StatusAssigned, StatusAccepted, StatusPickedUp, StatusInTransit, StatusDelivered:
 			if current.DriverID == nil || *current.DriverID == "" || (*current.DriverID != userID && *current.DriverID != GetDriverIDFromContext(ctx)) {
 				utils.RespondWithError(w, http.StatusForbidden, "Only the assigned courier can update this delivery")
 				return
@@ -204,16 +205,21 @@ func updateDeliveryStatus(app *infra.Deps, r *http.Request, deliveryID string, n
 
 func CreateDelivery(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		type OptionalLocation struct {
+			Address string   `json:"address"`
+			Lat     *float64 `json:"lat,omitempty"`
+			Lng     *float64 `json:"lng,omitempty"`
+		}
 		var req struct {
-			PickupLoc      Location   `json:"pickup_loc"`
-			DropoffLoc     Location   `json:"dropoff_loc"`
-			PickupContact  string     `json:"pickup_contact"`
-			DropoffContact string     `json:"dropoff_contact"`
-			Payout         float64    `json:"payout"`
-			PackageWeight  float64    `json:"package_weight"`
-			VehicleType    string     `json:"vehicle_type"`
-			IsFragile      bool       `json:"is_fragile"`
-			ExpiresAt      *time.Time `json:"expires_at"`
+			PickupLoc      OptionalLocation `json:"pickup_loc"`
+			DropoffLoc     OptionalLocation `json:"dropoff_loc"`
+			PickupContact  string           `json:"pickup_contact"`
+			DropoffContact string           `json:"dropoff_contact"`
+			Payout         float64          `json:"payout"`
+			PackageWeight  float64          `json:"package_weight"`
+			VehicleType    string           `json:"vehicle_type"`
+			IsFragile      bool             `json:"is_fragile"`
+			ExpiresAt      *time.Time       `json:"expires_at"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			utils.RespondWithError(w, http.StatusBadRequest, "Invalid request body")
@@ -223,10 +229,40 @@ func CreateDelivery(app *infra.Deps) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusBadRequest, "Pickup and dropoff addresses are required")
 			return
 		}
-		if req.PickupLoc.Lat < -90 || req.PickupLoc.Lat > 90 || req.PickupLoc.Lng < -180 || req.PickupLoc.Lng > 180 ||
-			req.DropoffLoc.Lat < -90 || req.DropoffLoc.Lat > 90 || req.DropoffLoc.Lng < -180 || req.DropoffLoc.Lng > 180 {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid pickup or dropoff coordinates")
+
+		validateOptionalLocation := func(loc OptionalLocation) error {
+			if loc.Lat == nil && loc.Lng == nil {
+				return nil
+			}
+			if loc.Lat == nil || loc.Lng == nil {
+				return fmt.Errorf("latitude and longitude must be provided together")
+			}
+			if *loc.Lat < -90 || *loc.Lat > 90 || *loc.Lng < -180 || *loc.Lng > 180 {
+				return fmt.Errorf("invalid coordinates")
+			}
+			if *loc.Lat == 0 && *loc.Lng == 0 {
+				return fmt.Errorf("coordinates cannot be (0, 0)")
+			}
+			return nil
+		}
+		if err := validateOptionalLocation(req.PickupLoc); err != nil {
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid pickup coordinates: "+err.Error())
 			return
+		}
+		if err := validateOptionalLocation(req.DropoffLoc); err != nil {
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid dropoff coordinates: "+err.Error())
+			return
+		}
+
+		pickupLocation := Location{Address: req.PickupLoc.Address}
+		if req.PickupLoc.Lat != nil && req.PickupLoc.Lng != nil {
+			pickupLocation.Lat = *req.PickupLoc.Lat
+			pickupLocation.Lng = *req.PickupLoc.Lng
+		}
+		dropoffLocation := Location{Address: req.DropoffLoc.Address}
+		if req.DropoffLoc.Lat != nil && req.DropoffLoc.Lng != nil {
+			dropoffLocation.Lat = *req.DropoffLoc.Lat
+			dropoffLocation.Lng = *req.DropoffLoc.Lng
 		}
 
 		ctx := r.Context()
@@ -243,8 +279,8 @@ func CreateDelivery(app *infra.Deps) http.HandlerFunc {
 			UserID:              utils.GetUserIDFromRequest(r),
 			TenantID:            GetTenantIDFromContext(ctx),
 			Status:              StatusCreated,
-			PickupLoc:           req.PickupLoc,
-			DropoffLoc:          req.DropoffLoc,
+			PickupLoc:           pickupLocation,
+			DropoffLoc:          dropoffLocation,
 			PickupContact:       req.PickupContact,
 			DropoffContact:      req.DropoffContact,
 			Payout:              req.Payout,

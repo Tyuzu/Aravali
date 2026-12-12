@@ -11,6 +11,7 @@ import {
   fetchStatusHistory,
   getProofOfDelivery,
 } from "../../services/deliveries/deliveriesApi.js";
+import Notify from "../../components/ui/Notify.js";
 
 // Interface definitions
 interface CurrentLocation {
@@ -47,6 +48,15 @@ interface ProofOfDelivery {
 interface DeliveryEventsResponse { events?: DeliveryEvent[] }
 interface DeliveryHistoryResponse { history?: DeliveryEvent[] }
 
+let trackingPollTimer: number | null = null;
+
+function stopTrackingPolling(): void {
+  if (trackingPollTimer !== null) {
+    window.clearInterval(trackingPollTimer);
+    trackingPollTimer = null;
+  }
+}
+
 export async function DeliveryTracking(
   container: HTMLElement | null,
   deliveryId: string | number,
@@ -60,6 +70,7 @@ export async function DeliveryTracking(
     return;
   }
 
+  stopTrackingPolling();
   contentContainer.replaceChildren();
   const PAGE_NAME = "delivery-tracking";
 
@@ -147,6 +158,10 @@ export async function DeliveryTracking(
       getProofOfDelivery(deliveryId),
     ]);
 
+    if ([trackingData, eventsData, statusHistory, proofData].some((result) => result.status === "rejected")) {
+      Notify("Some live tracking data could not be loaded.", { type: "warning" });
+    }
+
     const tracking: DeliveryTrackingData =
       trackingData.status === "fulfilled" ? trackingData.value : {};
 
@@ -202,22 +217,29 @@ export async function DeliveryTracking(
       createElement("div", { class: "summary-row" }, [
         createElement("span", { class: "label" }, ["Estimated Arrival:"]),
         createElement("span", { class: "value" }, [
-          tracking.estimated_arrival || tracking.eta
-            ? Datex(tracking.estimated_arrival || tracking.eta, true)
-            : "Calculating ETA...",
+          (() => {
+            const etaValue = tracking.estimated_arrival || tracking.eta;
+            const etaDate = etaValue ? new Date(etaValue) : null;
+            return etaDate && Number.isFinite(etaDate.getTime())
+              ? Datex(etaValue, true)
+              : "Calculating ETA...";
+          })(),
         ]),
       ]),
     ]);
 
     // --- 3. LIVE MAP PLACEHOLDER ---
+    const mapLat = Number(tracking.current_location?.lat);
+    const mapLng = Number(tracking.current_location?.lng);
+    const hasMapCoordinates = Number.isFinite(mapLat) && Number.isFinite(mapLng) && !(mapLat === 0 && mapLng === 0);
     const mapSection = createElement("div", { class: "tracking-map-wrapper" }, [
       createElement("div", { class: "map-content" }, [
         createElement("p", { class: "map-title" }, [
           currentStatus === "IN_TRANSIT" ? "🛰️ Live GPS Tracking Active" : "📍 Route Map Overview",
         ]),
-        createElement("span", { class: "map-subtitle" }, [
-          "Interactive map view centered on target destination.",
-        ]),
+        hasMapCoordinates
+          ? createElement("iframe", { src: `https://www.openstreetmap.org/export/embed.html?bbox=${mapLng - 0.05}%2C${mapLat - 0.05}%2C${mapLng + 0.05}%2C${mapLat + 0.05}&layer=mapnik&marker=${mapLat}%2C${mapLng}`, title: "Live delivery tracking map", loading: "lazy", style: "width:100%;height:420px;border:0" })
+          : createElement("span", { class: "map-subtitle" }, ["Live map coordinates unavailable."]),
       ]),
     ]);
 
@@ -229,17 +251,21 @@ export async function DeliveryTracking(
         createElement("div", { class: "empty-history" }, ["No status updates recorded yet."])
       );
     } else {
-      const combinedLogs = [...history, ...events].sort(
-        (a, b) =>
-          new Date(b.created_at || b.timestamp || 0).getTime() -
-          new Date(a.created_at || a.timestamp || 0).getTime()
-      );
+      const safeLogTime = (log: DeliveryEvent) => {
+        const time = new Date(log.created_at || log.timestamp || 0).getTime();
+        return Number.isFinite(time) ? time : 0;
+      };
+      const combinedLogs = [...history, ...events].sort((a, b) => safeLogTime(b) - safeLogTime(a));
 
       combinedLogs.forEach((log) => {
         historyList.appendChild(
           createElement("div", { class: "history-item" }, [
             createElement("div", { class: "history-timestamp" }, [
-              Datex(log.created_at || log.timestamp || Date.now(), true),
+              (() => {
+                const raw = log.created_at || log.timestamp;
+                const date = raw ? new Date(raw) : null;
+                return date && Number.isFinite(date.getTime()) ? Datex(raw, true) : "Date unavailable";
+              })(),
             ]),
             createElement("div", { class: "history-event" }, [
               log.status || log.event_type || "Event logged",
@@ -301,7 +327,18 @@ export async function DeliveryTracking(
     if (proofSection) {
       pageWrapper.append(proofSection);
     }
+
+    if (!["DELIVERED", "CANCELLED"].includes(currentStatus)) {
+      trackingPollTimer = window.setInterval(() => {
+        if (!document.contains(contentContainer)) {
+          stopTrackingPolling();
+          return;
+        }
+        void DeliveryTracking(container, deliveryId, isLoggedIn);
+      }, 15000);
+    }
   } catch (err: unknown) {
+    Notify("Failed to load live tracking data. Please try again later.", { type: "error" });
     pageWrapper.replaceChildren(
       createElement("div", { class: "tracking-error" }, [
         err instanceof Error ? err.message : "Failed to load live tracking data.",

@@ -13,6 +13,7 @@ import {
   claimDelivery,
   cancelDelivery,
 } from "../../services/deliveries/deliveriesApi.js";
+import { confirmDeliveryAction } from "./deliveryDialogs.js";
 
 // --- INTERFACES & TYPES ---
 interface DeliveryLocation {
@@ -361,6 +362,12 @@ export async function displayDeliveries(
           return [];
         };
 
+        if (availableRes.status === "rejected") {
+          Notify("Available jobs could not be loaded.", { type: "warning" });
+        }
+        if (activeRes.status === "rejected") {
+          Notify("Active assignments could not be loaded.", { type: "warning" });
+        }
         deliveries = [...toItems(availableRes), ...toItems(activeRes)].filter((item, index, all) => {
           const id = item.deliveryid ?? item.id;
           return all.findIndex((candidate) => (candidate.deliveryid ?? candidate.id) === id) === index;
@@ -405,15 +412,17 @@ export async function displayDeliveries(
         return Number(b.payout || 0) - Number(a.payout || 0);
       }
       if (sortBy === "expiry") {
-        return (
-          new Date(a.expires_at || Date.now()).getTime() -
-          new Date(b.expires_at || Date.now()).getTime()
-        );
+        const safeTime = (value: unknown) => {
+          const time = new Date(value as string | number).getTime();
+          return Number.isFinite(time) ? time : Number.MAX_SAFE_INTEGER;
+        };
+        return safeTime(a.expires_at) - safeTime(b.expires_at);
       }
-      return (
-        new Date(b.created_at || Date.now()).getTime() -
-        new Date(a.created_at || Date.now()).getTime()
-      );
+      const safeCreatedTime = (value: unknown) => {
+        const time = new Date(value as string | number).getTime();
+        return Number.isFinite(time) ? time : 0;
+      };
+      return safeCreatedTime(b.created_at) - safeCreatedTime(a.created_at);
     });
 
     renderList();
@@ -434,18 +443,19 @@ export async function displayDeliveries(
 
     // Map View Handler
     if (currentViewMode === "map") {
+      const mappable = filteredDeliveries.find((item) => {
+        const lat = Number(item.pickup_loc?.lat);
+        const lng = Number(item.pickup_loc?.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+      });
+      const lat = Number(mappable?.pickup_loc?.lat);
+      const lng = Number(mappable?.pickup_loc?.lng);
       const mapPlaceholder = createElement(
         "div",
-        {
-          class: "deliveries-map-view",
-          role: "region",
-          "aria-label": "Deliveries map view",
-        },
-        [
-          createElement("p", {}, [
-            `Interactive Map Mode (${filteredDeliveries.length} Pins loaded)`,
-          ]),
-        ]
+        { class: "deliveries-map-view", role: "region", "aria-label": "Deliveries map view" },
+        mappable
+          ? [createElement("iframe", { src: `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.05}%2C${lat - 0.05}%2C${lng + 0.05}%2C${lat + 0.05}&layer=mapnik&marker=${lat}%2C${lng}`, title: "Deliveries map", loading: "lazy", style: "width:100%;height:420px;border:0" })]
+          : [createElement("p", {}, ["Map unavailable: no valid delivery coordinates."])]
       );
       listContainer.append(mapPlaceholder);
       return;
@@ -511,11 +521,17 @@ function createDeliveryCard(
 ): HTMLElement {
   const deliveryId = item.deliveryid ?? item.id ?? "N/A";
   const status = (item.status || "CREATED").toUpperCase();
-  const payout = item.payout ? `$${Number(item.payout).toFixed(2)}` : "$15.00";
+  const payout = item.payout !== undefined && item.payout !== null && item.payout !== ""
+    ? `$${Number(item.payout).toFixed(2)}`
+    : "Payout N/A";
 
   // Distance & Estimated Time Calculation
-  const distance = item.distance_km || calculateDistance(item.pickup_loc, item.dropoff_loc);
-  const estTimeMinutes = Math.round((distance / 25) * 60) + 10;
+  const calculatedDistance = calculateDistance(item.pickup_loc, item.dropoff_loc);
+  const distance = Number.isFinite(item.distance_km) && Number(item.distance_km) >= 0
+    ? Number(item.distance_km)
+    : calculatedDistance;
+  const distanceLabel = distance === null ? "N/A" : `${distance} km`;
+  const estTimeMinutes = distance === null ? null : Math.round((distance / 25) * 60) + 10;
 
   // Package Attributes Badges
   const badgesList = createElement(
@@ -524,12 +540,14 @@ function createDeliveryCard(
     [
       createElement("li", {}, [
         createElement("span", { class: "badge badge-weight" }, [
-          item.package_weight ? `${item.package_weight} kg` : "< 5 kg",
+          item.package_weight !== undefined && item.package_weight !== null && item.package_weight !== ""
+            ? `${item.package_weight} kg`
+            : "Weight N/A",
         ]),
       ]),
       createElement("li", {}, [
         createElement("span", { class: "badge badge-vehicle" }, [
-          item.vehicle_type || "Car / Bike",
+          item.vehicle_type || "Vehicle N/A",
         ]),
       ]),
       item.is_fragile
@@ -547,10 +565,12 @@ function createDeliveryCard(
     "aria-live": "off",
   });
   if (status === "CREATED") {
-    const expiresAt = item.expires_at
-      ? new Date(item.expires_at).getTime()
-      : Date.now() + 45 * 60 * 1000;
-    startCountdown(expiresAt, expiryContainer);
+    const expiresAt = item.expires_at ? new Date(item.expires_at).getTime() : NaN;
+    if (Number.isFinite(expiresAt)) {
+      startCountdown(expiresAt, expiryContainer);
+    } else {
+      expiryContainer.textContent = "Expiry unavailable";
+    }
   }
 
   // Role-Based Views & Actions
@@ -566,7 +586,7 @@ function createDeliveryCard(
             await claimDelivery(deliveryId);
             Notify("Delivery claimed successfully!", { type: "success" });
             item.status = "ASSIGNED";
-            navigate(`/delivery/${deliveryId}`);
+            navigate(`/delivery/${encodeURIComponent(String(deliveryId))}`);
           } catch (err: unknown) {
             Notify(err instanceof Error ? err.message : "Failed to claim delivery.", {
               type: "error",
@@ -584,6 +604,7 @@ function createDeliveryCard(
       events: {
         click: async (e: MouseEvent) => {
           e.stopPropagation();
+          if (!(await confirmDeliveryAction("Cancel this delivery request?"))) return;
           try {
             await cancelDelivery(deliveryId);
             Notify("Delivery request cancelled.", { type: "info" });
@@ -607,13 +628,14 @@ function createDeliveryCard(
   // View Details default link button
   const detailsBtn = Button({
     title: "Details",
-    events: { click: () => navigate(`/delivery/${deliveryId}`) },
+    events: { click: () => navigate(`/delivery/${encodeURIComponent(String(deliveryId))}`) },
     classes: "btn-secondary",
   });
   detailsBtn.setAttribute("aria-label", `View details for delivery ${deliveryId}`);
   cardActions.append(detailsBtn);
 
-  const createdAtDate = item.created_at ? new Date(item.created_at) : new Date();
+  const createdAtDate = item.created_at ? new Date(item.created_at) : null;
+  const hasValidCreatedAt = createdAtDate && Number.isFinite(createdAtDate.getTime());
 
   return createElement(
     "article",
@@ -649,14 +671,14 @@ function createDeliveryCard(
           ]),
           createElement("div", { class: "detail-item" }, [
             createElement("dt", {}, ["Distance:"]),
-            createElement("dd", {}, [`${distance} km (~${estTimeMinutes} mins)`]),
+            createElement("dd", {}, [estTimeMinutes === null ? distanceLabel : `${distanceLabel} (~${estTimeMinutes} mins)`]),
           ]),
           createElement("div", { class: "detail-item" }, [
             createElement("dt", {}, ["Created:"]),
             createElement("dd", {}, [
-              createElement("time", { datetime: createdAtDate.toISOString() }, [
-                Datex(item.created_at || Date.now()),
-              ]),
+              hasValidCreatedAt
+                ? createElement("time", { datetime: createdAtDate?.toISOString() }, [Datex(item.created_at, true)])
+                : "Date unavailable",
             ]),
           ]),
         ]),
@@ -700,19 +722,21 @@ export function stopDeliveryCountdowns(): void {
 }
 
 // Distance helper calculation (Haversine Formula)
-function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): number {
-  if (!locA?.lat || !locB?.lat) {
-    return 4.5;
+function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): number | null {
+  const latA = Number(locA?.lat);
+  const lngA = Number(locA?.lng);
+  const latB = Number(locB?.lat);
+  const lngB = Number(locB?.lng);
+  if (![latA, lngA, latB, lngB].every(Number.isFinite) || (latA === 0 && lngA === 0) || (latB === 0 && lngB === 0)) {
+    return null;
   }
   const R = 6371;
-  const dLat = (locB.lat - locA.lat) * (Math.PI / 180);
-  const dLng = (locB.lng! - locA.lng!) * (Math.PI / 180);
+  const dLat = (latB - latA) * (Math.PI / 180);
+  const dLng = (lngB - lngA) * (Math.PI / 180);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(locA.lat * (Math.PI / 180)) *
-      Math.cos(locB.lat * (Math.PI / 180)) *
-      Math.sin(dLng / 2) *
-      Math.sin(dLng / 2);
+    Math.cos(latA * (Math.PI / 180)) * Math.cos(latB * (Math.PI / 180)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c * 10) / 10;
 }

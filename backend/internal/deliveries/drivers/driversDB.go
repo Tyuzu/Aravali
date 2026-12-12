@@ -76,15 +76,6 @@ func getActiveJobsForDriver(ctx context.Context, app *infra.Deps, driverID, tena
 	return active, nil
 }
 
-func findDeliveryForDriver(ctx context.Context, app *infra.Deps, deliveryID, tenantID string) (deliveries.Delivery, error) {
-	var current deliveries.Delivery
-	filter := map[string]any{"id": deliveryID, "tenantid": tenantID}
-	if err := app.DB.FindOne(ctx, "deliveries", filter, &current); err != nil {
-		return deliveries.Delivery{}, err
-	}
-	return current, nil
-}
-
 func saveDriverRejection(ctx context.Context, app *infra.Deps, tenantID, driverID, deliveryID string) error {
 	return app.DB.InsertOne(ctx, driverJobRejectionsCollection, map[string]any{
 		"rejectionid": time.Now().UnixNano(),
@@ -171,4 +162,27 @@ func acceptDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, 
 		return deliveries.Delivery{}, err
 	}
 	return updated, nil
+}
+
+func getDriverMetrics(ctx context.Context, app *infra.Deps, driverID, tenantID string) (map[string]any, error) {
+	var completed []deliveries.Delivery
+	filter := map[string]any{
+		"driverid": driverID,
+		"tenantid": tenantID,
+		"status":   deliveries.StatusDelivered,
+	}
+	if err := app.DB.FindMany(ctx, "deliveries", filter, &completed); err != nil {
+		return nil, err
+	}
+
+	earnings := 0.0
+	for _, delivery := range completed {
+		earnings += delivery.Payout
+	}
+
+	return map[string]any{
+		"earnings":  earnings,
+		"completed": len(completed),
+		"rating":    nil,
+	}, nil
 }

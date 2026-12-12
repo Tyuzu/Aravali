@@ -36,4 +36,32 @@ export const deliveryRoutes: AppRoute[] = [
       title: "Driver Dashboard",
     },
   },
+  {
+    path: "/delivery/addDriver",
+    component: () => import("../../pages/delivery/driverDash.js"),
+    functionName: "DriverDash",
+    meta: {
+      requiresAuth: true,
+      roles: ["driver", "admin"],
+      roleMatchMode: "ANY",
+      title: "Register as Driver",
+    },
+  },
+  {
+    path: "/deliveries/available",
+    component: () => import("../../pages/delivery/deliveries.js"),
+    functionName: "Deliveries",
+    meta: { requiresAuth: true, title: "Available Deliveries" },
+  },
+  {
+    path: "/driver/earnings",
+    component: () => import("../../pages/delivery/driverDash.js"),
+    functionName: "DriverDash",
+    meta: {
+      requiresAuth: true,
+      roles: ["driver", "admin"],
+      roleMatchMode: "ANY",
+      title: "Driver Earnings",
+    },
+  },
 ];

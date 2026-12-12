@@ -23,6 +23,7 @@ func AddDriverRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *mi
 	router.HandlerFunc(http.MethodPost, "/api/v1/drivers/me/online", protected(GoOnline(app)))
 	router.HandlerFunc(http.MethodPost, "/api/v1/drivers/me/offline", protected(GoOffline(app)))
 	router.HandlerFunc(http.MethodGet, "/api/v1/drivers/me/status", protected(GetStatus(app)))
+	router.HandlerFunc(http.MethodGet, "/api/v1/drivers/me/metrics", protected(GetMetrics(app)))
 
 	router.HandlerFunc(http.MethodGet, "/api/v1/drivers/me/deliveries", protected(GetAvailableJobs(app)))
 	router.HandlerFunc(http.MethodGet, "/api/v1/drivers/me/deliveries/active", protected(GetActiveDeliveries(app)))
