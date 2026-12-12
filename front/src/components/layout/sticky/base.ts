@@ -29,6 +29,10 @@ function createBadge(count: number): HTMLElement {
   }, [count > 99 ? "99+" : String(count)]);
 }
 
+function stripVisibleTextLabel(button: HTMLElement): void {
+  button.querySelectorAll(".button-label").forEach((label) => label.remove());
+}
+
 export function createVariantSticky(
   variant: string,
   getActions: StickyActionFactory,
@@ -47,19 +51,23 @@ export function createVariantSticky(
 
     const fragment = document.createDocumentFragment();
 
-    fragment.appendChild(createIconButton({
+    const homeButton = createIconButton({
       classSuffix: "menu",
       svgMarkup: homeSVG,
       onClick: goHome,
       label: "Home",
-    }));
+    });
+    stripVisibleTextLabel(homeButton);
+    fragment.appendChild(homeButton);
 
-    fragment.appendChild(createIconButton({
+    const menuButton = createIconButton({
       classSuffix: "menu",
       svgMarkup: menuSVG,
       onClick: toggleSidebar,
       label: "Open menu",
-    }));
+    });
+    stripVisibleTextLabel(menuButton);
+    fragment.appendChild(menuButton);
 
     for (const action of getActions({ isLoggedIn, unreadMessages, unreadNotifications })) {
       const button = createIconButton({
@@ -68,6 +76,7 @@ export function createVariantSticky(
         onClick: action.onClick,
         label: action.label,
       });
+      stripVisibleTextLabel(button);
       if (action.badgeCount && action.badgeCount > 0) {
         button.appendChild(createBadge(action.badgeCount));
       }

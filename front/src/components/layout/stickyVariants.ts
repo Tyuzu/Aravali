@@ -1,3 +1,4 @@
+import "../../../css/layout/sticky.css";
 import { createVariantSticky, type StickyActionFactory, type StickyExtraOptions } from "./sticky/base.js";
 import { mainActions } from "./sticky/main.js";
 import { farmsActions } from "./sticky/farms.js";

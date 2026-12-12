@@ -7,6 +7,11 @@ import { Places } from "./places/places.js";
 import { Posts } from "./posts/posts.js";
 import { MeChats } from "./merechats/merechats.js";
 import { Admin } from "./admin/admin.js";
+import { Deliveries } from "./delivery/deliveries.js";
+import { Storefront } from "./storefront/storefront.js";
+import { Wallet } from "./wallet/wallet.js";
+import { Music } from "./music/musiv.js";
+import { MapGTA } from "./gtamap/mapgta.js";
 
 /**
  * Renders the homepage for a domain-specific deployment.
@@ -34,6 +39,21 @@ export async function DomainHome(isLoggedIn: boolean, container: HTMLElement): P
       return;
     case "admin":
       await Admin(isLoggedIn, container);
+      return;
+    case "delivery":
+      await Deliveries(isLoggedIn, container);
+      return;
+    case "storefront":
+      await Storefront(isLoggedIn, container);
+      return;
+    case "pay":
+      await Wallet(isLoggedIn, container);
+      return;
+    case "music":
+      await Music(isLoggedIn, container);
+      return;
+    case "maps":
+      await MapGTA(isLoggedIn, container);
       return;
     default:
       YoHome(isLoggedIn, container);
