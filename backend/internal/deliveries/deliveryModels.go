@@ -17,10 +17,12 @@ type StatusHistoryItem struct {
 }
 
 type Proof struct {
-	ProofID   string    `json:"proofid" bson:"id"`
-	Type      string    `json:"type" bson:"type"` // e.g. "PHOTO", "SIGNATURE"
-	URL       string    `json:"url" bson:"url"`
-	CreatedAt time.Time `json:"created_at" bson:"created_at"`
+	ProofID       string    `json:"proofid" bson:"id"`
+	Type          string    `json:"type" bson:"type"` // e.g. "PHOTO", "SIGNATURE"
+	URL           string    `json:"url" bson:"url"`
+	RecipientName string    `json:"recipient_name,omitempty" bson:"recipient_name,omitempty"`
+	Notes         string    `json:"notes,omitempty" bson:"notes,omitempty"`
+	CreatedAt     time.Time `json:"timestamp" bson:"created_at"`
 }
 
 type Delivery struct {
@@ -32,6 +34,18 @@ type Delivery struct {
 	StatusHistory       []StatusHistoryItem `json:"status_history,omitempty" bson:"status_history,omitempty"`
 	PickupLoc           Location            `json:"pickup_loc" bson:"pickup_loc"`
 	DropoffLoc          Location            `json:"dropoff_loc" bson:"dropoff_loc"`
+	PickupContact       string              `json:"pickup_contact,omitempty" bson:"pickup_contact,omitempty"`
+	DropoffContact      string              `json:"dropoff_contact,omitempty" bson:"dropoff_contact,omitempty"`
+	Payout              float64             `json:"payout,omitempty" bson:"payout,omitempty"`
+	PackageWeight       float64             `json:"package_weight,omitempty" bson:"package_weight,omitempty"`
+	VehicleType         string              `json:"vehicle_type,omitempty" bson:"vehicle_type,omitempty"`
+	IsFragile           bool                `json:"is_fragile,omitempty" bson:"is_fragile,omitempty"`
+	ExpiresAt           *time.Time          `json:"expires_at,omitempty" bson:"expires_at,omitempty"`
+	DistanceKM          float64             `json:"distance_km,omitempty" bson:"distance_km,omitempty"`
+	HandoverOTPHash     string              `json:"-" bson:"handover_otp_hash,omitempty"`
+	HandoverOTP         string              `json:"handover_otp,omitempty" bson:"-"`
+	CourierName         string              `json:"courier_name,omitempty" bson:"courier_name,omitempty"`
+	CourierID           string              `json:"courier_id,omitempty" bson:"courier_id,omitempty"`
 	CurrentLocation     *Location           `json:"current_location,omitempty" bson:"current_location,omitempty"`
 	Proofs              []Proof             `json:"proofs,omitempty" bson:"proofs,omitempty"`
 	PublicTrackingToken string              `json:"public_tracking_token,omitempty" bson:"public_tracking_token"`

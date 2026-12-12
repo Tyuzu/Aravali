@@ -27,9 +27,12 @@ export interface StatusData {
 }
 
 export interface ProofData {
-  url?: string;
+  proofid?: string;
+  type?: string;
+  url: string;
   recipient_name?: string;
   notes?: string;
+  timestamp?: string | number;
   [key: string]: unknown;
 }
 
@@ -127,17 +130,17 @@ export async function addProofOfDelivery(
   return await apiFetch<ProofData>(`${BASE_URL}/${deliveryId}/proof`, "POST", proofData);
 }
 
-export async function getProofOfDelivery(deliveryId: string | number): Promise<ProofData> {
-  return await apiFetch<ProofData>(`${BASE_URL}/${deliveryId}/proof`, "GET");
+export async function getProofOfDelivery(deliveryId: string | number): Promise<ProofData[]> {
+  return await apiFetch<ProofData[]>(`${BASE_URL}/${deliveryId}/proof`, "GET");
 }
 
 // --- PUBLIC TRACKING ---
 export async function fetchPublicTracking(token: string): Promise<unknown> {
-  return await apiFetch(`/tracking/${token}`, "GET");
+  return await apiFetch(`/tracking/${token}`, "GET", null, { auth: false });
 }
 
 export async function fetchPublicLocation(token: string): Promise<unknown> {
-  return await apiFetch(`/tracking/${token}/location`, "GET");
+  return await apiFetch(`/tracking/${token}/location`, "GET", null, { auth: false });
 }
 
 // --- DRIVER ENDPOINTS ---

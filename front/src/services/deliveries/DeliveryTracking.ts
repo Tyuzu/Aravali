@@ -23,6 +23,7 @@ interface DeliveryTrackingData {
   status?: string;
   current_location?: CurrentLocation;
   eta?: string | number;
+  estimated_arrival?: string | number;
   [key: string]: unknown;
 }
 
@@ -159,7 +160,10 @@ export async function DeliveryTracking(
       ? historyValue
       : historyValue.history ?? [];
 
-    const proof: ProofOfDelivery | null = proofData.status === "fulfilled" ? proofData.value : null;
+    const proofList: ProofOfDelivery[] = proofData.status === "fulfilled" && Array.isArray(proofData.value)
+      ? proofData.value
+      : [];
+    const proof = proofList.length > 0 ? proofList[proofList.length - 1] : null;
 
     pageWrapper.replaceChildren();
 
@@ -198,7 +202,9 @@ export async function DeliveryTracking(
       createElement("div", { class: "summary-row" }, [
         createElement("span", { class: "label" }, ["Estimated Arrival:"]),
         createElement("span", { class: "value" }, [
-          tracking.eta ? Datex(tracking.eta, true) : "Calculating ETA...",
+          tracking.estimated_arrival || tracking.eta
+            ? Datex(tracking.estimated_arrival || tracking.eta, true)
+            : "Calculating ETA...",
         ]),
       ]),
     ]);

@@ -146,7 +146,7 @@ func ClaimJob(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s", deliveryID))
+		_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID))
 		utils.RespondWithJSON(w, http.StatusOK, updated)
 	}
 }
@@ -164,7 +164,7 @@ func AcceptJob(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s", deliveryID))
+		_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID))
 		_ = app.NatsConn.Publish(fmt.Sprintf("deliveries.status.%s", deliveries.StatusAccepted), []byte(deliveryID))
 
 		utils.RespondWithJSON(w, http.StatusOK, delivery)

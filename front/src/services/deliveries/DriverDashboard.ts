@@ -37,13 +37,13 @@ interface DeliveryJob {
 
 interface ActiveDeliveriesResponse {
   deliveries?: DeliveryJob[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DriverStatusResponse {
   is_online?: boolean;
   status?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // Keep active tracker references at module scope or attach cleanup to container
@@ -298,10 +298,14 @@ export async function DriverDashboard(
   // Load Active Deliveries Component
   const loadDeliveries = async (): Promise<void> => {
     try {
-      const activeRes: any = await fetchActiveDeliveries();
-      const activeDeliveries: DeliveryJob[] = Array.isArray(activeRes)
-        ? activeRes
-        : activeRes?.deliveries || [];
+      const activeRes: unknown = await fetchActiveDeliveries();
+      const activeResponse = typeof activeRes === "object" && activeRes !== null
+        ? activeRes as ActiveDeliveriesResponse
+        : {};
+      const activeDeliveries: DeliveryJob[] = Array.isArray(activeResponse.deliveries)
+        ? activeResponse.deliveries
+        : [];
+
       activeJobsContainer.replaceChildren();
 
       if (activeDeliveries.length === 0) {

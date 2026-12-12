@@ -96,13 +96,19 @@ export async function CreateDelivery(
   };
 
   // Reusable latitude/longitude validator callback
-  const validateCoordinate = (val: unknown): string | null => {
+  const validateCoordinate = (val: unknown, isLatitude: boolean): string | null => {
     if (val === "" || val === null || val === undefined) {
       return null;
-    } // Optional field
+    }
     const num = Number(val);
     if (isNaN(num)) {
       return "Must be a valid number.";
+    }
+    if (isLatitude && (num < -90 || num > 90)) {
+      return "Latitude must be between -90 and 90.";
+    }
+    if (!isLatitude && (num < -180 || num > 180)) {
+      return "Longitude must be between -180 and 180.";
     }
     return null;
   };
@@ -127,7 +133,7 @@ export async function CreateDelivery(
     name: "pickupLat",
     label: "Pickup Latitude (Optional)",
     placeholder: "e.g. 37.7749",
-    validator: validateCoordinate,
+    validator: (value) => validateCoordinate(value, true),
     additionalProps: { step: "any" },
   });
 
@@ -137,7 +143,7 @@ export async function CreateDelivery(
     name: "pickupLng",
     label: "Pickup Longitude (Optional)",
     placeholder: "e.g. -122.4194",
-    validator: validateCoordinate,
+    validator: (val) => validateCoordinate(val, false),
     additionalProps: { step: "any" },
   });
 
@@ -160,7 +166,7 @@ export async function CreateDelivery(
     name: "dropoffLat",
     label: "Dropoff Latitude (Optional)",
     placeholder: "e.g. 37.7749",
-    validator: validateCoordinate,
+    validator: (value) => validateCoordinate(value, true),
     additionalProps: { step: "any" },
   });
 
@@ -170,7 +176,7 @@ export async function CreateDelivery(
     name: "dropoffLng",
     label: "Dropoff Longitude (Optional)",
     placeholder: "e.g. -122.4194",
-    validator: validateCoordinate,
+    validator: (val) => validateCoordinate(val, false),
     additionalProps: { step: "any" },
   });
 

@@ -95,19 +95,16 @@ func saveDriverRejection(ctx context.Context, app *infra.Deps, tenantID, driverI
 }
 
 func claimDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, tenantID, driverID string) (deliveries.Delivery, error) {
-	var current deliveries.Delivery
-	filter := map[string]any{"id": deliveryID, "tenantid": tenantID}
-	if err := app.DB.FindOne(ctx, "deliveries", filter, &current); err != nil {
-		return deliveries.Delivery{}, err
-	}
-	if current.DriverID != nil && *current.DriverID != "" {
-		return deliveries.Delivery{}, fmt.Errorf("delivery is already assigned to another driver")
-	}
-	if err := deliveries.ValidateTransition(current.Status, deliveries.StatusAssigned); err != nil {
-		return deliveries.Delivery{}, err
-	}
-
 	now := time.Now()
+	filter := map[string]any{
+		"id":       deliveryID,
+		"tenantid": tenantID,
+		"status":   deliveries.StatusCreated,
+		"$or": []map[string]any{
+			{"driverid": nil},
+			{"driverid": ""},
+		},
+	}
 	update := map[string]any{
 		"$set": map[string]any{
 			"status":     deliveries.StatusAssigned,
@@ -124,7 +121,7 @@ func claimDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, t
 	}
 	var updated deliveries.Delivery
 	if err := app.DB.FindOneAndUpdate(ctx, "deliveries", filter, update, &updated); err != nil {
-		return deliveries.Delivery{}, err
+		return deliveries.Delivery{}, fmt.Errorf("delivery is unavailable or already claimed")
 	}
 	return updated, nil
 }

@@ -48,6 +48,7 @@ interface DeliveryItem {
 interface DeliveryTracking {
   status?: string;
   eta?: string | number;
+  estimated_arrival?: string | number;
   current_location?: CurrentLocation;
   [key: string]: unknown;
 }
@@ -216,7 +217,10 @@ export async function displayDelivery(
       ? historyValue
       : historyValue.history ?? [];
 
-    const proof: ProofOfDelivery | null = proofRes.status === "fulfilled" ? proofRes.value : null;
+    const proofList: ProofOfDelivery[] = proofRes.status === "fulfilled" && Array.isArray(proofRes.value)
+      ? proofRes.value
+      : [];
+    const proof = proofList.length > 0 ? proofList[proofList.length - 1] : null;
 
     const currentStatus = (item.status || tracking.status || "CREATED").toUpperCase();
     const statusClass = `status-badge status-${currentStatus.toLowerCase()}`;
@@ -224,7 +228,7 @@ export async function displayDelivery(
     const payout = item.payout ? `$${Number(item.payout).toFixed(2)}` : "$18.50";
 
     // --- 4. STEPPER TIMELINE ---
-    const steps = ["CREATED", "CLAIMED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"];
+    const steps = ["CREATED", "ASSIGNED", "ACCEPTED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"];
     const currentStepIndex = steps.indexOf(currentStatus);
 
     const stepperNode = createElement(
@@ -256,7 +260,8 @@ export async function displayDelivery(
     );
 
     // --- 5. MAP & LIVE GPS OVERVIEW ---
-    const etaDate = tracking.eta ? new Date(tracking.eta) : null;
+    const etaValue = tracking.estimated_arrival || tracking.eta;
+    const etaDate = etaValue ? new Date(etaValue) : null;
     const mapContainer = createElement(
       "section",
       {
@@ -285,7 +290,7 @@ export async function displayDelivery(
               ? createElement("p", { class: "map-subtitle" }, [
                   "ETA: ",
                   createElement("time", { datetime: etaDate.toISOString() }, [
-                    Datex(tracking.eta, true),
+                    Datex(etaValue, true),
                   ]),
                 ])
               : "",
@@ -298,7 +303,7 @@ export async function displayDelivery(
     const actionsContainer = createElement("footer", { class: "delivery-card-actions" });
 
     if (userRole === "courier") {
-      if (currentStatus === "AVAILABLE" || currentStatus === "CREATED") {
+      if (currentStatus === "CREATED") {
         const claimBtn = Button({
           title: `Claim Delivery (${payout})`,
           id: "btn-claim",
@@ -319,7 +324,16 @@ export async function displayDelivery(
         });
         claimBtn.setAttribute("aria-label", `Claim delivery #${id} for ${payout}`);
         actionsContainer.append(claimBtn);
-      } else if (currentStatus === "CLAIMED") {
+      } else if (currentStatus === "ASSIGNED") {
+        const acceptBtn = Button({
+          title: "Accept Delivery",
+          id: "btn-accept",
+          events: { click: async () => handleStatusUpdate(id, "ACCEPTED", container, options) },
+          classes: "btn-primary",
+        });
+        acceptBtn.setAttribute("aria-label", `Accept delivery #${id}`);
+        actionsContainer.append(acceptBtn);
+      } else if (currentStatus === "ACCEPTED") {
         const pickupBtn = Button({
           title: "Mark Package Picked Up",
           id: "btn-pickup",
@@ -360,7 +374,7 @@ export async function displayDelivery(
       }
     }
 
-    if (userRole === "sender" && (currentStatus === "CREATED" || currentStatus === "AVAILABLE")) {
+    if (userRole === "sender" && currentStatus === "CREATED") {
       const cancelBtn = Button({
         title: "Cancel Delivery Order",
         id: "btn-cancel-delivery",
@@ -435,58 +449,25 @@ export async function displayDelivery(
         [
           createElement("h3", { id: `proof-heading-${id}` }, ["Proof of Delivery"]),
           createElement("figure", { class: "proof-content" }, [
-            Button({
-              title: "",
-              classes: "proof-image-btn",
-              events: { click: () => window.open(proof.url, "_blank") },
-              "aria-label": "Open proof of delivery photo in new tab",
-              type: "button",
-            }), // Alternative wrapper or image tag handled below via children pattern structure
             createElement(
-              "figcaption",
-              { class: "proof-details" },
+              "button",
+              {
+                type: "button",
+                class: "proof-image-btn",
+                "aria-label": "Open proof of delivery photo in new tab",
+                events: { click: () => window.open(proof.url, "_blank", "noopener,noreferrer") },
+              },
               [
-                proof.recipient_name
-                  ? createElement("p", {}, [
-                      createElement("strong", {}, ["Received By: "]),
-                      proof.recipient_name,
-                    ])
-                  : "",
-                proofDate
-                  ? createElement("p", {}, [
-                      createElement("strong", {}, ["Signed At: "]),
-                      createElement("time", { datetime: proofDate.toISOString() }, [
-                        Datex(proof.timestamp, true),
-                      ]),
-                    ])
-                  : "",
-              ].filter(Boolean)
+                createElement("img", {
+                  src: proof.url,
+                  alt: `Proof of Delivery photograph for order #${id}`,
+                  class: "proof-image",
+                }),
+              ]
             ),
           ]),
         ]
       );
-
-      // Fix proof image node injection inside figure properly matching original structure
-      const figureEl = proofSection.querySelector("figure");
-      if (figureEl) {
-        const imgBtn = createElement(
-          "button",
-          {
-            type: "button",
-            class: "proof-image-btn",
-            "aria-label": "Open proof of delivery photo in new tab",
-            events: { click: () => window.open(proof.url, "_blank") },
-          },
-          [
-            createElement("img", {
-              src: proof.url,
-              alt: `Proof of Delivery photograph for order #${id}`,
-              class: "proof-image",
-            }),
-          ]
-        );
-        figureEl.prepend(imgBtn);
-      }
     }
 
     // --- 9. DETAILS CARD RENDER ---

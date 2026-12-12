@@ -14,7 +14,7 @@ var deliveryEventsCollection = config.Collections.DeliveryEventsCollection
 func getTrackingDetails(ctx context.Context, app *infra.Deps, deliveryID, tenantID string) (map[string]any, error) {
 	var result map[string]any
 	filter := map[string]any{"id": deliveryID, "tenantid": tenantID}
-	proj := []string{"status", "status_history", "current_location"}
+	proj := []string{"status", "status_history", "current_location", "estimated_arrival"}
 	if err := app.DB.FindOneWithProjection(ctx, deliveriesCollection, filter, proj, &result); err != nil {
 		return nil, err
 	}

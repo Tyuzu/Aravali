@@ -79,20 +79,36 @@ func AddProof(app *infra.Deps) http.HandlerFunc {
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 
 		var req struct {
-			ProofType string `json:"type"`
-			URL       string `json:"url"`
+			ProofType     string `json:"type"`
+			URL           string `json:"url"`
+			RecipientName string `json:"recipient_name"`
+			Notes         string `json:"notes"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			utils.RespondWithError(w, http.StatusBadRequest, "Invalid body")
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.URL == "" {
+			utils.RespondWithError(w, http.StatusBadRequest, "Invalid proof payload")
 			return
 		}
 
 		ctx := r.Context()
+		var current deliveries.Delivery
+		if err := app.DB.FindOne(ctx, deliveriesCollection, map[string]any{"id": deliveryID, "tenantid": tenantID}, &current); err != nil {
+			utils.RespondWithError(w, http.StatusNotFound, "Delivery not found")
+			return
+		}
+		userID := utils.GetUserIDFromRequest(r)
+		driverID := deliveries.GetDriverIDFromContext(ctx)
+		if current.DriverID == nil || *current.DriverID == "" || (*current.DriverID != userID && *current.DriverID != driverID) {
+			utils.RespondWithError(w, http.StatusForbidden, "Only the assigned courier can upload proof")
+			return
+		}
+
 		proof := deliveries.Proof{
-			ProofID:   utils.GenerateRandomString(16),
-			Type:      req.ProofType,
-			URL:       req.URL,
-			CreatedAt: time.Now(),
+			ProofID:       utils.GenerateRandomString(16),
+			Type:          req.ProofType,
+			URL:           req.URL,
+			RecipientName: req.RecipientName,
+			Notes:         req.Notes,
+			CreatedAt:     time.Now(),
 		}
 
 		if err := addProofToDelivery(ctx, app, deliveryID, tenantID, proof); err != nil {

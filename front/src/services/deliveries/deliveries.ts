@@ -8,6 +8,7 @@ import { createAsideContent } from "../../components/layout/asideLayout.js";
 import { adspace } from "../../services/ads/newads.js";
 import {
   fetchAllDeliveries,
+  fetchAvailableJobs,
   claimDelivery,
   cancelDelivery,
 } from "../../services/deliveries/deliveriesApi.js";
@@ -17,7 +18,7 @@ interface DeliveryLocation {
   address?: string;
   lat?: number;
   lng?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DeliveryItem {
@@ -33,12 +34,12 @@ interface DeliveryItem {
   is_fragile?: boolean;
   expires_at?: string | number;
   created_at?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface DisplayDeliveriesOptions {
   userRole?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function displayDeliveries(
@@ -46,6 +47,7 @@ export async function displayDeliveries(
   container?: HTMLElement | null,
   options: DisplayDeliveriesOptions = {}
 ): Promise<void> {
+  stopDeliveryCountdowns();
   const contentContainer =
     container && typeof container === "object" && container.nodeType
       ? container
@@ -206,8 +208,8 @@ export async function displayDeliveries(
     },
     [
       createElement("option", { value: "ALL" }, ["All Statuses"]),
-      createElement("option", { value: "AVAILABLE" }, ["Available"]),
-      createElement("option", { value: "CLAIMED" }, ["Claimed"]),
+      createElement("option", { value: "CREATED" }, ["Available"]),
+      createElement("option", { value: "ASSIGNED" }, ["Assigned"]),
       createElement("option", { value: "IN_TRANSIT" }, ["In Transit"]),
       createElement("option", { value: "DELIVERED" }, ["Delivered"]),
       createElement("option", { value: "CANCELLED" }, ["Cancelled"]),
@@ -340,8 +342,13 @@ export async function displayDeliveries(
       ])
     );
     try {
-      const resp: any = await fetchAllDeliveries();
-      rawDeliveries = Array.isArray(resp) ? resp : resp?.data || resp?.deliveries || [];
+      const resp: unknown = userRole === "courier"
+        ? await fetchAvailableJobs()
+        : await fetchAllDeliveries();
+      const responseObject = typeof resp === "object" && resp !== null
+        ? resp as { data?: DeliveryItem[]; deliveries?: DeliveryItem[] }
+        : {};
+      rawDeliveries = Array.isArray(resp) ? resp as DeliveryItem[] : responseObject.data || responseObject.deliveries || [];
       applyFiltersAndRender();
     } catch (err: unknown) {
       listContainer.replaceChildren(
@@ -357,7 +364,7 @@ export async function displayDeliveries(
     currentPage = 1;
     filteredDeliveries = rawDeliveries.filter((item) => {
       const matchesStatus =
-        statusFilter === "ALL" || (item.status || "AVAILABLE").toUpperCase() === statusFilter;
+        statusFilter === "ALL" || (item.status || "CREATED").toUpperCase() === statusFilter;
       const id = String(item.deliveryid ?? item.id ?? "").toLowerCase();
       const pickup = (item.pickup_loc?.address || "").toLowerCase();
       const dropoff = (item.dropoff_loc?.address || "").toLowerCase();
@@ -481,7 +488,7 @@ function createDeliveryCard(
   onRenderList: () => void
 ): HTMLElement {
   const deliveryId = item.deliveryid ?? item.id ?? "N/A";
-  const status = (item.status || "AVAILABLE").toUpperCase();
+  const status = (item.status || "CREATED").toUpperCase();
   const payout = item.payout ? `$${Number(item.payout).toFixed(2)}` : "$15.00";
 
   // Distance & Estimated Time Calculation
@@ -517,7 +524,7 @@ function createDeliveryCard(
     role: "timer",
     "aria-live": "off",
   });
-  if (status === "AVAILABLE") {
+  if (status === "CREATED") {
     const expiresAt = item.expires_at
       ? new Date(item.expires_at).getTime()
       : Date.now() + 45 * 60 * 1000;
@@ -527,7 +534,7 @@ function createDeliveryCard(
   // Role-Based Views & Actions
   const cardActions = createElement("footer", { class: "delivery-card-actions" });
 
-  if (userRole === "courier" && status === "AVAILABLE") {
+  if (userRole === "courier" && status === "CREATED") {
     const claimBtn = Button({
       title: `Claim (${payout})`,
       events: {
@@ -536,7 +543,7 @@ function createDeliveryCard(
           try {
             await claimDelivery(deliveryId);
             Notify("Delivery claimed successfully!", { type: "success" });
-            item.status = "CLAIMED";
+            item.status = "ASSIGNED";
             navigate(`/delivery/${deliveryId}`);
           } catch (err: unknown) {
             Notify(err instanceof Error ? err.message : "Failed to claim delivery.", {
@@ -549,7 +556,7 @@ function createDeliveryCard(
     });
     claimBtn.setAttribute("aria-label", `Claim delivery ${deliveryId} for ${payout}`);
     cardActions.append(claimBtn);
-  } else if (userRole === "sender" && (status === "CREATED" || status === "AVAILABLE")) {
+  } else if (userRole === "sender" && status === "CREATED") {
     const cancelBtn = Button({
       title: "Cancel Order",
       events: {
@@ -639,11 +646,16 @@ function createDeliveryCard(
 }
 
 // Countdown timer helper
+const countdownTimers = new Set<number>();
+
 function startCountdown(targetTimestamp: number, element: HTMLElement) {
+  let timer = 0;
   function update() {
     const diff = targetTimestamp - Date.now();
     if (diff <= 0) {
       element.replaceChildren(createElement("time", { class: "expired-time" }, ["Expired"]));
+      countdownTimers.delete(timer);
+      if (timer) window.clearInterval(timer);
       return;
     }
     const mins = Math.floor(diff / 60000);
@@ -656,7 +668,13 @@ function startCountdown(targetTimestamp: number, element: HTMLElement) {
     );
   }
   update();
-  setInterval(update, 1000);
+  timer = window.setInterval(update, 1000);
+  countdownTimers.add(timer);
+}
+
+export function stopDeliveryCountdowns(): void {
+  countdownTimers.forEach((timer) => window.clearInterval(timer));
+  countdownTimers.clear();
 }
 
 // Distance helper calculation (Haversine Formula)
