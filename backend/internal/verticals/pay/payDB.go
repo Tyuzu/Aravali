@@ -439,3 +439,15 @@ func (p *PaymentService) recordGlobalLedger(ctx context.Context, txnID string, j
 
 	return p.app.DB.InsertOne(ctx, globalLedgerCollection, entry)
 }
+
+func (p *PaymentService) findTransactionByIdempotencyKey(ctx context.Context, key, userID string) (Transaction, error) {
+	var txn Transaction
+	if key == "" {
+		return txn, mongo.ErrNoDocuments
+	}
+	err := p.app.DB.FindOne(ctx, transactionsCollection, map[string]any{
+		"external_ref": key,
+		"userid":       userID,
+	}, &txn)
+	return txn, err
+}

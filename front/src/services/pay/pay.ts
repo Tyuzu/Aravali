@@ -156,6 +156,9 @@ async function processCashOnDelivery(data: StripePaymentParams): Promise<Payment
 let stripePromise: Promise<any> | null = null;
 
 function loadStripeJs(key: string): Promise<any> {
+  if (!key) {
+    return Promise.reject(new Error("Stripe publishable key is not configured"));
+  }
   if (!stripePromise) {
     stripePromise = new Promise((resolve, reject) => {
       if (window.Stripe) {
@@ -182,7 +185,7 @@ async function payViaStripe({
   entityType,
   entityId,
   amount,
-  currency = "usd",
+  currency = "inr",
 }: StripePaymentParams): Promise<PaymentResult> {
   const validation = validatePaymentConfig(paymentType, entityType);
   if (!validation.valid) {
@@ -338,6 +341,8 @@ async function showPaymentModal({
   entityType,
   entityId,
   entityName,
+  amount,
+  currency = "inr",
 }: ShowPaymentModalParams): Promise<PaymentResult> {
   const validation = validatePaymentConfig(paymentType, entityType);
 
@@ -351,7 +356,7 @@ async function showPaymentModal({
   const messageEl = createMessageElement();
 
   const paymentHandlers: Record<PaymentMethod, () => Promise<PaymentResult>> = {
-    card: () => payViaStripe({ paymentType, entityType, entityId }),
+    card: () => payViaStripe({ paymentType, entityType, entityId, amount, currency }),
     wallet: () => payViaWallet({ paymentType, entityType, entityId }),
     cash_on_delivery: () => processCashOnDelivery({ paymentType, entityType, entityId }),
   };

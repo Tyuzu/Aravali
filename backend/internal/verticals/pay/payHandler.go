@@ -222,21 +222,24 @@ func (p *PaymentService) Pay(w http.ResponseWriter, r *http.Request) {
 	txnID := utils.GetUUID()
 	now := time.Now()
 
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+
 	txn := Transaction{
-		ID:          txnID,
-		UserID:      userID,
-		Type:        "payment",
-		Method:      req.Method,
-		EntityType:  req.EntityType,
-		EntityID:    req.EntityID,
-		FromAccount: userAcc,
-		ToAccount:   destinationAcc,
-		Amount:      price,
-		Currency:    "INR",
-		Status:      "initiated",
-		CreatedAt:   now,
-		UpdatedAt:   now,
-		Meta:        Meta{"payment_type": req.PaymentType},
+		ID:             txnID,
+		UserID:         userID,
+		Type:           "payment",
+		Method:         req.Method,
+		EntityType:     req.EntityType,
+		EntityID:       req.EntityID,
+		FromAccount:    userAcc,
+		ToAccount:      destinationAcc,
+		Amount:         price,
+		Currency:       "INR",
+		Status:         "initiated",
+		IdempotencyKey: idempotencyKey,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+		Meta:           Meta{"payment_type": req.PaymentType},
 	}
 
 	if err := p.createTransactionRecord(ctx, txn); err != nil {
@@ -362,4 +365,13 @@ func (p *PaymentService) Pay(w http.ResponseWriter, r *http.Request) {
 		"success":        true,
 		"transaction_id": txnID,
 	})
+	idempotencyKey = r.Header.Get("Idempotency-Key")
+	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, userID); err == nil {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+			"success":        existing.Status == "success",
+			"transaction_id": existing.ID,
+			"status":         existing.Status,
+		})
+		return
+	}
 }

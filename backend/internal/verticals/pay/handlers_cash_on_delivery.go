@@ -53,21 +53,23 @@ func (p *PaymentService) handleCashOnDelivery(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	idempotencyKey := r.Header.Get("Idempotency-Key")
 	txnID := utils.GetUUID()
 	now := time.Now()
 	txn := Transaction{
-		ID:         txnID,
-		UserID:     userID,
-		Type:       "payment",
-		Method:     "cash_on_delivery",
-		EntityType: req.EntityType,
-		EntityID:   req.EntityID,
-		Amount:     price,
-		Currency:   "INR",
-		Status:     "pending",
-		CreatedAt:  now,
-		UpdatedAt:  now,
-		Meta:       Meta{"payment_type": req.PaymentType},
+		ID:             txnID,
+		UserID:         userID,
+		Type:           "payment",
+		Method:         "cash_on_delivery",
+		EntityType:     req.EntityType,
+		EntityID:       req.EntityID,
+		Amount:         price,
+		Currency:       "INR",
+		Status:         "pending",
+		IdempotencyKey: idempotencyKey,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+		Meta:           Meta{"payment_type": req.PaymentType},
 	}
 	if err := p.createTransactionRecord(ctx, txn); err != nil {
 		utils.RespondWithError(w, http.StatusInternalServerError, "failed to create transaction")

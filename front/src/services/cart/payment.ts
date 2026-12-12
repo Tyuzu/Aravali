@@ -252,6 +252,8 @@ async function processPayment(orderId: string | number, total: number): Promise<
     entityType: "order",
     entityId: orderId,
     entityName: "Order",
+    amount: Math.round(total * 100),
+    currency: "inr",
   });
 }
 

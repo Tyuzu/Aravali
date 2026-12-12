@@ -48,7 +48,10 @@ export interface WalletCreateResponse {
 
 export interface WalletTopupResponse {
   success?: boolean;
+  initiated?: boolean;
   message?: string;
+  transaction_id?: string;
+  clientSecret?: string;
   [key: string]: unknown;
 }
 

@@ -5,6 +5,8 @@ import { v4 as uuidv4 } from "uuid";
 import Notify from "../../components/ui/Notify.js";
 import { getWalletBalance, topupWallet } from "./api.js";
 import type { WalletBalanceResponse, WalletTopupResponse } from "./types.js";
+import Modal from "../../components/ui/Modal.js";
+import { STRIPE_PUB_KEY } from "./pubkey.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces */
@@ -19,6 +21,26 @@ export interface WalletManagerInstance {
 /* ───────────────────────────────────────── */
 /* Utility Functions */
 /* ───────────────────────────────────────── */
+
+let stripeTopupPromise: Promise<any> | null = null;
+
+function loadStripeTopup(): Promise<any> {
+  if (!STRIPE_PUB_KEY) return Promise.reject(new Error("Stripe publishable key is not configured"));
+  if (stripeTopupPromise) return stripeTopupPromise;
+  stripeTopupPromise = new Promise((resolve, reject) => {
+    const stripeWindow = window as typeof window & { Stripe?: (key: string) => any };
+    if (stripeWindow.Stripe) return resolve(stripeWindow.Stripe(STRIPE_PUB_KEY));
+    const script = document.createElement("script");
+    script.src = "https://js.stripe.com/v3/";
+    script.async = true;
+    script.onload = () => stripeWindow.Stripe
+      ? resolve(stripeWindow.Stripe(STRIPE_PUB_KEY))
+      : reject(new Error("Stripe failed to initialize"));
+    script.onerror = () => reject(new Error("Failed to load Stripe.js"));
+    document.head.appendChild(script);
+  });
+  return stripeTopupPromise;
+}
 
 function parseAmountToPaise(value: string): Paise {
   const amount = Number(value);
@@ -82,13 +104,67 @@ export function WalletManager(): WalletManagerInstance {
         try {
           const res = await topupWallet(amountPaise, method, currentIdempotencyKey);
 
-          if (res?.success) {
-            Notify(res.message || "Top-up successful", { type: "success" });
-            currentIdempotencyKey = uuidv4();
-            amountInput.value = "";
+          if (res?.success && res.clientSecret) {
+            const stripe = await loadStripeTopup();
+            let elementsInstance: any;
+            let settled = false;
 
-            // Dispatch event for any component listening to balance updates
-            window.dispatchEvent(new CustomEvent("wallet:balance-changed"));
+            const topupModal = Modal({
+              title: "Complete Wallet Top-up",
+              size: "small",
+              content: () => createElement("div", { id: "wallet-topup-checkout" }, [
+                createElement("div", { id: "wallet-topup-payment-element" }),
+                createElement("div", { id: "wallet-topup-message" }),
+              ]),
+              onOpen: () => {
+                const mount = document.getElementById("wallet-topup-payment-element");
+                const message = document.getElementById("wallet-topup-message") as HTMLElement;
+                elementsInstance = stripe.elements({
+                  clientSecret: res.clientSecret,
+                  appearance: { theme: "stripe" },
+                });
+                elementsInstance.create("payment", { layout: "tabs" }).mount("#wallet-topup-payment-element");
+
+                const confirmBtn = Button({
+                  title: "Confirm Top-up",
+                  classes: "btn-primary",
+                  type: "button",
+                  events: { click: async () => {
+                    confirmBtn.disabled = true;
+                    try {
+                      const { error, paymentIntent } = await stripe.confirmPayment({
+                        elements: elementsInstance,
+                        confirmParams: { return_url: `${window.location.origin}/payment-confirm` },
+                        redirect: "if_required",
+                      });
+                      if (error) throw error;
+                      if (paymentIntent?.status === "succeeded") {
+                        settled = true;
+                        currentIdempotencyKey = uuidv4();
+                        amountInput.value = "";
+                        Notify("Top-up payment confirmed", { type: "success" });
+                        window.dispatchEvent(new CustomEvent("wallet:balance-changed"));
+                        topupModal.close();
+                      } else {
+                        message.textContent = "Payment is not yet completed.";
+                      }
+                    } catch (error: unknown) {
+                      message.textContent = error instanceof Error ? error.message : "Top-up confirmation failed";
+                    } finally {
+                      confirmBtn.disabled = false;
+                    }
+                  } },
+                }) as HTMLButtonElement;
+                mount?.parentElement?.appendChild(confirmBtn);
+              },
+              onClose: () => {
+                if (!settled) Notify("Top-up checkout closed before confirmation", { type: "warning" });
+                elementsInstance = null;
+              },
+            });
+            void topupModal.closed;
+          } else if (res?.success) {
+            Notify(res.message || "Top-up initiated", { type: "success" });
           } else {
             Notify(res?.message || "Transaction declined by gateway", { type: "error" });
           }

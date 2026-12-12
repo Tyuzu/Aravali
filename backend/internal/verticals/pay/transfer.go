@@ -35,6 +35,16 @@ func (p *PaymentService) Transfer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, senderID); err == nil {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+			"success":        existing.Status == "success",
+			"transaction_id": existing.ID,
+			"status":         existing.Status,
+		})
+		return
+	}
+
 	if senderID == req.Recipient {
 		utils.RespondWithError(w, http.StatusBadRequest, "cannot transfer to yourself")
 		return
@@ -148,17 +158,19 @@ func (p *PaymentService) Transfer(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 
 	master := Transaction{
-		ID:          txnID,
-		Type:        "transfer",
-		Method:      "wallet",
-		FromAccount: senderAcc,
-		ToAccount:   recipientAcc,
-		Amount:      req.Amount,
-		Currency:    "INR",
-		Status:      "initiated",
-		CreatedAt:   now,
-		UpdatedAt:   now,
-		Meta:        Meta{"note": "user transfer"},
+		ID:             txnID,
+		Type:           "transfer",
+		Method:         "wallet",
+		FromAccount:    senderAcc,
+		ToAccount:      recipientAcc,
+		Amount:         req.Amount,
+		Currency:       "INR",
+		Status:         "initiated",
+		IdempotencyKey: idempotencyKey,
+		UserID:         senderID,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+		Meta:           Meta{"note": "user transfer"},
 	}
 
 	if err := p.createTransactionRecord(ctx, master); err != nil {

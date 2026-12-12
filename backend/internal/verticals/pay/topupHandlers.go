@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"time"
 
-	"scav/config/mqevent"
-	"scav/infra/mq"
-	"scav/internal/beats/auditlog"
+	"github.com/stripe/stripe-go/v83"
+	"github.com/stripe/stripe-go/v83/paymentintent"
+
 	"scav/utils"
 )
 
@@ -70,21 +70,33 @@ func (p *PaymentService) TopUp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, userID); err == nil {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+			"success":        true,
+			"initiated":      existing.Status == "initiated",
+			"transaction_id": existing.ID,
+			"status":         existing.Status,
+		})
+		return
+	}
+
 	txnID := utils.GetUUID()
 	now := time.Now()
 
 	txn := Transaction{
-		ID:          txnID,
-		UserID:      userID,
-		Type:        "topup",
-		Method:      req.Method,
-		Amount:      req.Amount,
-		Currency:    "INR",
-		FromAccount: "external",
-		ToAccount:   accID,
-		Status:      "initiated",
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		ID:             txnID,
+		UserID:         userID,
+		Type:           "topup",
+		Method:         req.Method,
+		Amount:         req.Amount,
+		Currency:       "INR",
+		FromAccount:    "external",
+		ToAccount:      accID,
+		Status:         "initiated",
+		IdempotencyKey: idempotencyKey,
+		CreatedAt:      now,
+		UpdatedAt:      now,
 	}
 
 	if err := p.createTransactionRecord(ctx, txn); err != nil {
@@ -92,61 +104,25 @@ func (p *PaymentService) TopUp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	j := JournalEntry{
-		ID:            utils.GetUUID(),
-		TxnID:         txnID,
-		DebitAccount:  "external",
-		CreditAccount: accID,
-		Amount:        req.Amount,
-		Currency:      "INR",
-		CreatedAt:     now,
-	}
-
-	if err := p.createJournalEntryRecord(ctx, j); err != nil {
-		utils.RespondWithError(w, http.StatusInternalServerError, "failed")
-		return
-	}
-
-	// Record global ledger entry for money addition
-	_ = p.recordGlobalLedger(
-		ctx,
-		txnID,
-		j.ID,
-		"addition",
-		"topup",
-		req.Amount,
-		accID,
-		userID,
-	)
-
-	if err := p.applyBalanceDelta(ctx, accID, req.Amount); err != nil {
-		utils.RespondWithError(w, http.StatusInternalServerError, "failed")
-		return
-	}
-
-	_ = p.updateTransactionStatus(ctx, txnID, "success", now)
-
-	// Log audit trail for topup transaction
-	auditlog.LogAction(
-		ctx,
-		p.app,
-		r,
-		userID,
-		auditlog.AuditActionTopUp,
-		"transaction",
-		txnID,
-		"success",
-		map[string]interface{}{
-			"amount":  req.Amount,
-			"method":  req.Method,
-			"account": accID,
+	pi, err := paymentintent.New(&stripe.PaymentIntentParams{
+		Amount:   stripe.Int64(req.Amount),
+		Currency: stripe.String("inr"),
+		Metadata: map[string]string{
+			"topupTxnID":  txnID,
+			"topupUserID": userID,
+			"kind":        "wallet_topup",
 		},
-	)
-
-	_ = mq.PublishWithMeta(ctx, p.app.MQ, mqevent.TopupDoneEvent, mqevent.TopupDonePayload{})
+	})
+	if err != nil {
+		p.failTxn(ctx, txnID)
+		utils.RespondWithError(w, http.StatusInternalServerError, "failed to create top-up payment")
+		return
+	}
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
 		"success":        true,
+		"initiated":      true,
 		"transaction_id": txnID,
+		"clientSecret":   pi.ClientSecret,
 	})
 }

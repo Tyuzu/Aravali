@@ -38,6 +38,7 @@ const BANNERDROP_URL: string = (
   env.VITE_BANNERDROP_URL || env.VITE_MAIN_URL || ""
 ).replace(/\/+$/, "");
 const MODE: string = env.MODE || "development";
+export const STRIPE_PUB_KEY: string = String(env.VITE_STRIPE_PUB_KEY || "").trim();
 
 /**
  * Safely construct relative or absolute URLs.

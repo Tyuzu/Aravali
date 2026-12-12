@@ -1,5 +1,6 @@
 import { createElement } from "../../components/createElement.js";
 import { navigate } from "../../routes/navigate.js";
+import { getState } from "../../state/state.js";
 
 interface DashboardLink {
   id: string;
@@ -7,6 +8,7 @@ interface DashboardLink {
   description: string;
   path: string;
   icon: string;
+  roles?: string[];
 }
 
 const DASHBOARD_LINKS: DashboardLink[] = [
@@ -16,6 +18,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "Manage crops, inventory, farm orders, and revenue.",
     path: "/dash/farms",
     icon: "🌾",
+    roles: ["farmer", "admin"],
   },
   {
     id: "driver",
@@ -23,6 +26,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "Track deliveries, duty status, earnings, and GPS activity.",
     path: "/dash/driver",
     icon: "🚚",
+    roles: ["driver", "courier", "admin"],
   },
   {
     id: "vendor",
@@ -30,6 +34,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "Manage bookings, requests, availability, and your vendor profile.",
     path: "/vendors/dashboard",
     icon: "🏪",
+    roles: ["vendor", "admin"],
   },
   {
     id: "baito",
@@ -37,6 +42,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "Manage posted jobs or review your worker applications.",
     path: "/baitos/dash",
     icon: "💼",
+    roles: ["worker", "admin"],
   },
   {
     id: "wallet",
@@ -51,8 +57,38 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "Open administrative tools and moderation workspaces.",
     path: "/admin",
     icon: "🛡️",
+    roles: ["admin"],
   },
 ];
+
+function normalizeRoles(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .filter((role): role is string => typeof role === "string" && role.trim().length > 0)
+      .map((role) => role.trim().toLowerCase());
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    return [value.trim().toLowerCase()];
+  }
+
+  return [];
+}
+
+function getCurrentUserRoles(): string[] {
+  const state = getState();
+  const user = state?.user as { roles?: unknown; role?: unknown } | null;
+  const profile = state?.userProfile as { roles?: unknown; role?: unknown } | undefined;
+
+  const roles = [
+    ...normalizeRoles(state?.auth?.roles),
+    ...normalizeRoles(state?.roles),
+    ...normalizeRoles(profile?.roles ?? profile?.role),
+    ...normalizeRoles(user?.roles ?? user?.role),
+  ];
+
+  return [...new Set(roles)];
+}
 
 export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Promise<void> {
   content.replaceChildren();
@@ -84,7 +120,29 @@ export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Pr
     "aria-label": "Available dashboards",
   }) as HTMLElement;
 
-  for (const dashboard of DASHBOARD_LINKS) {
+  const userRoles = getCurrentUserRoles();
+  const visibleDashboards = DASHBOARD_LINKS.filter((dashboard) => {
+    if (!dashboard.roles || dashboard.roles.length === 0) {
+      return true;
+    }
+
+    return dashboard.roles.some((role) => userRoles.includes(role.toLowerCase()));
+  });
+
+  if (visibleDashboards.length === 0) {
+    page.appendChild(
+      createElement("div", { class: "empty-state" }, [
+        createElement("h2", {}, ["No dashboards available"]),
+        createElement("p", {}, [
+          "No dashboard is assigned to your current roles. Request a role to unlock a workspace.",
+        ]),
+      ])
+    );
+    content.appendChild(page);
+    return;
+  }
+
+  for (const dashboard of visibleDashboards) {
     const card = createElement(
       "a",
       {

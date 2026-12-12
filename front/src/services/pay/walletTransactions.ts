@@ -78,8 +78,11 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
     );
   }
 
-  async function loadTransactions(): Promise<void> {
+  async function loadTransactions(clearExisting: boolean = true): Promise<void> {
     container.querySelectorAll(".load-more, .txn-error").forEach((el) => el.remove());
+    if (clearExisting) {
+      container.querySelectorAll(".txn-item").forEach((el) => el.remove());
+    }
 
     try {
       const res = await getWalletTransactions(skip, limit);
@@ -183,7 +186,7 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
               moreBtn.disabled = true;
               try {
                 skip += limit;
-                await loadTransactions();
+                await loadTransactions(false);
               } finally {
                 moreBtn.disabled = false;
               }

@@ -336,7 +336,7 @@ export const stripeFetch = <T = unknown>(
   method: HttpMethod,
   body?: unknown,
   options?: ApiFetchOptions
-) => apiFetch<T>(endpoint, method, body, options, { baseUrl: STRIPE_URL, auth: false });
+) => apiFetch<T>(endpoint, method, body, options, { baseUrl: STRIPE_URL });
 
 export const musicFetch = <T = unknown>(
   endpoint: string,

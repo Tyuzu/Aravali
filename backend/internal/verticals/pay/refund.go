@@ -107,22 +107,33 @@ func (p *PaymentService) Refund(w http.ResponseWriter, r *http.Request) {
 
 	// ────────── REFUND TRANSACTION ──────────
 
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, userID); err == nil {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+			"success":        existing.Status == "success",
+			"transaction_id": existing.ID,
+			"status":         existing.Status,
+		})
+		return
+	}
+
 	txnID := utils.GetUUID()
 	now := time.Now()
 
 	refund := Transaction{
-		ID:          txnID,
-		UserID:      orig.UserID,
-		Type:        "refund",
-		Method:      "wallet",
-		FromAccount: fromAcc,
-		ToAccount:   toAcc,
-		Amount:      orig.Amount,
-		Currency:    orig.Currency,
-		Status:      "initiated",
-		CreatedAt:   now,
-		UpdatedAt:   now,
-		Meta:        Meta{"original_txn": orig.ID},
+		ID:             txnID,
+		UserID:         orig.UserID,
+		Type:           "refund",
+		Method:         "wallet",
+		FromAccount:    fromAcc,
+		ToAccount:      toAcc,
+		Amount:         orig.Amount,
+		Currency:       orig.Currency,
+		Status:         "initiated",
+		IdempotencyKey: idempotencyKey,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+		Meta:           Meta{"original_txn": orig.ID},
 	}
 
 	if err := p.createTransactionRecord(ctx, refund); err != nil {
