@@ -2,7 +2,7 @@ import Notify from "../../components/ui/Notify.js";
 import { loadVendors } from "./loadVendors.js";
 import { vendorForm } from "./vendorForm.js";
 import { createElement } from "../../components/createElement.js";
-import "../../../../css/subpages/vendors.css";
+import "../../../css/subpages/vendors.css";
 
 interface HireVendorsOptions {
   onChange?: () => Promise<void> | void;
