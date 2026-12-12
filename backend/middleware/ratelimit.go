@@ -3,6 +3,7 @@ package middleware
 import (
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,10 +26,18 @@ type RateLimiter struct {
 	cleanupAfter time.Duration
 	maxEntries   int
 	stopChan     chan struct{}
+	stopOnce     sync.Once
 }
 
 // NewRateLimiter initializes a new RateLimiter with a background cleanup goroutine
 func NewRateLimiter(r rate.Limit, b int, cleanupAfter time.Duration, maxEntries int) *RateLimiter {
+	if cleanupAfter <= 0 {
+		cleanupAfter = 10 * time.Minute
+	}
+	if maxEntries <= 0 {
+		maxEntries = 10000
+	}
+
 	rl := &RateLimiter{
 		visitors:     make(map[string]*visitorEntry),
 		rate:         r,
@@ -44,7 +53,11 @@ func NewRateLimiter(r rate.Limit, b int, cleanupAfter time.Duration, maxEntries 
 
 // cleanupLoop periodically removes stale entries from the visitors map
 func (rl *RateLimiter) cleanupLoop() {
-	ticker := time.NewTicker(rl.cleanupAfter / 2) // cleanup twice per TTL
+	interval := rl.cleanupAfter / 2
+	if interval <= 0 {
+		interval = time.Minute
+	}
+	ticker := time.NewTicker(interval) // cleanup twice per TTL
 	defer ticker.Stop()
 
 	for {
@@ -66,7 +79,9 @@ func (rl *RateLimiter) cleanupLoop() {
 
 // Stop gracefully shuts down the cleanup goroutine
 func (rl *RateLimiter) Stop() {
-	close(rl.stopChan)
+	rl.stopOnce.Do(func() {
+		close(rl.stopChan)
+	})
 }
 
 // getLimiter returns an existing limiter or creates a new one, updating lastSeen time
@@ -79,10 +94,20 @@ func (rl *RateLimiter) getLimiter(ip string) *rate.Limiter {
 		return entry.limiter
 	}
 
-	// Enforce max entries to avoid memory abuse
+	// Evict the least-recently-used entry instead of applying a much stricter
+	// fallback limiter to all traffic once the cache reaches its size limit.
 	if len(rl.visitors) >= rl.maxEntries {
-		// Return a strict fallback limiter without storing it
-		return rate.NewLimiter(rate.Limit(0.1), 1)
+		var oldestIP string
+		var oldestSeen time.Time
+		for candidateIP, entry := range rl.visitors {
+			if oldestIP == "" || entry.lastSeen.Before(oldestSeen) {
+				oldestIP = candidateIP
+				oldestSeen = entry.lastSeen
+			}
+		}
+		if oldestIP != "" {
+			delete(rl.visitors, oldestIP)
+		}
 	}
 
 	limiter := rate.NewLimiter(rl.rate, rl.burst)
@@ -97,8 +122,22 @@ func (rl *RateLimiter) getLimiter(ip string) *rate.Limiter {
 // extractClientIP tries to determine the client's real IP address.
 func extractClientIP(r *http.Request) string {
 	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		return strings.TrimSpace(parts[0])
+		for _, part := range strings.Split(xff, ",") {
+			ip := strings.TrimSpace(part)
+			if ip != "" {
+				if host, _, err := net.SplitHostPort(ip); err == nil {
+					return host
+				}
+				return strings.Trim(ip, "[]")
+			}
+		}
+	}
+
+	if xri := strings.TrimSpace(r.Header.Get("X-Real-IP")); xri != "" {
+		if host, _, err := net.SplitHostPort(xri); err == nil {
+			return host
+		}
+		return strings.Trim(xri, "[]")
 	}
 
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
@@ -108,6 +147,28 @@ func extractClientIP(r *http.Request) string {
 	return ip
 }
 
+// retryAfterSeconds returns a bounded delay that tells the client when to retry.
+func retryAfterSeconds(limiter *rate.Limiter) string {
+	reservation := limiter.Reserve()
+	if !reservation.OK() {
+		return "60"
+	}
+	delay := reservation.Delay()
+	reservation.Cancel()
+
+	seconds := int(delay / time.Second)
+	if delay%time.Second != 0 {
+		seconds++
+	}
+	if seconds < 1 {
+		seconds = 1
+	}
+	if seconds > 60 {
+		seconds = 60
+	}
+	return strconv.Itoa(seconds)
+}
+
 // Limit is the standard middleware for wrapping http.HandlerFunc
 func (rl *RateLimiter) Limit(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -115,7 +176,7 @@ func (rl *RateLimiter) Limit(next http.HandlerFunc) http.HandlerFunc {
 		limiter := rl.getLimiter(ip)
 
 		if !limiter.Allow() {
-			w.Header().Set("Retry-After", "60")
+			w.Header().Set("Retry-After", retryAfterSeconds(limiter))
 			http.Error(w, "Too many requests. Please try again later.", http.StatusTooManyRequests)
 			return
 		}
@@ -131,7 +192,7 @@ func (rl *RateLimiter) LimitHandler(next http.Handler) http.Handler {
 		limiter := rl.getLimiter(ip)
 
 		if !limiter.Allow() {
-			w.Header().Set("Retry-After", "60")
+			w.Header().Set("Retry-After", retryAfterSeconds(limiter))
 			http.Error(w, "Too many requests. Please try again later.", http.StatusTooManyRequests)
 			return
 		}

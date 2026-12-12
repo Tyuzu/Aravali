@@ -74,7 +74,7 @@ func (ml *MultiLimiter) GetMultiMiddleware(endpoint string) func(http.Handler) h
 
 			// Check rate limit
 			if !rateLimiter.Allow() {
-				w.Header().Set("Retry-After", "60")
+				w.Header().Set("Retry-After", retryAfterSeconds(rateLimiter))
 				http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
 				return
 			}

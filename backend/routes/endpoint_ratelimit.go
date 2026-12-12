@@ -218,7 +218,7 @@ func (erl *EndpointRateLimiter) Middleware(endpoint string) func(http.Handler) h
 
 			// Check rate limit
 			if !erl.Allow(endpoint, userID, ip) {
-				w.Header().Set("Retry-After", "60")
+				w.Header().Set("Retry-After", "1")
 				http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
 				return
 			}

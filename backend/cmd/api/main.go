@@ -129,8 +129,8 @@ func main() {
 	// Rate Limiter
 	// =====================
 	rateLimiter := middleware.NewRateLimiter(
-		1,
-		12,
+		5,
+		100,
 		10*time.Minute,
 		10000,
 	)

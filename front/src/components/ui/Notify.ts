@@ -85,6 +85,9 @@ const Notify = (message: string, options?: NotifyOptions | NotificationType): HT
       class: `notify ${type}`,
       role: "alert",
       "aria-live": "assertive",
+      dataset: {
+        notifyKey: `${type}:${message}`,
+      },
     },
     children
   ) as HTMLDivElement;
@@ -100,6 +103,17 @@ const Notify = (message: string, options?: NotifyOptions | NotificationType): HT
     // Fall back safely to document.body if '#app' isn't in the DOM yet
     const appRoot = document.getElementById("app") || document.body;
     appRoot.appendChild(container);
+  }
+
+  // Reuse an identical active toast instead of stacking it on every remount/reload.
+  const notifyKey = `${type}:${message}`;
+  const existingNotify = Array.from(container.querySelectorAll<HTMLDivElement>(".notify")).find(
+    (item) => item.dataset.notifyKey === notifyKey
+  );
+
+  if (existingNotify) {
+    existingNotify.classList.remove("hide");
+    return existingNotify;
   }
 
   container.appendChild(notify);

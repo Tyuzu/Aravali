@@ -94,7 +94,7 @@ func main() {
 	}
 
 	// Distributed/Redis rate limiter preferred for multi-instance scaling
-	rateLimiter := middleware.NewRateLimiter(1, 12, 10*time.Minute, 10000)
+	rateLimiter := middleware.NewRateLimiter(5, 100, 10*time.Minute, 10000)
 
 	// Run both chat hubs
 	hub := newchat.NewHub()
