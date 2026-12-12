@@ -8,15 +8,26 @@ import (
 
 	"scav/infra"
 	"scav/internal/deliveries"
+	"scav/middleware"
 	"scav/utils"
 )
 
-// Helper to resolve driver ID from context or request fallback
+// resolveDriverID returns only an identity established by the driver profile context.
+// User IDs are not accepted as courier identities.
 func resolveDriverID(r *http.Request) string {
-	if driverID := deliveries.GetDriverIDFromContext(r.Context()); driverID != "" {
-		return driverID
+	return deliveries.GetDriverIDFromContext(r.Context())
+}
+
+func requireRegisteredDriver(app *infra.Deps, r *http.Request) (string, bool) {
+	driverID := resolveDriverID(r)
+	if driverID == "" {
+		return "", false
 	}
-	return utils.GetUserIDFromRequest(r)
+	tenantID := deliveries.GetTenantIDFromContext(r.Context())
+	if _, err := getDriverProfileByID(r.Context(), app, driverID, tenantID); err != nil {
+		return "", false
+	}
+	return driverID, true
 }
 
 func GetProfile(app *infra.Deps) http.HandlerFunc {
@@ -36,7 +47,10 @@ func GetProfile(app *infra.Deps) http.HandlerFunc {
 
 func UpdateProfile(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		driverID := resolveDriverID(r)
+		driverID := deliveries.GetDriverIDFromContext(r.Context())
+		if driverID == "" {
+			driverID = utils.GetUserIDFromRequest(r)
+		}
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 
 		var updates map[string]any
@@ -49,6 +63,18 @@ func UpdateProfile(app *infra.Deps) http.HandlerFunc {
 		delete(updates, "id")
 		delete(updates, "tenantid")
 		updates["updated_at"] = time.Now()
+
+		if _, err := getDriverProfileByID(ctx, app, driverID, tenantID); err != nil {
+			profile := deliveries.Driver{
+				DriverID:  driverID,
+				TenantID:  tenantID,
+				UpdatedAt: time.Now(),
+			}
+			if err := app.DB.InsertOne(ctx, driversCollection, profile); err != nil {
+				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to register driver")
+				return
+			}
+		}
 
 		if err := updateDriverProfile(ctx, app, driverID, tenantID, updates); err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to update driver")
@@ -242,5 +268,17 @@ func GetMetrics(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 		utils.RespondWithJSON(w, http.StatusOK, metrics)
+	}
+}
+
+func requireRegisteredDriverMiddleware(app *infra.Deps) middleware.Middleware {
+	return func(next http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			if _, ok := requireRegisteredDriver(app, r); !ok {
+				utils.RespondWithError(w, http.StatusForbidden, "Registered courier profile required")
+				return
+			}
+			next(w, r)
+		}
 	}
 }

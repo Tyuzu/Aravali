@@ -12,6 +12,7 @@ import {
   fetchActiveDeliveries,
   claimDelivery,
   cancelDelivery,
+  fetchDriverProfile,
 } from "../../services/deliveries/deliveriesApi.js";
 import { confirmDeliveryAction } from "./deliveryDialogs.js";
 
@@ -72,13 +73,13 @@ export async function displayDeliveries(
   // --- STATE ---
   let rawDeliveries: DeliveryItem[] = [];
   let filteredDeliveries: DeliveryItem[] = [];
-  let currentViewMode: "grid" | "list" | "map" = "grid";
-  let userRole = options.userRole || localStorage.getItem("user_role") || "sender"; // "courier" | "sender"
-  let currentPage = 1;
+  let currentViewMode: "grid" | "list" | "map" = savedViewMode;
+  let userRole = options.userRole || (window.location.pathname === "/deliveries/available" ? "courier" : "sender");
+  let currentPage = savedPage;
   const PAGE_SIZE = 6;
-  let searchQuery = "";
-  let statusFilter = "ALL";
-  let sortBy = "newest";
+  let searchQuery = savedSearchQuery;
+  let statusFilter = savedStatusFilter;
+  let sortBy = savedSortBy;
 
   // --- SIDEBAR ACTIONS ---
   const actionButtons: HTMLElement[] = [];
@@ -100,24 +101,6 @@ export async function displayDeliveries(
       })
     );
   }
-
-  // Role Switcher Toggle
-  const roleToggleBtn = Button({
-    title: `Role: ${userRole.toUpperCase()}`,
-    id: "btn-toggle-role",
-    events: {
-      click: () => {
-        userRole = userRole === "courier" ? "sender" : "courier";
-        localStorage.setItem("user_role", userRole);
-        roleToggleBtn.textContent = `Role: ${userRole.toUpperCase()}`;
-        roleToggleBtn.setAttribute("aria-label", `Current role: ${userRole}. Click to toggle.`);
-        void loadDeliveries();
-      },
-    },
-    classes: "buttonx secondary",
-  });
-  roleToggleBtn.setAttribute("aria-label", `Current role: ${userRole}. Click to toggle.`);
-  actionButtons.push(roleToggleBtn);
 
   const actionsWrapper = createElement("div", { class: "aside-actions-group" }, actionButtons);
 
@@ -191,6 +174,7 @@ export async function displayDeliveries(
     events: {
       input: (e: Event) => {
         searchQuery = (e.target as HTMLInputElement).value.toLowerCase();
+        savedSearchQuery = searchQuery;
         applyFiltersAndRender();
       },
     },
@@ -205,6 +189,7 @@ export async function displayDeliveries(
       events: {
         change: (e: Event) => {
           statusFilter = (e.target as HTMLSelectElement).value;
+          savedStatusFilter = statusFilter;
           applyFiltersAndRender();
         },
       },
@@ -228,6 +213,7 @@ export async function displayDeliveries(
       events: {
         change: (e: Event) => {
           sortBy = (e.target as HTMLSelectElement).value;
+          savedSortBy = sortBy;
           applyFiltersAndRender();
         },
       },
@@ -324,6 +310,7 @@ export async function displayDeliveries(
   // --- VIEW MODE TOGGLE HELPER ---
   function setViewMode(mode: "grid" | "list" | "map", btnElement: HTMLElement) {
     currentViewMode = mode;
+    savedViewMode = mode;
     const buttons = viewToggleGroup.querySelectorAll(".btn-view-toggle");
     buttons.forEach((btn) => {
       btn.classList.remove("active");
@@ -346,6 +333,16 @@ export async function displayDeliveries(
     );
     try {
       let deliveries: DeliveryItem[] = [];
+      if (window.location.pathname === "/deliveries/available") {
+        userRole = "courier";
+      } else {
+        try {
+          await fetchDriverProfile();
+          userRole = "courier";
+        } catch {
+          userRole = "sender";
+        }
+      }
       if (userRole === "courier") {
         const [availableRes, activeRes] = await Promise.allSettled([
           fetchAvailableJobs({ cache: "no-store" }),
@@ -391,6 +388,7 @@ export async function displayDeliveries(
   // --- FILTERING & SORTING LOGIC ---
   function applyFiltersAndRender() {
     currentPage = 1;
+    savedPage = 1;
     filteredDeliveries = rawDeliveries.filter((item) => {
       const matchesStatus =
         statusFilter === "ALL" || (item.status || "CREATED").toUpperCase() === statusFilter;
@@ -493,6 +491,7 @@ export async function displayDeliveries(
         events: {
           click: () => {
             currentPage++;
+            savedPage = currentPage;
             renderList();
           },
         },
@@ -511,6 +510,10 @@ export async function displayDeliveries(
 
   // Execute Initial Load
   await loadDeliveries();
+
+  (searchInput as HTMLInputElement).value = searchQuery;
+  (statusSelect as HTMLSelectElement).value = statusFilter;
+  (sortSelect as HTMLSelectElement).value = sortBy;
 }
 
 // ---------- CARD BUILDER ----------
@@ -522,7 +525,7 @@ function createDeliveryCard(
   const deliveryId = item.deliveryid ?? item.id ?? "N/A";
   const status = (item.status || "CREATED").toUpperCase();
   const payout = item.payout !== undefined && item.payout !== null && item.payout !== ""
-    ? `$${Number(item.payout).toFixed(2)}`
+    ? formatDeliveryCurrency(item.payout)
     : "Payout N/A";
 
   // Distance & Estimated Time Calculation
@@ -740,6 +743,20 @@ function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): nu
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c * 10) / 10;
 }
+
+// Currency formatting helper
+function formatDeliveryCurrency(value: unknown): string {
+  const amount = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(amount)) return "Payout N/A";
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+}
+
+// Module-level delivery UI state variables
+let savedViewMode: "grid" | "list" | "map" = "grid";
+let savedStatusFilter = "ALL";
+let savedSortBy = "newest";
+let savedSearchQuery = "";
+let savedPage = 1;
 
 export const Deliveries = displayDeliveries;
 export default displayDeliveries;

@@ -107,13 +107,6 @@ export async function updateDeliveryLifecycle(
   return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/${encodeURIComponent(action)}`, "POST", body);
 }
 
-export async function updateDeliveryStatus(
-  deliveryId: string | number,
-  statusData: StatusData
-): Promise<StatusData> {
-  return await apiFetch<StatusData>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/status`, "PATCH", statusData);
-}
-
 // --- TRACKING & PROOF ---
 export async function fetchDeliveryTracking<T = unknown>(deliveryId: string | number): Promise<T> {
   return await apiFetch<T>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/tracking`, "GET");

@@ -14,8 +14,8 @@ import {
   getProofOfDelivery,
   cancelDelivery,
   claimDelivery,
-  updateDeliveryStatus,
   fetchDriverProfile,
+  updateDeliveryLifecycle,
 } from "../../services/deliveries/deliveriesApi.js";
 import { confirmDeliveryAction, requestDeliveryOTP } from "./deliveryDialogs.js";
 
@@ -103,7 +103,7 @@ export async function displayDelivery(
 
   contentContainer.replaceChildren();
   const PAGE_NAME = "delivery-detail";
-  let userRole = options.userRole || localStorage.getItem("user_role") || "courier";
+  let userRole: "sender" | "courier" = "sender";
 
   // --- 1. ASIDE LAYOUT ---
   const actionButtons = [
@@ -230,8 +230,6 @@ export async function displayDelivery(
     if (item.userid && currentUser && String(item.userid) === currentUser) {
       userRole = "sender";
     } else if (assignedIdentity && (assignedIdentity === driverIdentity || assignedIdentity === currentUser)) {
-      userRole = "courier";
-    } else if (item.status === "CREATED") {
       userRole = "courier";
     }
     const tracking: DeliveryTracking = trackingRes.status === "fulfilled" ? trackingRes.value : {};
@@ -645,7 +643,15 @@ async function handleStatusUpdate(
   extraPayload: Record<string, unknown> = {}
 ): Promise<void> {
   try {
-    await updateDeliveryStatus(deliveryId, { status: newStatus, ...extraPayload });
+    const actionByStatus: Record<string, string> = {
+      ACCEPTED: "accept",
+      PICKED_UP: "pickup",
+      IN_TRANSIT: "start",
+      DELIVERED: "complete",
+    };
+    const action = actionByStatus[newStatus];
+    if (!action) throw new Error(`Unsupported lifecycle status: ${newStatus}`);
+    await updateDeliveryLifecycle(deliveryId, action, extraPayload);
     Notify(`Delivery status updated to ${newStatus}`, { type: "success" });
     displayDelivery(container, deliveryId, options);
   } catch (err: unknown) {

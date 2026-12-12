@@ -79,17 +79,6 @@ export async function CreateDelivery(
     const expiresValue = String(formData.get("expiresAt") || "").trim();
     const payoutValue = String(formData.get("payout") || "").trim();
     const weightValue = String(formData.get("packageWeight") || "").trim();
-    const payload = {
-      pickup_loc: buildLocation(formData.get("pickupAddress"), pickupLatCheck, pickupLngCheck),
-      dropoff_loc: buildLocation(formData.get("dropoffAddress"), dropoffLatCheck, dropoffLngCheck),
-      pickup_contact: String(formData.get("pickupContact") || "").trim() || undefined,
-      dropoff_contact: String(formData.get("dropoffContact") || "").trim() || undefined,
-      payout: payoutValue ? Number(payoutValue) : undefined,
-      package_weight: weightValue ? Number(weightValue) : undefined,
-      vehicle_type: String(formData.get("vehicleType") || "").trim() || undefined,
-      is_fragile: formData.get("isFragile") === "on",
-      expires_at: expiresValue ? new Date(expiresValue).toISOString() : undefined,
-    };
 
     if (submitButton) {
       submitButton.disabled = true;
@@ -98,6 +87,39 @@ export async function CreateDelivery(
     }
 
     try {
+      let expiresAt: string | undefined;
+      if (expiresValue) {
+        const expiresDate = new Date(expiresValue);
+        if (!Number.isFinite(expiresDate.getTime()) || expiresDate.getTime() <= Date.now()) {
+          Notify("Job expiry must be a valid future date.", { type: "error" });
+          return;
+        }
+        expiresAt = expiresDate.toISOString();
+      }
+
+      const payout = payoutValue ? Number(payoutValue) : undefined;
+      const packageWeight = weightValue ? Number(weightValue) : undefined;
+      if (payout !== undefined && (!Number.isFinite(payout) || payout < 0)) {
+        Notify("Payout must be a valid non-negative amount.", { type: "error" });
+        return;
+      }
+      if (packageWeight !== undefined && (!Number.isFinite(packageWeight) || packageWeight < 0)) {
+        Notify("Package weight must be a valid non-negative number.", { type: "error" });
+        return;
+      }
+
+      const payload = {
+        pickup_loc: buildLocation(formData.get("pickupAddress"), pickupLatCheck, pickupLngCheck),
+        dropoff_loc: buildLocation(formData.get("dropoffAddress"), dropoffLatCheck, dropoffLngCheck),
+        pickup_contact: String(formData.get("pickupContact") || "").trim() || undefined,
+        dropoff_contact: String(formData.get("dropoffContact") || "").trim() || undefined,
+        payout,
+        package_weight: packageWeight,
+        vehicle_type: String(formData.get("vehicleType") || "").trim() || undefined,
+        is_fragile: formData.get("isFragile") === "on",
+        expires_at: expiresAt,
+      };
+
       const res = await createDeliveryRequest(payload);
       const deliveryId = res?.deliveryid ?? res?.id;
       Notify("Delivery scheduled successfully!", { type: "success" });

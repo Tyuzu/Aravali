@@ -343,6 +343,15 @@ func GetDeliveryByID(app *infra.Deps) http.HandlerFunc {
 		}
 
 		ctx := r.Context()
+		_, err := IsDeliveryParticipant(ctx, app, deliveryID, tenantID, utils.GetUserIDFromRequest(r), GetDriverIDFromContext(ctx))
+		if err != nil {
+			if err.Error() == "not authorized to access this delivery" {
+				utils.RespondWithError(w, http.StatusForbidden, "Not authorized to access this delivery")
+			} else {
+				utils.RespondWithError(w, http.StatusNotFound, "Delivery not found")
+			}
+			return
+		}
 
 		delivery, err := fetchDeliveryForRead(ctx, app, deliveryID, tenantID)
 		if err != nil {

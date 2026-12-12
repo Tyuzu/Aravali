@@ -17,6 +17,11 @@ func GetDeliveryTracking(app *infra.Deps) http.HandlerFunc {
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 		ctx := r.Context()
 
+		if _, ok := requireDeliveryParticipant(app, r); !ok {
+			utils.RespondWithError(w, http.StatusForbidden, "Not authorized to access this delivery")
+			return
+		}
+
 		result, err := getTrackingDetails(ctx, app, deliveryID, tenantID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusNotFound, "Tracking details not found")
@@ -28,6 +33,10 @@ func GetDeliveryTracking(app *infra.Deps) http.HandlerFunc {
 
 func GetDeliveryLocation(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := requireDeliveryParticipant(app, r); !ok {
+			utils.RespondWithError(w, http.StatusForbidden, "Not authorized to access this delivery")
+			return
+		}
 		deliveryID := utils.GetParam(r, "deliveryid")
 		ctx := r.Context()
 
@@ -45,6 +54,10 @@ func GetDeliveryLocation(app *infra.Deps) http.HandlerFunc {
 
 func GetDeliveryEvents(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := requireDeliveryParticipant(app, r); !ok {
+			utils.RespondWithError(w, http.StatusForbidden, "Not authorized to access this delivery")
+			return
+		}
 		deliveryID := utils.GetParam(r, "deliveryid")
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 		ctx := r.Context()
@@ -60,6 +73,10 @@ func GetDeliveryEvents(app *infra.Deps) http.HandlerFunc {
 
 func GetStatusHistory(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := requireDeliveryParticipant(app, r); !ok {
+			utils.RespondWithError(w, http.StatusForbidden, "Not authorized to access this delivery")
+			return
+		}
 		deliveryID := utils.GetParam(r, "deliveryid")
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 		ctx := r.Context()
@@ -121,6 +138,10 @@ func AddProof(app *infra.Deps) http.HandlerFunc {
 
 func GetProof(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := requireDeliveryParticipant(app, r); !ok {
+			utils.RespondWithError(w, http.StatusForbidden, "Not authorized to access this delivery")
+			return
+		}
 		deliveryID := utils.GetParam(r, "deliveryid")
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 		ctx := r.Context()
@@ -170,4 +191,16 @@ func GetPublicLocation(app *infra.Deps) http.HandlerFunc {
 		_ = json.Unmarshal(locBytes, &loc)
 		utils.RespondWithJSON(w, http.StatusOK, loc)
 	}
+}
+
+func requireDeliveryParticipant(app *infra.Deps, r *http.Request) (*deliveries.Delivery, bool) {
+	deliveryID := utils.GetParam(r, "deliveryid")
+	tenantID := deliveries.GetTenantIDFromContext(r.Context())
+	userID := utils.GetUserIDFromRequest(r)
+	driverID := deliveries.GetDriverIDFromContext(r.Context())
+	delivery, err := deliveries.IsDeliveryParticipant(r.Context(), app, deliveryID, tenantID, userID, driverID)
+	if err != nil {
+		return nil, false
+	}
+	return &delivery, true
 }

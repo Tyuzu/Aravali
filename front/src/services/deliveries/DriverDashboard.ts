@@ -12,8 +12,10 @@ import {
   setDriverOffline,
   sendGPSLocation,
   fetchActiveDeliveries,
-  updateDeliveryStatus,
+  updateDeliveryLifecycle,
   fetchDriverMetrics,
+  fetchDriverProfile,
+  updateDriverProfile,
 } from "../../services/deliveries/deliveriesApi.js";
 import { requestDeliveryOTP } from "./deliveryDialogs.js";
 
@@ -84,7 +86,7 @@ export async function DriverDashboard(
     Button({
       title: "Available Jobs Feed",
       id: "btn-jobs-feed",
-      events: { click: () => { localStorage.setItem("user_role", "courier"); navigate("/deliveries/available"); } },
+      events: { click: () => navigate("/deliveries/available") },
       classes: "buttonx primary",
     }),
     Button({
@@ -362,7 +364,7 @@ export async function DriverDashboard(
               classes: "buttonx primary",
               events: {
                 click: async () => {
-                  await updateDeliveryStatus(jobId as string | number, { status: "ACCEPTED" });
+                  await updateDeliveryLifecycle(jobId as string | number, "accept");
                   await loadDeliveries();
                 },
               },
@@ -375,7 +377,7 @@ export async function DriverDashboard(
               classes: "buttonx primary",
               events: {
                 click: async () => {
-                  await updateDeliveryStatus(jobId as string | number, { status: "PICKED_UP" });
+                  await updateDeliveryLifecycle(jobId as string | number, "pickup");
                   await loadDeliveries();
                 },
               },
@@ -388,7 +390,7 @@ export async function DriverDashboard(
               classes: "buttonx primary",
               events: {
                 click: async () => {
-                  await updateDeliveryStatus(jobId as string | number, { status: "IN_TRANSIT" });
+                  await updateDeliveryLifecycle(jobId as string | number, "start");
                   await loadDeliveries();
                 },
               },
@@ -410,7 +412,7 @@ export async function DriverDashboard(
 
                   try {
                     (actionBtn as HTMLButtonElement).disabled = true;
-                    await updateDeliveryStatus(jobId as string | number, { status: "DELIVERED", otp });
+                    await updateDeliveryLifecycle(jobId as string | number, "complete", { otp });
                     Notify("Delivery completed successfully!", { type: "success" });
                     await loadDeliveries();
                   } catch (err: unknown) {
@@ -476,7 +478,7 @@ export async function DriverDashboard(
   try {
     const metrics = await fetchDriverMetrics();
     metricsBar.replaceChildren(
-      createMetricCard("Today's Earnings", `$${Number(metrics.earnings || 0).toFixed(2)}`),
+      createMetricCard("Today's Earnings", formatDriverCurrency(metrics.earnings || 0)),
       createMetricCard("Completed", `${Number(metrics.completed || 0)} Jobs`),
       createMetricCard("Rating", metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`)
     );
@@ -510,6 +512,76 @@ function createMetricCard(label: string, value: string): HTMLElement {
       createElement("dd", { class: "metric-value" }, [value]),
     ]),
   ]);
+}
+
+function formatDriverCurrency(value: unknown): string {
+  const amount = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(amount)) return "₹0.00";
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+}
+
+export async function DriverRegistration(container: HTMLElement | null): Promise<void> {
+  if (!container) return;
+  container.replaceChildren();
+  const form = createElement("form", { class: "driver-registration-form" }) as HTMLFormElement;
+  let name = "";
+  let phone = "";
+  let vehicleType = "bike";
+  try {
+    const profile = await fetchDriverProfile();
+    name = String(profile.name || "");
+    phone = String(profile.phone || "");
+    vehicleType = String(profile.vehicle_type || "bike");
+  } catch {
+    // A missing profile means the user can register.
+  }
+
+  const nameInput = createElement("input", { name: "name", value: name, placeholder: "Full name", required: "true" }) as HTMLInputElement;
+  const phoneInput = createElement("input", { name: "phone", value: phone, placeholder: "Phone number", required: "true" }) as HTMLInputElement;
+  const vehicleSelect = createElement("select", { name: "vehicle_type" }, [
+    createElement("option", { value: "bike", selected: vehicleType === "bike" ? "true" : undefined }, ["Bike"]),
+    createElement("option", { value: "car", selected: vehicleType === "car" ? "true" : undefined }, ["Car"]),
+    createElement("option", { value: "van", selected: vehicleType === "van" ? "true" : undefined }, ["Van"]),
+  ]) as HTMLSelectElement;
+  const submit = Button({ title: "Save Courier Profile", id: "btn-save-driver-profile", classes: "buttonx primary", type: "submit" });
+
+  form.append(
+    createElement("h1", {}, ["Register or Update Courier Profile"]),
+    createElement("label", {}, ["Name", nameInput]),
+    createElement("label", {}, ["Phone", phoneInput]),
+    createElement("label", {}, ["Vehicle", vehicleSelect]),
+    submit
+  );
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    (submit as HTMLButtonElement).disabled = true;
+    try {
+      await updateDriverProfile({ name: nameInput.value.trim(), phone: phoneInput.value.trim(), vehicle_type: vehicleSelect.value });
+      Notify("Courier profile saved successfully!", { type: "success" });
+      navigate("/dash/driver");
+    } catch (err) {
+      Notify(err instanceof Error ? err.message : "Failed to save courier profile", { type: "error" });
+      (submit as HTMLButtonElement).disabled = false;
+    }
+  });
+  container.append(createElement("main", { class: "driver-registration-page" }, [form]));
+}
+
+export async function DriverEarnings(container: HTMLElement | null): Promise<void> {
+  if (!container) return;
+  container.replaceChildren();
+  const main = createElement("main", { class: "driver-earnings-page" }, [createElement("h1", {}, ["Courier Earnings"])]);
+  container.append(main);
+  try {
+    const metrics = await fetchDriverMetrics();
+    main.append(
+      createMetricCard("Today's Earnings", formatDriverCurrency(metrics.earnings || 0)),
+      createMetricCard("Completed Deliveries", `${Number(metrics.completed || 0)} Jobs`),
+      createMetricCard("Rating", metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`)
+    );
+  } catch (err) {
+    main.append(createElement("p", { class: "error-text", role: "alert" }, [err instanceof Error ? err.message : "Could not load earnings"]));
+  }
 }
 
 export default DriverDashboard;

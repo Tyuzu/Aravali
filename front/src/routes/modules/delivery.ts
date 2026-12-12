@@ -39,11 +39,9 @@ export const deliveryRoutes: AppRoute[] = [
   {
     path: "/delivery/addDriver",
     component: () => import("../../pages/delivery/driverDash.js"),
-    functionName: "DriverDash",
+    functionName: "DriverRegistrationPage",
     meta: {
       requiresAuth: true,
-      roles: ["driver", "admin"],
-      roleMatchMode: "ANY",
       title: "Register as Driver",
     },
   },
@@ -56,11 +54,9 @@ export const deliveryRoutes: AppRoute[] = [
   {
     path: "/driver/earnings",
     component: () => import("../../pages/delivery/driverDash.js"),
-    functionName: "DriverDash",
+    functionName: "DriverEarningsPage",
     meta: {
       requiresAuth: true,
-      roles: ["driver", "admin"],
-      roleMatchMode: "ANY",
       title: "Driver Earnings",
     },
   },

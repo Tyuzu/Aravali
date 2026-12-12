@@ -105,3 +105,16 @@ func updateDeliveryStatusRecord(ctx context.Context, app *infra.Deps, deliveryID
 	_ = app.NatsConn.Publish(fmt.Sprintf("deliveries.status.%s", newStatus), []byte(deliveryID))
 	return &updatedDelivery, nil
 }
+
+func IsDeliveryParticipant(ctx context.Context, app *infra.Deps, deliveryID, tenantID, userID, driverID string) (Delivery, error) {
+	delivery, err := fetchDeliveryForRead(ctx, app, deliveryID, tenantID)
+	if err != nil {
+		return Delivery{}, err
+	}
+	isSender := delivery.UserID == userID
+	isCourier := delivery.DriverID != nil && *delivery.DriverID != "" && (*delivery.DriverID == userID || *delivery.DriverID == driverID)
+	if !isSender && !isCourier {
+		return Delivery{}, fmt.Errorf("not authorized to access this delivery")
+	}
+	return delivery, nil
+}

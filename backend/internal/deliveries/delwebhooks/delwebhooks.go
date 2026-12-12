@@ -72,8 +72,11 @@ func UpdateWebhook(app *infra.Deps) http.HandlerFunc {
 		}
 
 		ctx := r.Context()
-		delete(updates, "_id")
+		delete(updates, "id")
+		delete(updates, "webhookid")
+		delete(updates, "secret")
 		delete(updates, "tenantid")
+		delete(updates, "created_at")
 
 		if err := updateWebhookByID(ctx, app, whID, tenantID, updates); err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to update webhook")
@@ -101,10 +104,18 @@ func DeleteWebhook(app *infra.Deps) http.HandlerFunc {
 func TestWebhook(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		whID := utils.GetParam(r, "webhookid")
+		tenantID := deliveries.GetTenantIDFromContext(r.Context())
+		if _, err := getWebhookByID(r.Context(), app, whID, tenantID); err != nil {
+			utils.RespondWithError(w, http.StatusNotFound, "Webhook not found")
+			return
+		}
 
 		payload := map[string]string{"event": "ping", "webhookid": whID}
 		data, _ := json.Marshal(payload)
-		_ = app.NatsConn.Publish("webhooks.test", data)
+		if err := app.NatsConn.Publish("webhooks.test", data); err != nil {
+			utils.RespondWithError(w, http.StatusBadGateway, "Failed to trigger webhook test")
+			return
+		}
 
 		utils.RespondWithJSON(w, http.StatusOK, map[string]string{"status": "test_triggered"})
 	}

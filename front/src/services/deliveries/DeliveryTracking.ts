@@ -185,7 +185,7 @@ export async function DeliveryTracking(
     const currentStatus = (tracking.status || "CREATED").toUpperCase();
 
     // --- 1. VISUAL STEPPER TIMELINE ---
-    const steps = ["CREATED", "DISPATCHED", "IN_TRANSIT", "DELIVERED"];
+    const steps = ["CREATED", "ASSIGNED", "ACCEPTED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"];
     const currentStepIndex = steps.indexOf(currentStatus);
 
     const stepper = createElement(

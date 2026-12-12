@@ -35,12 +35,12 @@ func getWebhookByID(ctx context.Context, app *infra.Deps, whID, tenantID string)
 }
 
 func updateWebhookByID(ctx context.Context, app *infra.Deps, whID, tenantID string, updates map[string]any) error {
-	filter := map[string]any{"_id": whID, "tenantid": tenantID}
+	filter := map[string]any{"id": whID, "tenantid": tenantID}
 	_, err := app.DB.UpdateOne(ctx, webhooksCollection, filter, map[string]any{"$set": updates})
 	return err
 }
 
 func deleteWebhookByID(ctx context.Context, app *infra.Deps, whID, tenantID string) (int64, error) {
-	filter := map[string]any{"_id": whID, "tenantid": tenantID}
+	filter := map[string]any{"id": whID, "tenantid": tenantID}
 	return app.DB.DeleteOne(ctx, webhooksCollection, filter)
 }

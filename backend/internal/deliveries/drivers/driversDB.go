@@ -138,6 +138,9 @@ func acceptDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, 
 	if err := app.DB.FindOne(ctx, "deliveries", filter, &current); err != nil {
 		return deliveries.Delivery{}, err
 	}
+	if current.DriverID == nil || *current.DriverID != driverID {
+		return deliveries.Delivery{}, fmt.Errorf("delivery is not assigned to this courier")
+	}
 	if err := deliveries.ValidateTransition(current.Status, deliveries.StatusAccepted); err != nil {
 		return deliveries.Delivery{}, err
 	}

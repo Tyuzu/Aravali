@@ -21,7 +21,6 @@ func AddDeliveryRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *
 	router.HandlerFunc(http.MethodPost, "/api/v1/deliveries", protected(CreateDelivery(app)))
 	router.HandlerFunc(http.MethodGet, "/api/v1/deliveries", protected(GetMyDeliveries(app)))
 	router.HandlerFunc(http.MethodGet, "/api/v1/deliveries/:deliveryid", protected(GetDeliveryByID(app)))
-	router.HandlerFunc(http.MethodPatch, "/api/v1/deliveries/:deliveryid/status", protected(UpdateDeliveryStatus(app)))
 	router.HandlerFunc(http.MethodDelete, "/api/v1/deliveries/:deliveryid", protected(CancelDelivery(app)))
 
 	// LIFECYCLE
