@@ -279,16 +279,16 @@ export function createAuthForms(): HTMLElement {
         handler: signup as EventListener,
         fields: [
           inputField({
-            type: "text",
-            id: "signup-username",
-            placeholder: "Username",
-            autocomplete: "username",
-          }),
-          inputField({
             type: "email",
             id: "signup-email",
             placeholder: "Email",
             autocomplete: "email",
+          }),
+          inputField({
+            type: "text",
+            id: "signup-username",
+            placeholder: "Username",
+            autocomplete: "username",
           }),
           inputField({
             type: "password",

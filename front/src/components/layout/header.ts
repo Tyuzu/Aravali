@@ -15,7 +15,7 @@ import { createElement } from "../createElement.js";
 import { createDropdownMenu } from "../ui/Dropdown.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import Imagex from "../base/Imagex.js";
-import { sticky } from "./sticky.js";
+import { sticky } from "./stickyVariants.js";
 import Button from "../base/Button.js";
 import { loadTheme, toggleTheme } from "./themeManager.js";
 import createIconButton from "../ui/IconButton.js";

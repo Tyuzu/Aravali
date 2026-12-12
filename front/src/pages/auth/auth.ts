@@ -232,8 +232,8 @@ function createSignupForm(
 
   // Strongly typed HTMLFormElement
   const form = createElement("form", { class: "auth-form" }, [
-    usernameInput,
     emailInput,
+    usernameInput,
     passwordInput,
     termsLabel,
     submitBtn,
