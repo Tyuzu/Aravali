@@ -28,6 +28,7 @@ export interface ApiFetchOptions {
   responseType?: "json" | "text" | "blob" | "arrayBuffer";
   timeoutMs?: number;
   notify?: boolean;
+  cache?: RequestCache;
 }
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -157,6 +158,7 @@ async function apixFetch<TData = unknown>(
       credentials: options.credentials ?? "include",
       headers: { ...(options.headers || {}) },
       signal,
+      cache: options.cache,
     };
 
     const currentToken = getState("token");
@@ -242,7 +244,7 @@ export async function apiFetch<TData = unknown>(
   try {
     const url = /^https?:\/\//i.test(endpoint) ? endpoint : `${baseUrl}${endpoint}`;
 
-    if (method === "GET" && !options.signal?.aborted) {
+    if (method === "GET" && options.cache !== "no-store" && !options.signal?.aborted) {
       const key = getInflightRequestKey(url, method, mergedOptions);
 
       const completed = completedGetResponses.get(key);

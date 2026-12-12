@@ -1,4 +1,4 @@
-import { apiFetch } from "../../api/api.js";
+import { apiFetch, type ApiFetchOptions } from "../../api/api.js";
 
 const BASE_URL = "/deliveries";
 
@@ -65,14 +65,15 @@ export interface DeliveryRecord {
 
 // --- DELIVERIES ---
 export async function fetchAllDeliveries(
-  params: Record<string, string | number | boolean> = {}
+  params: Record<string, string | number | boolean> = {},
+  options: ApiFetchOptions = {}
 ): Promise<DeliveryRecord[]> {
   const queryParams = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     queryParams.set(key, String(value));
   }
   const query = queryParams.toString();
-  return await apiFetch<DeliveryRecord[]>(`${BASE_URL}${query ? `?${query}` : ""}`, "GET");
+  return await apiFetch<DeliveryRecord[]>(`${BASE_URL}${query ? `?${query}` : ""}`, "GET", null, options);
 }
 
 export async function fetchDeliveryById(deliveryId: string | number): Promise<DeliveryRecord> {
@@ -164,12 +165,12 @@ export async function fetchDriverStatus<T = unknown>(): Promise<T> {
   return await apiFetch<T>("/drivers/me/status", "GET");
 }
 
-export async function fetchAvailableJobs<T = unknown>(): Promise<T> {
-  return await apiFetch<T>("/drivers/me/deliveries", "GET");
+export async function fetchAvailableJobs<T = unknown>(options: ApiFetchOptions = {}): Promise<T> {
+  return await apiFetch<T>("/drivers/me/deliveries", "GET", null, options);
 }
 
-export async function fetchActiveDeliveries<T = unknown>(): Promise<T> {
-  return await apiFetch<T>("/drivers/me/deliveries/active", "GET");
+export async function fetchActiveDeliveries<T = unknown>(options: ApiFetchOptions = {}): Promise<T> {
+  return await apiFetch<T>("/drivers/me/deliveries/active", "GET", null, options);
 }
 
 export async function claimDelivery(deliveryId: string | number): Promise<DeliveryRecord> {

@@ -75,6 +75,7 @@ func setDeliveryStatusWithHistory(ctx context.Context, app *infra.Deps, delivery
 	if err != nil {
 		return nil, err
 	}
+	updated.HandoverOTP = ""
 	_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID))
 	_ = app.NatsConn.Publish(fmt.Sprintf("deliveries.status.%s", newStatus), []byte(deliveryID))
 	return &updated, nil
@@ -152,6 +153,7 @@ func updateDeliveryStatusRecord(ctx context.Context, app *infra.Deps, deliveryID
 	if err := app.DB.FindOneAndUpdate(ctx, deliveriesCollection, filter, update, &updatedDelivery); err != nil {
 		return nil, err
 	}
+	updatedDelivery.HandoverOTP = ""
 	_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID))
 	_ = app.NatsConn.Publish(fmt.Sprintf("deliveries.status.%s", newStatus), []byte(deliveryID))
 	return &updatedDelivery, nil

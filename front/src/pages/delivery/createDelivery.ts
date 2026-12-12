@@ -5,5 +5,5 @@ export async function Createdelivery(
   contentContainer: HTMLElement
 ): Promise<void> {
   contentContainer.replaceChildren();
-  CreateDelivery(contentContainer, isLoggedIn);
+  await CreateDelivery(contentContainer, isLoggedIn);
 }

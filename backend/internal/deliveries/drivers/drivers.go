@@ -104,10 +104,15 @@ func GetAvailableJobs(app *infra.Deps) http.HandlerFunc {
 		tenantID := deliveries.GetTenantIDFromContext(r.Context())
 		ctx := r.Context()
 
-		jobs, err := getAvailableJobsForTenant(ctx, app, tenantID)
+		userID := utils.GetUserIDFromRequest(r)
+		jobs, err := getAvailableJobsForTenant(ctx, app, tenantID, userID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to fetch available jobs")
 			return
+		}
+
+		for i := range jobs {
+			jobs[i].HandoverOTP = ""
 		}
 		utils.RespondWithJSON(w, http.StatusOK, jobs)
 	}
@@ -124,6 +129,10 @@ func GetActiveDeliveries(app *infra.Deps) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to fetch active deliveries")
 			return
 		}
+
+		for i := range active {
+			active[i].HandoverOTP = ""
+		}
 		utils.RespondWithJSON(w, http.StatusOK, active)
 	}
 }
@@ -138,7 +147,7 @@ func ClaimJob(app *infra.Deps) http.HandlerFunc {
 
 		updated, err := claimDeliveryAssignment(ctx, app, deliveryID, tenantID, driverID)
 		if err != nil {
-			if err.Error() == "delivery is already assigned to another driver" {
+			if err.Error() == "creator cannot claim their own delivery" || err.Error() == "delivery is unavailable" || err.Error() == "delivery is unavailable or already claimed" {
 				utils.RespondWithError(w, http.StatusConflict, err.Error())
 				return
 			}
@@ -147,6 +156,7 @@ func ClaimJob(app *infra.Deps) http.HandlerFunc {
 		}
 
 		_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID))
+		updated.HandoverOTP = ""
 		utils.RespondWithJSON(w, http.StatusOK, updated)
 	}
 }
@@ -167,6 +177,7 @@ func AcceptJob(app *infra.Deps) http.HandlerFunc {
 		_ = app.Cache.Del(ctx, fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID))
 		_ = app.NatsConn.Publish(fmt.Sprintf("deliveries.status.%s", deliveries.StatusAccepted), []byte(deliveryID))
 
+		delivery.HandoverOTP = ""
 		utils.RespondWithJSON(w, http.StatusOK, delivery)
 	}
 }

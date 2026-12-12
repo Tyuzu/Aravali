@@ -9,6 +9,7 @@ import { adspace } from "../../services/ads/newads.js";
 import {
   fetchAllDeliveries,
   fetchAvailableJobs,
+  fetchActiveDeliveries,
   claimDelivery,
   cancelDelivery,
 } from "../../services/deliveries/deliveriesApi.js";
@@ -71,7 +72,7 @@ export async function displayDeliveries(
   let rawDeliveries: DeliveryItem[] = [];
   let filteredDeliveries: DeliveryItem[] = [];
   let currentViewMode: "grid" | "list" | "map" = "grid";
-  let userRole = options.userRole || localStorage.getItem("user_role") || "courier"; // "courier" | "sender"
+  let userRole = options.userRole || localStorage.getItem("user_role") || "sender"; // "courier" | "sender"
   let currentPage = 1;
   const PAGE_SIZE = 6;
   let searchQuery = "";
@@ -106,9 +107,10 @@ export async function displayDeliveries(
     events: {
       click: () => {
         userRole = userRole === "courier" ? "sender" : "courier";
+        localStorage.setItem("user_role", userRole);
         roleToggleBtn.textContent = `Role: ${userRole.toUpperCase()}`;
         roleToggleBtn.setAttribute("aria-label", `Current role: ${userRole}. Click to toggle.`);
-        renderList();
+        void loadDeliveries();
       },
     },
     classes: "buttonx secondary",
@@ -342,13 +344,33 @@ export async function displayDeliveries(
       ])
     );
     try {
-      const resp: unknown = userRole === "courier"
-        ? await fetchAvailableJobs()
-        : await fetchAllDeliveries();
-      const responseObject = typeof resp === "object" && resp !== null
-        ? resp as { data?: DeliveryItem[]; deliveries?: DeliveryItem[] }
-        : {};
-      rawDeliveries = Array.isArray(resp) ? resp as DeliveryItem[] : responseObject.data || responseObject.deliveries || [];
+      let deliveries: DeliveryItem[] = [];
+      if (userRole === "courier") {
+        const [availableRes, activeRes] = await Promise.allSettled([
+          fetchAvailableJobs({ cache: "no-store" }),
+          fetchActiveDeliveries({ cache: "no-store" }),
+        ]);
+
+        const toItems = (response: PromiseSettledResult<unknown>): DeliveryItem[] => {
+          if (response.status !== "fulfilled") return [];
+          if (Array.isArray(response.value)) return response.value as DeliveryItem[];
+          if (typeof response.value === "object" && response.value !== null) {
+            const body = response.value as { data?: DeliveryItem[]; deliveries?: DeliveryItem[] };
+            return body.data || body.deliveries || [];
+          }
+          return [];
+        };
+
+        deliveries = [...toItems(availableRes), ...toItems(activeRes)].filter((item, index, all) => {
+          const id = item.deliveryid ?? item.id;
+          return all.findIndex((candidate) => (candidate.deliveryid ?? candidate.id) === id) === index;
+        });
+      } else {
+        const resp = await fetchAllDeliveries({}, { cache: "no-store" });
+        deliveries = Array.isArray(resp) ? resp : [];
+      }
+
+      rawDeliveries = deliveries;
       applyFiltersAndRender();
     } catch (err: unknown) {
       listContainer.replaceChildren(

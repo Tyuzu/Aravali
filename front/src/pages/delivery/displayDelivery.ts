@@ -3,9 +3,13 @@ import { displayDelivery } from "../../services/deliveries/displayDelivery.js";
 
 export async function Delivery(
   isLoggedIn: boolean,
-  er: unknown,
-  deliveryid: string,
+  params: Record<string, string | undefined>,
   contentContainer: HTMLElement
 ): Promise<void> {
-  await displayDelivery(contentContainer, deliveryid);
+  const deliveryId = params.id;
+  if (!deliveryId) {
+    contentContainer.replaceChildren("Missing delivery ID.");
+    return;
+  }
+  await displayDelivery(contentContainer, deliveryId);
 }

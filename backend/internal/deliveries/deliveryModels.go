@@ -43,7 +43,7 @@ type Delivery struct {
 	ExpiresAt           *time.Time          `json:"expires_at,omitempty" bson:"expires_at,omitempty"`
 	DistanceKM          float64             `json:"distance_km,omitempty" bson:"distance_km,omitempty"`
 	HandoverOTPHash     string              `json:"-" bson:"handover_otp_hash,omitempty"`
-	HandoverOTP         string              `json:"handover_otp,omitempty" bson:"-"`
+	HandoverOTP         string              `json:"handover_otp,omitempty" bson:"handover_otp,omitempty"`
 	CourierName         string              `json:"courier_name,omitempty" bson:"courier_name,omitempty"`
 	CourierID           string              `json:"courier_id,omitempty" bson:"courier_id,omitempty"`
 	CurrentLocation     *Location           `json:"current_location,omitempty" bson:"current_location,omitempty"`

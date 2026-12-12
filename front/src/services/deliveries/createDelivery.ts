@@ -185,7 +185,7 @@ export async function CreateDelivery(
     title: "Submit Delivery Order",
     id: "btn-submit-delivery",
     classes: "btn-primary",
-    attributes: { type: "submit" },
+    type: "submit",
   });
 
   // Assemble Form DOM tree

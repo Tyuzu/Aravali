@@ -14,6 +14,7 @@ import {
   fetchActiveDeliveries,
   updateDeliveryStatus,
 } from "../../services/deliveries/deliveriesApi.js";
+import { requestDeliveryOTP } from "./deliveryDialogs.js";
 
 // Interface definitions for API payloads and objects
 interface GpsPayload {
@@ -338,7 +339,11 @@ export async function DriverDashboard(
           id: `btn-complete-${jobId}`,
           events: {
             click: async () => {
-              const otp = prompt("Enter Handover Verification OTP:");
+              const otp = await requestDeliveryOTP(
+                "Complete Handover",
+                "Enter the 6-digit handover verification OTP"
+              );
+
               if (!otp) {
                 return;
               }

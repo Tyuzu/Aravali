@@ -288,6 +288,11 @@ func GetMyDeliveries(app *infra.Deps) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to fetch deliveries")
 			return
 		}
+		for i := range myDeliveries {
+			if myDeliveries[i].UserID != userID {
+				myDeliveries[i].HandoverOTP = ""
+			}
+		}
 		utils.RespondWithJSON(w, http.StatusOK, myDeliveries)
 	}
 }
@@ -302,25 +307,15 @@ func GetDeliveryByID(app *infra.Deps) http.HandlerFunc {
 		}
 
 		ctx := r.Context()
-		cacheKey := fmt.Sprintf("delivery:%s:%s", tenantID, deliveryID)
-
-		if cached, err := app.Cache.Get(ctx, cacheKey); err == nil && len(cached) > 0 {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write(cached)
-			return
-		}
 
 		delivery, err := fetchDeliveryForRead(ctx, app, deliveryID, tenantID)
 		if err != nil {
 			utils.RespondWithError(w, http.StatusNotFound, "Delivery not found")
 			return
 		}
-
-		if bytes, err := json.Marshal(delivery); err == nil {
-			_ = app.Cache.Set(ctx, cacheKey, bytes, 15*time.Minute)
+		if delivery.UserID != utils.GetUserIDFromRequest(r) {
+			delivery.HandoverOTP = ""
 		}
-
 		utils.RespondWithJSON(w, http.StatusOK, delivery)
 	}
 }

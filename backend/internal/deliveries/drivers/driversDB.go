@@ -43,12 +43,13 @@ func getDriverStatus(ctx context.Context, app *infra.Deps, driverID, tenantID st
 	return status, nil
 }
 
-func getAvailableJobsForTenant(ctx context.Context, app *infra.Deps, tenantID string) ([]deliveries.Delivery, error) {
+func getAvailableJobsForTenant(ctx context.Context, app *infra.Deps, tenantID, excludedUserID string) ([]deliveries.Delivery, error) {
 	var jobs []deliveries.Delivery
 	filter := map[string]any{
 		"status":   deliveries.StatusCreated,
 		"driverid": nil,
 		"tenantid": tenantID,
+		"userid":   map[string]any{"$ne": excludedUserID},
 	}
 	if err := app.DB.FindMany(ctx, "deliveries", filter, &jobs); err != nil {
 		return nil, err
@@ -95,7 +96,15 @@ func saveDriverRejection(ctx context.Context, app *infra.Deps, tenantID, driverI
 }
 
 func claimDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, tenantID, driverID string) (deliveries.Delivery, error) {
-	now := time.Now()
+	var current deliveries.Delivery
+	currentFilter := map[string]any{"id": deliveryID, "tenantid": tenantID}
+	if err := app.DB.FindOne(ctx, "deliveries", currentFilter, &current); err != nil {
+		return deliveries.Delivery{}, fmt.Errorf("delivery is unavailable")
+	}
+	if current.UserID == driverID {
+		return deliveries.Delivery{}, fmt.Errorf("creator cannot claim their own delivery")
+	}
+
 	filter := map[string]any{
 		"id":       deliveryID,
 		"tenantid": tenantID,
@@ -104,17 +113,18 @@ func claimDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, t
 			{"driverid": nil},
 			{"driverid": ""},
 		},
+		"userid": map[string]any{"$ne": driverID},
 	}
 	update := map[string]any{
 		"$set": map[string]any{
 			"status":     deliveries.StatusAssigned,
 			"driverid":   driverID,
-			"updated_at": now,
+			"updated_at": time.Now(),
 		},
 		"$push": map[string]any{
 			"status_history": deliveries.StatusHistoryItem{
 				Status:    deliveries.StatusAssigned,
-				Timestamp: now,
+				Timestamp: time.Now(),
 				UpdatedBy: driverID,
 			},
 		},
@@ -128,6 +138,11 @@ func claimDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, t
 
 func acceptDeliveryAssignment(ctx context.Context, app *infra.Deps, deliveryID, tenantID, driverID string) (deliveries.Delivery, error) {
 	var current deliveries.Delivery
+	currentFilter := map[string]any{"id": deliveryID, "tenantid": tenantID}
+	if err := app.DB.FindOne(ctx, "deliveries", currentFilter, &current); err != nil {
+		return deliveries.Delivery{}, fmt.Errorf("delivery is unavailable")
+	}
+
 	filter := map[string]any{"id": deliveryID, "tenantid": tenantID}
 	if err := app.DB.FindOne(ctx, "deliveries", filter, &current); err != nil {
 		return deliveries.Delivery{}, err

@@ -3,9 +3,13 @@ import { DeliveryTracking } from "../../services/deliveries/DeliveryTracking.js"
 
 export async function TrackDelivery(
   isLoggedIn: boolean,
-  er: unknown,
-  deliveryid: string,
+  params: Record<string, string | undefined>,
   contentContainer: HTMLElement
 ): Promise<void> {
-  await DeliveryTracking(contentContainer, deliveryid, isLoggedIn);
+  const deliveryId = params.id;
+  if (!deliveryId) {
+    contentContainer.replaceChildren("Missing delivery ID.");
+    return;
+  }
+  await DeliveryTracking(contentContainer, deliveryId, isLoggedIn);
 }

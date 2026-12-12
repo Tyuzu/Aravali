@@ -16,6 +16,7 @@ import {
   claimDelivery,
   updateDeliveryStatus,
 } from "../../services/deliveries/deliveriesApi.js";
+import { confirmDeliveryAction, requestDeliveryOTP } from "./deliveryDialogs.js";
 
 // Interface definitions
 interface DeliveryLocation {
@@ -42,6 +43,8 @@ interface DeliveryItem {
   handover_otp?: string;
   courier_name?: string;
   courier_id?: string | number;
+  userid?: string;
+  driverid?: string;
   [key: string]: unknown;
 }
 
@@ -99,7 +102,7 @@ export async function displayDelivery(
 
   contentContainer.replaceChildren();
   const PAGE_NAME = "delivery-detail";
-  const userRole = options.userRole || localStorage.getItem("user_role") || "courier";
+  let userRole = options.userRole || localStorage.getItem("user_role") || "courier";
 
   // --- 1. ASIDE LAYOUT ---
   const actionButtons = [
@@ -205,6 +208,15 @@ export async function displayDelivery(
     pageWrapper.replaceChildren();
 
     const item: DeliveryItem = itemRes.status === "fulfilled" ? itemRes.value : {};
+    const currentUser = (() => {
+      try {
+        const stored = JSON.parse(localStorage.getItem("user") || "null") as { userid?: string; id?: string } | null;
+        return stored?.userid || stored?.id || localStorage.getItem("__userid__") || "";
+      } catch {
+        return localStorage.getItem("__userid__") || "";
+      }
+    })();
+    userRole = item.userid === currentUser ? "sender" : "courier";
     const tracking: DeliveryTracking = trackingRes.status === "fulfilled" ? trackingRes.value : {};
 
     const eventsValue = eventsRes.status === "fulfilled" ? eventsRes.value : [];
@@ -302,7 +314,9 @@ export async function displayDelivery(
     // --- 6. ROLE ACTIONS ---
     const actionsContainer = createElement("footer", { class: "delivery-card-actions" });
 
-    if (userRole === "courier") {
+    const isAssignedCourier = item.courier_id && item.courier_id.toString() === currentUser;
+
+    if (userRole === "courier" && (currentStatus === "CREATED" || isAssignedCourier)) {
       if (currentStatus === "CREATED") {
         const claimBtn = Button({
           title: `Claim Delivery (${payout})`,
@@ -361,7 +375,10 @@ export async function displayDelivery(
           id: "btn-complete",
           events: {
             click: async () => {
-              const otp = prompt("Enter Handover OTP code from recipient:");
+              const otp = await requestDeliveryOTP(
+                "Complete Delivery",
+                "Enter the 6-digit handover OTP from the recipient"
+              );
               if (otp) {
                 await handleStatusUpdate(id, "DELIVERED", container, options, { otp });
               }
@@ -380,7 +397,7 @@ export async function displayDelivery(
         id: "btn-cancel-delivery",
         events: {
           click: async () => {
-            if (confirm("Are you sure you want to cancel this delivery request?")) {
+            if (await confirmDeliveryAction("Cancel this delivery request?")) {
               try {
                 await cancelDelivery(id);
                 Notify("Delivery cancelled successfully", { type: "success" });
