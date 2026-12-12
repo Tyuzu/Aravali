@@ -54,6 +54,15 @@ func (p *PaymentService) handleCashOnDelivery(w http.ResponseWriter, r *http.Req
 	}
 
 	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, userID); err == nil {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+			"success":        existing.Status != "failed",
+			"transaction_id": existing.ID,
+			"status":         existing.Status,
+		})
+		return
+	}
+
 	txnID := utils.GetUUID()
 	now := time.Now()
 	txn := Transaction{

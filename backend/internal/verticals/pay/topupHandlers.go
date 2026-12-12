@@ -3,6 +3,7 @@ package pay
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/stripe/stripe-go/v83"
@@ -34,6 +35,12 @@ func (p *PaymentService) TopUp(w http.ResponseWriter, r *http.Request) {
 	const maxTopUpAmount = 10000000 // ₹100,000 in paise
 	if req.Amount > maxTopUpAmount {
 		utils.RespondWithError(w, http.StatusBadRequest, "topup amount exceeds maximum allowed")
+		return
+	}
+
+	const minTopUpAmount = 5000 // ₹50.00 in paise
+	if req.Amount < minTopUpAmount {
+		utils.RespondWithError(w, http.StatusBadRequest, "Minimum top-up amount is ₹50.00")
 		return
 	}
 
@@ -115,7 +122,11 @@ func (p *PaymentService) TopUp(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		p.failTxn(ctx, txnID)
-		utils.RespondWithError(w, http.StatusInternalServerError, "failed to create top-up payment")
+		if strings.Contains(strings.ToLower(err.Error()), "amount_too_small") {
+			utils.RespondWithError(w, http.StatusBadRequest, "Minimum top-up amount is ₹50.00")
+			return
+		}
+		utils.RespondWithError(w, http.StatusBadGateway, "Payment provider could not create the top-up. Please try again.")
 		return
 	}
 

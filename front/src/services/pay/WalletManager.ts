@@ -78,7 +78,7 @@ export function WalletManager(): WalletManagerInstance {
     type: "number",
     id: "topup-amount",
     placeholder: "Enter amount in INR",
-    min: "1",
+    min: "50",
     step: "0.01",
   }) as HTMLInputElement;
 
@@ -96,7 +96,11 @@ export function WalletManager(): WalletManagerInstance {
         const method = methodSelect.value;
 
         if (amountPaise <= 0) {
-          Notify("Please enter a valid amount", { type: "warning" });
+          Notify("Please enter a valid top-up amount", { type: "warning" });
+          return;
+        }
+        if (amountPaise < 5000) {
+          Notify("Minimum top-up amount is ₹50.00", { type: "warning" });
           return;
         }
 
@@ -170,7 +174,8 @@ export function WalletManager(): WalletManagerInstance {
           }
         } catch (err: unknown) {
           console.error("Network error:", err);
-          Notify("Top-up request failed", { type: "error" });
+          const message = err instanceof Error ? err.message : "Top-up request failed";
+          Notify(message || "Top-up request failed", { type: "error", dismissible: true });
         } finally {
           topupBtn.disabled = false;
         }

@@ -37,6 +37,16 @@ func (p *PaymentService) Pay(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Method = NormalizePaymentMethod(req.Method)
 
+	idempotencyKey := r.Header.Get("Idempotency-Key")
+	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, userID); err == nil {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+			"success":        existing.Status == "success",
+			"transaction_id": existing.ID,
+			"status":         existing.Status,
+		})
+		return
+	}
+
 	// Validate allowed methods globally or forward to CashOnDelivery handler if req.Method == "cod"
 	if req.Method == "cod" || req.Method == "cash_on_delivery" {
 		p.handleCashOnDelivery(w, r, req, userID)
@@ -222,8 +232,6 @@ func (p *PaymentService) Pay(w http.ResponseWriter, r *http.Request) {
 	txnID := utils.GetUUID()
 	now := time.Now()
 
-	idempotencyKey := r.Header.Get("Idempotency-Key")
-
 	txn := Transaction{
 		ID:             txnID,
 		UserID:         userID,
@@ -365,13 +373,4 @@ func (p *PaymentService) Pay(w http.ResponseWriter, r *http.Request) {
 		"success":        true,
 		"transaction_id": txnID,
 	})
-	idempotencyKey = r.Header.Get("Idempotency-Key")
-	if existing, err := p.findTransactionByIdempotencyKey(ctx, idempotencyKey, userID); err == nil {
-		utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
-			"success":        existing.Status == "success",
-			"transaction_id": existing.ID,
-			"status":         existing.Status,
-		})
-		return
-	}
 }
