@@ -82,9 +82,12 @@ const mimeTypes = {
 function sendFile(req, res, filePath) {
   const extension = path.extname(filePath).toLowerCase();
   res.setHeader("Content-Type", mimeTypes[extension] || "application/octet-stream");
+  const isHashedAsset = /[.-][A-Za-z0-9_-]{6,}\.(?:js|mjs|css|png|jpe?g|gif|svg|webp|woff2?|ttf)$/i.test(filePath);
   res.setHeader("Cache-Control", extension === ".html"
-    ? "no-cache"
-    : "public, max-age=3600");
+    ? "no-cache, no-store, must-revalidate"
+    : isHashedAsset
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=3600");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
   if (req.method === "HEAD") {
@@ -102,7 +105,11 @@ function sendFile(req, res, filePath) {
 }
 
 function createSpaServer(app) {
-  const distDir = path.resolve(rootDir, app.dir);
+  const distCandidates = [
+    path.resolve(rootDir, app.dir),
+    path.resolve(rootDir, "..", "front", app.dir),
+  ];
+  const distDir = distCandidates.find((candidate) => existsSync(path.join(candidate, "index.html"))) || distCandidates[0];
   const indexPath = path.join(distDir, "index.html");
 
   if (!existsSync(indexPath)) {
@@ -149,7 +156,7 @@ function createSpaServer(app) {
       const acceptsHtml = (req.headers.accept || "").includes("text/html");
 
       if (hasExtension) {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
         res.end("Not Found");
         return;
       }
@@ -164,7 +171,7 @@ function createSpaServer(app) {
     }
 
     if (!existsSync(filePath)) {
-      res.writeHead(404);
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Not Found");
       return;
     }

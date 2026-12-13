@@ -6,12 +6,19 @@
   "start_url": "/?source=homescreen",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "browser"],
+  "display_override": [
+    "standalone",
+    "browser"
+  ],
   "orientation": "portrait",
   "lang": "en",
   "theme_color": "#222222",
   "background_color": "#ffffff",
-  "categories": ["shopping", "productivity", "lifestyle"],
+  "categories": [
+    "shopping",
+    "productivity",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/assets/icon-72.png",
