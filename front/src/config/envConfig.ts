@@ -33,6 +33,7 @@ export const webSiteName: string =
 
 // Normalize base URLs by removing trailing slashes
 const MAIN_URL: string = (env.VITE_MAIN_URL || "").replace(/\/+$/, "");
+const WS_URL_OVERRIDE: string = (env.VITE_WS_URL || "").replace(/\/+$/, "");
 // Media/static uploads are intentionally isolated from the application/API origin.
 // The banner-drop value is required for cross-service deployments; MAIN_URL is
 // retained only as a backward-compatible fallback for existing installations.
@@ -55,18 +56,18 @@ const buildURL = (baseURL: string, path: string): string => {
  * Safely compute WebSocket URL with SSR & Relative Path fallbacks.
  */
 const getWebSocketURL = (): string => {
-  // 1. Explicit full API URL configured (e.g., http://localhost:4000)
-  if (MAIN_URL) {
+  // 1. Explicit WebSocket/API origin configured separately
+  const configuredWSUrl = WS_URL_OVERRIDE || MAIN_URL;
+  if (configuredWSUrl) {
     try {
       const url = new URL(
-        MAIN_URL,
+        configuredWSUrl,
         typeof window !== "undefined" ? window.location.origin : "http://localhost"
       );
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       return url.toString().replace(/\/+$/, "");
     } catch {
-      // Fallback for invalid URLs during build
-      return MAIN_URL.replace(/^http/, "ws");
+      return configuredWSUrl.replace(/^http/, "ws");
     }
   }
 

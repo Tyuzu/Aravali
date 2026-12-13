@@ -1,4 +1,5 @@
 /api/*  https://aravali-i0ez.onrender.com/api/:splat  200
+/ws/*   https://aravali-i0ez.onrender.com/ws/:splat  200
 /js/*  /404.html 404
 /css/*  /404.html 404
 /assets/*  /404.html 404

@@ -54,6 +54,12 @@
   status = 404
 
 [[redirects]]
+  from = "/ws/*"
+  to = "https://aravali-i0ez.onrender.com/ws/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
