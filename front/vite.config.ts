@@ -84,23 +84,6 @@ export default defineConfig(({ mode, command }) => {
               }
               return "vendor-core";
             }
-
-            if (normalizedId.includes("/pages/farm/")) {
-              return "feature-farms";
-            }
-            if (normalizedId.includes("/pages/crop/") || normalizedId.includes("/pages/product/")) {
-              return "feature-crops";
-            }
-            if (normalizedId.includes("/pages/recipe/")) {
-              return "feature-recipes";
-            }
-            if (
-              normalizedId.includes("/pages/merechats/") ||
-              normalizedId.includes("/pages/newchats/") ||
-              normalizedId.includes("/pages/discord/")
-            ) {
-              return "feature-chats";
-            }
           },
 
           experimentalMinChunkSize: 5000,

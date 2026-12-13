@@ -1,6 +1,6 @@
 import { createElement } from "../components/createElement.js";
 import { getState } from "../state/state.js";
-import { routes } from "./newRoutes.js";
+import { getRoutes } from "./newRoutes.js";
 import { track } from "../services/activity/metrics.js";
 import { getCurrentNavigationSignal } from "./navigate.js";
 import { parseAppLocation } from "./location.js";
@@ -43,7 +43,7 @@ export type RenderFunction =
   | SimpleContainerRenderFunction;
 export interface Route {
   path: string;
-  component: () => Promise<Record<string, unknown>>;
+  component: () => Promise<unknown>;
   functionName?: string;
   meta?: Record<string, unknown>;
   middleware?: MiddlewareFn[];
@@ -135,12 +135,22 @@ function routeSpecificity(route: Route): number {
   );
 }
 
-const compiledRoutes: CompiledRoute[] = (routes as Route[])
-  .slice()
-  .sort((a, b) => routeSpecificity(b) - routeSpecificity(a))
-  .map(compileRoute);
+let compiledRoutesPromise: Promise<CompiledRoute[]> | null = null;
 
-function matchCompiledRoute(path: string): { route: Route; params: RouteParams } | null {
+function getCompiledRoutes(): Promise<CompiledRoute[]> {
+  if (!compiledRoutesPromise) {
+    compiledRoutesPromise = getRoutes().then((routeList) =>
+      routeList
+        .slice()
+        .sort((a, b) => routeSpecificity(b) - routeSpecificity(a))
+        .map(compileRoute)
+    );
+  }
+  return compiledRoutesPromise;
+}
+
+async function matchCompiledRoute(path: string): Promise<{ route: Route; params: RouteParams } | null> {
+  const compiledRoutes = await getCompiledRoutes();
   for (const compiled of compiledRoutes) {
     const match = path.match(compiled.regex);
     if (!match) {
@@ -297,7 +307,7 @@ export async function render(
     };
   }
 
-  const matched = matchCompiledRoute(location.path);
+  const matched = await matchCompiledRoute(location.path);
   if (!matched) {
     track("route_not_found", { path: location.path, search: location.search });
     renderError(contentContainer, "404 Not Found");
@@ -366,7 +376,8 @@ export async function render(
     } else {
       const module = await matched.route.component();
       const exportName = matched.route.functionName || "default";
-      const candidateRenderFn: unknown = module[exportName] || module.default;
+      const routeModule = module as Record<string, unknown>;
+      const candidateRenderFn: unknown = routeModule[exportName] || routeModule.default;
       if (typeof candidateRenderFn !== "function") {
         throw new RouterError(
           "MODULE_LOAD",
@@ -433,3 +444,6 @@ export async function render(
 export function safeArgBuilder(match: RegExpMatchArray | null): string[] {
   return match ? match.slice(1).filter((value): value is string => value !== undefined) : [];
 }
+
+// Wait for routes to be registered
+getRoutes();

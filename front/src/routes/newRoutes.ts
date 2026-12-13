@@ -13,25 +13,26 @@ import {
   analyticsGuard,
 } from "../middleware/middleware.js";
 
-/* =========================================================
+/* =======================================================
    FEATURE ROUTES
 ========================================================= */
 
-import { adminRoutes } from "./modules/admin.js";
-import { farmsRoutes } from "./modules/farms.js";
-import { eventsRoutes } from "./modules/events.js";
-import { baitoRoutes } from "./modules/baito.js";
-import { socialRoutes } from "./modules/social.js";
-import { chatsRoutes } from "./modules/chats.js";
-import { placesRoutes } from "./modules/places.js";
-import { accountRoutes, storefrontRoutes } from "./modules/account.js";
-import { commerceRoutes } from "./modules/commerce.js";
-import { deliveryRoutes } from "./modules/delivery.js";
-import { legalRoutes } from "./modules/legal.js";
-import { docsRoutes } from "./modules/docs.js";
-import { errorRoutes } from "./modules/errors.js";
-import { musicRoutes } from "./modules/music.js";
-import { mapsRoutes } from "./modules/maps.js";
+const featureModuleLoaders: Record<string, () => Promise<Record<string, unknown>>> = {
+  admin: () => import("./modules/admin.js"),
+  storefront: () => import("./modules/account.js").then((module) => ({
+    storefrontRoutes: (module as unknown as { storefrontRoutes: Route[] }).storefrontRoutes,
+  })),
+  farms: () => import("./modules/farms.js"),
+  events: () => import("./modules/events.js"),
+  baito: () => import("./modules/baito.js"),
+  social: () => import("./modules/social.js"),
+  chats: () => import("./modules/chats.js"),
+  places: () => import("./modules/places.js"),
+  delivery: () => import("./modules/delivery.js"),
+  pay: () => import("./modules/commerce.js"),
+  music: () => import("./modules/music.js"),
+  maps: () => import("./modules/maps.js"),
+};
 
 /* =========================================================
    TYPES & INTERFACES
@@ -100,31 +101,21 @@ const coreRoutes: Route[] = [
    LEGACY CORE MODULE ROUTES
 ========================================================= */
 
-const coreModuleRoutes: Route[] = [
-  ...accountRoutes,
-  ...legalRoutes,
-  ...docsRoutes,
-  ...errorRoutes,
-];
+async function loadCoreRoutes(): Promise<Route[]> {
+  const [account, legal, docs, errors] = await Promise.all([
+    import("./modules/account.js"),
+    import("./modules/legal.js"),
+    import("./modules/docs.js"),
+    import("./modules/errors.js"),
+  ]);
 
-/* =========================================================
-   FEATURE MODULES
-========================================================= */
-
-const featureModules: Record<string, Route[]> = {
-  admin: adminRoutes,
-  storefront: storefrontRoutes,
-  farms: farmsRoutes,
-  events: eventsRoutes,
-  baito: baitoRoutes,
-  social: socialRoutes,
-  chats: chatsRoutes,
-  places: placesRoutes,
-  delivery: deliveryRoutes,
-  pay: commerceRoutes,
-  music: musicRoutes,
-  maps: mapsRoutes,
-};
+  return [
+    ...(account.accountRoutes as Route[]),
+    ...(legal.legalRoutes as Route[]),
+    ...(docs.docsRoutes as Route[]),
+    ...(errors.errorRoutes as Route[]),
+  ];
+}
 
 /* =========================================================
    ROUTE SPECIFICITY
@@ -154,18 +145,42 @@ function routeSpecificity(route: Route): number {
    BUILD ROUTES
 ========================================================= */
 
-function buildRoutes(): Route[] {
+const featureRouteExports: Record<string, string> = {
+  admin: "adminRoutes",
+  storefront: "storefrontRoutes",
+  farms: "farmsRoutes",
+  events: "eventsRoutes",
+  baito: "baitoRoutes",
+  social: "socialRoutes",
+  chats: "chatsRoutes",
+  places: "placesRoutes",
+  delivery: "deliveryRoutes",
+  pay: "commerceRoutes",
+  music: "musicRoutes",
+  maps: "mapsRoutes",
+};
+
+async function buildRoutes(): Promise<Route[]> {
   const allowedFeatures: string[] = getCurrentAllowedFeatures();
+  const aggregatedRoutes: Route[] = [...coreRoutes, ...(await loadCoreRoutes())];
 
-  const aggregatedRoutes: Route[] = [...coreRoutes, ...coreModuleRoutes];
-
-  Object.entries(featureModules).forEach(([featureKey, routesList]) => {
+  await Promise.all(Object.entries(featureRouteExports).map(async ([featureKey, exportName]) => {
     const enabled = allowedFeatures.includes("ALL") || allowedFeatures.includes(featureKey);
-
-    if (enabled && Array.isArray(routesList)) {
-      aggregatedRoutes.push(...routesList);
+    if (!enabled) {
+      return;
     }
-  });
+
+    const loader = featureModuleLoaders[featureKey];
+    if (!loader) {
+      return;
+    }
+
+    const module = await loader();
+    const routesList = module[exportName];
+    if (Array.isArray(routesList)) {
+      aggregatedRoutes.push(...(routesList as Route[]));
+    }
+  }));
 
   if (allowedFeatures.includes("ALL") || allowedFeatures.includes("admin")) {
     aggregatedRoutes.push({
@@ -180,23 +195,22 @@ function buildRoutes(): Route[] {
     });
   }
 
-  /*
-   * Attach middleware stack.
-   * Uses metaGuard as the root orchestrator for declaring declarative route rules,
-   * while allowing custom route-level guards to be appended if present.
-   */
   const withMiddleware: Route[] = aggregatedRoutes.map((route) => ({
     ...route,
     middleware: [metaGuard, ...(route.middleware || [])],
   }));
 
-  /*
-   * Sort by route specificity (more specific patterns match first).
-   */
   return withMiddleware.sort((a, b) => routeSpecificity(b) - routeSpecificity(a));
 }
 
-export const routes: Route[] = buildRoutes();
+let routesPromise: Promise<Route[]> | null = null;
+
+export function getRoutes(): Promise<Route[]> {
+  if (!routesPromise) {
+    routesPromise = buildRoutes();
+  }
+  return routesPromise;
+}
 
 // Export granular middleware helpers for standalone usage if needed
 export {

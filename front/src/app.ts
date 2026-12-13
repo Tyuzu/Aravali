@@ -1,10 +1,7 @@
 import { loadContent, getCurrentAppLocation, hydrateAuthState } from "./routes/index.js";
 import { refreshToken } from "./api/apiAuth.js";
-import { detectLanguage, setLanguage } from "./i18n/i18n.js";
 import { profileEnvironment, setEnvironment, EnvironmentData } from "./utils/app/env.js";
 import { trackError, showApplicationError } from "./utils/app/errors.js";
-import { setupPerformanceMonitoring } from "./utils/app/performance.js";
-import { setupServiceWorker } from "./utils/app/sw-register.js";
 import {
   navigate,
   prepareExternalNavigation,
@@ -277,12 +274,20 @@ function scheduleDeferredStartupTasks(): void {
   const initDeferredTasks = (): void => {
     // The initial route already performs the essential layout hydration.
     // Additional layout refreshes are triggered by state subscriptions and navigation.
-    setupServiceWorker();
-    setupPerformanceMonitoring();
+    void Promise.all([
+      import("./utils/app/sw-register.js"),
+      import("./utils/app/performance.js"),
+      import("./i18n/i18n.js"),
+    ]).then(([serviceWorkerModule, performanceModule, i18nModule]) => {
+      serviceWorkerModule.setupServiceWorker();
+      performanceModule.setupPerformanceMonitoring();
 
-    const lang = detectLanguage();
-    void setLanguage(lang).catch((error: unknown) => {
-      trackError(toError(error), { type: "language_init_failure" });
+      const lang = i18nModule.detectLanguage();
+      void i18nModule.setLanguage(lang).catch((error: unknown) => {
+        trackError(toError(error), { type: "language_init_failure" });
+      });
+    }).catch((error: unknown) => {
+      trackError(toError(error), { type: "deferred_startup_failure" });
     });
   };
 
