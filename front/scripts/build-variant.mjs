@@ -33,7 +33,7 @@ const buildId = createHash("sha256")
   .digest("hex")
   .slice(0, 16);
 
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+const npmCli = String(process.env.npm_execpath || "").trim();
 
 /**
  * @param {string} command
@@ -45,7 +45,6 @@ function run(command, args) {
   const promise = new Promise((resolve, reject) => {
     const child = spawn(command, [...args], {
       stdio: "inherit",
-      shell: process.platform === "win32",
       env: {
         ...process.env,
         VITE_APP_VARIANT: outputVariant,
@@ -66,9 +65,20 @@ function run(command, args) {
   return promise;
 }
 
+/**
+ * @param {readonly string[]} args
+ * @returns {Promise<void>}
+ */
+function runNpm(args) {
+  if (!npmCli) {
+    throw new Error("npm_execpath is unavailable; run this script through an npm script.");
+  }
+  return run(process.execPath, [npmCli, ...args]);
+}
+
 try {
-  await run(npm, ["run", "generate-sitemap"]);
-  await run(npm, ["exec", "--", "vite", "build", "--mode", "production"]);
+  await runNpm(["run", "generate-sitemap"]);
+  await runNpm(["exec", "--", "vite", "build", "--mode", "production"]);
   await run(process.execPath, [
     "--experimental-strip-types",
     "scripts/generate-manifest.ts",

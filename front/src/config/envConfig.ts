@@ -12,20 +12,20 @@ const buildVariant = String(env.VITE_APP_VARIANT || "")
   .toLowerCase();
 
 const variantSiteNames: Record<string, string> = {
-  farms: "FarmHub",
-  baitos: "BaitoJobs",
-  events: "EventPulse",
-  places: "Places",
-  social: "Community Posts",
-  chats: "MereChat",
-  chat: "MereChat",
-  delivery: "Delivery",
-  admin: "System Admin",
-  storefront: "Storefront",
-  reporting: "System Admin",
-  pay: "Pay",
-  music: "Music",
-  maps: "GTA Map",
+  farms: "HarKhet",
+  baitos: "AlBaito",
+  events: "HarEvents",
+  places: "HarPlaces",
+  social: "HarBlog",
+  chats: "HarBaat",
+  chat: "HarBaat",
+  delivery: "HarDelivery",
+  admin: "HarAdmin",
+  storefront: "HarStore",
+  reporting: "HarAdmin",
+  pay: "HarPay",
+  music: "HarMusic",
+  maps: "HarMap",
 };
 
 export const webSiteName: string =
