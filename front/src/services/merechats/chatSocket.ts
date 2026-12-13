@@ -329,7 +329,22 @@ export function closeExistingSocket(reason = ""): void {
     ws.onmessage = null;
     ws.onopen = null;
     try {
-      ws.close();
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      } else if (ws.readyState === WebSocket.CONNECTING) {
+        // Closing an opening WebSocket is intentionally deferred until the
+        // handshake completes; otherwise browsers log the connection-closed
+        // warning and may not perform a clean close.
+        ws.addEventListener(
+          "open",
+          () => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.close();
+            }
+          },
+          { once: true }
+        );
+      }
     } catch {
       // A browser may already have released the WebSocket transport.
     }
@@ -407,7 +422,8 @@ export function connectWebSocket(): void {
   };
 
   socket.onerror = () => {
-    socket.close();
+    // Let the browser emit the close event. Closing here can force a
+    // CONNECTING socket to close before the handshake is established.
   };
 
   socket.onclose = () => {

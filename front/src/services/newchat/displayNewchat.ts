@@ -188,7 +188,20 @@ export function cleanupChat(): void {
   reconnectAttempts = 0;
 
   if (activeSocket) {
-    activeSocket.close();
+    const socket = activeSocket;
+    try {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      } else if (socket.readyState === WebSocket.CONNECTING) {
+        socket.addEventListener("open", () => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.close();
+          }
+        }, { once: true });
+      }
+    } catch {
+      // The browser may already have released the transport.
+    }
     activeSocket = null;
   }
 
