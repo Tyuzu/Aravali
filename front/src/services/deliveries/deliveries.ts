@@ -15,6 +15,7 @@ import {
   fetchDriverProfile,
 } from "../../services/deliveries/deliveriesApi.js";
 import { confirmDeliveryAction } from "./deliveryDialogs.js";
+import { createSandboxedMapIframe } from "../../utils/secureFrame.js";
 
 // --- INTERFACES & TYPES ---
 interface DeliveryLocation {
@@ -452,7 +453,13 @@ export async function displayDeliveries(
         "div",
         { class: "deliveries-map-view", role: "region", "aria-label": "Deliveries map view" },
         mappable
-          ? [createElement("iframe", { src: `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.05}%2C${lat - 0.05}%2C${lng + 0.05}%2C${lat + 0.05}&layer=mapnik&marker=${lat}%2C${lng}`, title: "Deliveries map", loading: "lazy", style: "width:100%;height:420px;border:0" })]
+          ? [
+              createSandboxedMapIframe(
+                `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.05}%2C${lat - 0.05}%2C${lng + 0.05}%2C${lat + 0.05}&layer=mapnik&marker=${lat}%2C${lng}`,
+                "Delivery locations map",
+                420
+              ),
+            ]
           : [createElement("p", {}, ["Map unavailable: no valid delivery coordinates."])]
       );
       listContainer.append(mapPlaceholder);

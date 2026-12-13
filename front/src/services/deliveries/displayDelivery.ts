@@ -18,6 +18,7 @@ import {
   updateDeliveryLifecycle,
 } from "../../services/deliveries/deliveriesApi.js";
 import { confirmDeliveryAction, requestDeliveryOTP } from "./deliveryDialogs.js";
+import { createSandboxedMapIframe } from "../../utils/secureFrame.js";
 
 // Interface definitions
 interface DeliveryLocation {
@@ -309,7 +310,11 @@ export async function displayDelivery(
                 : "📍 Route Overview Map",
             ]),
             hasMapCoordinates
-              ? createElement("iframe", { src: `https://www.openstreetmap.org/export/embed.html?bbox=${mapLng - 0.05}%2C${mapLat - 0.05}%2C${mapLng + 0.05}%2C${mapLat + 0.05}&layer=mapnik&marker=${mapLat}%2C${mapLng}`, title: "Live delivery map", loading: "lazy", style: "width:100%;height:360px;border:0" })
+              ? createSandboxedMapIframe(
+                  `https://www.openstreetmap.org/export/embed.html?bbox=${mapLng - 0.05}%2C${mapLat - 0.05}%2C${mapLng + 0.05}%2C${mapLat + 0.05}&layer=mapnik&marker=${mapLat}%2C${mapLng}`,
+                  "Live delivery map",
+                  360
+                )
               : createElement("p", { class: "map-subtitle" }, ["Live map coordinates unavailable"]),
             validEtaDate
               ? createElement("p", { class: "map-subtitle" }, [

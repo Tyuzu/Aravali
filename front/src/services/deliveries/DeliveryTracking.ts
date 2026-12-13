@@ -12,6 +12,7 @@ import {
   getProofOfDelivery,
 } from "../../services/deliveries/deliveriesApi.js";
 import Notify from "../../components/ui/Notify.js";
+import { createSandboxedMapIframe } from "../../utils/secureFrame.js";
 
 // Interface definitions
 interface CurrentLocation {
@@ -238,7 +239,11 @@ export async function DeliveryTracking(
           currentStatus === "IN_TRANSIT" ? "🛰️ Live GPS Tracking Active" : "📍 Route Map Overview",
         ]),
         hasMapCoordinates
-          ? createElement("iframe", { src: `https://www.openstreetmap.org/export/embed.html?bbox=${mapLng - 0.05}%2C${mapLat - 0.05}%2C${mapLng + 0.05}%2C${mapLat + 0.05}&layer=mapnik&marker=${mapLat}%2C${mapLng}`, title: "Live delivery tracking map", loading: "lazy", style: "width:100%;height:420px;border:0" })
+          ? createSandboxedMapIframe(
+              `https://www.openstreetmap.org/export/embed.html?bbox=${mapLng - 0.05}%2C${mapLat - 0.05}%2C${mapLng + 0.05}%2C${mapLat + 0.05}&layer=mapnik&marker=${mapLat}%2C${mapLng}`,
+              "Live delivery tracking map",
+              420
+            )
           : createElement("span", { class: "map-subtitle" }, ["Live map coordinates unavailable."]),
       ]),
     ]);

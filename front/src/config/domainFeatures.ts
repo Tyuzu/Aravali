@@ -139,6 +139,78 @@ export const DOMAIN_METADATA: Record<string, DomainMetadata> = {
   },
 };
 
+export interface VariantNavItem {
+  label: string;
+  href: string;
+  roles?: string[];
+}
+
+export const VARIANT_NAV_MAP: Record<FeatureKey, VariantNavItem[]> = {
+  farms: [
+    { label: "Overview", href: "/farms" },
+    { label: "Grocery", href: "/grocery" },
+    { label: "Products", href: "/products" },
+    { label: "Tools", href: "/tools" },
+    { label: "Crops", href: "/crops" },
+    { label: "Recipes", href: "/recipes" },
+    { label: "Market", href: "/bazarbhav" },
+  ],
+  baito: [
+    { label: "Jobs", href: "/baitos" },
+    { label: "Workers", href: "/hire" },
+    { label: "Bookings", href: "/booking" },
+    { label: "Employer Dash", href: "/baitos/dash/employer", roles: ["employer", "admin"] },
+    { label: "Applicant Dash", href: "/baitos/dash/applicant", roles: ["worker", "applicant", "admin"] },
+  ],
+  events: [
+    { label: "Events", href: "/events" },
+    { label: "Artists", href: "/artists" },
+    { label: "Vendors", href: "/vendors" },
+  ],
+  places: [
+    { label: "Places", href: "/places" },
+    { label: "Itineraries", href: "/itinerary" },
+  ],
+  social: [
+    { label: "Posts", href: "/posts" },
+    { label: "Hashtags", href: "/hashtags" },
+    { label: "Search", href: "/search" },
+  ],
+  chats: [
+    { label: "Chats", href: "/merechats" },
+    { label: "New Chats", href: "/newchats" },
+  ],
+  delivery: [
+    { label: "Deliveries", href: "/deliveries" },
+    { label: "Available", href: "/deliveries/available" },
+    { label: "Create", href: "/delivery/create", roles: ["driver", "delivery", "admin"] },
+    { label: "Driver Dashboard", href: "/dash/driver", roles: ["driver", "admin"] },
+  ],
+  admin: [
+    { label: "Dashboard", href: "/dash" },
+    { label: "Admin", href: "/admin" },
+    { label: "Reports", href: "/admin/reports" },
+    { label: "Appeals", href: "/admin/appeals" },
+    { label: "Coupons", href: "/admin/coupons" },
+  ],
+  storefront: [
+    { label: "Storefront", href: "/storefront" },
+    { label: "Cart", href: "/cart" },
+    { label: "My Orders", href: "/my-orders" },
+  ],
+  pay: [
+    { label: "Wallet", href: "/wallet" },
+    { label: "Cart", href: "/cart" },
+    { label: "My Orders", href: "/my-orders" },
+  ],
+  music: [
+    { label: "Music", href: "/music" },
+  ],
+  maps: [
+    { label: "Map", href: "/maps" },
+  ],
+};
+
 export const DOMAIN_PRIMARY_FEATURE_MAP: Record<string, FeatureKey | null> = {
   "farms.netlify.app": "farms",
   "places.netlify.app": "places",
@@ -245,6 +317,13 @@ export function getActiveDomainMetadata(): DomainMetadata {
       favicon: "/favicon.ico",
     }
   );
+}
+
+export function getVariantNavigation(feature: FeatureKey | null): VariantNavItem[] {
+  if (!feature) {
+    return [];
+  }
+  return VARIANT_NAV_MAP[feature] ? [...VARIANT_NAV_MAP[feature]] : [];
 }
 
 /** Returns the single service represented by this deployment, or null for the all-services hub. */

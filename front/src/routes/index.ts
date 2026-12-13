@@ -17,6 +17,8 @@ import {
   isCurrentNavigation,
   getNavigationGeneration,
 } from "./navigate.js";
+import { createSecondaryNav, SecondaryNavElement } from "../components/layout/secNav.js";
+import { getPrimaryFeature, getVariantNavigation } from "../config/domainFeatures.js";
 
 /* Re-export navigation utilities for external modules */
 export { getCurrentAppLocation, parseAppLocation, navigate } from "./navigate.js";
@@ -27,6 +29,7 @@ export { getCurrentAppLocation, parseAppLocation, navigate } from "./navigate.js
 interface LayoutElements {
   header: HTMLElement | null;
   nav: HTMLElement | null;
+  secnav: HTMLElement | null;
   main: HTMLElement | null;
   footer: HTMLElement | null;
 }
@@ -43,12 +46,14 @@ const layoutState = {
   isHydrated: false,
   headerRendered: false,
   navRendered: false,
+  secnavRendered: false,
   footerRendered: false,
 };
 
 const elements: LayoutElements = {
   header: null,
   nav: null,
+  secnav: null,
   footer: null,
   main: null,
 };
@@ -98,6 +103,7 @@ function getElements(): LayoutElements {
   if (!elements.main) {
     elements.header = document.getElementById("pageheader");
     elements.nav = document.getElementById("primary-nav");
+    elements.secnav = document.getElementById("secnav");
     elements.main = document.getElementById("content");
     elements.footer = document.getElementById("pagefooter");
   }
@@ -134,6 +140,56 @@ function renderNav(force = false): void {
   }
 }
 
+function normalizeRoles(value: unknown): string[] {
+  const values = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? [value]
+      : [];
+  return [...new Set(values.map((role) => String(role).trim().toLowerCase()).filter(Boolean))];
+}
+
+function renderSecNav(force = false): void {
+  const { secnav } = getElements();
+  if (!secnav) {
+    return;
+  }
+
+  if (!layoutState.secnavRendered || force) {
+    const existing = secnav.firstElementChild as SecondaryNavElement | null;
+    existing?._cleanupDrag?.();
+
+    const primaryFeature = getPrimaryFeature();
+    if (!primaryFeature) {
+      secnav.replaceChildren();
+      layoutState.secnavRendered = true;
+      return;
+    }
+
+    const state = getState();
+    const userRoles = normalizeRoles([
+      ...(Array.isArray(state.auth?.roles) ? state.auth.roles : []),
+      ...(Array.isArray(state.roles) ? state.roles : []),
+      state.auth?.user?.role,
+      state.user?.role,
+      state.userProfile?.role,
+    ].flat(Infinity));
+
+    const items = getVariantNavigation(primaryFeature)
+      .filter((item) => {
+        if (!item.roles?.length) {
+          return true;
+        }
+        return item.roles.some((role) => userRoles.includes(role.toLowerCase()));
+      })
+      .map(({ label, href }) => ({ label, href }));
+
+    const nextNav = createSecondaryNav(items);
+    secnav.replaceChildren(...(nextNav ? [nextNav] : []));
+    layoutState.secnavRendered = true;
+  }
+}
+
 function renderFooter(force = false): void {
   const { footer } = getElements();
   if (!footer) {
@@ -152,6 +208,7 @@ function renderFooter(force = false): void {
 function updateLayout(force = false): void {
   renderHeader(force);
   renderNav(force);
+  renderSecNav(force);
   renderFooter(force);
 }
 

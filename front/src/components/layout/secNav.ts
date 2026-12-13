@@ -1,6 +1,7 @@
 import { createElement } from "../createElement.js";
 import { makeDraggableScroll } from "../dragnav.js";
 import { navigate } from "../../routes/navigate.js";
+import { normalizeNavPath } from "../../utils/navPath.js";
 
 export interface NavItemConfig {
   label: string;
@@ -73,7 +74,13 @@ export function createSecondaryNav(items: NavItemConfig[] = []): SecondaryNavEle
 
   const menuItems = items.map((item) => {
     // Explicitly coerce to a boolean using Boolean() 👇
-    const isMatchingPath = Boolean(item.href && item.href === currentPath);
+    const normalizedHref = normalizeNavPath(item.href);
+    const normalizedCurrentPath = normalizeNavPath(currentPath);
+    const isMatchingPath = Boolean(
+      normalizedHref &&
+        (normalizedCurrentPath === normalizedHref ||
+          normalizedCurrentPath.startsWith(`${normalizedHref}/`))
+    );
     const config: NavItemConfig = {
       ...item,
       active: item.active ?? isMatchingPath,
