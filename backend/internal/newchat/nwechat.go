@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"html"
 	"net/http"
+	"net/url"
 	"scav/middleware"
 	log "scav/utils/logger"
 	"strings"
@@ -23,18 +24,44 @@ func closeChanSafe(ch chan []byte) {
 	close(ch)
 }
 
+func normalizedOrigin(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return strings.TrimRight(raw, "/")
+	}
+	if parsed.Scheme == "" || parsed.Host == "" {
+		return strings.TrimRight(raw, "/")
+	}
+	return parsed.Scheme + "://" + parsed.Host
+}
+
 func originAllowed(app *infra.Deps) func(r *http.Request) bool {
 	return func(r *http.Request) bool {
 		origin := r.Header.Get("Origin")
 		if origin == "" {
-			return true // Allow requests without Origin header
+			return true // Non-browser clients and same-origin tools may omit Origin.
 		}
-		// Check if origin is in allowed list
+
+		normalized := normalizedOrigin(origin)
 		for _, allowed := range app.Config.AllowedOrigins {
-			if origin == allowed {
+			allowed = strings.TrimSpace(allowed)
+			if allowed == "*" || normalizedOrigin(allowed) == normalized {
 				return true
 			}
 		}
+
+		// Allow same-host deployments even when the public origin is not listed separately.
+		parsedOrigin, err := url.Parse(origin)
+		if err == nil && parsedOrigin.Host != "" {
+			if strings.EqualFold(parsedOrigin.Host, r.Host) {
+				return true
+			}
+		}
+
 		log.Printf("WebSocket connection rejected from unauthorized origin: %s", html.EscapeString(origin)) // #nosec G706
 		return false
 	}
@@ -161,6 +188,13 @@ func WebSocketHandler(hub *Hub, app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		if _, err := getChatForUser(ctx, app, room, claims.UserID); err != nil {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+
 		upgraderWithOrigin := websocket.Upgrader{
 			CheckOrigin: originAllowed(app),
 		}
@@ -169,19 +203,19 @@ func WebSocketHandler(hub *Hub, app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		ctx, cancel := context.WithCancel(context.Background())
+		clientCtx, clientCancel := context.WithCancel(context.Background())
 		client := &Client{
 			Conn:   conn,
 			Send:   make(chan []byte, 256),
 			Room:   room,
 			UserID: claims.UserID,
-			ctx:    ctx,
-			cancel: cancel,
+			ctx:    clientCtx,
+			cancel: clientCancel,
 		}
 
 		// send history
 		go func() {
-			history, err := getRoomMessages(ctx, app, room)
+			history, err := getRoomMessages(clientCtx, app, room)
 			if err != nil {
 				return
 			}

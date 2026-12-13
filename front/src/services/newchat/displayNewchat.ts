@@ -13,6 +13,8 @@ let activeSocket: WebSocket | null = null;
 let activeChatKey: string | null = null;
 let activeContainer: HTMLElement | null = null;
 let activeFullscreenCleanup: (() => void) | null = null;
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnectAttempts = 0;
 
 export interface SoundPreference {
   tone?: string;
@@ -142,7 +144,9 @@ export function displayNewChat(
     activeSocket = socket;
   }
 
-  const { inputRow, inputField, sendButton } = createInputRow(socket);
+  const socketRef = { current: socket };
+
+  const { inputRow, inputField, sendButton } = createInputRow(() => socketRef.current);
 
   const { fileInput, uploadButton, dropZone, progressBar } = createUploadElements();
 
@@ -165,7 +169,7 @@ export function displayNewChat(
     return;
   }
 
-  setupSocketListeners(socket, messagesContainer, currentUserId, sendButton, chatid);
+  setupSocketListeners(socket, messagesContainer, currentUserId, sendButton, chatid, socketRef);
 
   setupFileUpload(fileInput, uploadButton, dropZone, chatid, progressBar);
 
@@ -174,6 +178,15 @@ export function displayNewChat(
 }
 
 export function cleanupChat(): void {
+  activeChatKey = null;
+  activeContainer = null;
+
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  reconnectAttempts = 0;
+
   if (activeSocket) {
     activeSocket.close();
     activeSocket = null;
@@ -200,7 +213,7 @@ function clearContainer(container: HTMLElement): void {
   }
 }
 
-function createInputRow(socket: WebSocket | null): InputRowElements {
+function createInputRow(getSocket: () => WebSocket | null): InputRowElements {
   const inputField = createElement("input", {
     type: "text",
     placeholder: "Type a message…",
@@ -215,6 +228,7 @@ function createInputRow(socket: WebSocket | null): InputRowElements {
       return;
     }
 
+    const socket = getSocket();
     if (!socket || socket.readyState !== WebSocket.OPEN) {
       return;
     }
@@ -451,13 +465,16 @@ function setupSocketListeners(
   messagesContainer: HTMLElement,
   currentUserId: string | number,
   sendButton: HTMLButtonElement,
-  chatid: string | number
+  chatid: string | number,
+  socketRef: { current: WebSocket | null }
 ): void {
   if (!socket) {
     return;
   }
 
   socket.addEventListener("open", () => {
+    reconnectAttempts = 0;
+    socketRef.current = socket;
     sendButton.disabled = false;
     if (socket.readyState === WebSocket.OPEN) {
       socket.send(
@@ -470,14 +487,25 @@ function setupSocketListeners(
   });
 
   socket.addEventListener("message", (event: MessageEvent) => {
-    const data = JSON.parse(event.data);
+    let data: { action?: string; messages?: unknown[] };
+    try {
+      data = JSON.parse(event.data) as { action?: string; messages?: unknown[] };
+    } catch (error) {
+      console.error("Unable to parse WebSocket message:", error);
+      return;
+    }
 
     switch (data.action) {
       case "chat":
-        void renderMessage(data, messagesContainer, currentUserId, socket);
+        void renderMessage(
+          data as Parameters<typeof renderMessage>[0],
+          messagesContainer,
+          currentUserId,
+          socket
+        );
         break;
       case "history":
-        data.messages.forEach((msg: unknown) => {
+        (data.messages ?? []).forEach((msg: unknown) => {
           void renderMessage(
             msg as Parameters<typeof renderMessage>[0],
             messagesContainer,
@@ -493,7 +521,40 @@ function setupSocketListeners(
 
   socket.addEventListener("close", () => {
     sendButton.disabled = true;
-    activeSocket = null;
+    if (socketRef.current === socket) {
+      socketRef.current = null;
+    }
+    if (activeSocket === socket) {
+      activeSocket = null;
+    }
+
+    if (!activeChatKey || activeChatKey !== String(chatid)) {
+      return;
+    }
+
+    if (reconnectAttempts >= 5) {
+      console.warn("WebSocket reconnection stopped after 5 attempts.");
+      return;
+    }
+
+    reconnectAttempts += 1;
+    const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
+    reconnectTimer = setTimeout(() => {
+      if (!activeChatKey || activeChatKey !== String(chatid)) {
+        return;
+      }
+      const newSocket = createWebSocket(chatid);
+      socketRef.current = newSocket;
+      activeSocket = newSocket;
+      setupSocketListeners(
+        newSocket,
+        messagesContainer,
+        currentUserId,
+        sendButton,
+        chatid,
+        socketRef
+      );
+    }, delay);
   });
 
   socket.addEventListener("error", (error) => {
