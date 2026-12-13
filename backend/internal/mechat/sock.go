@@ -3,6 +3,7 @@ package mechat
 import (
 	"context"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -105,6 +106,9 @@ func HandleWebSocket(app *infra.Deps, hub *Hub) http.HandlerFunc {
 		}
 		if raw == "" {
 			raw = middleware.ExtractBearerToken(r.Header.Get("Authorization"))
+		}
+		if raw == "" {
+			raw = strings.TrimSpace(r.URL.Query().Get("access_token"))
 		}
 		if raw == "" {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)

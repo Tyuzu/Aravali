@@ -10,6 +10,8 @@ import {
 } from "../notifications/soundAlerts.js";
 
 let activeSocket: WebSocket | null = null;
+let activeChatKey: string | null = null;
+let activeContainer: HTMLElement | null = null;
 let activeFullscreenCleanup: (() => void) | null = null;
 
 export interface SoundPreference {
@@ -35,6 +37,11 @@ export function displayNewChat(
   isLoggedIn: boolean,
   currentUserId: string | number
 ): void {
+  if (activeChatKey === String(chatid) && activeContainer === contentContainer) {
+    // This chat is already active in this container
+    return;
+  }
+
   clearContainer(contentContainer);
   cleanupChat();
 
@@ -161,6 +168,9 @@ export function displayNewChat(
   setupSocketListeners(socket, messagesContainer, currentUserId, sendButton, chatid);
 
   setupFileUpload(fileInput, uploadButton, dropZone, chatid, progressBar);
+
+  activeChatKey = String(chatid);
+  activeContainer = contentContainer;
 }
 
 export function cleanupChat(): void {
@@ -173,6 +183,9 @@ export function cleanupChat(): void {
     activeFullscreenCleanup();
     activeFullscreenCleanup = null;
   }
+
+  activeChatKey = null;
+  activeContainer = null;
 
   if (document.fullscreenElement?.classList.contains("chat-box")) {
     void document.exitFullscreen();
@@ -423,9 +436,14 @@ function disableInputs(elements: (HTMLInputElement | HTMLButtonElement | null)[]
 }
 
 function createWebSocket(chatid: string | number): WebSocket {
-  const url = buildWebSocketUrl(CHAT_WS, `/${encodeURIComponent(chatid)}`);
+  const baseUrl = buildWebSocketUrl(CHAT_WS, `/${encodeURIComponent(chatid)}`);
+  const token = getState("token") as string | null;
+  if (!token) {
+    return new WebSocket(baseUrl);
+  }
 
-  return new WebSocket(url);
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  return new WebSocket(`${baseUrl}${separator}access_token=${encodeURIComponent(token)}`);
 }
 
 function setupSocketListeners(

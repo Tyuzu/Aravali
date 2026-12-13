@@ -296,7 +296,11 @@ export function reconcilePending(
 /* ───────────────────────────────────────── */
 
 function wsUrl(): string {
-  return buildWebSocketUrl(MERE_WS, "/ws/merechat");
+  const baseUrl = buildWebSocketUrl(MERE_WS, "/ws/merechat");
+  const token = getState("token") as string | null;
+  if (!token) return baseUrl;
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${separator}access_token=${encodeURIComponent(token)}`;
 }
 
 function joinChatRoom(socket: WebSocket | null, chatid: string | number | null): void {

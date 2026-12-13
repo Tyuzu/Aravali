@@ -28,7 +28,14 @@ func ExtractToken(r *http.Request) string {
 		return token
 	}
 
-	// 2. Cookie Fallback
+	// 2. Direct WebSocket access-token query fallback
+	if websocket.IsWebSocketUpgrade(r) {
+		if token := strings.TrimSpace(r.URL.Query().Get("access_token")); token != "" {
+			return token
+		}
+	}
+
+	// 3. Cookie Fallback
 	if cookie, err := r.Cookie("token"); err == nil && cookie.Value != "" {
 		return cookie.Value
 	}
