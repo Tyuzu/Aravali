@@ -319,7 +319,7 @@ export function openItemFormModal(
     modalRef?.close();
   });
 
-  let modalRef: any = null;
+  let modalRef: ReturnType<typeof Modal<unknown>> | null = null;
   modalRef = Modal({
     title: mode === "create" ? `Create ${type}` : `Edit ${type}`,
     content: temp,

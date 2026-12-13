@@ -418,7 +418,7 @@ export function renderRefundRequestForm(
   ]);
 }
 
-export async function submitRefundRequest(orderId: string, reason: string): Promise<any> {
+export async function submitRefundRequest(orderId: string, reason: string): Promise<unknown> {
   try {
     return await submitRefundRequestApi(orderId, reason);
   } catch (err) {
@@ -461,11 +461,8 @@ export function canRefundOrder(order: Order | null): boolean {
     return false;
   }
 
-  const isCompleted = ["completed", "delivered"].includes((order.status || "").toLowerCase());
-  const hasNoPriorRefundRequests = !order.refundStatus || order.refundStatus === "none";
-  const withinWindow = order.createdAt
-    ? Date.now() - new Date(order.createdAt).getTime() < 30 * 24 * 60 * 60 * 1000
-    : true;
-
-  return isCompleted && hasNoPriorRefundRequests && withinWindow;
+  const status = String(order.status || "").trim().toLowerCase();
+  const isCompleted = status === "completed" || status === "delivered";
+  const refundStatus = order.refundStatus || "none";
+  return isCompleted && refundStatus === "none";
 }

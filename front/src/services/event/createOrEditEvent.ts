@@ -37,6 +37,12 @@ interface FormFieldConfig {
   options?: { value: string; label: string }[];
 }
 
+interface EventMutationResponse {
+  title?: string;
+  eventid?: string | number;
+  [key: string]: unknown;
+}
+
 /** Add autocomplete listeners for the place input */
 function addAutoConListeners(eventPlaceInput: HTMLInputElement): void {
   async function fetchPlaceSuggestions(): Promise<void> {
@@ -138,7 +144,7 @@ async function submitEvent(
   }
 
   const placeInput = form.querySelector("#event-place") as HTMLInputElement | null;
-  const payload: Record<string, any> = {
+  const payload: Record<string, unknown> = {
     category: (form.querySelector("#event-category") as HTMLSelectElement)?.value,
     title: (form.querySelector("#event-title") as HTMLInputElement)?.value.trim(),
     description: (form.querySelector("#event-description") as HTMLTextAreaElement)?.value.trim(),
@@ -173,9 +179,9 @@ async function submitEvent(
   }
 
   try {
-    const result: any = eventId
+    const result = (eventId
       ? await updateEventRequest(eventId, formData)
-      : await createEventRequest(formData);
+      : await createEventRequest(formData)) as EventMutationResponse;
 
     Notify(`Event ${eventId ? "updated" : "created"} successfully: ${result?.title || ""}`, {
       type: "success",

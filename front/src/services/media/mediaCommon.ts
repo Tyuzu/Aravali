@@ -206,9 +206,10 @@ export async function confirmDelete(
   }
 
   try {
-    const res = (await deleteMedia(mediaId, entityType, entityId)) as any;
+    const res: unknown = await deleteMedia(mediaId, entityType, entityId);
+    const result = res && typeof res === "object" ? res as Record<string, unknown> : null;
 
-    if (res.success === true) {
+    if (result?.success === true) {
       const item = document.querySelector<HTMLElement>(`${itemSelector}[data-id="${mediaId}"]`);
       const parent = item?.parentElement;
 

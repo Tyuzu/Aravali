@@ -19,13 +19,13 @@ export interface PlaceEvent {
   end_date_time?: string | number | Date;
   placename?: string;
   description?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface EventsApiResponse {
   events?: PlaceEvent[];
   total?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 let allEvents: PlaceEvent[] = [];

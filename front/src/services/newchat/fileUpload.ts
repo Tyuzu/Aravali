@@ -76,7 +76,9 @@ export function setupFileUpload(
         key: (file: File) => getUploadKey(file),
       });
 
-      const successfulUploads = uploadedFiles.filter((file: any) => file && !file.error);
+      const successfulUploads = uploadedFiles.filter((file) =>
+        file && typeof file === "object" && !("error" in file)
+      );
 
       if (successfulUploads.length === 0) {
         throw new Error("No files uploaded.");

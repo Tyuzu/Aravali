@@ -1,7 +1,7 @@
 import { createElement } from "../../../components/createElement.js";
 import { getState } from "../../../state/state.js";
 import { renderAvatar } from "./renderAvatar.js";
-import { renderMedia } from "./renderMedia.js";
+import { renderMedia, type MediaItem } from "./renderMedia.js";
 import { renderMenu } from "./renderMenu.js";
 
 /* -------------------------
@@ -124,7 +124,7 @@ function renderBody(data: NormalizedMessage, msg: RawMessage): ReturnType<typeof
     nodes.push(text);
   }
 
-  const mediaNode = renderMedia(msg as any);
+  const mediaNode = renderMedia({ ...msg, media: msg.media as MediaItem | MediaItem[] | null | undefined });
   if (mediaNode) {
     nodes.push(mediaNode);
   }
@@ -139,7 +139,7 @@ export function renderMessage(msg: RawMessage): ReturnType<typeof createElement>
   const user = getState("user")?.userid as string | User | undefined;
   const data = normalizeMessage(msg, user);
 
-  const avatar = renderAvatar(msg as any, {
+  const avatar = renderAvatar({ sender: typeof msg.sender === "object" ? msg.sender?.userid : msg.sender }, {
     isMine: data.isMine,
   });
 

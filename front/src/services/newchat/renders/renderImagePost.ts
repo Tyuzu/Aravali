@@ -6,7 +6,7 @@ import Sightbox from "../../../components/ui/Sightbox_zoom.js";
 
 interface ImageMediaItem {
   src: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 function startZoombox(img: string[], index: number): void {

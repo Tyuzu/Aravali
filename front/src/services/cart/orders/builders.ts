@@ -12,6 +12,7 @@ import {
 import { createElement } from "../../../components/createElement.js";
 import { Button } from "../../../components/base/Button.js";
 import { printInvoice } from "../invoice.js";
+import type { InvoiceOrder } from "../invoice.js";
 import { Order, OrderItem, OrderPageState } from "./types.js";
 
 const PAGE_SIZE = 5;
@@ -219,7 +220,7 @@ function buildExpandableOrderRows(
         Button({
           title: "Invoice",
           events: {
-            click: () => printInvoice(order as any, toInvoiceItems(getOrderProducts(order) || [])),
+            click: () => printInvoice(order as unknown as InvoiceOrder, toInvoiceItems(getOrderProducts(order) || [])),
           },
         }),
       ]),
@@ -356,7 +357,7 @@ function buildExpandableOrderCard(
       title: "Invoice",
       classes: "buttonx btn-receipt",
       events: {
-        click: () => printInvoice(order as any, toInvoiceItems(getOrderProducts(order) || [])),
+        click: () => printInvoice(order as unknown as InvoiceOrder, toInvoiceItems(getOrderProducts(order) || [])),
       },
     })
   );

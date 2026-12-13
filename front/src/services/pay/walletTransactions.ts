@@ -120,9 +120,9 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
         metaEl.appendChild(renderStatusBadge(txn.status));
 
         const dateEl = Datex(txn.created_at as string);
-        if (dateEl && typeof dateEl === "object" && "nodeType" in (dateEl as any)) {
+        if (dateEl && typeof dateEl === "object" && "nodeType" in dateEl) {
           (dateEl as HTMLElement).classList.add("txn-date");
-          metaEl.appendChild(dateEl as unknown as Node);
+          metaEl.appendChild(dateEl);
         } else {
           metaEl.appendChild(createElement("span", { class: "txn-date" }, [String(dateEl)]));
         }

@@ -13,6 +13,7 @@ interface JobPayload {
   description: string;
   location: string;
   wage: string;
+  [key: string]: unknown;
 }
 
 interface JobItem {
@@ -200,7 +201,7 @@ export function jobsHire(
     }
 
     try {
-      const newJob = await createJob(entityType, entityId, jobData);
+      const newJob = await createJob<JobItem>(entityType, entityId, jobData);
 
       if (!newJob || !newJob.baitoid) {
         throw new Error("Failed to create job");
@@ -208,7 +209,7 @@ export function jobsHire(
 
       const wrapper = container.querySelector(".places-wrapper");
       if (wrapper) {
-        const card = buildCard(newJob as any);
+        const card = buildCard({ ...newJob, baitoid: newJob.baitoid ?? "" });
         if (card) {
           wrapper.appendChild(card);
         }
@@ -259,7 +260,7 @@ export async function displayPlaceJobs(
   container.append(...elements, jobsContainer);
 
   try {
-    const response = await fetchJobsByEntity(entityType, entityId);
+    const response = await fetchJobsByEntity<JobsApiResponse>(entityType, entityId);
     const jobs = Array.isArray(response?.jobs) ? response.jobs : [];
 
     if (jobs.length === 0) {
@@ -269,7 +270,7 @@ export async function displayPlaceJobs(
 
     const fragment = document.createDocumentFragment();
     jobs.forEach((job: JobItem) => {
-      const card = buildCard(job as any);
+      const card = buildCard({ ...job, baitoid: job.baitoid ?? "" });
       if (card) {
         fragment.appendChild(card);
       }

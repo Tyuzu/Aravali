@@ -14,7 +14,7 @@ export interface FarmRecord {
   location?: string;
   available?: boolean;
   rating?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type EventCallback<T extends Event = Event> = (event: T) => void;
@@ -22,7 +22,7 @@ type EventCallback<T extends Event = Event> = (event: T) => void;
 /**
  * Creates a lightweight debounced wrapper for input handlers.
  */
-function debounce<T extends any[]>(fn: (...args: T) => void, delay = 300): (...args: T) => void {
+function debounce<T extends unknown[]>(fn: (...args: T) => void, delay = 300): (...args: T) => void {
   let timer: ReturnType<typeof setTimeout>;
   return (...args: T) => {
     clearTimeout(timer);

@@ -129,7 +129,7 @@ function profilGen(
     typeof currentUser === "string"
       ? currentUser
       : currentUser && typeof currentUser === "object"
-        ? currentUser.userid || (currentUser.id as any) || undefined
+        ? currentUser.userid || (typeof currentUser.id === "string" || typeof currentUser.id === "number" ? currentUser.id : undefined)
         : undefined;
   const isCreator = Boolean(profile.userid && profile.userid === currentUserId);
 

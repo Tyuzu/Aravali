@@ -41,7 +41,7 @@ interface FieldConfigItem {
   label?: string;
   tag: string;
   classes: string[];
-  formatter?: (val: any) => any;
+  formatter?: (val: unknown) => unknown;
 }
 
 interface ActionItem {
@@ -54,7 +54,7 @@ interface ActionItem {
 const fieldConfig: FieldConfigItem[] = [
   { key: "title", tag: "h1", classes: ["event-title"] },
   { key: "status", tag: "p", classes: ["event-status"] },
-  { key: "date", tag: "p", classes: ["event-date"], formatter: (d) => Datex(d) },
+  { key: "date", tag: "p", classes: ["event-date"], formatter: (d) => typeof d === "string" || typeof d === "number" ? Datex(d) : "" },
   { key: "description", tag: "p", classes: ["event-description"] },
 ];
 

@@ -6,7 +6,7 @@ export async function fetchGtaMapData(
   initialMarker?: string | null,
   initialX?: number | null,
   initialY?: number | null
-): Promise<any> {
+): Promise<unknown> {
   let endpoint = `/gta/map?entity=${entity}&auth=${isLoggedIn}`;
   if (initialMarker) {
     endpoint += `&marker=${initialMarker}`;
@@ -23,6 +23,6 @@ export async function fetchGtaMapDistance(
   y1: number,
   x2: number,
   y2: number
-): Promise<any> {
+): Promise<unknown> {
   return await apiFetch(`/gta/map/distance?x1=${x1}&y1=${y1}&x2=${x2}&y2=${y2}`);
 }

@@ -24,7 +24,7 @@ export async function displayChats(
     isLoggedIn,
     loginText: "Please log in to view chats.",
     emptyText: "No chats found.",
-    fetchChats: async () => fetchNewChats(),
+    fetchChats: async () => (await fetchNewChats<ChatItem[] | null | undefined>()) ?? null,
     renderChat: (
       chatView: HTMLElement,
       chat: ChatItem,

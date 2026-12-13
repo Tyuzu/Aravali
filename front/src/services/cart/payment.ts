@@ -245,7 +245,7 @@ async function createOrder({
   };
 }
 
-async function processPayment(orderId: string | number, total: number): Promise<any> {
+async function processPayment(orderId: string | number, total: number): Promise<unknown> {
   // FIXED: Propagate error rejections up so the main catch block knows why it failed
   return await showPaymentModal({
     paymentType: "purchase",

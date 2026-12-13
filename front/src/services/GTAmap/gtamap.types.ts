@@ -82,9 +82,9 @@ export interface GtaMapState {
   liveEntities: Map<string, LiveEntity>;
   customWaypoint: TerritoryPoint | null;
   activeMission: { from: TerritoryPoint; to: TerritoryPoint } | null;
-  deliveryMissions: any[];
+  deliveryMissions: Record<string, unknown>[];
   territories: Territory[];
-  liveEvents: any[];
+  liveEvents: Record<string, unknown>[];
 
   isMeasuring: boolean;
   measurePoints: TerritoryPoint[];

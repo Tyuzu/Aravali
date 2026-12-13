@@ -45,14 +45,14 @@ export interface AddToCartOptions {
   category?: string;
   entityId?: string;
   entityType?: string;
-  onCartUpdated?: (response: any) => void;
+  onCartUpdated?: (response: unknown) => void;
 }
 
 export interface CartMutationDetail {
   action: string;
   itemId: string;
   quantity: number;
-  response: any;
+  response: unknown;
 }
 
 /**
@@ -120,14 +120,17 @@ function createIdempotencyKey(): string {
 /**
  * Extract an API error code from a variety of common response shapes.
  */
-function getErrorCode(error: any): string {
-  return error?.code || error?.error?.code || error?.response?.data?.error?.code || "";
+function getErrorCode(error: unknown): string {
+  if (!error || typeof error !== "object") return "";
+  const record = error as Record<string, unknown>;
+  if (typeof record.code === "string") return record.code;
+  return "";
 }
 
 /**
  * Extract a safe human-readable API message.
  */
-function getUserErrorMessage(error: any): string {
+function getUserErrorMessage(error: unknown): string {
   const code = getErrorCode(error);
   switch (code) {
     case ERROR_CODES.AUTH_REQUIRED:

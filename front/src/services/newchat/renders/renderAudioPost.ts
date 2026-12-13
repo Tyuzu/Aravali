@@ -6,7 +6,7 @@ import AudioPlayer, { LyricLine } from "../../../components/ui/AudioPlayer.js";
 export async function RenderAudioPost(
   mediaContainer: HTMLElement,
   media_url: string = "",
-  resolution?: any
+  resolution?: string | number | Record<string, unknown>
 ): Promise<void> {
   const audioSrc = resolveImagePath(EntityType.CHAT, PictureType.AUDIO, `${media_url}.mp3`);
   const posterPath = resolveImagePath(EntityType.CHAT, PictureType.THUMB, `${media_url}.jpg`);
@@ -17,7 +17,7 @@ export async function RenderAudioPost(
     muted: false,
     poster: posterPath,
     controls: true,
-    resolutions: resolution,
+    resolutions: typeof resolution === "string" || typeof resolution === "number" ? resolution : undefined,
   });
 
   mediaContainer.appendChild(audiox);

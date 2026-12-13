@@ -29,7 +29,7 @@ export interface AppState extends FilterState {
 
 interface FetchFarmsResponse {
   farms?: Farm[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -158,7 +158,7 @@ function buildRatingsContent(farms: Farm[]): HTMLElement {
   const wrapper = createElement("div", { class: "ratings-list" }) as HTMLElement;
   top.forEach((f) => {
     const rating = f.rating ?? 0;
-    const rounded = Math.min(5, Math.max(0, Math.round(rating)));
+    const rounded = Math.min(5, Math.max(0, Math.round(Number(rating) || 0)));
     const stars = "★".repeat(rounded) + "☆".repeat(5 - rounded);
 
     wrapper.append(
@@ -235,8 +235,14 @@ function Sidebar(isLoggedIn: boolean, stateRef: AppState): SidebarController {
 
     // Safely update contents of persistent container element
     const childToAppend =
-      asideContent instanceof Node ? asideContent : (asideContent as any)?.container;
-    container.replaceChildren(childToAppend || asideContent);
+      asideContent instanceof Node
+        ? asideContent
+        : Array.isArray(asideContent)
+        ? asideContent.find((item): item is Node => item instanceof Node) || null
+        : typeof asideContent === "object" && asideContent !== null && "container" in asideContent
+        ? (asideContent as { container?: Node }).container ?? null
+        : null;
+    container.replaceChildren(...(childToAppend ? [childToAppend] : []));
   }
 
   return {

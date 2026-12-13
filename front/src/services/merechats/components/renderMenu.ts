@@ -1,7 +1,7 @@
 import Button from "../../../components/base/Button.js";
 import { createElement } from "../../../components/createElement.js";
 import { deleteMessage, updateMessage } from "../api.js";
-import { createDropdownMenu } from "../../../components/ui/Dropdown.js";
+import { createDropdownMenu, type DropdownMenuItem } from "../../../components/ui/Dropdown.js";
 
 // Message interface representing the expected input structure
 export interface MenuMessagePayload {
@@ -30,6 +30,8 @@ export function renderMenu(msg: MenuMessagePayload): HTMLElement | null {
         ? String(msg.messageid)
         : null;
 
+  const copyContent = typeof msg.content === "string" ? msg.content : "";
+
   return createElement("div", { class: "msg-menu" }, [
     (() => {
       const toggle = Button({
@@ -43,18 +45,11 @@ export function renderMenu(msg: MenuMessagePayload): HTMLElement | null {
         },
       });
 
-      const items = [
-        messageId && { text: "Edit", onClick: () => handleEdit(messageId) },
-        messageId && { text: "Delete", onClick: () => handleDelete(messageId) },
-        msg.content && {
-          text: "Copy",
-          onClick: () => {
-            if (msg.content) {
-              navigator.clipboard.writeText(msg.content);
-            }
-          },
-        },
-      ].filter(Boolean) as any[];
+      const items: DropdownMenuItem[] = [
+        ...(messageId ? [{ text: "Edit", onClick: () => handleEdit(messageId) }] : []),
+        ...(messageId ? [{ text: "Delete", onClick: () => handleDelete(messageId) }] : []),
+        ...(copyContent ? [{ text: "Copy", onClick: () => navigator.clipboard.writeText(copyContent) }] : []),
+      ];
 
       return createDropdownMenu("msg-menu", "Message menu", items, toggle as HTMLElement);
     })(),

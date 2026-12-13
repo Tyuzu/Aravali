@@ -34,14 +34,18 @@ function isPlaceholder(value: unknown): boolean {
   return false;
 }
 
-export function getOrderValue(order: OrderData | null | undefined, ...keys: string[]): any {
+export type OrderValue = string | number | boolean | null | undefined;
+
+export function getOrderValue(order: OrderData | null | undefined, ...keys: string[]): OrderValue {
   for (const key of keys) {
     const value = order?.[key];
     if (isPlaceholder(value)) {
       continue;
     }
     if (value !== undefined && value !== null && value !== "") {
-      return value;
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+        return value;
+      }
     }
   }
   return "";

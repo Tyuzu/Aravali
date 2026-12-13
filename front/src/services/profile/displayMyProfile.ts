@@ -7,6 +7,7 @@ import { renderProfile } from "./views/displayProfileView.js";
 import { displayUserProfileData } from "../userdata/displayProfileData.js";
 import { attachProfileEventListeners } from "./events/profileEvents.js";
 import Notify from "../../components/ui/Notify.js";
+import type { UserProfile } from "./profileGenHelpers.js";
 
 /* ============================================================
     DISPLAY PROFILE
@@ -20,13 +21,13 @@ async function displayProfile(isLoggedIn: boolean, content: HTMLElement | null):
     return;
   }
 
-  const renderProfileIntoContent = (profile: any) => {
+  const renderProfileIntoContent = (profile: UserProfile) => {
     const profileElement = renderProfile(profile, isLoggedIn, displayUserProfileData);
     content.replaceChildren(profileElement);
     attachProfileEventListeners(content);
   };
 
-  const cachedProfile = (getState("userProfile") || null) as Record<string, any> | null;
+  const cachedProfile = (getState("userProfile") || null) as UserProfile | null;
   content.textContent = "";
 
   if (!isLoggedIn) {

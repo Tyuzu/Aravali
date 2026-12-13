@@ -1,5 +1,5 @@
 import "../../../css/subpages/payoptions.css";
-import Modal from "../../components/ui/Modal.js";
+import Modal, { type ModalResult } from "../../components/ui/Modal.js";
 import { createElement } from "../../components/createElement.js";
 import { STRIPE_PUB_KEY } from "./pubkey.js";
 import { Button } from "../../components/base/Button.js";
@@ -22,8 +22,21 @@ import type {
 // Global ambient declaration for Stripe JS SDK
 declare global {
   interface Window {
-    Stripe?: (key: string) => any;
+    Stripe?: (key: string) => StripeInstance;
   }
+}
+
+interface StripeElement {
+  mount: (selector: string) => void;
+  destroy?: () => void;
+}
+interface StripeElementsInstance {
+  create: (type: string, options?: unknown) => StripeElement;
+  getElement: (type: string) => StripeElement | null;
+}
+interface StripeInstance {
+  elements: (options?: unknown) => StripeElementsInstance;
+  confirmPayment: (options: unknown) => Promise<{ error?: unknown; paymentIntent?: { id: string } }>;
 }
 
 /* ───────────────────────────────────────── */
@@ -153,9 +166,9 @@ async function processCashOnDelivery(data: StripePaymentParams): Promise<Payment
 /* Stripe Engine Loader */
 /* ───────────────────────────────────────── */
 
-let stripePromise: Promise<any> | null = null;
+let stripePromise: Promise<StripeInstance> | null = null;
 
-function loadStripeJs(key: string): Promise<any> {
+function loadStripeJs(key: string): Promise<StripeInstance> {
   if (!key) {
     return Promise.reject(new Error("Stripe publishable key is not configured"));
   }
@@ -211,9 +224,9 @@ async function payViaStripe({
     }
   }
 
-  let stripe: any;
-  let clientSecret: string;
-  let elementsInstance: any = null;
+  let stripe: StripeInstance;
+  let clientSecret = "";
+  let elementsInstance: StripeElementsInstance | null = null;
 
   try {
     stripe = await loadStripeJs(STRIPE_PUB_KEY);
@@ -287,6 +300,8 @@ async function payViaStripe({
                   throw error;
                 }
 
+                if (!paymentIntent) throw new Error("Missing confirmed payment intent");
+
                 await recordPaymentSuccess({
                   paymentType,
                   entityType,
@@ -319,7 +334,8 @@ async function payViaStripe({
     onClose: () => {
       if (elementsInstance) {
         try {
-          elementsInstance.getElement("payment")?.destroy();
+          const paymentElement = elementsInstance.getElement("payment");
+          paymentElement?.destroy?.();
         } catch (_error) {
           // Element cleanup can fail after Stripe has already disposed it.
         }
@@ -352,7 +368,7 @@ async function showPaymentModal({
   }
 
   const rules = PAYMENT_RULES[paymentType];
-  let modalRef: any = null;
+  let modalRef: ModalResult<PaymentResult> | null = null;
   const messageEl = createMessageElement();
 
   const paymentHandlers: Record<PaymentMethod, () => Promise<PaymentResult>> = {
@@ -389,7 +405,7 @@ async function showPaymentModal({
 
         try {
           if (method === "card") {
-            modalRef.close({ redirectingToStripe: true });
+            modalRef?.close({ success: false, redirectingToStripe: true });
             const result = await handler();
             if (!result.success && result.error) {
               setMessage(messageEl, result.error);
@@ -400,7 +416,7 @@ async function showPaymentModal({
           const result = await handler();
 
           if (result?.success) {
-            modalRef.close({ success: true, method });
+            modalRef?.close({ success: true, method });
           } else {
             setMessage(messageEl, result?.error || "Payment failed");
           }
@@ -438,7 +454,8 @@ async function showPaymentModal({
     returnDataOnClose: true,
   });
 
-  return modalRef.closed;
+  if (!modalRef?.closed) return { success: false };
+  return (await modalRef.closed) ?? { success: false };
 }
 
 export { payViaStripe, showPaymentModal };

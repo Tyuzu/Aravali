@@ -26,7 +26,7 @@ class PlayerState implements PlayerStateShape {
   shuffle: boolean;
   volume: number;
   crossfadeDuration: number;
-  _fadeInterval: any | null;
+  _fadeInterval: ReturnType<typeof setTimeout> | null;
 
   constructor() {
     this.audio = null;

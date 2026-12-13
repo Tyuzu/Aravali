@@ -6,7 +6,7 @@ export interface Crop {
   quantity?: number | string;
   unit?: string;
   price?: number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface MyFarm {
@@ -15,7 +15,7 @@ export interface MyFarm {
   location?: string;
   practice?: string;
   crops?: Crop[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface MyFarmApiResponse {

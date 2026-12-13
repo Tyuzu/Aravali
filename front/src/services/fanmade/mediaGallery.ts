@@ -547,7 +547,7 @@ function renderUploads(uploadsDiv: HTMLElement, submit: HTMLElement): void {
     }
   });
 
-  UploadStore.uploads.forEach((u: any) => {
+  UploadStore.uploads.forEach((u: UploadProgressItem) => {
     const existing = uploadsDiv.querySelector(`[data-id="${u.id}"]`);
     if (existing) {
       const bar = existing.querySelector(".upload-progress > div") as HTMLElement;
@@ -606,7 +606,7 @@ function renderUploads(uploadsDiv: HTMLElement, submit: HTMLElement): void {
         class: `upload-card ${u.status === "error" ? "upload-error" : ""} ${u.status === "done" ? "upload-done" : ""}`,
         "data-id": u.id,
       },
-      [preview, createElement("p", {}, [u.file.name]), progress, removeBtn]
+      [preview, createElement("p", {}, [u.file?.name || u.fileName || "Upload"]), progress, removeBtn]
     );
 
     uploadsDiv.append(card);

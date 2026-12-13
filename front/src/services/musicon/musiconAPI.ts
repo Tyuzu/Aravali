@@ -20,7 +20,7 @@ export async function apiRequest<T = unknown>(
   }
 }
 
-export async function safeFetch<T = any>(endpoint: string): Promise<T[]> {
+export async function safeFetch<T = unknown>(endpoint: string): Promise<T[]> {
   const res = await apiRequest<T[]>(endpoint);
   if (res?.success && Array.isArray(res.data)) {
     return res.data;

@@ -1,17 +1,17 @@
 import { apiFetch } from "../../api/api.js";
 
-export async function fetchJobsByEntity(
+export async function fetchJobsByEntity<T = unknown>(
   entityType: string,
   entityId: string | number
-): Promise<any> {
+): Promise<T> {
   return await apiFetch(`/jobs/${entityType}/${entityId}`);
 }
 
-export async function createJob(
+export async function createJob<T = unknown>(
   entityType: string,
   entityId: string | number,
-  payload: Record<string, any>
-): Promise<any> {
+  payload: Record<string, unknown>
+): Promise<T> {
   return await apiFetch(`/jobs/${entityType}/${entityId}`, "POST", payload);
 }
 

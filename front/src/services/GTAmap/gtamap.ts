@@ -16,6 +16,15 @@ import { fetchGtaMapData, fetchGtaMapDistance } from "./api.js";
 import type { GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
 import { createMapStructure } from "./gtamap.dom.js";
 
+interface GtaMapResponse {
+  locations?: GtaLocation[];
+  territories?: Territory[];
+  floors?: GtaMapState["floors"];
+  map?: { image?: string };
+  categories?: CategoryItem[];
+  permalink?: { floorLevel?: number; focusPoint?: { x: number; y: number }; zoom?: number };
+}
+
 export async function displayGtaMap(
   container: HTMLElement,
   isLoggedIn: boolean,
@@ -274,7 +283,7 @@ export async function displayGtaMap(
     });
   }
 
-  function applyPermalinkFocus(permalink: any): void {
+  function applyPermalinkFocus(permalink: { floorLevel?: number; focusPoint?: { x: number; y: number }; zoom?: number }): void {
     if (!permalink) {
       return;
     }
@@ -508,14 +517,17 @@ export async function displayGtaMap(
       svgMeasureLayer.appendChild(line);
 
       try {
-        const res: any = await fetchGtaMapDistance(p1.x, p1.y, p2.x, p2.y);
-        const data = res?.data || res;
+        const res: unknown = await fetchGtaMapDistance(p1.x, p1.y, p2.x, p2.y);
+        const resRecord = res && typeof res === "object" ? res as Record<string, unknown> : {};
+        const data = (resRecord.data ?? res) as Record<string, unknown>;
+        const distanceMeters = Number(data.distanceMeters ?? 0);
+        const estimatedTravel = typeof data.estimatedTravel === "string" ? data.estimatedTravel : "";
 
         const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
         text.setAttribute("x", String((p1.x + p2.x) / 2));
         text.setAttribute("y", String((p1.y + p2.y) / 2 - 2));
         text.setAttribute("class", "gta-measure-text");
-        text.textContent = `${data.distanceMeters}m (${data.estimatedTravel} travel)`;
+        text.textContent = `${distanceMeters}m (${estimatedTravel} travel)`;
         svgMeasureLayer.appendChild(text);
       } catch (err) {
         const fallbackDist = Math.round(Math.hypot(p2.x - p1.x, p2.y - p1.y) * 50);
@@ -827,24 +839,24 @@ export async function displayGtaMap(
       svgRouteLayer.innerHTML = "";
       detailsPanel.classList.add("hidden");
 
-      const response: any = await fetchGtaMapData(
+      const response: unknown = await fetchGtaMapData(
         state.activeEntity,
         isLoggedIn,
         initialMarker,
         initialX,
         initialY
       );
-      const mapData = response?.data || response;
+      const responseRecord = response && typeof response === "object" ? response as Record<string, unknown> : {};
+      const mapData = (responseRecord.data ?? response) as GtaMapResponse;
 
-      state.locations = mapData?.locations || [];
-      state.territories = mapData?.territories || [];
-      state.floors = mapData?.floors || [];
-      state.baseMapImageSrc =
-        mapData?.map?.image || `${SRC_URL || ""}/assets/maps/${state.activeEntity}_map.png`;
+      state.locations = mapData.locations ?? [];
+      state.territories = mapData.territories ?? [];
+      state.floors = mapData.floors ?? [];
+      state.baseMapImageSrc = mapData.map?.image ?? `${SRC_URL || ""}/assets/maps/${state.activeEntity}_map.png`;
 
       mapImage.src = state.baseMapImageSrc || "";
 
-      renderCategoryFilters(mapData?.categories);
+      renderCategoryFilters(mapData.categories ?? []);
       renderFloorSelector();
       renderTerritoryHeatmaps(state.territories);
       renderAllMarkers();

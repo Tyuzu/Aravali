@@ -11,7 +11,7 @@ export interface Product {
   productid: string | number;
   name: string;
   price: number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface FormFieldConfig {

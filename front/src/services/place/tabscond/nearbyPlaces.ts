@@ -18,7 +18,7 @@ export interface NearbyPlace {
   banner?: string;
   capacity?: number;
   reviewCount?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 let allPlaces: NearbyPlace[] = [];

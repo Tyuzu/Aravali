@@ -106,7 +106,7 @@ export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Pr
   }
 
   try {
-    const response = await getFarmDashboard();
+    const response = (await getFarmDashboard()) as FarmDashResponse;
 
     if (!response?.success || !response?.farm) {
       content.appendChild(
@@ -155,7 +155,9 @@ function renderOverviewTab(container: HTMLElement): void {
   container.appendChild(loading);
 
   getFarmDashboard()
-    .then((response: FarmDashResponse) => {
+    .then((responseValue) => {
+      const response = responseValue as FarmDashResponse;
+
       container.replaceChildren();
 
       if (!response?.success || !response?.farm) {

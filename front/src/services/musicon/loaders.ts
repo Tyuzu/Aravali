@@ -15,9 +15,9 @@ interface LoadSongsOptions {
   reloadCallback?: (() => void) | null;
 }
 
-async function loadSongs(
-  fetchFunction: (...args: any[]) => Promise<Song[]>,
-  fetchParams: any[],
+async function loadSongs<TArgs extends unknown[]>(
+  fetchFunction: (...args: TArgs) => Promise<Song[]>,
+  fetchParams: TArgs,
   container: HTMLElement,
   player: Player,
   options: LoadSongsOptions = {}
@@ -79,7 +79,7 @@ async function loadSongs(
           }
           try {
             await Promise.all(
-              selected.map((id) => MusicAPI.removeSongFromPlaylist(fetchParams[0], id))
+              selected.map((id) => MusicAPI.removeSongFromPlaylist(String(fetchParams[0]), id))
             );
             Notify(`${selected.length} songs removed`);
             if (reloadCallback) {
@@ -100,7 +100,7 @@ async function loadSongs(
 
   const loadMoreFunction = async (): Promise<Song[]> => {
     const offset = songs.length;
-    return await fetchFunction(...fetchParams, offset);
+    return await fetchFunction(...([...fetchParams, offset] as unknown as TArgs));
   };
 
   renderSongsSection(title, songs, content, player, batchSelection, loadMoreFunction);

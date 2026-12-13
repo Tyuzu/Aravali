@@ -118,15 +118,16 @@ function buildOrderTableRow(
   const orderId = normalizeOrderId(order);
   const statusClass = getOrderStatusClass(order.status);
   const paymentClass = getPaymentStatusClass(order.payment);
-  const buyerName = getOrderValue(order, "buyer", "name", "customerName") || "—";
-  const contact = getOrderValue(order, "contact", "phone", "email") || "";
-  const farmName = getOrderValue(order, "farm", "farmName", "farmid") || "—";
-  const cropName = getOrderValue(order, "crop", "cropName", "itemName", "productName") || "—";
+  const buyerName = String(getOrderValue(order, "buyer", "name", "customerName") || "—");
+  const contactValue = getOrderValue(order, "contact", "phone", "email") || "";
+  const contact = String(contactValue);
+  const farmName = String(getOrderValue(order, "farm", "farmName", "farmid") || "—");
+  const cropName = String(getOrderValue(order, "crop", "cropName", "itemName", "productName") || "—");
   const quantity = getOrderValue(order, "qty", "quantity", "requestedQty");
-  const unit = getOrderValue(order, "unit", "itemUnit") || "";
-  const address = getOrderValue(order, "address", "deliveryAddress", "shippingAddress") || "—";
-  const payment = capitalize(getOrderValue(order, "payment", "paymentMethod") || "pending");
-  const status = capitalize(getOrderValue(order, "status") || "pending");
+  const unit = String(getOrderValue(order, "unit", "itemUnit") || "");
+  const address = String(getOrderValue(order, "address", "deliveryAddress", "shippingAddress") || "—");
+  const orderDateValue = getOrderValue(order, "orderDate", "createdAt", "created_at");
+  const deliveryDateValue = getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt");
 
   return createElement("tr", {}, [
     createElement("td", {}, [
@@ -138,15 +139,11 @@ function buildOrderTableRow(
     createElement("td", {}, [farmName]),
     createElement("td", {}, [cropName]),
     createElement("td", {}, [quantity ? `${quantity}${unit ? ` ${unit}` : ""}` : "—"]),
-    createElement("td", {}, [
-      formatOrderDate(getOrderValue(order, "orderDate", "createdAt", "created_at")),
-    ]),
-    createElement("td", {}, [
-      formatOrderDate(getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt")),
-    ]),
+    createElement("td", {}, [formatOrderDate(typeof orderDateValue === "string" || typeof orderDateValue === "number" ? orderDateValue : null)]),
+    createElement("td", {}, [formatOrderDate(typeof deliveryDateValue === "string" || typeof deliveryDateValue === "number" ? deliveryDateValue : null)]),
     createElement("td", {}, [address]),
-    createElement("td", { class: `payment-status ${paymentClass}` }, [payment]),
-    createElement("td", { class: `order-status ${statusClass}` }, [status]),
+    createElement("td", { class: `payment-status ${paymentClass}` }, [capitalize(getOrderValue(order, "payment", "paymentMethod") || "pending")]),
+    createElement("td", { class: `order-status ${statusClass}` }, [capitalize(getOrderValue(order, "status") || "pending")]),
     createElement(
       "td",
       { class: "action-buttons" },

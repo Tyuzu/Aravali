@@ -265,7 +265,7 @@ function createEventCard(ev: EventItem): HTMLElement {
     {
       style: `font-size:0.75rem;padding:2px 6px;border-radius:4px;background:${
         isPast ? "#888" : "#28a745"
-      };color:white;margin-left:8px;` as any,
+      };color:white;margin-left:8px;`,
     },
     [isPast ? "Past" : "Upcoming"]
   );
@@ -275,8 +275,8 @@ function createEventCard(ev: EventItem): HTMLElement {
     src: bannerUrl,
     alt: `${ev.title || "Event"} Banner`,
     loading: "lazy",
-    style: "width:100%;aspect-ratio:16/9;object-fit:cover;" as any,
   });
+  bannerImg.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:cover;";
 
   const bannerLink = createElement(
     "a",
@@ -288,7 +288,7 @@ function createEventCard(ev: EventItem): HTMLElement {
   );
 
   const eventInfo = createElement("div", { class: "event-info" }, [
-    createElement("div", { style: "display:flex;align-items:center;gap:8px;" as any }, [
+    createElement("div", { style: "display:flex;align-items:center;gap:8px;" }, [
       createElement("h2", {}, [ev.title || "Untitled"]),
       statusLabel,
       saveToggle,

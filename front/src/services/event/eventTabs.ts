@@ -72,7 +72,12 @@ async function displayEventFAQ(
     faqContainer.replaceChildren(msg);
     return;
   }
-  displayEventFAQs(isCreator, faqContainer, eventId, faqs as any);
+  displayEventFAQs(
+    isCreator,
+    faqContainer,
+    eventId,
+    faqs.map((faq) => ({ ...faq, title: faq.question, content: faq.answer }))
+  );
 }
 
 async function displayLostAndFound(

@@ -1,6 +1,7 @@
 import { apiFetch } from "../../../api/api.js";
 import { navigate } from "../../../routes/navigate.js";
 import { createFarmForm } from "./createOrEditFarm.js";
+import type { FarmData } from "./createOrEditFarm.js";
 
 export interface FarmFormData {
   [key: string]: unknown;
@@ -32,8 +33,8 @@ export function createFarm(isLoggedIn: boolean, container: HTMLElement | null): 
 
   const form = createFarmForm({
     isEdit: false,
-    onSubmit: async (formData: FormData | any): Promise<boolean | void> => {
-      const res = await apiFetch<CreateFarmResponse>("/farms", "POST", formData as any);
+    onSubmit: async (formData: FormData | FarmData): Promise<boolean | void> => {
+      const res = await apiFetch<CreateFarmResponse>("/farms", "POST", formData);
 
       if (res?.success && res.id) {
         navigate(`/farm/${res.id}`);

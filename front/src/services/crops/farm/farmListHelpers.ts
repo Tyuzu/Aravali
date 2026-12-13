@@ -11,7 +11,7 @@ export interface Crop {
   banner?: string;
   outOfStock?: boolean;
   featured?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface Farm {
@@ -29,7 +29,8 @@ export interface Farm {
   delivers?: boolean;
   hydroponic?: boolean;
   crops?: Crop[];
-  [key: string]: any;
+  rating?: number;
+  [key: string]: unknown;
 }
 
 export type ToggleFavoriteCallback = (farmId: string) => void;

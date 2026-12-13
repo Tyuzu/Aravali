@@ -81,7 +81,9 @@ export async function displayMerch(
 
   try {
     const resp = await fetchMerchById(merchID);
-    const data = (resp?.data ?? resp) as Record<string, any>;
+    const data = (resp && typeof resp === "object" && "data" in resp
+      ? (resp as { data?: unknown }).data ?? resp
+      : resp) as Record<string, unknown>;
 
     if (!data?.["merchid"]) {
       merchContainer.replaceChildren(
@@ -132,7 +134,7 @@ export async function displayMerch(
     if (data["merch_pic"]) {
       const img = Imagex({
         src: resolveImagePath(EntityType.MERCH, PictureType.THUMB, data["merch_pic"]),
-        alt: data["name"] || "Merch Image",
+        alt: String(data["name"] || "Merch Image"),
       });
       imgContainer.appendChild(img);
     } else {
@@ -165,7 +167,7 @@ export async function displayMerch(
         {
           style: "margin:0;font-size:1.75em;line-height:1.2;",
         },
-        [data["name"] || "Merchandise"]
+        [String(data["name"] || "Merchandise")]
       )
     );
 
@@ -263,7 +265,7 @@ export async function displayMerch(
           setButtonBusy(addToCartBtn, true);
           try {
             const success = await addToCart({
-              itemId: data["merchid"],
+              itemId: String(data["merchid"] ?? ""),
               itemType: "merch",
               quantity: qty,
               isLoggedIn: Boolean(getState("token")),

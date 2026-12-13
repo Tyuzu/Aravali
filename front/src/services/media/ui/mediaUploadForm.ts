@@ -278,7 +278,7 @@ async function submitGroupedUploads(
   };
 
   try {
-    const res = (await postMedia(entityType, entityId, payload)) as any;
+    const res: unknown = await postMedia(entityType, entityId, payload);
     if (Array.isArray(res)) {
       ready.forEach((u, i) =>
         UploadStore.update(u.id, { serverData: res[i] } as Partial<CustomUploadItem>)

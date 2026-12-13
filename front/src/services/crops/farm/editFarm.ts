@@ -5,7 +5,7 @@ import { updateFarm } from "../api.js";
 export interface Farm {
   farmid?: string | number;
   name?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // Interface for API response

@@ -18,17 +18,30 @@ export interface WalletManagerInstance {
   destroy: () => void;
 }
 
+interface StripeElement {
+  mount: (selector: string) => void;
+  destroy?: () => void;
+}
+interface StripeElementsInstance {
+  create: (type: string, options?: unknown) => StripeElement;
+  getElement: (type: string) => StripeElement | null;
+}
+interface StripeInstance {
+  elements: (options?: unknown) => StripeElementsInstance;
+  confirmPayment: (options: unknown) => Promise<{ error?: unknown; paymentIntent?: { id: string; status?: string } }>;
+}
+
 /* ───────────────────────────────────────── */
 /* Utility Functions */
 /* ───────────────────────────────────────── */
 
-let stripeTopupPromise: Promise<any> | null = null;
+let stripeTopupPromise: Promise<StripeInstance> | null = null;
 
-function loadStripeTopup(): Promise<any> {
+function loadStripeTopup(): Promise<StripeInstance> {
   if (!STRIPE_PUB_KEY) return Promise.reject(new Error("Stripe publishable key is not configured"));
   if (stripeTopupPromise) return stripeTopupPromise;
   stripeTopupPromise = new Promise((resolve, reject) => {
-    const stripeWindow = window as typeof window & { Stripe?: (key: string) => any };
+    const stripeWindow = window as typeof window & { Stripe?: (key: string) => StripeInstance };
     if (stripeWindow.Stripe) return resolve(stripeWindow.Stripe(STRIPE_PUB_KEY));
     const script = document.createElement("script");
     script.src = "https://js.stripe.com/v3/";
@@ -110,7 +123,7 @@ export function WalletManager(): WalletManagerInstance {
 
           if (res?.success && res.clientSecret) {
             const stripe = await loadStripeTopup();
-            let elementsInstance: any;
+            let elementsInstance: StripeElementsInstance | null = null;
             let settled = false;
 
             const topupModal = Modal({

@@ -8,7 +8,7 @@ export interface ImageAttachment {
   key?: string;
   Key?: string;
   filename?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface UserProfile {
@@ -40,10 +40,14 @@ export async function updateAvatar(): Promise<boolean> {
       return false;
     }
 
+    const responseRecord =
+      response && typeof response === "object"
+        ? (response as Record<string, unknown>)
+        : null;
     const attachments: ImageAttachment[] = Array.isArray(response)
-      ? response
-      : Array.isArray((response as any)?.data)
-        ? (response as any).data
+      ? (response as unknown as ImageAttachment[])
+      : Array.isArray(responseRecord?.data)
+        ? (responseRecord.data as unknown as ImageAttachment[])
         : [];
 
     const avatarAttachment = attachments.find(

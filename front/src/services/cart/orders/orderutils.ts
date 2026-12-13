@@ -3,7 +3,7 @@
 import { createElement } from "../../../components/createElement.js";
 import { Order, OrderFilters, OrderItem, OrderPageState } from "./types.js";
 
-function normalizeMoney(value: any): number {
+function normalizeMoney(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 }

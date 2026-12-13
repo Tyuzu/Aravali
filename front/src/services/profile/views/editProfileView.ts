@@ -29,7 +29,7 @@ export function renderEditProfileForm(
       id: "email",
       name: "email",
       type: "email",
-      value: String((profile as any).email || ""),
+      value: String(profile.email || ""),
     },
     { label: "Bio", id: "bio", name: "bio", type: "textarea", value: String(profile.bio || "") },
     {
@@ -37,7 +37,7 @@ export function renderEditProfileForm(
       id: "phone_number",
       name: "phone_number",
       type: "text",
-      value: String((profile as any).phone_number || ""),
+      value: String(profile.phone_number || ""),
     },
   ] as const;
 
