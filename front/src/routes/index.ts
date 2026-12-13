@@ -141,11 +141,7 @@ function renderNav(force = false): void {
 }
 
 function normalizeRoles(value: unknown): string[] {
-  const values = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-      ? [value]
-      : [];
+  const values = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
   return [...new Set(values.map((role) => String(role).trim().toLowerCase()).filter(Boolean))];
 }
 
@@ -167,13 +163,15 @@ function renderSecNav(force = false): void {
     }
 
     const state = getState();
-    const userRoles = normalizeRoles([
-      ...(Array.isArray(state.auth?.roles) ? state.auth.roles : []),
-      ...(Array.isArray(state.roles) ? state.roles : []),
-      state.auth?.user?.role,
-      state.user?.role,
-      state.userProfile?.role,
-    ].flat(Infinity));
+    const userRoles = normalizeRoles(
+      [
+        ...(Array.isArray(state.auth?.roles) ? state.auth.roles : []),
+        ...(Array.isArray(state.roles) ? state.roles : []),
+        state.auth?.user?.role,
+        state.user?.role,
+        state.userProfile?.role,
+      ].flat(Infinity)
+    );
 
     const items = getVariantNavigation(primaryFeature)
       .filter((item) => {
@@ -260,7 +258,12 @@ export async function loadContent(
   main.replaceChildren(
     createElement(
       "div",
-      { class: "route-loading-skeleton", role: "status", "aria-live": "polite", "aria-label": "Loading page" },
+      {
+        class: "route-loading-skeleton",
+        role: "status",
+        "aria-live": "polite",
+        "aria-label": "Loading page",
+      },
       [createElement("span", { class: "sr-only" }, ["Loading…"])]
     )
   );

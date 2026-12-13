@@ -38,7 +38,10 @@ export function renderCartCategory({
   const header = createElement("div", { class: "cart-category-header" }, [heading]);
 
   const checkoutBtn = Button({
-    title: category.toLowerCase() === "irrigation" ? "Checkout Tools" : `Checkout ${capitalize(category)}`,
+    title:
+      category.toLowerCase() === "irrigation"
+        ? "Checkout Tools"
+        : `Checkout ${capitalize(category)}`,
     id: "checkoutbtn",
     events: {
       click: async (event: MouseEvent) => {
@@ -72,10 +75,14 @@ export function renderCartCategory({
       return;
     }
 
-    heading.textContent = category.toLowerCase() === "irrigation"
-      ? `Tools (${categoryItems.length})`
-      : `${capitalize(category)} (${categoryItems.length})`;
-    checkoutBtn.textContent = category.toLowerCase() === "irrigation" ? "Checkout Tools" : `Checkout ${capitalize(category)}`;
+    heading.textContent =
+      category.toLowerCase() === "irrigation"
+        ? `Tools (${categoryItems.length})`
+        : `${capitalize(category)} (${categoryItems.length})`;
+    checkoutBtn.textContent =
+      category.toLowerCase() === "irrigation"
+        ? "Checkout Tools"
+        : `Checkout ${capitalize(category)}`;
     cardsContainer.replaceChildren(...categoryItems.map(createCard));
 
     const subtotal = categoryItems.reduce(

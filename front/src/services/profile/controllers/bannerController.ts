@@ -37,7 +37,11 @@ export async function updateBanner(): Promise<boolean> {
     const attachments = Array.isArray(response)
       ? response
       : Array.isArray((response as unknown as { data?: unknown[] })?.data)
-        ? ((response as unknown as { data: Array<{ key?: string; Key?: string; filename?: string }> }).data)
+        ? (
+            response as unknown as {
+              data: Array<{ key?: string; Key?: string; filename?: string }>;
+            }
+          ).data
         : [];
 
     const banner =

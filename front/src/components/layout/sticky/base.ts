@@ -23,10 +23,14 @@ export type StickyActionFactory = (context: {
 }) => StickyAction[];
 
 function createBadge(count: number): HTMLElement {
-  return createElement("span", {
-    class: "nav-badge",
-    "aria-label": `${count} unread`,
-  }, [count > 99 ? "99+" : String(count)]);
+  return createElement(
+    "span",
+    {
+      class: "nav-badge",
+      "aria-label": `${count} unread`,
+    },
+    [count > 99 ? "99+" : String(count)]
+  );
 }
 
 function stripVisibleTextLabel(button: HTMLElement): void {
@@ -36,7 +40,7 @@ function stripVisibleTextLabel(button: HTMLElement): void {
 export function createVariantSticky(
   variant: string,
   getActions: StickyActionFactory,
-  extraOptions: StickyExtraOptions = {},
+  extraOptions: StickyExtraOptions = {}
 ): HTMLDivElement {
   const container = createElement("div", { class: "plypzstp" }) as HTMLDivElement;
 

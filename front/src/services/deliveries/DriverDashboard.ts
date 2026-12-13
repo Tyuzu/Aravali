@@ -178,12 +178,20 @@ export async function DriverDashboard(
         const now = Date.now();
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
-        const movedAtLeast25m = lastGpsLat === null || lastGpsLng === null ||
-          (6371000 * 2 * Math.asin(Math.sqrt(
-            Math.sin(((lat - lastGpsLat) * Math.PI / 180) / 2) ** 2 +
-            Math.cos(lastGpsLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) *
-            Math.sin(((lng - lastGpsLng) * Math.PI / 180) / 2) ** 2
-          )) >= 25);
+        const movedAtLeast25m =
+          lastGpsLat === null ||
+          lastGpsLng === null ||
+          6371000 *
+            2 *
+            Math.asin(
+              Math.sqrt(
+                Math.sin(((lat - lastGpsLat) * Math.PI) / 180 / 2) ** 2 +
+                  Math.cos((lastGpsLat * Math.PI) / 180) *
+                    Math.cos((lat * Math.PI) / 180) *
+                    Math.sin(((lng - lastGpsLng) * Math.PI) / 180 / 2) ** 2
+              )
+            ) >=
+            25;
         if (now - lastGpsSentAt < 10000 || !movedAtLeast25m) return;
         lastGpsSentAt = now;
         lastGpsLat = lat;
@@ -320,11 +328,12 @@ export async function DriverDashboard(
   const loadDeliveries = async (): Promise<void> => {
     try {
       const activeRes: unknown = await fetchActiveDeliveries();
-      const activeResponse = typeof activeRes === "object" && activeRes !== null
-        ? activeRes as ActiveDeliveriesResponse
-        : {};
+      const activeResponse =
+        typeof activeRes === "object" && activeRes !== null
+          ? (activeRes as ActiveDeliveriesResponse)
+          : {};
       const activeDeliveries: DeliveryJob[] = Array.isArray(activeRes)
-        ? activeRes as DeliveryJob[]
+        ? (activeRes as DeliveryJob[])
         : Array.isArray(activeResponse.deliveries)
           ? activeResponse.deliveries
           : [];
@@ -459,7 +468,11 @@ export async function DriverDashboard(
                 ]),
               ]),
             ]),
-            createElement("footer", { class: "job-actions-row" }, actionBtn ? [navBtn, actionBtn] : [navBtn]),
+            createElement(
+              "footer",
+              { class: "job-actions-row" },
+              actionBtn ? [navBtn, actionBtn] : [navBtn]
+            ),
           ]
         );
 
@@ -480,7 +493,10 @@ export async function DriverDashboard(
     metricsBar.replaceChildren(
       createMetricCard("Today's Earnings", formatDriverCurrency(metrics.earnings || 0)),
       createMetricCard("Completed", `${Number(metrics.completed || 0)} Jobs`),
-      createMetricCard("Rating", metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`)
+      createMetricCard(
+        "Rating",
+        metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`
+      )
     );
 
     const statusRes = await fetchDriverStatus<DriverStatusResponse>();
@@ -517,7 +533,12 @@ function createMetricCard(label: string, value: string): HTMLElement {
 function formatDriverCurrency(value: unknown): string {
   const amount = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(amount)) return "₹0.00";
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 export async function DriverRegistration(container: HTMLElement | null): Promise<void> {
@@ -536,14 +557,41 @@ export async function DriverRegistration(container: HTMLElement | null): Promise
     // A missing profile means the user can register.
   }
 
-  const nameInput = createElement("input", { name: "name", value: name, placeholder: "Full name", required: "true" }) as HTMLInputElement;
-  const phoneInput = createElement("input", { name: "phone", value: phone, placeholder: "Phone number", required: "true" }) as HTMLInputElement;
+  const nameInput = createElement("input", {
+    name: "name",
+    value: name,
+    placeholder: "Full name",
+    required: "true",
+  }) as HTMLInputElement;
+  const phoneInput = createElement("input", {
+    name: "phone",
+    value: phone,
+    placeholder: "Phone number",
+    required: "true",
+  }) as HTMLInputElement;
   const vehicleSelect = createElement("select", { name: "vehicle_type" }, [
-    createElement("option", { value: "bike", selected: vehicleType === "bike" ? "true" : undefined }, ["Bike"]),
-    createElement("option", { value: "car", selected: vehicleType === "car" ? "true" : undefined }, ["Car"]),
-    createElement("option", { value: "van", selected: vehicleType === "van" ? "true" : undefined }, ["Van"]),
+    createElement(
+      "option",
+      { value: "bike", selected: vehicleType === "bike" ? "true" : undefined },
+      ["Bike"]
+    ),
+    createElement(
+      "option",
+      { value: "car", selected: vehicleType === "car" ? "true" : undefined },
+      ["Car"]
+    ),
+    createElement(
+      "option",
+      { value: "van", selected: vehicleType === "van" ? "true" : undefined },
+      ["Van"]
+    ),
   ]) as HTMLSelectElement;
-  const submit = Button({ title: "Save Courier Profile", id: "btn-save-driver-profile", classes: "buttonx primary", type: "submit" });
+  const submit = Button({
+    title: "Save Courier Profile",
+    id: "btn-save-driver-profile",
+    classes: "buttonx primary",
+    type: "submit",
+  });
 
   form.append(
     createElement("h1", {}, ["Register or Update Courier Profile"]),
@@ -556,11 +604,17 @@ export async function DriverRegistration(container: HTMLElement | null): Promise
     event.preventDefault();
     (submit as HTMLButtonElement).disabled = true;
     try {
-      await updateDriverProfile({ name: nameInput.value.trim(), phone: phoneInput.value.trim(), vehicle_type: vehicleSelect.value });
+      await updateDriverProfile({
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        vehicle_type: vehicleSelect.value,
+      });
       Notify("Courier profile saved successfully!", { type: "success" });
       navigate("/dash/driver");
     } catch (err) {
-      Notify(err instanceof Error ? err.message : "Failed to save courier profile", { type: "error" });
+      Notify(err instanceof Error ? err.message : "Failed to save courier profile", {
+        type: "error",
+      });
       (submit as HTMLButtonElement).disabled = false;
     }
   });
@@ -570,17 +624,26 @@ export async function DriverRegistration(container: HTMLElement | null): Promise
 export async function DriverEarnings(container: HTMLElement | null): Promise<void> {
   if (!container) return;
   container.replaceChildren();
-  const main = createElement("main", { class: "driver-earnings-page" }, [createElement("h1", {}, ["Courier Earnings"])]);
+  const main = createElement("main", { class: "driver-earnings-page" }, [
+    createElement("h1", {}, ["Courier Earnings"]),
+  ]);
   container.append(main);
   try {
     const metrics = await fetchDriverMetrics();
     main.append(
       createMetricCard("Today's Earnings", formatDriverCurrency(metrics.earnings || 0)),
       createMetricCard("Completed Deliveries", `${Number(metrics.completed || 0)} Jobs`),
-      createMetricCard("Rating", metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`)
+      createMetricCard(
+        "Rating",
+        metrics.rating == null ? "N/A" : `${Number(metrics.rating).toFixed(2)} ★`
+      )
     );
   } catch (err) {
-    main.append(createElement("p", { class: "error-text", role: "alert" }, [err instanceof Error ? err.message : "Could not load earnings"]));
+    main.append(
+      createElement("p", { class: "error-text", role: "alert" }, [
+        err instanceof Error ? err.message : "Could not load earnings",
+      ])
+    );
   }
 }
 

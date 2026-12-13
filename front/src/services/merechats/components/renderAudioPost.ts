@@ -23,9 +23,14 @@ export async function RenderAudioPost(
     muted: false,
     className: "post-audio",
     lyricsData: Array.isArray(lyrics)
-      ? lyrics.map((line, index) => typeof line === "object" && line !== null
-          ? { time: Number((line as { time?: number }).time || index), text: String((line as { text?: unknown }).text || "") }
-          : { time: index, text: String(line) })
+      ? lyrics.map((line, index) =>
+          typeof line === "object" && line !== null
+            ? {
+                time: Number((line as { time?: number }).time || index),
+                text: String((line as { text?: unknown }).text || ""),
+              }
+            : { time: index, text: String(line) }
+        )
       : [],
     resolutions: resolution,
   });

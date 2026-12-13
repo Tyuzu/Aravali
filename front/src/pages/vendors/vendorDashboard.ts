@@ -177,7 +177,11 @@ function renderDashboard(
               vendor as unknown as Record<string, any>,
               async () => {
                 const [profileResponse, requestsResponse, availabilityResponse] = await Promise.all(
-                  [fetchMyVendor(), getMyVendorRequests<VendorRequestsResponse>(), fetchAvailability<AvailabilityResponse>(vendorId)]
+                  [
+                    fetchMyVendor(),
+                    getMyVendorRequests<VendorRequestsResponse>(),
+                    fetchAvailability<AvailabilityResponse>(vendorId),
+                  ]
                 );
                 const updatedVendor = (profileResponse?.vendor || vendor) as VendorProfile;
                 const updatedBookings = (
@@ -395,7 +399,10 @@ async function updateBooking(
     return;
   }
   try {
-    const response: VendorMutationResponse = await updateVendorHiringStatus<VendorMutationResponse>(booking.hiringid, status);
+    const response: VendorMutationResponse = await updateVendorHiringStatus<VendorMutationResponse>(
+      booking.hiringid,
+      status
+    );
     if (response?.success === false) {
       throw new Error(response.error || "Could not update booking.");
     }

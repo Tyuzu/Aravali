@@ -8,7 +8,10 @@ export interface InfoItem {
   value: string | Node;
 }
 
-export function createProfileInfo(profile: UserProfile, isOwnProfile: boolean = false): HTMLDivElement {
+export function createProfileInfo(
+  profile: UserProfile,
+  isOwnProfile: boolean = false
+): HTMLDivElement {
   const profileInfo = document.createElement("div");
   profileInfo.className = "profile-info";
 

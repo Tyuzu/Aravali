@@ -86,7 +86,11 @@ function buildMediaFragment(
           return;
         }
         try {
-          const res = await deleteMedia<{ success?: boolean }>(mediaId, targetEntityType, targetEntityId);
+          const res = await deleteMedia<{ success?: boolean }>(
+            mediaId,
+            targetEntityType,
+            targetEntityId
+          );
           if (res?.success === true) {
             const item = figure;
             const parent = item.parentElement;
@@ -606,7 +610,12 @@ function renderUploads(uploadsDiv: HTMLElement, submit: HTMLElement): void {
         class: `upload-card ${u.status === "error" ? "upload-error" : ""} ${u.status === "done" ? "upload-done" : ""}`,
         "data-id": u.id,
       },
-      [preview, createElement("p", {}, [u.file?.name || u.fileName || "Upload"]), progress, removeBtn]
+      [
+        preview,
+        createElement("p", {}, [u.file?.name || u.fileName || "Upload"]),
+        progress,
+        removeBtn,
+      ]
     );
 
     uploadsDiv.append(card);

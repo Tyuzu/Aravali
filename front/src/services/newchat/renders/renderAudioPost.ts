@@ -17,7 +17,8 @@ export async function RenderAudioPost(
     muted: false,
     poster: posterPath,
     controls: true,
-    resolutions: typeof resolution === "string" || typeof resolution === "number" ? resolution : undefined,
+    resolutions:
+      typeof resolution === "string" || typeof resolution === "number" ? resolution : undefined,
   });
 
   mediaContainer.appendChild(audiox);

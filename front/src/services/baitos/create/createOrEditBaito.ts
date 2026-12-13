@@ -98,7 +98,12 @@ function formatDateInputValue(value: unknown): string {
   if (!value) {
     return "";
   }
-  const date = value instanceof Date ? value : typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(0);
+  const date =
+    value instanceof Date
+      ? value
+      : typeof value === "string" || typeof value === "number"
+        ? new Date(value)
+        : new Date(0);
   return Number.isNaN(date.getTime()) ? "" : date.toISOString().split("T")[0];
 }
 

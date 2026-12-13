@@ -91,7 +91,11 @@ const getEventStatus = (eventData: EventData): "ongoing" | "active" => {
   if (Number.isFinite(endTime) && endTime <= now) {
     return "ongoing";
   }
-  if (Number.isFinite(startTime) && startTime <= now && (!Number.isFinite(endTime) || endTime > now)) {
+  if (
+    Number.isFinite(startTime) &&
+    startTime <= now &&
+    (!Number.isFinite(endTime) || endTime > now)
+  ) {
     return "ongoing";
   }
   return "active";

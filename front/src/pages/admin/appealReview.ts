@@ -23,7 +23,9 @@ export async function AppealReviewPage(
 
   const wrapper = document.createElement("div");
   wrapper.className = "admin-panel";
-  wrapper.appendChild(Object.assign(document.createElement("h2"), { textContent: "Content Appeals" }));
+  wrapper.appendChild(
+    Object.assign(document.createElement("h2"), { textContent: "Content Appeals" })
+  );
 
   const statusFilter = document.createElement("select");
   for (const [value, label] of [
@@ -107,7 +109,8 @@ export async function AppealReviewPage(
             } catch (error) {
               approveBtn.disabled = false;
               denyBtn.disabled = false;
-              statusPill.textContent = error instanceof Error ? error.message : "Unable to approve appeal.";
+              statusPill.textContent =
+                error instanceof Error ? error.message : "Unable to approve appeal.";
             }
           });
 
@@ -123,7 +126,8 @@ export async function AppealReviewPage(
             } catch (error) {
               approveBtn.disabled = false;
               denyBtn.disabled = false;
-              statusPill.textContent = error instanceof Error ? error.message : "Unable to deny appeal.";
+              statusPill.textContent =
+                error instanceof Error ? error.message : "Unable to deny appeal.";
             }
           });
 

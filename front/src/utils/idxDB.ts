@@ -66,9 +66,10 @@ function normalizeLogEntry<T extends Partial<SystemLogEntry>>(value: T): T & Sys
     message: String(value.message ?? ""),
     type: normalizeLogType(value.type),
     isRead: Boolean(value.isRead),
-    createdAt: value.createdAt && !Number.isNaN(new Date(value.createdAt).getTime())
-      ? new Date(value.createdAt).toISOString()
-      : new Date().toISOString(),
+    createdAt:
+      value.createdAt && !Number.isNaN(new Date(value.createdAt).getTime())
+        ? new Date(value.createdAt).toISOString()
+        : new Date().toISOString(),
   } as T & SystemLogEntry;
 }
 

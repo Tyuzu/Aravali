@@ -50,16 +50,17 @@ export async function Storefront(
   } | null;
   const effectiveIsLoggedIn = Boolean(
     isLoggedIn ||
-      getState("isLoggedIn") ||
-      authState?.isAuthenticated ||
-      authState?.accessToken ||
-      getState("token")
+    getState("isLoggedIn") ||
+    authState?.isAuthenticated ||
+    authState?.accessToken ||
+    getState("token")
   );
   const currentUserId =
     typeof stateUser === "string"
       ? stateUser
       : String(stateUser?.userid ?? stateUser?.id ?? getState("userid") ?? "");
-  const isOwner = !ownerId || Boolean(effectiveIsLoggedIn && currentUserId && ownerId === currentUserId);
+  const isOwner =
+    !ownerId || Boolean(effectiveIsLoggedIn && currentUserId && ownerId === currentUserId);
 
   const page = createElement("div", { class: "storefront-page" });
   content.appendChild(page);
@@ -326,11 +327,6 @@ export async function Storefront(
   await load();
 
   if (isOwner && shouldCreate && (createType === "product" || createType === "tool")) {
-    openItemFormModal(
-      "create",
-      null,
-      createType,
-      () => void load()
-    );
+    openItemFormModal("create", null, createType, () => void load());
   }
 }

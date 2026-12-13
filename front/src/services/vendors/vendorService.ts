@@ -35,7 +35,10 @@ export async function createVendor(payload: VendorPayload): Promise<VendorRecord
   return apiFetch<VendorRecord>("/vendors", "POST", payload);
 }
 
-export async function updateVendor(vendorId: string, payload: VendorPayload): Promise<VendorRecord> {
+export async function updateVendor(
+  vendorId: string,
+  payload: VendorPayload
+): Promise<VendorRecord> {
   requireId(vendorId, "Vendor ID");
   return apiFetch<VendorRecord>(`/vendors/vendor/${vendorId}`, "PATCH", payload);
 }
@@ -66,7 +69,10 @@ export async function getMyVendorRequests<T = unknown>(): Promise<T> {
   return apiFetch<T>(`/vendors/me/requests`, "GET");
 }
 
-export async function updateVendorHiringStatus<T = unknown>(hiringId: string, status: string): Promise<T> {
+export async function updateVendorHiringStatus<T = unknown>(
+  hiringId: string,
+  status: string
+): Promise<T> {
   requireId(hiringId, "Hiring ID");
   requireId(status, "Status");
   return apiFetch<T>(`/vendors/hiring/${hiringId}/status`, "PATCH", { status });
@@ -80,7 +86,10 @@ export async function createAvailability<T = unknown>(
   return apiFetch<T>(`/vendors/vendor/${vendorId}/availability`, "POST", slot);
 }
 
-export async function deleteAvailability<T = unknown>(vendorId: string, slotId: string): Promise<T> {
+export async function deleteAvailability<T = unknown>(
+  vendorId: string,
+  slotId: string
+): Promise<T> {
   requireId(vendorId, "Vendor ID");
   requireId(slotId, "Slot ID");
   return apiFetch<T>(`/vendors/vendor/${vendorId}/availability/${slotId}`, "DELETE");

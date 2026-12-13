@@ -75,7 +75,9 @@ export async function displayDeliveries(
   let rawDeliveries: DeliveryItem[] = [];
   let filteredDeliveries: DeliveryItem[] = [];
   let currentViewMode: "grid" | "list" | "map" = savedViewMode;
-  let userRole = options.userRole || (window.location.pathname === "/deliveries/available" ? "courier" : "sender");
+  let userRole =
+    options.userRole ||
+    (window.location.pathname === "/deliveries/available" ? "courier" : "sender");
   let currentPage = savedPage;
   const PAGE_SIZE = 6;
   let searchQuery = savedSearchQuery;
@@ -366,10 +368,14 @@ export async function displayDeliveries(
         if (activeRes.status === "rejected") {
           Notify("Active assignments could not be loaded.", { type: "warning" });
         }
-        deliveries = [...toItems(availableRes), ...toItems(activeRes)].filter((item, index, all) => {
-          const id = item.deliveryid ?? item.id;
-          return all.findIndex((candidate) => (candidate.deliveryid ?? candidate.id) === id) === index;
-        });
+        deliveries = [...toItems(availableRes), ...toItems(activeRes)].filter(
+          (item, index, all) => {
+            const id = item.deliveryid ?? item.id;
+            return (
+              all.findIndex((candidate) => (candidate.deliveryid ?? candidate.id) === id) === index
+            );
+          }
+        );
       } else {
         const resp = await fetchAllDeliveries({}, { cache: "no-store" });
         deliveries = Array.isArray(resp) ? resp : [];
@@ -531,15 +537,17 @@ function createDeliveryCard(
 ): HTMLElement {
   const deliveryId = item.deliveryid ?? item.id ?? "N/A";
   const status = (item.status || "CREATED").toUpperCase();
-  const payout = item.payout !== undefined && item.payout !== null && item.payout !== ""
-    ? formatDeliveryCurrency(item.payout)
-    : "Payout N/A";
+  const payout =
+    item.payout !== undefined && item.payout !== null && item.payout !== ""
+      ? formatDeliveryCurrency(item.payout)
+      : "Payout N/A";
 
   // Distance & Estimated Time Calculation
   const calculatedDistance = calculateDistance(item.pickup_loc, item.dropoff_loc);
-  const distance = Number.isFinite(item.distance_km) && Number(item.distance_km) >= 0
-    ? Number(item.distance_km)
-    : calculatedDistance;
+  const distance =
+    Number.isFinite(item.distance_km) && Number(item.distance_km) >= 0
+      ? Number(item.distance_km)
+      : calculatedDistance;
   const distanceLabel = distance === null ? "N/A" : `${distance} km`;
   const estTimeMinutes = distance === null ? null : Math.round((distance / 25) * 60) + 10;
 
@@ -550,7 +558,9 @@ function createDeliveryCard(
     [
       createElement("li", {}, [
         createElement("span", { class: "badge badge-weight" }, [
-          item.package_weight !== undefined && item.package_weight !== null && item.package_weight !== ""
+          item.package_weight !== undefined &&
+          item.package_weight !== null &&
+          item.package_weight !== ""
             ? `${item.package_weight} kg`
             : "Weight N/A",
         ]),
@@ -681,13 +691,19 @@ function createDeliveryCard(
           ]),
           createElement("div", { class: "detail-item" }, [
             createElement("dt", {}, ["Distance:"]),
-            createElement("dd", {}, [estTimeMinutes === null ? distanceLabel : `${distanceLabel} (~${estTimeMinutes} mins)`]),
+            createElement("dd", {}, [
+              estTimeMinutes === null
+                ? distanceLabel
+                : `${distanceLabel} (~${estTimeMinutes} mins)`,
+            ]),
           ]),
           createElement("div", { class: "detail-item" }, [
             createElement("dt", {}, ["Created:"]),
             createElement("dd", {}, [
               hasValidCreatedAt
-                ? createElement("time", { datetime: createdAtDate?.toISOString() }, [Datex(item.created_at, true)])
+                ? createElement("time", { datetime: createdAtDate?.toISOString() }, [
+                    Datex(item.created_at, true),
+                  ])
                 : "Date unavailable",
             ]),
           ]),
@@ -737,7 +753,11 @@ function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): nu
   const lngA = Number(locA?.lng);
   const latB = Number(locB?.lat);
   const lngB = Number(locB?.lng);
-  if (![latA, lngA, latB, lngB].every(Number.isFinite) || (latA === 0 && lngA === 0) || (latB === 0 && lngB === 0)) {
+  if (
+    ![latA, lngA, latB, lngB].every(Number.isFinite) ||
+    (latA === 0 && lngA === 0) ||
+    (latB === 0 && lngB === 0)
+  ) {
     return null;
   }
   const R = 6371;
@@ -745,8 +765,10 @@ function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): nu
   const dLng = (lngB - lngA) * (Math.PI / 180);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(latA * (Math.PI / 180)) * Math.cos(latB * (Math.PI / 180)) *
-    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    Math.cos(latA * (Math.PI / 180)) *
+      Math.cos(latB * (Math.PI / 180)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c * 10) / 10;
 }
@@ -755,7 +777,12 @@ function calculateDistance(locA?: DeliveryLocation, locB?: DeliveryLocation): nu
 function formatDeliveryCurrency(value: unknown): string {
   const amount = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(amount)) return "Payout N/A";
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 // Module-level delivery UI state variables

@@ -2,7 +2,11 @@ import { createProfileActions } from "./createProfileActions.js";
 import { createProfileInfo } from "./createProfileInfo.js";
 import type { UserProfile } from "../profileGenHelpers.js";
 
-export function createProfileDetails(profile: UserProfile, isLoggedIn: boolean, isOwnProfile: boolean = false): HTMLDivElement {
+export function createProfileDetails(
+  profile: UserProfile,
+  isLoggedIn: boolean,
+  isOwnProfile: boolean = false
+): HTMLDivElement {
   const profileDetails = document.createElement("div");
   profileDetails.className = "profile-details";
 

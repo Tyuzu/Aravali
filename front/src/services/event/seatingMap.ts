@@ -55,7 +55,7 @@ async function fetchSeatData(eventid: string | number): Promise<Seat[]> {
       return [];
     }
 
-    const event = await response.json() as { seats?: unknown };
+    const event = (await response.json()) as { seats?: unknown };
     if (!Array.isArray(event.seats)) {
       return [];
     }
@@ -68,11 +68,13 @@ async function fetchSeatData(eventid: string | number): Promise<Seat[]> {
       if (!Number.isFinite(candidate.row) || !Number.isFinite(candidate.col)) {
         return [];
       }
-      return [{
-        row: Number(candidate.row),
-        col: Number(candidate.col),
-        status: typeof candidate.status === "string" ? candidate.status : "available",
-      }];
+      return [
+        {
+          row: Number(candidate.row),
+          col: Number(candidate.col),
+          status: typeof candidate.status === "string" ? candidate.status : "available",
+        },
+      ];
     });
   } catch (error) {
     console.error("Failed to load seating data:", error);

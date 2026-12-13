@@ -83,11 +83,9 @@ export function reportEntity(
     },
     REPORT_REASONS.map((opt) => createElement("option", { value: opt.value }, [opt.label]))
   ) as HTMLSelectElement;
-  const reasonHelp = createElement(
-    "small",
-    { id: "report-reason-help", class: "field-help" },
-    ["Required"]
-  );
+  const reasonHelp = createElement("small", { id: "report-reason-help", class: "field-help" }, [
+    "Required",
+  ]);
   reasonField.append(reasonLabel, reasonSelect, reasonHelp);
 
   const notesField = createElement("div", { class: "report-field" });
@@ -107,10 +105,14 @@ export function reportEntity(
     },
     []
   ) as HTMLTextAreaElement;
-  const notesCount = createElement("small", {
-    id: "report-notes-count",
-    class: "character-count",
-  }, ["0 / 1000"]);
+  const notesCount = createElement(
+    "small",
+    {
+      id: "report-notes-count",
+      class: "character-count",
+    },
+    ["0 / 1000"]
+  );
   notesField.append(notesLabelRow, notesTextarea, notesCount);
 
   const messageP = createElement("p", {
@@ -200,11 +202,10 @@ export function reportEntity(
     events: { click: close },
   }) as HTMLButtonElement;
 
-  const actionsRow = createElement(
-    "div",
-    { class: "modal-actions" },
-    [cancelBtnNode, submitBtnNode]
-  );
+  const actionsRow = createElement("div", { class: "modal-actions" }, [
+    cancelBtnNode,
+    submitBtnNode,
+  ]);
 
   content.append(intro, reasonField, notesField, messageP, actionsRow);
 
@@ -255,15 +256,17 @@ export function appealContent(targetId: string, targetType: TargetType): void {
     },
     []
   ) as HTMLTextAreaElement;
-  const help = createElement(
+  const help = createElement("small", { id: "appeal-notes-help", class: "field-help" }, [
+    "Minimum 10 characters",
+  ]);
+  const count = createElement(
     "small",
-    { id: "appeal-notes-help", class: "field-help" },
-    ["Minimum 10 characters"]
+    {
+      id: "appeal-notes-count",
+      class: "character-count",
+    },
+    ["0 / 1000"]
   );
-  const count = createElement("small", {
-    id: "appeal-notes-count",
-    class: "character-count",
-  }, ["0 / 1000"]);
   notesField.append(textareaLabel, textarea, help, count);
 
   const messageP = createElement("p", {
@@ -346,11 +349,10 @@ export function appealContent(targetId: string, targetType: TargetType): void {
     events: { click: close },
   }) as HTMLButtonElement;
 
-  const actionsRow = createElement(
-    "div",
-    { class: "modal-actions" },
-    [cancelBtnNode, submitBtnNode]
-  );
+  const actionsRow = createElement("div", { class: "modal-actions" }, [
+    cancelBtnNode,
+    submitBtnNode,
+  ]);
 
   content.append(info, notesField, messageP, actionsRow);
 

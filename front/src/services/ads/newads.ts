@@ -150,10 +150,10 @@ async function defaultAdNetworkFetcher(slotEl: HTMLElement): Promise<void> {
     adLayout === "banner"
       ? { width: 136, height: 72 }
       : adLayout === "horizontal"
-      ? { width: 144, height: 96 }
-      : adLayout === "compact"
-      ? { width: 84, height: 64 }
-      : { width: 180, height: 180 };
+        ? { width: 144, height: 96 }
+        : adLayout === "compact"
+          ? { width: 84, height: 64 }
+          : { width: 180, height: 180 };
   const adImage = createElement("img", {
     src: adData.image,
     alt: adData.title || "Advertisement",

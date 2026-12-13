@@ -69,7 +69,7 @@ export function genId(): string {
  * we must respect that response instead of falling back to local storage.
  */
 function isNetworkError(err: unknown): boolean {
-  const errorRecord = err && typeof err === "object" ? err as Record<string, unknown> : null;
+  const errorRecord = err && typeof err === "object" ? (err as Record<string, unknown>) : null;
   if (errorRecord && (errorRecord.status || errorRecord.statusCode || errorRecord.response)) {
     return false;
   }
@@ -342,7 +342,9 @@ export function bookingStorage(entityType: string, entityId: string): BookingSto
   function readJson(key: typeof SLOT_KEY): Record<string, Record<string, BookingSlot[]>>;
   function readJson(key: typeof TIER_KEY): Record<string, Record<string, PricingTier[]>>;
   function readJson(key: typeof BOOKING_KEY): Record<string, Record<string, BookingItem[]>>;
-  function readJson(key: typeof DATE_CAP_KEY): Record<string, Record<string, Record<string, number>>>;
+  function readJson(
+    key: typeof DATE_CAP_KEY
+  ): Record<string, Record<string, Record<string, number>>>;
   function readJson<T>(key: string): Record<string, Record<string, T>>;
   function readJson<T>(key: string): Record<string, Record<string, T>> {
     try {

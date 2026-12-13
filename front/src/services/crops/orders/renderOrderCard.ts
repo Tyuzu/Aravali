@@ -35,14 +35,23 @@ export function renderOrderCard(order: OrderData, onRefresh?: () => void): HTMLE
   const paymentClass = getPaymentStatusClass(order.payment);
   const buyerName = getOrderValue(order, "buyer", "name", "customerName") || "—";
   const contactValue = getOrderValue(order, "contact", "phone", "email");
-  const contact = typeof contactValue === "string" || typeof contactValue === "number" ? String(contactValue) : "";
+  const contact =
+    typeof contactValue === "string" || typeof contactValue === "number"
+      ? String(contactValue)
+      : "";
   const cropName = getOrderValue(order, "crop", "cropName", "itemName", "productName") || "—";
   const quantity = getOrderValue(order, "qty", "quantity", "requestedQty");
   const unit = getOrderValue(order, "unit", "itemUnit") || "";
   const orderDateValue = getOrderValue(order, "orderDate", "createdAt", "created_at");
-  const orderDate = formatOrderDate(typeof orderDateValue === "string" || typeof orderDateValue === "number" ? orderDateValue : null);
+  const orderDate = formatOrderDate(
+    typeof orderDateValue === "string" || typeof orderDateValue === "number" ? orderDateValue : null
+  );
   const deliveryDateValue = getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt");
-  const deliveryDate = formatOrderDate(typeof deliveryDateValue === "string" || typeof deliveryDateValue === "number" ? deliveryDateValue : null);
+  const deliveryDate = formatOrderDate(
+    typeof deliveryDateValue === "string" || typeof deliveryDateValue === "number"
+      ? deliveryDateValue
+      : null
+  );
   const address = getOrderValue(order, "address", "deliveryAddress", "shippingAddress") || "—";
   const payment = capitalize(getOrderValue(order, "payment", "paymentMethod") || "pending");
   const farmName = getOrderValue(order, "farm", "farmName", "farmid") || "—";

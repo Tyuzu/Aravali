@@ -78,8 +78,8 @@ export function createSecondaryNav(items: NavItemConfig[] = []): SecondaryNavEle
     const normalizedCurrentPath = normalizeNavPath(currentPath);
     const isMatchingPath = Boolean(
       normalizedHref &&
-        (normalizedCurrentPath === normalizedHref ||
-          normalizedCurrentPath.startsWith(`${normalizedHref}/`))
+      (normalizedCurrentPath === normalizedHref ||
+        normalizedCurrentPath.startsWith(`${normalizedHref}/`))
     );
     const config: NavItemConfig = {
       ...item,

@@ -55,15 +55,13 @@ export function createWeatherInfoWidget({
     createElement("div", { class: "date" }, [formatDate()]),
   ]);
 
-  const updateWidget = (weather: {
-    airTemp: number;
-    location: string;
-    icon?: string;
-  }): void => {
+  const updateWidget = (weather: { airTemp: number; location: string; icon?: string }): void => {
     section.replaceChildren(
-      createElement("div", { class: "weather" }, [`${weather.icon || "🌤️"} ${weather.airTemp.toFixed(1)}°C`]),
+      createElement("div", { class: "weather" }, [
+        `${weather.icon || "🌤️"} ${weather.airTemp.toFixed(1)}°C`,
+      ]),
       createElement("div", { class: "location" }, [weather.location]),
-      createElement("div", { class: "date" }, [formatDate()]),
+      createElement("div", { class: "date" }, [formatDate()])
     );
   };
 
@@ -71,7 +69,7 @@ export function createWeatherInfoWidget({
     section.replaceChildren(
       createElement("div", { class: "weather" }, ["🌤️ Weather unavailable"]),
       createElement("div", { class: "location" }, ["Location access unavailable"]),
-      createElement("div", { class: "date" }, [formatDate()]),
+      createElement("div", { class: "date" }, [formatDate()])
     );
     return section;
   }
@@ -80,23 +78,27 @@ export function createWeatherInfoWidget({
     (position: GeolocationPosition): void => {
       fetchWeather<{ airTemp: number; location: string; icon?: string }>(
         position.coords.latitude,
-        position.coords.longitude,
-      ).then(updateWidget).catch(() => {
-        section.replaceChildren(
-          createElement("div", { class: "weather" }, ["Weather unavailable"]),
-          createElement("div", { class: "location" }, ["Could not load local weather"]),
-          createElement("div", { class: "date" }, [formatDate()]),
-        );
-      });
+        position.coords.longitude
+      )
+        .then(updateWidget)
+        .catch(() => {
+          section.replaceChildren(
+            createElement("div", { class: "weather" }, ["Weather unavailable"]),
+            createElement("div", { class: "location" }, ["Could not load local weather"]),
+            createElement("div", { class: "date" }, [formatDate()])
+          );
+        });
     },
     (): void => {
       section.replaceChildren(
         createElement("div", { class: "weather" }, ["Weather unavailable"]),
-        createElement("div", { class: "location" }, ["Allow location access to show local weather"]),
-        createElement("div", { class: "date" }, [formatDate()]),
+        createElement("div", { class: "location" }, [
+          "Allow location access to show local weather",
+        ]),
+        createElement("div", { class: "date" }, [formatDate()])
       );
     },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 15 * 60 * 1000 },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 15 * 60 * 1000 }
   );
 
   return section;

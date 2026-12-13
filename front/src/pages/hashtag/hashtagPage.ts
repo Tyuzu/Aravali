@@ -8,9 +8,7 @@ export async function Hashtag(
   contentContainer: HTMLElement
 ): Promise<void> {
   const resolved =
-    typeof params === "string"
-      ? params
-      : params?.tag || params?.id || params?.hashtag || "";
+    typeof params === "string" ? params : params?.tag || params?.id || params?.hashtag || "";
 
   contentContainer.replaceChildren();
 

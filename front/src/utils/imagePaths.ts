@@ -81,7 +81,11 @@ function isImageType(pictureType: PictureType): boolean {
  * Checks if a hostname points to private networks or localhost.
  */
 function isLocalOrPrivateHost(host: string): boolean {
-  const cleanHost = host.toLowerCase().trim().replace(/^\[|\]$/g, "").replace(/%25.*$/, "");
+  const cleanHost = host
+    .toLowerCase()
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .replace(/%25.*$/, "");
 
   if (
     cleanHost === "localhost" ||
@@ -95,7 +99,9 @@ function isLocalOrPrivateHost(host: string): boolean {
   }
 
   // IPv4-mapped IPv6 loopback/private addresses
-  if (/^::ffff:(?:127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2[0-9]|3[0-1])\.)/i.test(cleanHost)) {
+  if (
+    /^::ffff:(?:127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2[0-9]|3[0-1])\.)/i.test(cleanHost)
+  ) {
     return true;
   }
 
@@ -125,7 +131,8 @@ function isSameApplicationOrigin(targetUrl: URL, baseUrl: string): boolean {
   }
 
   try {
-    const fallbackOrigin = typeof window !== "undefined" ? window.location.origin : "http://localhost";
+    const fallbackOrigin =
+      typeof window !== "undefined" ? window.location.origin : "http://localhost";
     const targetOrigin = targetUrl.origin;
     const base = new URL(baseUrl, fallbackOrigin);
     return targetOrigin === base.origin;
@@ -139,10 +146,12 @@ function hasUnsafeLocalFilename(filename: string): boolean {
     return true;
   }
 
-  if ([...filename].some((character) => {
-    const code = character.charCodeAt(0);
-    return (code >= 0 && code <= 31) || code === 127 || '<>:"|?*\\/'.includes(character);
-  })) {
+  if (
+    [...filename].some((character) => {
+      const code = character.charCodeAt(0);
+      return (code >= 0 && code <= 31) || code === 127 || '<>:"|?*\\/'.includes(character);
+    })
+  ) {
     return true;
   }
 
@@ -228,8 +237,7 @@ export function resolveImagePath(
   }
 
   const isUploadPath =
-    cleanFilename.startsWith(`${baseUrl}/uploads/`) ||
-    cleanFilename.startsWith("/uploads/");
+    cleanFilename.startsWith(`${baseUrl}/uploads/`) || cleanFilename.startsWith("/uploads/");
 
   if (isUploadPath) {
     if (hasUnsafeUploadPath(cleanFilename)) {

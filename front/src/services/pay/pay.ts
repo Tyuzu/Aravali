@@ -36,7 +36,9 @@ interface StripeElementsInstance {
 }
 interface StripeInstance {
   elements: (options?: unknown) => StripeElementsInstance;
-  confirmPayment: (options: unknown) => Promise<{ error?: unknown; paymentIntent?: { id: string } }>;
+  confirmPayment: (
+    options: unknown
+  ) => Promise<{ error?: unknown; paymentIntent?: { id: string } }>;
 }
 
 /* ───────────────────────────────────────── */

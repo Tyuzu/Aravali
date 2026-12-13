@@ -261,10 +261,15 @@ function renderPlaceDetailsSection(
   contentContainer: HTMLElement
 ): void {
   try {
-    renderPlaceDetails(isLoggedIn, editSection, {
-      ...placeData,
-      placeid: String(placeData.placeid ?? ""),
-    }, isCreator);
+    renderPlaceDetails(
+      isLoggedIn,
+      editSection,
+      {
+        ...placeData,
+        placeid: String(placeData.placeid ?? ""),
+      },
+      isCreator
+    );
     contentContainer.appendChild(editSection);
   } catch (err) {
     console.warn("Failed to render edit section:", err);
@@ -332,14 +337,25 @@ function buildPlaceTabs(
     id: "info-tab",
     render: (container: HTMLElement) => {
       try {
-        displayPlaceInfo(container, {
-          placeid: String(placeData.placeid ?? ""),
-          category: typeof placeData.category === "string" ? placeData.category : undefined,
-          description: typeof placeData.description === "string" ? placeData.description : undefined,
-          capacity: typeof placeData.capacity === "number" ? placeData.capacity : undefined,
-          created_at: placeData.created_at instanceof Date ? placeData.created_at : String(placeData.created_at ?? ""),
-          updated_at: placeData.updated_at instanceof Date ? placeData.updated_at : String(placeData.updated_at ?? ""),
-        }, isCreator);
+        displayPlaceInfo(
+          container,
+          {
+            placeid: String(placeData.placeid ?? ""),
+            category: typeof placeData.category === "string" ? placeData.category : undefined,
+            description:
+              typeof placeData.description === "string" ? placeData.description : undefined,
+            capacity: typeof placeData.capacity === "number" ? placeData.capacity : undefined,
+            created_at:
+              placeData.created_at instanceof Date
+                ? placeData.created_at
+                : String(placeData.created_at ?? ""),
+            updated_at:
+              placeData.updated_at instanceof Date
+                ? placeData.updated_at
+                : String(placeData.updated_at ?? ""),
+          },
+          isCreator
+        );
       } catch (err) {
         container.textContent = "Failed to load info.";
         console.warn(err);

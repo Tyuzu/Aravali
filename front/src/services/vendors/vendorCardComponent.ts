@@ -23,10 +23,7 @@ export interface VendorCardContext {
 /**
  * Renders an isolated standalone structural card template container block for a vendor profile record.
  */
-export function renderVendorCard(
-  vendor: VendorRecord,
-  context: VendorCardContext
-): HTMLElement {
+export function renderVendorCard(vendor: VendorRecord, context: VendorCardContext): HTMLElement {
   const {
     vendorId,
     vendorName,
@@ -55,7 +52,10 @@ export function renderVendorCard(
 
   if (vendor?.["location"]) {
     infoEl.appendChild(
-      createElement("div", {}, [createElement("strong", {}, "Location: "), String(vendor["location"] ?? "")])
+      createElement("div", {}, [
+        createElement("strong", {}, "Location: "),
+        String(vendor["location"] ?? ""),
+      ])
     );
   }
 

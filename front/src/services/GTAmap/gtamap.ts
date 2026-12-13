@@ -283,7 +283,11 @@ export async function displayGtaMap(
     });
   }
 
-  function applyPermalinkFocus(permalink: { floorLevel?: number; focusPoint?: { x: number; y: number }; zoom?: number }): void {
+  function applyPermalinkFocus(permalink: {
+    floorLevel?: number;
+    focusPoint?: { x: number; y: number };
+    zoom?: number;
+  }): void {
     if (!permalink) {
       return;
     }
@@ -518,10 +522,11 @@ export async function displayGtaMap(
 
       try {
         const res: unknown = await fetchGtaMapDistance(p1.x, p1.y, p2.x, p2.y);
-        const resRecord = res && typeof res === "object" ? res as Record<string, unknown> : {};
+        const resRecord = res && typeof res === "object" ? (res as Record<string, unknown>) : {};
         const data = (resRecord.data ?? res) as Record<string, unknown>;
         const distanceMeters = Number(data.distanceMeters ?? 0);
-        const estimatedTravel = typeof data.estimatedTravel === "string" ? data.estimatedTravel : "";
+        const estimatedTravel =
+          typeof data.estimatedTravel === "string" ? data.estimatedTravel : "";
 
         const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
         text.setAttribute("x", String((p1.x + p2.x) / 2));
@@ -846,13 +851,15 @@ export async function displayGtaMap(
         initialX,
         initialY
       );
-      const responseRecord = response && typeof response === "object" ? response as Record<string, unknown> : {};
+      const responseRecord =
+        response && typeof response === "object" ? (response as Record<string, unknown>) : {};
       const mapData = (responseRecord.data ?? response) as GtaMapResponse;
 
       state.locations = mapData.locations ?? [];
       state.territories = mapData.territories ?? [];
       state.floors = mapData.floors ?? [];
-      state.baseMapImageSrc = mapData.map?.image ?? `${SRC_URL || ""}/assets/maps/${state.activeEntity}_map.png`;
+      state.baseMapImageSrc =
+        mapData.map?.image ?? `${SRC_URL || ""}/assets/maps/${state.activeEntity}_map.png`;
 
       mapImage.src = state.baseMapImageSrc || "";
 

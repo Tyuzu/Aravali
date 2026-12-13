@@ -461,7 +461,9 @@ export function canRefundOrder(order: Order | null): boolean {
     return false;
   }
 
-  const status = String(order.status || "").trim().toLowerCase();
+  const status = String(order.status || "")
+    .trim()
+    .toLowerCase();
   const isCompleted = status === "completed" || status === "delivered";
   const refundStatus = order.refundStatus || "none";
   return isCompleted && refundStatus === "none";

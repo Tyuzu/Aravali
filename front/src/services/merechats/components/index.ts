@@ -124,7 +124,10 @@ function renderBody(data: NormalizedMessage, msg: RawMessage): ReturnType<typeof
     nodes.push(text);
   }
 
-  const mediaNode = renderMedia({ ...msg, media: msg.media as MediaItem | MediaItem[] | null | undefined });
+  const mediaNode = renderMedia({
+    ...msg,
+    media: msg.media as MediaItem | MediaItem[] | null | undefined,
+  });
   if (mediaNode) {
     nodes.push(mediaNode);
   }
@@ -139,9 +142,12 @@ export function renderMessage(msg: RawMessage): ReturnType<typeof createElement>
   const user = getState("user")?.userid as string | User | undefined;
   const data = normalizeMessage(msg, user);
 
-  const avatar = renderAvatar({ sender: typeof msg.sender === "object" ? msg.sender?.userid : msg.sender }, {
-    isMine: data.isMine,
-  });
+  const avatar = renderAvatar(
+    { sender: typeof msg.sender === "object" ? msg.sender?.userid : msg.sender },
+    {
+      isMine: data.isMine,
+    }
+  );
 
   const body = createElement("div", { class: "msg-body" }, [
     renderHeader(data, msg),

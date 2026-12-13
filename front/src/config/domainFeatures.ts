@@ -160,7 +160,11 @@ export const VARIANT_NAV_MAP: Record<FeatureKey, VariantNavItem[]> = {
     { label: "Workers", href: "/hire" },
     { label: "Bookings", href: "/booking" },
     { label: "Employer Dash", href: "/baitos/dash/employer", roles: ["employer", "admin"] },
-    { label: "Applicant Dash", href: "/baitos/dash/applicant", roles: ["worker", "applicant", "admin"] },
+    {
+      label: "Applicant Dash",
+      href: "/baitos/dash/applicant",
+      roles: ["worker", "applicant", "admin"],
+    },
   ],
   events: [
     { label: "Events", href: "/events" },
@@ -203,12 +207,8 @@ export const VARIANT_NAV_MAP: Record<FeatureKey, VariantNavItem[]> = {
     { label: "Cart", href: "/cart" },
     { label: "My Orders", href: "/my-orders" },
   ],
-  music: [
-    { label: "Music", href: "/music" },
-  ],
-  maps: [
-    { label: "Map", href: "/maps" },
-  ],
+  music: [{ label: "Music", href: "/music" }],
+  maps: [{ label: "Map", href: "/maps" }],
 };
 
 export const DOMAIN_PRIMARY_FEATURE_MAP: Record<string, FeatureKey | null> = {

@@ -80,11 +80,19 @@ export async function fetchAllDeliveries(
     queryParams.set(key, String(value));
   }
   const query = queryParams.toString();
-  return await apiFetch<DeliveryRecord[]>(`${BASE_URL}${query ? `?${query}` : ""}`, "GET", null, options);
+  return await apiFetch<DeliveryRecord[]>(
+    `${BASE_URL}${query ? `?${query}` : ""}`,
+    "GET",
+    null,
+    options
+  );
 }
 
 export async function fetchDeliveryById(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}`, "GET");
+  return await apiFetch<DeliveryRecord>(
+    `${BASE_URL}/${encodeURIComponent(String(deliveryId))}`,
+    "GET"
+  );
 }
 
 export async function createDeliveryRequest(deliveryData: DeliveryData): Promise<DeliveryRecord> {
@@ -92,7 +100,10 @@ export async function createDeliveryRequest(deliveryData: DeliveryData): Promise
 }
 
 export async function cancelDelivery(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}`, "DELETE");
+  return await apiFetch<DeliveryRecord>(
+    `${BASE_URL}/${encodeURIComponent(String(deliveryId))}`,
+    "DELETE"
+  );
 }
 
 // --- LIFECYCLE & STATUS UPDATES ---
@@ -104,7 +115,11 @@ export async function updateDeliveryLifecycle(
   if (action === "cancel") {
     return await cancelDelivery(deliveryId);
   }
-  return await apiFetch<DeliveryRecord>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/${encodeURIComponent(action)}`, "POST", body);
+  return await apiFetch<DeliveryRecord>(
+    `${BASE_URL}/${encodeURIComponent(String(deliveryId))}/${encodeURIComponent(action)}`,
+    "POST",
+    body
+  );
 }
 
 // --- TRACKING & PROOF ---
@@ -121,18 +136,28 @@ export async function fetchDeliveryEvents<T = unknown>(deliveryId: string | numb
 }
 
 export async function fetchStatusHistory<T = unknown>(deliveryId: string | number): Promise<T> {
-  return await apiFetch<T>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/status-history`, "GET");
+  return await apiFetch<T>(
+    `${BASE_URL}/${encodeURIComponent(String(deliveryId))}/status-history`,
+    "GET"
+  );
 }
 
 export async function addProofOfDelivery(
   deliveryId: string | number,
   proofData: ProofData
 ): Promise<ProofData> {
-  return await apiFetch<ProofData>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/proof`, "POST", proofData);
+  return await apiFetch<ProofData>(
+    `${BASE_URL}/${encodeURIComponent(String(deliveryId))}/proof`,
+    "POST",
+    proofData
+  );
 }
 
 export async function getProofOfDelivery(deliveryId: string | number): Promise<ProofData[]> {
-  return await apiFetch<ProofData[]>(`${BASE_URL}/${encodeURIComponent(String(deliveryId))}/proof`, "GET");
+  return await apiFetch<ProofData[]>(
+    `${BASE_URL}/${encodeURIComponent(String(deliveryId))}/proof`,
+    "GET"
+  );
 }
 
 // --- PUBLIC TRACKING ---
@@ -141,7 +166,9 @@ export async function fetchPublicTracking(token: string): Promise<unknown> {
 }
 
 export async function fetchPublicLocation(token: string): Promise<unknown> {
-  return await apiFetch(`/tracking/${encodeURIComponent(token)}/location`, "GET", null, { auth: false });
+  return await apiFetch(`/tracking/${encodeURIComponent(token)}/location`, "GET", null, {
+    auth: false,
+  });
 }
 
 // --- DRIVER ENDPOINTS ---
@@ -173,20 +200,31 @@ export async function fetchAvailableJobs<T = unknown>(options: ApiFetchOptions =
   return await apiFetch<T>("/drivers/me/deliveries", "GET", null, options);
 }
 
-export async function fetchActiveDeliveries<T = unknown>(options: ApiFetchOptions = {}): Promise<T> {
+export async function fetchActiveDeliveries<T = unknown>(
+  options: ApiFetchOptions = {}
+): Promise<T> {
   return await apiFetch<T>("/drivers/me/deliveries/active", "GET", null, options);
 }
 
 export async function claimDelivery(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/claim`, "POST");
+  return await apiFetch<DeliveryRecord>(
+    `/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/claim`,
+    "POST"
+  );
 }
 
 export async function acceptDriverJob(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/accept`, "POST");
+  return await apiFetch<DeliveryRecord>(
+    `/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/accept`,
+    "POST"
+  );
 }
 
 export async function rejectDriverJob(deliveryId: string | number): Promise<DeliveryRecord> {
-  return await apiFetch<DeliveryRecord>(`/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/reject`, "POST");
+  return await apiFetch<DeliveryRecord>(
+    `/drivers/me/deliveries/${encodeURIComponent(String(deliveryId))}/reject`,
+    "POST"
+  );
 }
 
 export async function sendGPSLocation(locationData: GPSLocationData): Promise<unknown> {
@@ -206,15 +244,24 @@ export async function listWebhooks(): Promise<WebhookData[]> {
   return await apiFetch<WebhookData[]>("/webhooks", "GET");
 }
 
-export async function getWebhook(webhookId: string | number): Promise<WebhookData & DeliveryRecord> {
-  return await apiFetch<WebhookData & DeliveryRecord>(`/webhooks/${encodeURIComponent(String(webhookId))}`, "GET");
+export async function getWebhook(
+  webhookId: string | number
+): Promise<WebhookData & DeliveryRecord> {
+  return await apiFetch<WebhookData & DeliveryRecord>(
+    `/webhooks/${encodeURIComponent(String(webhookId))}`,
+    "GET"
+  );
 }
 
 export async function updateWebhook(
   webhookId: string | number,
   data: Partial<WebhookData>
 ): Promise<WebhookData & DeliveryRecord> {
-  return await apiFetch<WebhookData & DeliveryRecord>(`/webhooks/${encodeURIComponent(String(webhookId))}`, "PATCH", data);
+  return await apiFetch<WebhookData & DeliveryRecord>(
+    `/webhooks/${encodeURIComponent(String(webhookId))}`,
+    "PATCH",
+    data
+  );
 }
 
 export async function deleteWebhook(webhookId: string | number): Promise<unknown> {

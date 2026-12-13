@@ -25,7 +25,10 @@ export interface ImagexAttributes extends Omit<
  * - Prevents infinite error loops
  * - Leverages declarative events and attributes from createElement
  */
-const Imagex = (attributes: ImagexAttributes = {}, _children?: readonly ChildInput[]): HTMLImageElement => {
+const Imagex = (
+  attributes: ImagexAttributes = {},
+  _children?: readonly ChildInput[]
+): HTMLImageElement => {
   const {
     fallback = "/assets/fallbacks.png",
     decodeAsync = true,

@@ -2,15 +2,21 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const variant = String(process.argv[2] || "main").trim().toLowerCase();
-const outputDir = path.resolve(process.argv[3] || (variant === "main" ? "dist/main" : `dist/${variant}`));
+const variant = String(process.argv[2] || "main")
+  .trim()
+  .toLowerCase();
+const outputDir = path.resolve(
+  process.argv[3] || (variant === "main" ? "dist/main" : `dist/${variant}`)
+);
 
 function buildId() {
   if (process.env.PWA_BUILD_ID) return process.env.PWA_BUILD_ID;
 
   let revision = "nogit";
   try {
-    revision = execFileSync("git", ["rev-parse", "--short=10", "HEAD"], { encoding: "utf8" }).trim();
+    revision = execFileSync("git", ["rev-parse", "--short=10", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
   } catch {
     // Git is optional; retain the deterministic no-git fallback for source archives.
   }

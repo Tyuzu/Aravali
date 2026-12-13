@@ -46,8 +46,12 @@ interface ProofOfDelivery {
   [key: string]: unknown;
 }
 
-interface DeliveryEventsResponse { events?: DeliveryEvent[] }
-interface DeliveryHistoryResponse { history?: DeliveryEvent[] }
+interface DeliveryEventsResponse {
+  events?: DeliveryEvent[];
+}
+interface DeliveryHistoryResponse {
+  history?: DeliveryEvent[];
+}
 
 let trackingPollTimer: number | null = null;
 
@@ -159,7 +163,11 @@ export async function DeliveryTracking(
       getProofOfDelivery(deliveryId),
     ]);
 
-    if ([trackingData, eventsData, statusHistory, proofData].some((result) => result.status === "rejected")) {
+    if (
+      [trackingData, eventsData, statusHistory, proofData].some(
+        (result) => result.status === "rejected"
+      )
+    ) {
       Notify("Some live tracking data could not be loaded.", { type: "warning" });
     }
 
@@ -169,16 +177,15 @@ export async function DeliveryTracking(
     const eventsValue = eventsData.status === "fulfilled" ? eventsData.value : [];
     const events: DeliveryEvent[] = Array.isArray(eventsValue)
       ? eventsValue
-      : eventsValue.events ?? [];
+      : (eventsValue.events ?? []);
 
     const historyValue = statusHistory.status === "fulfilled" ? statusHistory.value : [];
     const history: DeliveryEvent[] = Array.isArray(historyValue)
       ? historyValue
-      : historyValue.history ?? [];
+      : (historyValue.history ?? []);
 
-    const proofList: ProofOfDelivery[] = proofData.status === "fulfilled" && Array.isArray(proofData.value)
-      ? proofData.value
-      : [];
+    const proofList: ProofOfDelivery[] =
+      proofData.status === "fulfilled" && Array.isArray(proofData.value) ? proofData.value : [];
     const proof = proofList.length > 0 ? proofList[proofList.length - 1] : null;
 
     pageWrapper.replaceChildren();
@@ -232,7 +239,8 @@ export async function DeliveryTracking(
     // --- 3. LIVE MAP PLACEHOLDER ---
     const mapLat = Number(tracking.current_location?.lat);
     const mapLng = Number(tracking.current_location?.lng);
-    const hasMapCoordinates = Number.isFinite(mapLat) && Number.isFinite(mapLng) && !(mapLat === 0 && mapLng === 0);
+    const hasMapCoordinates =
+      Number.isFinite(mapLat) && Number.isFinite(mapLng) && !(mapLat === 0 && mapLng === 0);
     const mapSection = createElement("div", { class: "tracking-map-wrapper" }, [
       createElement("div", { class: "map-content" }, [
         createElement("p", { class: "map-title" }, [
@@ -269,7 +277,9 @@ export async function DeliveryTracking(
               (() => {
                 const raw = log.created_at || log.timestamp;
                 const date = raw ? new Date(raw) : null;
-                return date && Number.isFinite(date.getTime()) ? Datex(raw, true) : "Date unavailable";
+                return date && Number.isFinite(date.getTime())
+                  ? Datex(raw, true)
+                  : "Date unavailable";
               })(),
             ]),
             createElement("div", { class: "history-event" }, [

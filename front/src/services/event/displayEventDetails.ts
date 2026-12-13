@@ -54,7 +54,12 @@ interface ActionItem {
 const fieldConfig: FieldConfigItem[] = [
   { key: "title", tag: "h1", classes: ["event-title"] },
   { key: "status", tag: "p", classes: ["event-status"] },
-  { key: "date", tag: "p", classes: ["event-date"], formatter: (d) => typeof d === "string" || typeof d === "number" ? Datex(d) : "" },
+  {
+    key: "date",
+    tag: "p",
+    classes: ["event-date"],
+    formatter: (d) => (typeof d === "string" || typeof d === "number" ? Datex(d) : ""),
+  },
   { key: "description", tag: "p", classes: ["event-description"] },
 ];
 
@@ -121,7 +126,11 @@ const createSocialLinks = (links?: Record<string, string>): HTMLElement | null =
       return;
     }
     container.appendChild(
-      createElement("a", { href: safeUrl, class: "social-link", target: "_blank", rel: "noopener noreferrer" }, [platform])
+      createElement(
+        "a",
+        { href: safeUrl, class: "social-link", target: "_blank", rel: "noopener noreferrer" },
+        [platform]
+      )
     );
   });
   return container;

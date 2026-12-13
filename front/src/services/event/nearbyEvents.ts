@@ -65,8 +65,10 @@ async function renderNearbyEvents(container: HTMLElement, lat: number, lon: numb
 
   let events: NearbyEvent[] = [];
   try {
-    const response = await fetchEventsPage<NearbyEvent[] | { data?: NearbyEvent[]; events?: NearbyEvent[] }>(1, 100);
-    events = Array.isArray(response) ? response : response.data ?? response.events ?? [];
+    const response = await fetchEventsPage<
+      NearbyEvent[] | { data?: NearbyEvent[]; events?: NearbyEvent[] }
+    >(1, 100);
+    events = Array.isArray(response) ? response : (response.data ?? response.events ?? []);
   } catch (error) {
     console.error("Failed to load nearby events:", error);
   }
@@ -77,12 +79,14 @@ async function renderNearbyEvents(container: HTMLElement, lat: number, lon: numb
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
       return [];
     }
-    return [{
-      lat: latitude as number,
-      lon: longitude as number,
-      type: "event",
-      name: event.title || event.name || "Event",
-    }];
+    return [
+      {
+        lat: latitude as number,
+        lon: longitude as number,
+        type: "event",
+        name: event.title || event.name || "Event",
+      },
+    ];
   });
 
   const mapConfig: MapOptions = {

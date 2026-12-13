@@ -195,9 +195,12 @@ async function createOrder({
 
   const uniqueOrders = splitOrders.filter((order, index, all) => {
     const id = order.orderid || order.orderId || order.OrderID;
-    return id && all.findIndex((candidate) =>
-      (candidate.orderid || candidate.orderId || candidate.OrderID) === id
-    ) === index;
+    return (
+      id &&
+      all.findIndex(
+        (candidate) => (candidate.orderid || candidate.orderId || candidate.OrderID) === id
+      ) === index
+    );
   });
 
   const primaryOrder = uniqueOrders[0];

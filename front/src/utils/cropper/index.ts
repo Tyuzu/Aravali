@@ -37,9 +37,8 @@ export function openCropperWithCropperJSBoundedFixedBox({
     let isCleaned = false;
     let isExporting = false;
 
-    const previouslyFocused = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const previousOverflow = lockBodyScroll();
     const filterManager = new FilterManager();
@@ -55,7 +54,9 @@ export function openCropperWithCropperJSBoundedFixedBox({
     filterManager.setStage(stage);
     mountOverlay(overlay);
     requestAnimationFrame(() => {
-      const firstControl = overlay.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled])");
+      const firstControl = overlay.querySelector<HTMLElement>(
+        "button:not([disabled]), input:not([disabled])"
+      );
       firstControl?.focus();
     });
 
@@ -97,7 +98,7 @@ export function openCropperWithCropperJSBoundedFixedBox({
       if (e.key === "Tab") {
         const focusable = Array.from(
           overlay.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])' 
+            'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
           )
         ).filter((element) => !element.hasAttribute("hidden"));
 

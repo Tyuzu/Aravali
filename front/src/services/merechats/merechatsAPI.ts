@@ -45,7 +45,10 @@ export async function sendChatMessage<T = unknown>(
   );
 }
 
-export async function updateMessage<T = unknown>(messageId: string | number, content: string): Promise<T> {
+export async function updateMessage<T = unknown>(
+  messageId: string | number,
+  content: string
+): Promise<T> {
   return await merechatFetch<T>(
     `/merechats/messages/${encodeURIComponent(String(messageId))}`,
     "PUT",

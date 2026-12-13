@@ -1,48 +1,106 @@
-# Audit Summary
+# Project Audit Summary
 
-## Automated Results
-- Frontend build: Passed
-- TypeScript typecheck: Passed
-- Frontend lint: Passed
-- Frontend unit tests: 16/16 passed
-- Backend `go vet Dhinchak.`: Passed
-- Backend tests: Passed
-- Production dependency audit: 0 vulnerabilities
-- Full dependency audit: 2 moderate development vulnerabilities in `glob`/`minimatch`
-- Project structure: Passed
+## Overall status
 
-## Findings
+The project builds and core checks pass, but there are important security, maintainability, and test-coverage risks.
 
-### Medium: Password policy is inconsistent
-- security.go defines an 8-character password with a special character.
-- register.go and auth_helpers.go effectively allow a 6-character password.
-- Align validation and configuration before relying on the stronger policy.
+## Passing checks
 
-### Medium: CSRF protection is not clearly active
-- CSRF middleware exists in security_integration.go, but the working server configuration in main.go and main.go wraps the router primarily with logging/security headers/CORS.
-- A global CSRF token check should be confirmed active or integrated for state-changing requests.
-- Frontend code does not appear to send `X-CSRF-Token`.
+- Go tests: passed across the repository.
+- `go vet Dhinchak.`: passed.
+- Frontend typecheck: passed.
+- Frontend unit tests: 17/17 passed.
+- Frontend production build: passed.
+- Frontend project structure check: passed.
+- Production npm dependencies: 0 vulnerabilities.
+- Git working tree: unchanged and clean after auditing.
 
-### Medium: Development dependency vulnerabilities
-- `npm audit` reports vulnerabilities in the `glob` dependency chain.
-- Upgrade `glob` to 15.x and test compatibility rather than applying `npm audit fix --force` blindly.
+## Critical findings
 
-### Low: Formatting is significantly out of date
-- 790 frontend files report Prettier differences.
-- Run formatting in a dedicated branch because this will create a large diff.
+### 1. Exposed local credentials
 
-### Low: Excessive backend logging
-- Several files log identifiers, uploads, request details, or update payloads.
-- Review editProfile.go, auth logging, and media/file handlers to ensure structured logging and sensitive-field filtering.
+.env contains real-looking:
 
-### Low: Test coverage is sparse
-- Only four frontend test files and 16 tests were found.
-- Backend tests cover several modules, but many payment, delivery, chat, profile, and upload flows have no tests.
+- Stripe key
+- JWT and refresh secrets
+- SMTP password
+- PostgreSQL password
+- Ticket HMAC secret
+- Spotify token
 
-## Security Positives
-- Access/JWT tokens are memory-only and legacy browser-token storage is migrated.
-- Refresh tokens use HttpOnly cookies.
-- Production configuration rejects wildcard CORS origins with credentials.
-- Remote image URLs are filtered against basic private-address targets.
-- HTML and SVG rendering includes sanitization utilities.
-- Stripe and payment webhook signatures are verified.
+The file is ignored and not currently tracked, but it must be treated as compromised if it has existed in developer workstations or backups.
+
+**Actions:**
+
+- Rotate every credential immediately.
+- Remove secrets from the local file and use managed environment variables.
+- Add secret scanning to CI.
+- Audit shell history and backups if this file was shared.
+
+## High findings
+
+### 2. Very low backend test coverage
+
+Most backend packages have 0–5% statement coverage. Critical areas including authentication, payments, chat, routes, file management, and workers have no meaningful tests.
+
+**Priority:**
+
+- Add payment and webhook tests.
+- Add authentication/refresh/authorization tests.
+- Add route and middleware integration tests.
+- Test file upload and SSRF-sensitive proxy behavior.
+
+### 3. Two divergent backend entrypoints
+
+The repository has both:
+
+- main.go
+- main.go
+
+They contain different server and middleware configuration. This creates deployment ambiguity and configuration drift.
+
+Standardize on one entrypoint and remove or clearly mark the other.
+
+## Medium findings
+
+### 8. Logging quality and sensitive data risk
+
+Backend logging uses many direct `log.Printf`/`log.Println` calls. Some log identifiers, request data, update payloads, and file metadata.
+
+Recommendation:
+
+- Standardize on Zap logger.
+- Remove debug output.
+- Do not log credentials, passwords, cookies, authorization headers, OTPs, or raw payment payloads.
+- Add structured fields rather than interpolated strings.
+
+### 9. Message queue infrastructure appears disabled
+
+infra.go contains the NATS/JetStream initialization implementation commented out, causing `app.MQ` to remain nil.
+
+If MQ and background event processing are required in production, restore and test the implementation.
+
+### 10. Frontend build fragmentation
+
+The production build generated 102 chunks with 186 initial chunks before merging.
+
+This can impact caching and initial load performance. Investigate route-based chunk boundaries and remove dynamic imports that duplicate static imports of the i18n module.
+
+## Security-positive observations
+
+- Frontend HTML and SVG sanitization is implemented.
+- Password, JWT, and payment secrets are mostly environment-driven.
+- Stripe webhooks use signature verification.
+- CORS allowlists are environment configured.
+- Server includes request, read-header, write, and idle timeouts.
+- Production dependencies passed npm audit.
+- Repository has a Content Security Policy configuration.
+
+## Recommended immediate order
+
+1. Rotate and remove exposed credentials.
+2. Standardize the backend entrypoint.
+3. Restore or explicitly remove NATS/MQ functionality.
+4. Add authentication, payment, webhook, and route integration tests.
+5. Run `gofmt` and Prettier across the source trees.
+6. Add formatting, lint, test, and secret-scanning checks to CI.

@@ -59,7 +59,9 @@ export async function bulkRejectFarmOrders<T = unknown>(orderIds: (string | numb
   return await apiFetch<T>("/farmorders/bulk/reject", "POST", { orderIds });
 }
 
-export async function bulkDeliverFarmOrders<T = unknown>(orderIds: (string | number)[]): Promise<T> {
+export async function bulkDeliverFarmOrders<T = unknown>(
+  orderIds: (string | number)[]
+): Promise<T> {
   return await apiFetch<T>("/farmorders/bulk/deliver", "POST", { orderIds });
 }
 

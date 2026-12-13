@@ -62,13 +62,20 @@ export async function CreateDelivery(
     const pickupLngCheck = String(formData.get("pickupLng") || "").trim();
     const dropoffLatCheck = String(formData.get("dropoffLat") || "").trim();
     const dropoffLngCheck = String(formData.get("dropoffLng") || "").trim();
-    if ((pickupLatCheck === "") !== (pickupLngCheck === "") || (dropoffLatCheck === "") !== (dropoffLngCheck === "")) {
-      Notify("Provide both latitude and longitude for each location, or leave both blank.", { type: "error" });
+    if (
+      (pickupLatCheck === "") !== (pickupLngCheck === "") ||
+      (dropoffLatCheck === "") !== (dropoffLngCheck === "")
+    ) {
+      Notify("Provide both latitude and longitude for each location, or leave both blank.", {
+        type: "error",
+      });
       return;
     }
 
     const buildLocation = (address: unknown, lat: string, lng: string) => {
-      const location: { address: string; lat?: number; lng?: number } = { address: String(address || "") };
+      const location: { address: string; lat?: number; lng?: number } = {
+        address: String(address || ""),
+      };
       if (lat !== "" && lng !== "") {
         location.lat = Number(lat);
         location.lng = Number(lng);
@@ -110,7 +117,11 @@ export async function CreateDelivery(
 
       const payload = {
         pickup_loc: buildLocation(formData.get("pickupAddress"), pickupLatCheck, pickupLngCheck),
-        dropoff_loc: buildLocation(formData.get("dropoffAddress"), dropoffLatCheck, dropoffLngCheck),
+        dropoff_loc: buildLocation(
+          formData.get("dropoffAddress"),
+          dropoffLatCheck,
+          dropoffLngCheck
+        ),
         pickup_contact: String(formData.get("pickupContact") || "").trim() || undefined,
         dropoff_contact: String(formData.get("dropoffContact") || "").trim() || undefined,
         payout,

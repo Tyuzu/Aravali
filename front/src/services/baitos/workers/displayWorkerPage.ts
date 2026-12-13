@@ -21,13 +21,13 @@ export async function displayWorkerPage(
   const currentUser =
     typeof userState === "string"
       ? userState
-      : (typeof userState?.userid === "string" || typeof userState?.userid === "number"
+      : typeof userState?.userid === "string" || typeof userState?.userid === "number"
         ? userState.userid
         : authState?.user && typeof authState.user === "object"
           ? ((authState.user as { userid?: string | number }).userid ?? null)
           : typeof authState?.user === "string" || typeof authState?.user === "number"
             ? authState.user
-            : null);
+            : null;
 
   // Fetch worker to check ownership
   let worker: Worker | null = null;

@@ -6,7 +6,10 @@ export type { ModeratorApplication };
 
 export async function listModeratorApplications(status?: string): Promise<ModeratorApplication[]> {
   const qs = status ? `?status=${encodeURIComponent(status)}` : "";
-  const response = await apiFetch<ModeratorApplication[] | null>(`/moderator/applications${qs}`, "GET");
+  const response = await apiFetch<ModeratorApplication[] | null>(
+    `/moderator/applications${qs}`,
+    "GET"
+  );
   return Array.isArray(response) ? response : [];
 }
 
@@ -19,9 +22,9 @@ export async function rejectModeratorApplication(id: string): Promise<{ message:
 }
 
 export async function applyModerator(reason: string): Promise<{ message: string; id: string }> {
-	const user = getState("user") as { userid?: string; id?: string } | undefined;
-	return await apiFetch(`/moderator/apply`, "POST", {
-		userid: user?.userid || user?.id,
-		reason,
-	});
+  const user = getState("user") as { userid?: string; id?: string } | undefined;
+  return await apiFetch(`/moderator/apply`, "POST", {
+    userid: user?.userid || user?.id,
+    reason,
+  });
 }

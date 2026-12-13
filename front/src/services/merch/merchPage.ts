@@ -81,9 +81,11 @@ export async function displayMerch(
 
   try {
     const resp = await fetchMerchById(merchID);
-    const data = (resp && typeof resp === "object" && "data" in resp
-      ? (resp as { data?: unknown }).data ?? resp
-      : resp) as Record<string, unknown>;
+    const data = (
+      resp && typeof resp === "object" && "data" in resp
+        ? ((resp as { data?: unknown }).data ?? resp)
+        : resp
+    ) as Record<string, unknown>;
 
     if (!data?.["merchid"]) {
       merchContainer.replaceChildren(

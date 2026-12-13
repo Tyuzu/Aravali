@@ -7,11 +7,12 @@ export default defineConfig(({ mode, command }) => {
   const requestedVariant = String(env.VITE_APP_VARIANT || process.env.VITE_APP_VARIANT || "")
     .trim()
     .toLowerCase();
-  const buildVariant = requestedVariant === "chat"
-    ? "chats"
-    : requestedVariant === "reporting"
-      ? "admin"
-      : requestedVariant;
+  const buildVariant =
+    requestedVariant === "chat"
+      ? "chats"
+      : requestedVariant === "reporting"
+        ? "admin"
+        : requestedVariant;
   const isVariantBuild = [
     "farms",
     "baitos",
@@ -29,7 +30,9 @@ export default defineConfig(({ mode, command }) => {
   ].includes(buildVariant);
   const isProd = mode === "production" || isVariantBuild;
   const isDevServer = command === "serve";
-  const buildId = String(env.PWA_BUILD_ID || process.env.PWA_BUILD_ID || `${Date.now().toString(36)}-${process.pid}`);
+  const buildId = String(
+    env.PWA_BUILD_ID || process.env.PWA_BUILD_ID || `${Date.now().toString(36)}-${process.pid}`
+  );
 
   // Default backend target for development vs production deployment
   const BACKEND_TARGET =

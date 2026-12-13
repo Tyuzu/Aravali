@@ -226,7 +226,8 @@ function setAuthAlias(key: string, value: unknown): void {
       rawState.auth = normalizeAuth(
         {
           ...currentAuth,
-          user: value && typeof value === "object" && !Array.isArray(value) ? (value as User) : null,
+          user:
+            value && typeof value === "object" && !Array.isArray(value) ? (value as User) : null,
           isAuthenticated: Boolean(value || currentAuth.accessToken),
         },
         currentAuth

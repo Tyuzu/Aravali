@@ -371,9 +371,11 @@ function renderGrid(): void {
   gridContainer.replaceChildren();
 
   if (marketLoadError) {
-    gridContainer.appendChild(createElement("p", { class: "mp-empty-state-reset" }, [
-      "Live prices could not be loaded. Please refresh or try again later.",
-    ]));
+    gridContainer.appendChild(
+      createElement("p", { class: "mp-empty-state-reset" }, [
+        "Live prices could not be loaded. Please refresh or try again later.",
+      ])
+    );
     return;
   }
 
@@ -452,20 +454,20 @@ async function loadMarketPrices(): Promise<void> {
     return marketLoadPromise;
   }
 
-  marketLoadPromise = apiFetch<BazaarBhavResponse>(
-    "/market/bazaarbhav",
-    "GET",
-    null,
-    { timeoutMs: 8_000, notify: false }
-  ).then((response) => {
-    if (!response.success || !Array.isArray(response.prices)) {
-      throw new Error("Invalid Bazaar Bhav response");
-    }
-    PRICE_DATA = response.prices;
-    marketLoadCachedAt = Date.now();
-  }).finally(() => {
-    marketLoadPromise = null;
-  });
+  marketLoadPromise = apiFetch<BazaarBhavResponse>("/market/bazaarbhav", "GET", null, {
+    timeoutMs: 8_000,
+    notify: false,
+  })
+    .then((response) => {
+      if (!response.success || !Array.isArray(response.prices)) {
+        throw new Error("Invalid Bazaar Bhav response");
+      }
+      PRICE_DATA = response.prices;
+      marketLoadCachedAt = Date.now();
+    })
+    .finally(() => {
+      marketLoadPromise = null;
+    });
 
   return marketLoadPromise;
 }
@@ -492,7 +494,7 @@ export async function displayBazarBhav(rootContainer: HTMLElement | null): Promi
 
   categories = ["All", ...Array.from(new Set(PRICE_DATA.map((item) => item.category)))];
   trendingCrops = [...PRICE_DATA]
-    .sort((a, b) => (b.max - b.min) - (a.max - a.min))
+    .sort((a, b) => b.max - b.min - (a.max - a.min))
     .slice(0, 3)
     .map((item) => item.crop);
 

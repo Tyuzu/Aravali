@@ -15,7 +15,9 @@ export interface VendorRecord {
 
 export function normalizeVendorList(response: unknown): VendorRecord[] {
   if (Array.isArray(response)) {
-    return response.filter((item): item is VendorRecord => Boolean(item) && typeof item === "object");
+    return response.filter(
+      (item): item is VendorRecord => Boolean(item) && typeof item === "object"
+    );
   }
   if (!response || typeof response !== "object") {
     return [];

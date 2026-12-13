@@ -45,16 +45,21 @@ export async function displayChats(
     emptyText: t("chat.no_chats"),
     fetchChats: async (): Promise<ChatItem[]> => {
       const chats = (await safemereFetch<ChatItem[]>("/merechats/all?skip=0&limit=20")) || [];
-      const user = getState("user") as { userid?: string | number; id?: string | number } | string | number | null;
-      const currentUser = typeof user === "object" && user
-        ? user.userid ?? user.id ?? ""
-        : user ?? "";
+      const user = getState("user") as
+        | { userid?: string | number; id?: string | number }
+        | string
+        | number
+        | null;
+      const currentUser =
+        typeof user === "object" && user ? (user.userid ?? user.id ?? "") : (user ?? "");
 
-      const participantIds = chats.flatMap((chat) =>
-        (Array.isArray(chat.participants) ? chat.participants : []).filter(
-          (participant) => String(participant) !== String(currentUser)
+      const participantIds = chats
+        .flatMap((chat) =>
+          (Array.isArray(chat.participants) ? chat.participants : []).filter(
+            (participant) => String(participant) !== String(currentUser)
+          )
         )
-      ).map(String);
+        .map(String);
 
       const meta = await fetchUserMeta(participantIds);
 
@@ -67,7 +72,11 @@ export async function displayChats(
         return {
           ...chat,
           participantName,
-          conversationTitle: formatConversationTitle(chat.entitytype, chat.entityid, participantName),
+          conversationTitle: formatConversationTitle(
+            chat.entitytype,
+            chat.entityid,
+            participantName
+          ),
         };
       });
     },

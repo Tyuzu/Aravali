@@ -389,7 +389,8 @@ function createModeratorAccessCard(): HTMLElement {
       showToast("Moderator application submitted.");
       reason.value = "";
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to submit moderator application.";
+      const message =
+        error instanceof Error ? error.message : "Failed to submit moderator application.";
       showToast(message, true);
     } finally {
       button.disabled = alreadyModerator;

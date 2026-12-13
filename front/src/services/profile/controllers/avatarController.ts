@@ -41,9 +41,7 @@ export async function updateAvatar(): Promise<boolean> {
     }
 
     const responseRecord =
-      response && typeof response === "object"
-        ? (response as Record<string, unknown>)
-        : null;
+      response && typeof response === "object" ? (response as Record<string, unknown>) : null;
     const attachments: ImageAttachment[] = Array.isArray(response)
       ? (response as unknown as ImageAttachment[])
       : Array.isArray(responseRecord?.data)

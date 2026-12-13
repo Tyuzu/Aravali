@@ -19,9 +19,10 @@ import {
 
 const featureModuleLoaders: Record<string, () => Promise<Record<string, unknown>>> = {
   admin: () => import("./modules/admin.js"),
-  storefront: () => import("./modules/account.js").then((module) => ({
-    storefrontRoutes: (module as unknown as { storefrontRoutes: Route[] }).storefrontRoutes,
-  })),
+  storefront: () =>
+    import("./modules/account.js").then((module) => ({
+      storefrontRoutes: (module as unknown as { storefrontRoutes: Route[] }).storefrontRoutes,
+    })),
   farms: () => import("./modules/farms.js"),
   events: () => import("./modules/events.js"),
   baito: () => import("./modules/baito.js"),
@@ -164,23 +165,25 @@ async function buildRoutes(): Promise<Route[]> {
   const allowedFeatures: string[] = getCurrentAllowedFeatures();
   const aggregatedRoutes: Route[] = [...coreRoutes, ...(await loadCoreRoutes())];
 
-  await Promise.all(Object.entries(featureRouteExports).map(async ([featureKey, exportName]) => {
-    const enabled = allowedFeatures.includes("ALL") || allowedFeatures.includes(featureKey);
-    if (!enabled) {
-      return;
-    }
+  await Promise.all(
+    Object.entries(featureRouteExports).map(async ([featureKey, exportName]) => {
+      const enabled = allowedFeatures.includes("ALL") || allowedFeatures.includes(featureKey);
+      if (!enabled) {
+        return;
+      }
 
-    const loader = featureModuleLoaders[featureKey];
-    if (!loader) {
-      return;
-    }
+      const loader = featureModuleLoaders[featureKey];
+      if (!loader) {
+        return;
+      }
 
-    const module = await loader();
-    const routesList = module[exportName];
-    if (Array.isArray(routesList)) {
-      aggregatedRoutes.push(...(routesList as Route[]));
-    }
-  }));
+      const module = await loader();
+      const routesList = module[exportName];
+      if (Array.isArray(routesList)) {
+        aggregatedRoutes.push(...(routesList as Route[]));
+      }
+    })
+  );
 
   if (allowedFeatures.includes("ALL") || allowedFeatures.includes("admin")) {
     aggregatedRoutes.push({

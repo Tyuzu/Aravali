@@ -6,7 +6,9 @@ type CropperCompatInstance = {
   rotate?: (angle: number) => void;
   zoom?: (scale: number) => void;
   reset?: () => void;
-  getCroppedCanvas?: (options?: Record<string, unknown>) => Promise<HTMLCanvasElement | null> | HTMLCanvasElement | null;
+  getCroppedCanvas?: (
+    options?: Record<string, unknown>
+  ) => Promise<HTMLCanvasElement | null> | HTMLCanvasElement | null;
   getContainerData?: () => { width: number; height: number };
   setCropBoxData?: (data: { left: number; top: number; width: number; height: number }) => void;
 };
@@ -39,20 +41,28 @@ export function createCropper({
     $move?: (x: number, y: number) => unknown;
   } | null;
 
-  const selection = cropper.getCropperSelection() as unknown as (HTMLElement & {
-    aspectRatio: number;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    movable: boolean;
-    resizable: boolean;
-    zoomable: boolean;
-    $change?: (x: number, y: number, width?: number, height?: number, aspectRatio?: number) => unknown;
-    $reset?: () => unknown;
-    $center?: () => unknown;
-    $toCanvas?: (options?: { width?: number; height?: number }) => Promise<HTMLCanvasElement>;
-  }) | null;
+  const selection = cropper.getCropperSelection() as unknown as
+    | (HTMLElement & {
+        aspectRatio: number;
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        movable: boolean;
+        resizable: boolean;
+        zoomable: boolean;
+        $change?: (
+          x: number,
+          y: number,
+          width?: number,
+          height?: number,
+          aspectRatio?: number
+        ) => unknown;
+        $reset?: () => unknown;
+        $center?: () => unknown;
+        $toCanvas?: (options?: { width?: number; height?: number }) => Promise<HTMLCanvasElement>;
+      })
+    | null;
 
   if (selection) {
     selection.aspectRatio = aspectRatio;
@@ -64,7 +74,9 @@ export function createCropper({
   if (imageElement?.$ready && selection) {
     void imageElement.$ready().then(() => {
       const moveHandle = selection.querySelector<HTMLElement>('cropper-handle[action="move"]');
-      const selectHandle = cropper.container.querySelector<HTMLElement>('cropper-handle[action="select"]');
+      const selectHandle = cropper.container.querySelector<HTMLElement>(
+        'cropper-handle[action="select"]'
+      );
 
       if (moveHandle) {
         moveHandle.setAttribute("theme-color", "transparent");

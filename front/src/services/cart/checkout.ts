@@ -422,10 +422,11 @@ function groupByCategory(
       grouped[category] = [];
     }
 
-    const existing = grouped[category].find((i) =>
-      String(i.itemId) === String(itemId) &&
-      String(i.entityId ?? "") === String(item.entityId ?? "") &&
-      String(i.itemType ?? "") === String(item.itemType ?? "")
+    const existing = grouped[category].find(
+      (i) =>
+        String(i.itemId) === String(itemId) &&
+        String(i.entityId ?? "") === String(item.entityId ?? "") &&
+        String(i.itemType ?? "") === String(item.itemType ?? "")
     );
     if (existing) {
       existing.quantity += Number(item.quantity) || 0;

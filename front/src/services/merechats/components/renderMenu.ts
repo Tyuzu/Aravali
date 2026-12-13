@@ -48,7 +48,9 @@ export function renderMenu(msg: MenuMessagePayload): HTMLElement | null {
       const items: DropdownMenuItem[] = [
         ...(messageId ? [{ text: "Edit", onClick: () => handleEdit(messageId) }] : []),
         ...(messageId ? [{ text: "Delete", onClick: () => handleDelete(messageId) }] : []),
-        ...(copyContent ? [{ text: "Copy", onClick: () => navigator.clipboard.writeText(copyContent) }] : []),
+        ...(copyContent
+          ? [{ text: "Copy", onClick: () => navigator.clipboard.writeText(copyContent) }]
+          : []),
       ];
 
       return createDropdownMenu("msg-menu", "Message menu", items, toggle as HTMLElement);

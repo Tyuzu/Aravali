@@ -122,10 +122,14 @@ function buildOrderTableRow(
   const contactValue = getOrderValue(order, "contact", "phone", "email") || "";
   const contact = String(contactValue);
   const farmName = String(getOrderValue(order, "farm", "farmName", "farmid") || "—");
-  const cropName = String(getOrderValue(order, "crop", "cropName", "itemName", "productName") || "—");
+  const cropName = String(
+    getOrderValue(order, "crop", "cropName", "itemName", "productName") || "—"
+  );
   const quantity = getOrderValue(order, "qty", "quantity", "requestedQty");
   const unit = String(getOrderValue(order, "unit", "itemUnit") || "");
-  const address = String(getOrderValue(order, "address", "deliveryAddress", "shippingAddress") || "—");
+  const address = String(
+    getOrderValue(order, "address", "deliveryAddress", "shippingAddress") || "—"
+  );
   const orderDateValue = getOrderValue(order, "orderDate", "createdAt", "created_at");
   const deliveryDateValue = getOrderValue(order, "deliveryDate", "expectedDelivery", "deliveredAt");
 
@@ -139,11 +143,27 @@ function buildOrderTableRow(
     createElement("td", {}, [farmName]),
     createElement("td", {}, [cropName]),
     createElement("td", {}, [quantity ? `${quantity}${unit ? ` ${unit}` : ""}` : "—"]),
-    createElement("td", {}, [formatOrderDate(typeof orderDateValue === "string" || typeof orderDateValue === "number" ? orderDateValue : null)]),
-    createElement("td", {}, [formatOrderDate(typeof deliveryDateValue === "string" || typeof deliveryDateValue === "number" ? deliveryDateValue : null)]),
+    createElement("td", {}, [
+      formatOrderDate(
+        typeof orderDateValue === "string" || typeof orderDateValue === "number"
+          ? orderDateValue
+          : null
+      ),
+    ]),
+    createElement("td", {}, [
+      formatOrderDate(
+        typeof deliveryDateValue === "string" || typeof deliveryDateValue === "number"
+          ? deliveryDateValue
+          : null
+      ),
+    ]),
     createElement("td", {}, [address]),
-    createElement("td", { class: `payment-status ${paymentClass}` }, [capitalize(getOrderValue(order, "payment", "paymentMethod") || "pending")]),
-    createElement("td", { class: `order-status ${statusClass}` }, [capitalize(getOrderValue(order, "status") || "pending")]),
+    createElement("td", { class: `payment-status ${paymentClass}` }, [
+      capitalize(getOrderValue(order, "payment", "paymentMethod") || "pending"),
+    ]),
+    createElement("td", { class: `order-status ${statusClass}` }, [
+      capitalize(getOrderValue(order, "status") || "pending"),
+    ]),
     createElement(
       "td",
       { class: "action-buttons" },

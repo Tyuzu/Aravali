@@ -255,7 +255,7 @@ export async function apiFetch<TData = unknown>(
 
       const existing = inflightGetRequests.get(key);
       if (existing) {
-        return await existing as TData;
+        return (await existing) as TData;
       }
 
       const request = apixFetch<TData>(url, method, body, mergedOptions);
@@ -365,11 +365,7 @@ function getNavigationScopeId(): number {
   return id;
 }
 
-function getInflightRequestKey(
-  url: string,
-  method: HttpMethod,
-  options: ApiFetchOptions
-): string {
+function getInflightRequestKey(url: string, method: HttpMethod, options: ApiFetchOptions): string {
   const headers = Object.entries(options.headers ?? {})
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([name, value]) => `${name}:${value}`)

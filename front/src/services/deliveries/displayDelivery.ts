@@ -199,38 +199,51 @@ export async function displayDelivery(
 
   // --- 3. CONCURRENT DATA FETCHING ---
   try {
-    const [itemRes, trackingRes, eventsRes, historyRes, proofRes, driverProfileRes] = await Promise.allSettled([
-      fetchDeliveryById(deliveryId),
-      fetchDeliveryTracking<DeliveryTracking>(deliveryId),
-      fetchDeliveryEvents<DeliveryEvent[] | DeliveryEventsResponse>(deliveryId),
-      fetchStatusHistory<DeliveryEvent[] | DeliveryHistoryResponse>(deliveryId),
-      getProofOfDelivery(deliveryId),
-      fetchDriverProfile().catch(() => null),
-    ]);
+    const [itemRes, trackingRes, eventsRes, historyRes, proofRes, driverProfileRes] =
+      await Promise.allSettled([
+        fetchDeliveryById(deliveryId),
+        fetchDeliveryTracking<DeliveryTracking>(deliveryId),
+        fetchDeliveryEvents<DeliveryEvent[] | DeliveryEventsResponse>(deliveryId),
+        fetchStatusHistory<DeliveryEvent[] | DeliveryHistoryResponse>(deliveryId),
+        getProofOfDelivery(deliveryId),
+        fetchDriverProfile().catch(() => null),
+      ]);
 
     pageWrapper.replaceChildren();
 
-    if ([trackingRes, eventsRes, historyRes, proofRes].some((result) => result.status === "rejected")) {
+    if (
+      [trackingRes, eventsRes, historyRes, proofRes].some((result) => result.status === "rejected")
+    ) {
       Notify("Some live tracking information could not be loaded.", { type: "warning" });
     }
 
     const item: DeliveryItem = itemRes.status === "fulfilled" ? itemRes.value : {};
     const currentUser = (() => {
       try {
-        const stored = JSON.parse(localStorage.getItem("user") || "null") as { userid?: string; id?: string; userId?: string } | null;
-        return stored?.userid || stored?.userId || stored?.id || localStorage.getItem("__userid__") || "";
+        const stored = JSON.parse(localStorage.getItem("user") || "null") as {
+          userid?: string;
+          id?: string;
+          userId?: string;
+        } | null;
+        return (
+          stored?.userid || stored?.userId || stored?.id || localStorage.getItem("__userid__") || ""
+        );
       } catch {
         return localStorage.getItem("__userid__") || "";
       }
     })();
-    const profile = driverProfileRes.status === "fulfilled" && driverProfileRes.value
-      ? driverProfileRes.value as { driverid?: string | number }
-      : null;
+    const profile =
+      driverProfileRes.status === "fulfilled" && driverProfileRes.value
+        ? (driverProfileRes.value as { driverid?: string | number })
+        : null;
     const driverIdentity = profile?.driverid ? String(profile.driverid) : "";
     const assignedIdentity = String(item.driverid ?? item.courier_id ?? "");
     if (item.userid && currentUser && String(item.userid) === currentUser) {
       userRole = "sender";
-    } else if (assignedIdentity && (assignedIdentity === driverIdentity || assignedIdentity === currentUser)) {
+    } else if (
+      assignedIdentity &&
+      (assignedIdentity === driverIdentity || assignedIdentity === currentUser)
+    ) {
       userRole = "courier";
     }
     const tracking: DeliveryTracking = trackingRes.status === "fulfilled" ? trackingRes.value : {};
@@ -238,16 +251,15 @@ export async function displayDelivery(
     const eventsValue = eventsRes.status === "fulfilled" ? eventsRes.value : [];
     const events: DeliveryEvent[] = Array.isArray(eventsValue)
       ? eventsValue
-      : eventsValue.events ?? [];
+      : (eventsValue.events ?? []);
 
     const historyValue = historyRes.status === "fulfilled" ? historyRes.value : [];
     const history: DeliveryEvent[] = Array.isArray(historyValue)
       ? historyValue
-      : historyValue.history ?? [];
+      : (historyValue.history ?? []);
 
-    const proofList: ProofOfDelivery[] = proofRes.status === "fulfilled" && Array.isArray(proofRes.value)
-      ? proofRes.value
-      : [];
+    const proofList: ProofOfDelivery[] =
+      proofRes.status === "fulfilled" && Array.isArray(proofRes.value) ? proofRes.value : [];
     const proof = proofList.length > 0 ? proofList[proofList.length - 1] : null;
 
     const currentStatus = (item.status || tracking.status || "CREATED").toUpperCase();
@@ -292,7 +304,8 @@ export async function displayDelivery(
     const validEtaDate = etaDate && Number.isFinite(etaDate.getTime()) ? etaDate : null;
     const mapLat = Number(tracking.current_location?.lat);
     const mapLng = Number(tracking.current_location?.lng);
-    const hasMapCoordinates = Number.isFinite(mapLat) && Number.isFinite(mapLng) && !(mapLat === 0 && mapLng === 0);
+    const hasMapCoordinates =
+      Number.isFinite(mapLat) && Number.isFinite(mapLng) && !(mapLat === 0 && mapLng === 0);
     const mapContainer = createElement(
       "section",
       {
@@ -332,9 +345,9 @@ export async function displayDelivery(
     // --- 6. ROLE ACTIONS ---
     const actionsContainer = createElement("footer", { class: "delivery-card-actions" });
 
-    const isAssignedCourier = assignedIdentity !== "" && (
-      assignedIdentity === driverIdentity || assignedIdentity === currentUser
-    );
+    const isAssignedCourier =
+      assignedIdentity !== "" &&
+      (assignedIdentity === driverIdentity || assignedIdentity === currentUser);
 
     if (userRole === "courier" && (currentStatus === "CREATED" || isAssignedCourier)) {
       if (currentStatus === "CREATED") {
@@ -442,7 +455,9 @@ export async function displayDelivery(
       return Number.isFinite(time) ? time : 0;
     };
 
-    const combinedLogs = [...history, ...events].sort((a, b) => safeDetailLogTime(b) - safeDetailLogTime(a));
+    const combinedLogs = [...history, ...events].sort(
+      (a, b) => safeDetailLogTime(b) - safeDetailLogTime(a)
+    );
 
     const historyList = createElement(
       "ol",
@@ -460,7 +475,9 @@ export async function displayDelivery(
               [
                 createElement("div", { class: "history-timestamp" }, [
                   hasValidLogDate
-                    ? createElement("time", { datetime: logDate.toISOString() }, [Datex(rawTimestamp, true)])
+                    ? createElement("time", { datetime: logDate.toISOString() }, [
+                        Datex(rawTimestamp, true),
+                      ])
                     : "Date unavailable",
                 ]),
                 createElement("div", { class: "history-event" }, [
@@ -514,9 +531,10 @@ export async function displayDelivery(
     const createdAtDate = item.created_at ? new Date(item.created_at) : null;
     const hasValidCreatedAt = createdAtDate && Number.isFinite(createdAtDate.getTime());
 
-    const payout = item.payout !== undefined && item.payout !== null && item.payout !== ""
-      ? `$${Number(item.payout).toFixed(2)}`
-      : "Payout N/A";
+    const payout =
+      item.payout !== undefined && item.payout !== null && item.payout !== ""
+        ? `$${Number(item.payout).toFixed(2)}`
+        : "Payout N/A";
 
     const card = createElement(
       "article",

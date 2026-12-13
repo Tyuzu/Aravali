@@ -6,8 +6,7 @@
   --farm-radius: 18px;
 
   background:
-    radial-gradient(circle at top right, rgb(74 144 226 / 0.08), transparent 30rem),
-    var(--color-bg);
+    radial-gradient(circle at top right, rgb(74 144 226 / 0.08), transparent 30rem), var(--color-bg);
   box-sizing: border-box;
   width: 100%;
   min-height: 100dvh;
@@ -36,7 +35,10 @@
 
 .farm__filters {
   display: grid;
-  grid-template-columns: minmax(150px, 1.35fr) minmax(130px, 0.75fr) minmax(145px, 0.95fr) minmax(120px, max-content);
+  grid-template-columns: minmax(150px, 1.35fr) minmax(130px, 0.75fr) minmax(145px, 0.95fr) minmax(
+      120px,
+      max-content
+    );
   align-items: stretch;
   gap: 0.65rem;
   min-height: 62px;

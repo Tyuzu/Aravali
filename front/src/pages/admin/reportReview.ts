@@ -24,7 +24,9 @@ export async function ReportReviewPage(
 
   const wrapper = document.createElement("div");
   wrapper.className = "admin-panel";
-  wrapper.appendChild(Object.assign(document.createElement("h2"), { textContent: "Content Reports" }));
+  wrapper.appendChild(
+    Object.assign(document.createElement("h2"), { textContent: "Content Reports" })
+  );
 
   const statusFilter = document.createElement("select");
   for (const [value, label] of [
@@ -114,7 +116,8 @@ export async function ReportReviewPage(
             await render(statusFilter.value);
           } catch (error) {
             resolveBtn.disabled = false;
-            statusPill.textContent = error instanceof Error ? error.message : "Unable to resolve report.";
+            statusPill.textContent =
+              error instanceof Error ? error.message : "Unable to resolve report.";
           }
         });
 
@@ -129,7 +132,8 @@ export async function ReportReviewPage(
             await render(statusFilter.value);
           } catch (error) {
             rejectBtn.disabled = false;
-            statusPill.textContent = error instanceof Error ? error.message : "Unable to reject report.";
+            statusPill.textContent =
+              error instanceof Error ? error.message : "Unable to reject report.";
           }
         });
 
@@ -147,7 +151,8 @@ export async function ReportReviewPage(
             await render(statusFilter.value);
           } catch (error) {
             deleteBtn.disabled = false;
-            statusPill.textContent = error instanceof Error ? error.message : "Unable to remove content.";
+            statusPill.textContent =
+              error instanceof Error ? error.message : "Unable to remove content.";
           }
         });
 

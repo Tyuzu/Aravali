@@ -11,10 +11,12 @@ type Message struct {
 // MessageHandler handles a received message.
 //
 // Return nil:
-//     Message processed successfully -> ACK
+//
+//	Message processed successfully -> ACK
 //
 // Return error:
-//     Message processing failed -> NACK / retry
+//
+//	Message processing failed -> NACK / retry
 type MessageHandler func(
 	ctx context.Context,
 	msg Message,

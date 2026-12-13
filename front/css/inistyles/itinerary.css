@@ -153,7 +153,11 @@
   border: 1px dashed var(--color-border, #dfe3e8);
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--color-primary, #0078d4) 7%, transparent), transparent 115px),
+    radial-gradient(
+      circle at 50% 38%,
+      color-mix(in srgb, var(--color-primary, #0078d4) 7%, transparent),
+      transparent 115px
+    ),
     var(--color-bg-secondary, #f8fafc);
   color: var(--color-fg-muted, #64748b);
   font-size: var(--font-size-sm, 0.875rem);
@@ -376,7 +380,8 @@
 .itinerary-create-btn {
   min-height: 44px;
   width: 100%;
-  border: 1px solid color-mix(in srgb, var(--color-primary, #0078d4) 55%, var(--color-border, #dfe3e8));
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary, #0078d4) 55%, var(--color-border, #dfe3e8));
   border-radius: 10px;
   background: var(--color-surface, #fff);
   color: var(--color-primary, #0078d4);

@@ -45,7 +45,9 @@ export async function fetchItineraryById(
   return await apiFetch(`/itineraries/all/${id}`);
 }
 
-export async function createItineraryRequest<T = unknown>(payload: Record<string, unknown>): Promise<T> {
+export async function createItineraryRequest<T = unknown>(
+  payload: Record<string, unknown>
+): Promise<T> {
   return await apiFetch<T>("/itineraries", "POST", payload);
 }
 

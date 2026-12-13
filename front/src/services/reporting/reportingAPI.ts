@@ -101,8 +101,7 @@ export async function getMyAppeals(status?: string): Promise<AppealStatusItem[]>
 /**
  * Fetches reports for moderation.
  */
-export async function getModeratorReports(status = "pending"):
-  Promise<ReportItem[]> {
+export async function getModeratorReports(status = "pending"): Promise<ReportItem[]> {
   const qs = status ? `?status=${encodeURIComponent(status)}&limit=200` : "?limit=200";
   const response = await apiFetch<ReportItem[] | null>(`/moderator/reports${qs}`, "GET");
   return Array.isArray(response) ? response : [];
@@ -138,8 +137,7 @@ export async function softDeleteReportedEntity(
 /**
  * Fetches appeals for moderation.
  */
-export async function getModeratorAppeals(status = "pending"):
-  Promise<AppealStatusItem[]> {
+export async function getModeratorAppeals(status = "pending"): Promise<AppealStatusItem[]> {
   const qs = status ? `?status=${encodeURIComponent(status)}&limit=200` : "?limit=200";
   const response = await apiFetch<AppealStatusItem[] | null>(`/moderator/appeals${qs}`, "GET");
   return Array.isArray(response) ? response : [];

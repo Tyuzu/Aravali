@@ -37,18 +37,14 @@ function createImageCard(
   const safeTitle = title || "Untitled";
   const imgSrc = resolveImagePath(entitytype, PictureType.THUMB, banner);
 
-  const card = createElement(
-    "a",
-    { class: "image-card", href },
-    [
-      Imagex({ src: imgSrc, alt: "" }),
-      createElement("div", { class: "card-info" }, [
-        createElement("h4", {}, [safeTitle]),
-        createElement("p", {}, [description || ""]),
-        createElement("span", { class: "card-link" }, ["Explore"]),
-      ]),
-    ]
-  );
+  const card = createElement("a", { class: "image-card", href }, [
+    Imagex({ src: imgSrc, alt: "" }),
+    createElement("div", { class: "card-info" }, [
+      createElement("h4", {}, [safeTitle]),
+      createElement("p", {}, [description || ""]),
+      createElement("span", { class: "card-link" }, ["Explore"]),
+    ]),
+  ]);
 
   return card;
 }

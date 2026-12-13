@@ -45,7 +45,10 @@
   background: var(--color-bg-secondary, #151821);
   color: var(--color-fg);
   font: inherit;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
 }
 
 .report-modal-content .input-select {

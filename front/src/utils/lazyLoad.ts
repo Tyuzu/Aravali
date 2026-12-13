@@ -49,7 +49,9 @@ export function lazyLoad<TArgs extends unknown[], TReturn>(
               : null;
 
       if (!render) {
-        throw new Error("Target module must export a callable execution method or default function context.");
+        throw new Error(
+          "Target module must export a callable execution method or default function context."
+        );
       }
       return (render as (...renderArgs: TArgs) => TReturn)(...args);
     } catch (error) {

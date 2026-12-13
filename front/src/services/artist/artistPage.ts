@@ -380,7 +380,9 @@ function renderOverviewTab(
     artistDiv.appendChild(renderManageMembersButton(artist.artistid, container));
   }
   if (artist.members && artist.members.length > 0) {
-    artistDiv.appendChild(renderBandMembers({ ...artist, members: artist.members ?? [] }, isCreator));
+    artistDiv.appendChild(
+      renderBandMembers({ ...artist, members: artist.members ?? [] }, isCreator)
+    );
   }
 
   renderAlbumsTab(artist.artistid, isCreator).then((c) => {

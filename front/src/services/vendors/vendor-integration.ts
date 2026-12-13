@@ -905,7 +905,10 @@ export async function openEditVendorProfile(
                       return;
                     }
                     try {
-                      const deleted = await deleteAvailability<VendorMutationResponse>(vendorId!, String(slot.slotid));
+                      const deleted = await deleteAvailability<VendorMutationResponse>(
+                        vendorId!,
+                        String(slot.slotid)
+                      );
                       if (deleted?.success === false) {
                         throw new Error(
                           deleted?.error || deleted?.message || "Failed to remove slot."

@@ -78,15 +78,10 @@ function normalizeArray(value: unknown): string[] {
 function getAuthState(): AuthState {
   const state = (getState() || {}) as Record<string, unknown>;
   const auth =
-    state.auth && typeof state.auth === "object"
-      ? (state.auth as AuthState["auth"])
-      : {};
-  const userSource =
-    state.user ?? auth.user ?? state.userProfile ?? {};
+    state.auth && typeof state.auth === "object" ? (state.auth as AuthState["auth"]) : {};
+  const userSource = state.user ?? auth.user ?? state.userProfile ?? {};
   const user =
-    userSource && typeof userSource === "object"
-      ? (userSource as Record<string, unknown>)
-      : {};
+    userSource && typeof userSource === "object" ? (userSource as Record<string, unknown>) : {};
   const accessToken =
     typeof auth.accessToken === "string"
       ? auth.accessToken
@@ -94,7 +89,9 @@ function getAuthState(): AuthState {
         ? state.token
         : null;
   const roles = normalizeArray(
-    auth.roles ?? user.roles ?? user.role ??
+    auth.roles ??
+      user.roles ??
+      user.role ??
       (state.userProfile && typeof state.userProfile === "object"
         ? (state.userProfile as Record<string, unknown>).roles
         : undefined)
@@ -305,10 +302,7 @@ export async function unsavedChangesGuard(): Promise<boolean> {
   }
 
   const state = (getState() || {}) as Record<string, unknown>;
-  const ui =
-    state.ui && typeof state.ui === "object"
-      ? (state.ui as Record<string, unknown>)
-      : {};
+  const ui = state.ui && typeof state.ui === "object" ? (state.ui as Record<string, unknown>) : {};
   if (ui.hasUnsavedChanges === true) {
     const confirmed = window.confirm("You have unsaved changes. Are you sure you want to leave?");
     if (!confirmed) {
@@ -321,9 +315,7 @@ export async function unsavedChangesGuard(): Promise<boolean> {
 async function waitForAuthHydration(): Promise<void> {
   const state = (getState() || {}) as Record<string, unknown>;
   const auth =
-    state.auth && typeof state.auth === "object"
-      ? (state.auth as Record<string, unknown>)
-      : {};
+    state.auth && typeof state.auth === "object" ? (state.auth as Record<string, unknown>) : {};
 
   if (auth.loading !== true && auth.status !== "refreshing") {
     return;

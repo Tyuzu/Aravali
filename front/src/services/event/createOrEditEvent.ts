@@ -179,9 +179,9 @@ async function submitEvent(
   }
 
   try {
-    const result = (eventId
-      ? await updateEventRequest(eventId, formData)
-      : await createEventRequest(formData)) as EventMutationResponse;
+    const result = (
+      eventId ? await updateEventRequest(eventId, formData) : await createEventRequest(formData)
+    ) as EventMutationResponse;
 
     Notify(`Event ${eventId ? "updated" : "created"} successfully: ${result?.title || ""}`, {
       type: "success",

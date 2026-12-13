@@ -220,7 +220,11 @@ function buildExpandableOrderRows(
         Button({
           title: "Invoice",
           events: {
-            click: () => printInvoice(order as unknown as InvoiceOrder, toInvoiceItems(getOrderProducts(order) || [])),
+            click: () =>
+              printInvoice(
+                order as unknown as InvoiceOrder,
+                toInvoiceItems(getOrderProducts(order) || [])
+              ),
           },
         }),
       ]),
@@ -357,7 +361,11 @@ function buildExpandableOrderCard(
       title: "Invoice",
       classes: "buttonx btn-receipt",
       events: {
-        click: () => printInvoice(order as unknown as InvoiceOrder, toInvoiceItems(getOrderProducts(order) || [])),
+        click: () =>
+          printInvoice(
+            order as unknown as InvoiceOrder,
+            toInvoiceItems(getOrderProducts(order) || [])
+          ),
       },
     })
   );

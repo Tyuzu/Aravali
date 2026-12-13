@@ -1,7 +1,11 @@
 import "../../../css/layout/navi.css";
 import { t } from "../../i18n/i18n.js";
 import { getCurrentAppLocation, navigate } from "../../routes/navigate.js";
-import { getActiveDomainMetadata, getCurrentAllowedFeatures, getPrimaryFeature } from "../../config/domainFeatures.js";
+import {
+  getActiveDomainMetadata,
+  getCurrentAllowedFeatures,
+  getPrimaryFeature,
+} from "../../config/domainFeatures.js";
 import { getState } from "../../state/state.js";
 import { normalizeNavPath } from "../../utils/navPath.js";
 import { enableDragDrop, getNavOrder } from "./navigationDrag.js";
@@ -149,7 +153,11 @@ const createNav = (): HTMLDivElement => {
         { href: "/dash", label: t("nav.dash", {}, "Dashboards") },
         { href: "/farms", label: t("nav.farms", {}, "Farms"), feature: "farms" },
         { href: "/grocery", label: t("nav.grocery", {}, "Grocery"), feature: "farms" },
-        { href: "/storefront", label: t("nav.storefront", {}, "Storefront"), feature: "storefront" },
+        {
+          href: "/storefront",
+          label: t("nav.storefront", {}, "Storefront"),
+          feature: "storefront",
+        },
         { href: "/recipes", label: t("nav.recipes", {}, "Recipes"), feature: "farms" },
         { href: "/places", label: t("nav.places", {}, "Places"), feature: "places" },
         { href: "/itinerary", label: t("nav.itineraries", {}, "Itinerary"), feature: "places" },

@@ -44,8 +44,11 @@ export function setupServiceWorker(): void {
   window.addEventListener("load", async () => {
     try {
       const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
-      const variant = String(env.VITE_APP_VARIANT || "").trim().toLowerCase();
-      const pathPrefix = variant && window.location.pathname.startsWith(`/${variant}/`) ? `/${variant}` : "";
+      const variant = String(env.VITE_APP_VARIANT || "")
+        .trim()
+        .toLowerCase();
+      const pathPrefix =
+        variant && window.location.pathname.startsWith(`/${variant}/`) ? `/${variant}` : "";
       const workerUrl = `${pathPrefix}/service-worker.js`;
       const scope = pathPrefix ? `${pathPrefix}/` : "/";
 
@@ -61,9 +64,11 @@ export function setupServiceWorker(): void {
       }
 
       if (registration.waiting) {
-        window.dispatchEvent(new CustomEvent("pwa:update-ready", {
-          detail: { variant: variant || "main", buildId: "waiting" },
-        }));
+        window.dispatchEvent(
+          new CustomEvent("pwa:update-ready", {
+            detail: { variant: variant || "main", buildId: "waiting" },
+          })
+        );
         requestServiceWorkerActivation(registration.waiting);
       }
 
@@ -75,9 +80,11 @@ export function setupServiceWorker(): void {
 
         newWorker.addEventListener("statechange", () => {
           if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-            window.dispatchEvent(new CustomEvent("pwa:update-ready", {
-              detail: { variant: variant || "main", buildId: "new" },
-            }));
+            window.dispatchEvent(
+              new CustomEvent("pwa:update-ready", {
+                detail: { variant: variant || "main", buildId: "new" },
+              })
+            );
             requestServiceWorkerActivation(newWorker);
           }
         });
@@ -137,19 +144,25 @@ function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerIncomingMes
 
   switch (data.type) {
     case "SW_ACTIVATED":
-      window.dispatchEvent(new CustomEvent("pwa:activated", {
-        detail: { version: data.version, buildId: data.version },
-      }));
+      window.dispatchEvent(
+        new CustomEvent("pwa:activated", {
+          detail: { version: data.version, buildId: data.version },
+        })
+      );
       break;
     case "SW_UPDATE_READY":
-      window.dispatchEvent(new CustomEvent("pwa:update-ready", {
-        detail: { version: data.version, buildId: data.version },
-      }));
+      window.dispatchEvent(
+        new CustomEvent("pwa:update-ready", {
+          detail: { version: data.version, buildId: data.version },
+        })
+      );
       break;
     case "SW_VERSION":
-      window.dispatchEvent(new CustomEvent("pwa:version", {
-        detail: { version: data.version, buildId: data.version },
-      }));
+      window.dispatchEvent(
+        new CustomEvent("pwa:version", {
+          detail: { version: data.version, buildId: data.version },
+        })
+      );
       break;
   }
 }

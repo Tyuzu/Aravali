@@ -525,8 +525,11 @@
 
 /* ─────────── Farm Detail Presentation ─────────── */
 .farmpage .tab-contents {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 3%, var(--color-surface)), var(--color-surface));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 3%, var(--color-surface)),
+    var(--color-surface)
+  );
 }
 
 .farm-detail {

@@ -14,7 +14,10 @@ export async function fetchEventById<T = unknown>(eventId: string | number): Pro
   return await apiFetch<T>(`/events/event/${eventId}`);
 }
 
-export async function fetchEventsPage<T = unknown>(page: number = 1, limit: number = 1000): Promise<T> {
+export async function fetchEventsPage<T = unknown>(
+  page: number = 1,
+  limit: number = 1000
+): Promise<T> {
   return await apiFetch<T>(`/events/events?page=${page}&limit=${limit}`);
 }
 
@@ -44,7 +47,10 @@ export async function fetchFaqsForEvent(eventId: string | number): Promise<Event
   return items.map((faq: EventFaq) => {
     const raw = typeof faq.content === "string" ? faq.content.trim() : "";
     const lines = raw
-      ? raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+      ? raw
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
       : [];
 
     if (lines.length > 1) {

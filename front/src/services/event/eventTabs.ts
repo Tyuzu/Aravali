@@ -207,26 +207,45 @@ async function displayContactDetails(
   container.replaceChildren(createElement("h2", {}, ["Contact Details"]));
 
   if (!contacts || typeof contacts !== "object") {
-    container.appendChild(createElement("p", {}, ["No organizer contact information is available."]));
+    container.appendChild(
+      createElement("p", {}, ["No organizer contact information is available."])
+    );
     return;
   }
 
   const contact = contacts as { email?: unknown; phone?: unknown; organizer_name?: unknown };
   const entries: HTMLElement[] = [];
   if (typeof contact.organizer_name === "string" && contact.organizer_name.trim()) {
-    entries.push(createElement("p", {}, [createElement("strong", {}, ["Organizer: "]), contact.organizer_name.trim()]));
+    entries.push(
+      createElement("p", {}, [
+        createElement("strong", {}, ["Organizer: "]),
+        contact.organizer_name.trim(),
+      ])
+    );
   }
   if (typeof contact.email === "string" && contact.email.trim()) {
     const email = contact.email.trim();
-    entries.push(createElement("p", {}, [createElement("strong", {}, ["Email: "]), createElement("a", { href: `mailto:${email}` }, [email])]));
+    entries.push(
+      createElement("p", {}, [
+        createElement("strong", {}, ["Email: "]),
+        createElement("a", { href: `mailto:${email}` }, [email]),
+      ])
+    );
   }
   if (typeof contact.phone === "string" && contact.phone.trim()) {
     const phone = contact.phone.trim();
-    entries.push(createElement("p", {}, [createElement("strong", {}, ["Phone: "]), createElement("a", { href: `tel:${phone}` }, [phone])]));
+    entries.push(
+      createElement("p", {}, [
+        createElement("strong", {}, ["Phone: "]),
+        createElement("a", { href: `tel:${phone}` }, [phone]),
+      ])
+    );
   }
 
   if (!entries.length) {
-    container.appendChild(createElement("p", {}, ["No organizer contact information is available."]));
+    container.appendChild(
+      createElement("p", {}, ["No organizer contact information is available."])
+    );
   } else {
     container.append(...entries);
   }

@@ -149,7 +149,9 @@ function getCompiledRoutes(): Promise<CompiledRoute[]> {
   return compiledRoutesPromise;
 }
 
-async function matchCompiledRoute(path: string): Promise<{ route: Route; params: RouteParams } | null> {
+async function matchCompiledRoute(
+  path: string
+): Promise<{ route: Route; params: RouteParams } | null> {
   const compiledRoutes = await getCompiledRoutes();
   for (const compiled of compiledRoutes) {
     const match = path.match(compiled.regex);

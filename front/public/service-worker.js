@@ -73,8 +73,8 @@ self.addEventListener("activate", (event) => {
         const ownPrefix = `scav-pwa-${VARIANT || "main"}-`;
         return Promise.all(
           keys
-            .filter((key) =>
-              (key.startsWith(ownPrefix) && key !== CACHE_NAME) || key === "scav-pwa-v19"
+            .filter(
+              (key) => (key.startsWith(ownPrefix) && key !== CACHE_NAME) || key === "scav-pwa-v19"
             )
             .map((key) => caches.delete(key))
         );
@@ -114,12 +114,23 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.ok) {
             const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(`${DEPLOYMENT_BASE}/index.html`, responseClone));
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(`${DEPLOYMENT_BASE}/index.html`, responseClone));
             return response;
           }
-          return caches.match(`${DEPLOYMENT_BASE}/offline.html`) || caches.match(`${DEPLOYMENT_BASE}/`) || caches.match("/");
+          return (
+            caches.match(`${DEPLOYMENT_BASE}/offline.html`) ||
+            caches.match(`${DEPLOYMENT_BASE}/`) ||
+            caches.match("/")
+          );
         })
-        .catch(() => caches.match(`${DEPLOYMENT_BASE}/offline.html`) || caches.match(`${DEPLOYMENT_BASE}/`) || caches.match("/"))
+        .catch(
+          () =>
+            caches.match(`${DEPLOYMENT_BASE}/offline.html`) ||
+            caches.match(`${DEPLOYMENT_BASE}/`) ||
+            caches.match("/")
+        )
     );
     return;
   }

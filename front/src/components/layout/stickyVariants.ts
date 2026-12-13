@@ -1,5 +1,9 @@
 import "../../../css/layout/sticky.css";
-import { createVariantSticky, type StickyActionFactory, type StickyExtraOptions } from "./sticky/base.js";
+import {
+  createVariantSticky,
+  type StickyActionFactory,
+  type StickyExtraOptions,
+} from "./sticky/base.js";
 import { mainActions } from "./sticky/main.js";
 import { farmsActions } from "./sticky/farms.js";
 import { baitosActions } from "./sticky/baitos.js";
@@ -34,12 +38,17 @@ const VARIANT_ACTIONS: Record<string, StickyActionFactory> = {
 
 export function getStickyVariant(): string {
   const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
-  const configured = String(env.VITE_APP_VARIANT || "").trim().toLowerCase();
+  const configured = String(env.VITE_APP_VARIANT || "")
+    .trim()
+    .toLowerCase();
   if (configured === "chat") return "chats";
   if (configured === "reporting") return "admin";
   if (configured && VARIANT_ACTIONS[configured]) return configured;
 
-  const urlVariant = new URLSearchParams(window.location.search).get("feature")?.trim().toLowerCase();
+  const urlVariant = new URLSearchParams(window.location.search)
+    .get("feature")
+    ?.trim()
+    .toLowerCase();
   if (urlVariant && VARIANT_ACTIONS[urlVariant]) return urlVariant;
 
   return "main";

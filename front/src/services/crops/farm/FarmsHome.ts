@@ -238,10 +238,10 @@ function Sidebar(isLoggedIn: boolean, stateRef: AppState): SidebarController {
       asideContent instanceof Node
         ? asideContent
         : Array.isArray(asideContent)
-        ? asideContent.find((item): item is Node => item instanceof Node) || null
-        : typeof asideContent === "object" && asideContent !== null && "container" in asideContent
-        ? (asideContent as { container?: Node }).container ?? null
-        : null;
+          ? asideContent.find((item): item is Node => item instanceof Node) || null
+          : typeof asideContent === "object" && asideContent !== null && "container" in asideContent
+            ? ((asideContent as { container?: Node }).container ?? null)
+            : null;
     container.replaceChildren(...(childToAppend ? [childToAppend] : []));
   }
 

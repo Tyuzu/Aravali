@@ -79,7 +79,9 @@ export async function displayCart(
   const sectionTotals: SectionTotals = {};
   const grandTotalText = createElement("h3", { class: "grand-total" });
 
-  const toolsOnly = categories.length > 0 && categories.every((category) => category.toLowerCase() === "irrigation");
+  const toolsOnly =
+    categories.length > 0 &&
+    categories.every((category) => category.toLowerCase() === "irrigation");
   const checkoutAllBtn = Button({
     title: toolsOnly ? "Checkout Tools" : "Checkout All",
     id: "checkout-all-btn",
@@ -131,9 +133,9 @@ export async function displayCart(
     const remainingCategories = Object.keys(sectionTotals).filter(
       (category) => (Number(sectionTotals[category]) || 0) > 0
     );
-    const onlyToolsRemain = remainingCategories.length > 0 && remainingCategories.every(
-      (category) => category.toLowerCase() === "irrigation"
-    );
+    const onlyToolsRemain =
+      remainingCategories.length > 0 &&
+      remainingCategories.every((category) => category.toLowerCase() === "irrigation");
     checkoutAllBtn.textContent = onlyToolsRemain ? "Checkout Tools" : "Checkout All";
     checkoutAllBtn.disabled = total <= 0;
   }

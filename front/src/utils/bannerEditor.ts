@@ -426,7 +426,9 @@ export async function uploadImage({
     }
     tried.push(endpoint);
     try {
-      return await apiFetch<ImageAttachment[] | ImageUploadResponse>(endpoint, "POST", formData, { headers: {} });
+      return await apiFetch<ImageAttachment[] | ImageUploadResponse>(endpoint, "POST", formData, {
+        headers: {},
+      });
     } catch (err) {
       // Try next candidate
       console.warn(`[uploadImage] attempt to ${endpoint} failed:`, err);

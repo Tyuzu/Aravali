@@ -29,8 +29,14 @@ function buildListViewToggle(onChange: (mode: ViewMode) => void): HTMLElement {
   let currentView: ViewMode = "grid";
 
   const toggleWrapper = createElement("div", { class: "view-toggle" }, []) as HTMLElement;
-  const gridBtn = createElement("button", { type: "button", class: "active", "aria-pressed": "true" }, ["🔳 Grid"]) as HTMLButtonElement;
-  const listBtn = createElement("button", { type: "button", "aria-pressed": "false" }, ["📋 List"]) as HTMLButtonElement;
+  const gridBtn = createElement(
+    "button",
+    { type: "button", class: "active", "aria-pressed": "true" },
+    ["🔳 Grid"]
+  ) as HTMLButtonElement;
+  const listBtn = createElement("button", { type: "button", "aria-pressed": "false" }, [
+    "📋 List",
+  ]) as HTMLButtonElement;
 
   const updateButtons = () => {
     gridBtn.classList.toggle("active", currentView === "grid");
@@ -159,7 +165,10 @@ export async function displayEvents(isLoggedIn: boolean, container: HTMLElement)
   // ---------- FETCH EVENTS ----------
   let events: EventItem[] = [];
   try {
-    const resp = await fetchEventsPage<EventItem[] | { data?: EventItem[]; events?: EventItem[] }>(1, 1000);
+    const resp = await fetchEventsPage<EventItem[] | { data?: EventItem[]; events?: EventItem[] }>(
+      1,
+      1000
+    );
     events = Array.isArray(resp) ? resp : resp?.data || resp?.events || [];
   } catch (err) {
     console.error("Failed to load events", err);
@@ -245,15 +254,16 @@ function createEventCard(ev: EventItem): HTMLElement {
       events: {
         click: (e: Event) => {
           e.preventDefault();
-          navigator.clipboard?.writeText(`${location.origin}/event/${ev.eventid}`)
-          .then(() => {
-            shareBtn.textContent = "Link Copied";
-            setTimeout(() => (shareBtn.textContent = "Share"), 1500);
-          })
-          .catch(() => {
-            shareBtn.textContent = "Copy unavailable";
-            setTimeout(() => (shareBtn.textContent = "Share"), 1500);
-          });
+          navigator.clipboard
+            ?.writeText(`${location.origin}/event/${ev.eventid}`)
+            .then(() => {
+              shareBtn.textContent = "Link Copied";
+              setTimeout(() => (shareBtn.textContent = "Share"), 1500);
+            })
+            .catch(() => {
+              shareBtn.textContent = "Copy unavailable";
+              setTimeout(() => (shareBtn.textContent = "Share"), 1500);
+            });
         },
       },
     },

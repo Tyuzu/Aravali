@@ -44,7 +44,9 @@ export function formatConversationTitle(
   entityId?: string | number,
   participantName?: string
 ): string | undefined {
-  const type = String(entityType || "").trim().toLowerCase();
+  const type = String(entityType || "")
+    .trim()
+    .toLowerCase();
   const id = entityId === undefined || entityId === null ? "" : String(entityId).trim();
 
   if (type === "farm" && id) return `Farm ${id}`;

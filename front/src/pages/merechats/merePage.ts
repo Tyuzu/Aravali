@@ -1,6 +1,10 @@
 import "../../../css/inistyles/mecaht.css";
 import "../../../css/inistyles/onechat.css";
-import { displayOneChat, safemereFetch, formatConversationTitle } from "../../services/merechats/onechat.js";
+import {
+  displayOneChat,
+  safemereFetch,
+  formatConversationTitle,
+} from "../../services/merechats/onechat.js";
 import { fetchUserMeta } from "../../utils/usersMeta.js";
 import { getState } from "../../state/state.js";
 import { navigate } from "../../routes/navigate.js";
@@ -14,14 +18,19 @@ export async function OneChatPage(
     typeof params === "string" ? params : (params && (params.id || (params as any).chatid)) || "";
   contentContainer.replaceChildren();
 
-  const chat = await safemereFetch<{ participants?: (string | number)[]; entitytype?: string; entityid?: string | number }>(
-    `/merechats/chat/${encodeURIComponent(String(resolved))}`
-  );
+  const chat = await safemereFetch<{
+    participants?: (string | number)[];
+    entitytype?: string;
+    entityid?: string | number;
+  }>(`/merechats/chat/${encodeURIComponent(String(resolved))}`);
 
-  const user = getState("user") as { userid?: string | number; id?: string | number } | string | number | null;
-  const currentUser = typeof user === "object" && user
-    ? user.userid ?? user.id ?? ""
-    : user ?? "";
+  const user = getState("user") as
+    | { userid?: string | number; id?: string | number }
+    | string
+    | number
+    | null;
+  const currentUser =
+    typeof user === "object" && user ? (user.userid ?? user.id ?? "") : (user ?? "");
   const otherId = (chat?.participants || []).find(
     (participant) => String(participant) !== String(currentUser)
   );

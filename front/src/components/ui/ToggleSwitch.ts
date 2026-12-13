@@ -20,7 +20,12 @@ export interface ToggleSwitchOptions {
  * Creates an accessible ToggleSwitch component supporting both options object and positional calls.
  */
 function ToggleSwitch(options: ToggleSwitchOptions): HTMLLabelElement;
-function ToggleSwitch(onToggle: OnToggleCallback, checked?: boolean, label?: string, options?: ToggleSwitchOptions): HTMLLabelElement;
+function ToggleSwitch(
+  onToggle: OnToggleCallback,
+  checked?: boolean,
+  label?: string,
+  options?: ToggleSwitchOptions
+): HTMLLabelElement;
 function ToggleSwitch(...args: unknown[]): HTMLLabelElement {
   let opts: ToggleSwitchOptions = {};
 
@@ -105,7 +110,7 @@ function ToggleSwitch(...args: unknown[]): HTMLLabelElement {
     },
     labelChildren
   ) as HTMLLabelElement;
-};
+}
 
 export { ToggleSwitch };
 export default ToggleSwitch;

@@ -215,7 +215,15 @@ function dispatchCartMutation({ action, itemId, quantity, response }: CartMutati
  * Add an item to the authenticated user's cart.
  */
 export async function addToCart(options: AddToCartOptions = {}): Promise<boolean> {
-  const { itemId, quantity = 1, isLoggedIn, onCartUpdated, category, entityId, entityType } = options;
+  const {
+    itemId,
+    quantity = 1,
+    isLoggedIn,
+    onCartUpdated,
+    category,
+    entityId,
+    entityType,
+  } = options;
 
   if (CART_CONFIG.USE_LOGIN_HINT && isLoggedIn === false) {
     notify("Please log in to add items to your cart", "warning");

@@ -1,4 +1,4 @@
-export function saveVideoProgress(video: HTMLVideoElement, postId: string | number): (() => void) {
+export function saveVideoProgress(video: HTMLVideoElement, postId: string | number): () => void {
   if (!postId) {
     return () => {};
   }
