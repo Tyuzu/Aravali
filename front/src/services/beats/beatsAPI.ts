@@ -3,7 +3,7 @@ import { apiFetch } from "../../api/api.js";
 export interface ToggleLikeResponse {
   liked: boolean;
   count: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function toggleLike(

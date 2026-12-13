@@ -23,10 +23,10 @@ interface FormFieldDefinition {
   additionalProps?: {
     min?: number;
     maxlength?: number;
-    [key: string]: any;
+    [key: string]: unknown;
   };
   additionalNodes?: HTMLElement[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface WorkerProfileData {
@@ -43,7 +43,7 @@ interface WorkerProfileData {
   expectedWage?: number | string;
   languages?: string;
   bio?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function displayCreateBaitoProfile(
@@ -195,7 +195,7 @@ export async function displayCreateOrEditBaitoProfile(
     try {
       const worker = (await getWorker(workerId)) as WorkerProfileData;
 
-      const setVal = (id: string, val: any) => {
+      const setVal = (id: string, val: unknown) => {
         const el = form.querySelector(`#${id}`) as
           | HTMLInputElement
           | HTMLTextAreaElement

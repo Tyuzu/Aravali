@@ -17,7 +17,7 @@ export interface BandMemberData {
   role?: string;
   dob?: string;
   image?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ArtistData {
@@ -26,7 +26,7 @@ export interface ArtistData {
   dob?: string;
   photo?: string;
   members?: BandMemberData[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type MemberStatus = "unchanged" | "new" | "updated" | "removed";

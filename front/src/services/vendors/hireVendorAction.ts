@@ -3,6 +3,13 @@ import { hireEventVendor, removeEventVendor } from "./vendorService.js";
 import { dispatchVendorEvent, VENDOR_EVENTS } from "./vendorEvents.js";
 import { normalizeErrorMessage } from "./vendorUtils.js";
 
+interface VendorActionResponse {
+  success?: boolean;
+  error?: unknown;
+  code?: unknown;
+  [key: string]: unknown;
+}
+
 function isAlreadyHiredMessage(message: unknown): boolean {
   const lower = String(message || "").toLowerCase();
   return (
@@ -31,7 +38,7 @@ export async function hireVendor(
   }
 
   try {
-    const result: any = await hireEventVendor(eventId, vendorId);
+    const result = (await hireEventVendor(eventId, vendorId)) as VendorActionResponse;
 
     if (result?.success === false) {
       const message = normalizeErrorMessage(result);
@@ -109,7 +116,7 @@ export async function removeVendor(
   }
 
   try {
-    const result: any = await removeEventVendor(eventId, vendorId);
+    const result = (await removeEventVendor(eventId, vendorId)) as VendorActionResponse;
 
     if (result?.success === false) {
       throw new Error(normalizeErrorMessage(result) || "Failed to remove vendor.");

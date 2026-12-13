@@ -1,6 +1,13 @@
 import { renderVendorActions } from "./vendorActionsComponent.js";
 import { formatRequestStatus } from "./vendorUtils.js";
 import { createElement } from "../../components/createElement.js";
+import type { VendorRecord } from "./vendorUtils.js";
+
+export interface VendorHireSuccessDetails {
+  eventId?: string;
+  vendorId: string;
+  vendor: VendorRecord;
+}
 
 export interface VendorCardContext {
   vendorId?: string | null;
@@ -10,14 +17,14 @@ export interface VendorCardContext {
   isCreator: boolean;
   eventId?: string;
   isLoggedIn: boolean;
-  onHireSuccess?: (details: any) => void | Promise<void>;
+  onHireSuccess?: (details: VendorHireSuccessDetails) => void | Promise<void>;
 }
 
 /**
  * Renders an isolated standalone structural card template container block for a vendor profile record.
  */
 export function renderVendorCard(
-  vendor: Record<string, any>,
+  vendor: VendorRecord,
   context: VendorCardContext
 ): HTMLElement {
   const {
@@ -48,12 +55,12 @@ export function renderVendorCard(
 
   if (vendor?.["location"]) {
     infoEl.appendChild(
-      createElement("div", {}, [createElement("strong", {}, "Location: "), vendor["location"]])
+      createElement("div", {}, [createElement("strong", {}, "Location: "), String(vendor["location"] ?? "")])
     );
   }
 
   if (vendor?.["description"]) {
-    infoEl.appendChild(createElement("div", {}, vendor["description"]));
+    infoEl.appendChild(createElement("div", {}, String(vendor["description"] ?? "")));
   }
 
   if (infoEl.childElementCount > 0) {

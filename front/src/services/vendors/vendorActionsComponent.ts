@@ -4,19 +4,20 @@ import { displayBooking } from "../booking/booking.js";
 import { getState } from "../../state/state.js";
 import { formatRequestStatus } from "./vendorUtils.js";
 import { createElement } from "../../components/createElement.js";
+import type { VendorRecord } from "./vendorUtils.js";
 
 export interface VendorActionsProps {
   eventId?: string;
   vendorId: string;
   vendorName: string;
-  vendor: Record<string, any>;
+  vendor: VendorRecord;
   hired: boolean;
   hiringStatus?: string;
   isLoggedIn: boolean;
   onHireSuccess?: (details: {
     eventId?: string;
     vendorId: string;
-    vendor: Record<string, any>;
+    vendor: VendorRecord;
   }) => void | Promise<void>;
 }
 

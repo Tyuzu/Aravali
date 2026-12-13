@@ -78,13 +78,13 @@ export async function saveSong(
   songId: string | number | null,
   payload: unknown,
   isEdit = false,
-  options: any = {}
+  options: Record<string, unknown> = {}
 ) {
   const url = isEdit
     ? `/artists/${artistID}/songs/${encodeURIComponent(String(songId))}/edit`
     : `/artists/${artistID}/songs`;
   const method = isEdit ? "PUT" : "POST";
-  return await apiFetch(url, method as any, payload, options);
+  return await apiFetch(url, method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE", payload, options);
 }
 
 export default {

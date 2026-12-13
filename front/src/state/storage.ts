@@ -261,3 +261,23 @@ export function writeJSON<T>(kind: StorageKind, key: string, value: T): boolean 
     return false;
   }
 }
+
+export function readLocalJSON<T>(
+  key: string,
+  fallback: T,
+  validate?: (value: unknown) => value is T
+): T {
+  const raw = readLocalStorage(key);
+  if (raw === null || raw === "") {
+    return fallback;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (validate) {
+      return validate(parsed) ? parsed : fallback;
+    }
+    return parsed as T;
+  } catch {
+    return fallback;
+  }
+}

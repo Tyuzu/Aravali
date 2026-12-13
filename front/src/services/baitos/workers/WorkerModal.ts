@@ -11,13 +11,18 @@ import Imagex from "../../../components/base/Imagex";
 
 export interface Worker {
   id?: string | number;
+  baitoWorkerId?: string | number;
   name: string;
   avatar?: string;
   phone?: string;
   preferredRoles?: string[];
+  profession?: string;
   location?: string;
   bio?: string;
-  [key: string]: any;
+  createdAt?: string | number;
+  documents?: string[];
+  userid?: string | number | { id?: string | number; userid?: string | number };
+  [key: string]: unknown;
 }
 
 export function openHireWorkerModal(worker: Worker): void {

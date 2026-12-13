@@ -23,7 +23,7 @@ export interface Application {
   submittedAt?: string | number | Date;
   feedback?: string;
   jobId: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface BaitoJob {
@@ -32,7 +32,7 @@ export interface BaitoJob {
   location?: string;
   wage?: string | number;
   applicationsCount?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface Applicant {
@@ -40,7 +40,7 @@ export interface Applicant {
   username?: string;
   pitch?: string;
   submittedAt?: string | number | Date;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // ---------------- Applicant Dashboard ----------------

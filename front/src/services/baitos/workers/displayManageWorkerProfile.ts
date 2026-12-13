@@ -22,12 +22,12 @@ interface BookingItem {
   start: string;
   end?: string;
   status: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface BookingsApiResponse {
   bookings?: BookingItem[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function displayManageWorkerProfile(
@@ -210,7 +210,12 @@ export async function displayManageWorkerProfile(
                     }
                     try {
                       Notify("Deleting profile...", { type: "info" });
-                      await deleteWorker(worker!["baitoWorkerId"]);
+                      const baitoWorkerId = worker?.baitoWorkerId;
+                      if (baitoWorkerId === undefined || baitoWorkerId === null) {
+                        Notify("Worker ID is unavailable.", { type: "error" });
+                        return;
+                      }
+                      await deleteWorker(baitoWorkerId);
                       Notify("Profile deleted.", { type: "success" });
                       navigate("/hire");
                     } catch (err: unknown) {
@@ -324,7 +329,7 @@ function createSectionCard(
   ) as HTMLElement;
 }
 
-function renderDetail(icon: string, label: string, value: any): HTMLElement | null {
+function renderDetail(icon: string, label: string, value: unknown): HTMLElement | null {
   if (!value) {
     return null;
   }

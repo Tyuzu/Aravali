@@ -20,13 +20,13 @@ export interface BandMember {
   role?: string;
   image?: string;
   dob?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface Artist {
   artistid: string | number;
   members: BandMember[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface UploadControlsResult {
@@ -38,7 +38,7 @@ interface UploadResponse {
   filename?: string;
   key?: string;
   extension?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function renderBandMembers(artist: Artist, isCreator: boolean): HTMLElement {

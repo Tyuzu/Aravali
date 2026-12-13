@@ -14,7 +14,7 @@ export interface CreateBookingPayload {
   slotId?: string;
   tierId?: string;
   pricePaid?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface BookingApiInstance {
@@ -68,9 +68,9 @@ export function genId(): string {
  * If the server responded with an HTTP status code (e.g., 400, 409, 500),
  * we must respect that response instead of falling back to local storage.
  */
-function isNetworkError(err: any): boolean {
-  // If the error object contains a response or status, it was processed by the server.
-  if (err && (err.status || err.statusCode || err.response)) {
+function isNetworkError(err: unknown): boolean {
+  const errorRecord = err && typeof err === "object" ? err as Record<string, unknown> : null;
+  if (errorRecord && (errorRecord.status || errorRecord.statusCode || errorRecord.response)) {
     return false;
   }
   return true;
@@ -339,14 +339,19 @@ export function bookingStorage(entityType: string, entityId: string): BookingSto
   const BOOKING_KEY = "entity_bookings";
   const DATE_CAP_KEY = "entity_date_caps";
 
-  const readJson = (key: string): Record<string, any> => {
+  function readJson(key: typeof SLOT_KEY): Record<string, Record<string, BookingSlot[]>>;
+  function readJson(key: typeof TIER_KEY): Record<string, Record<string, PricingTier[]>>;
+  function readJson(key: typeof BOOKING_KEY): Record<string, Record<string, BookingItem[]>>;
+  function readJson(key: typeof DATE_CAP_KEY): Record<string, Record<string, Record<string, number>>>;
+  function readJson<T>(key: string): Record<string, Record<string, T>>;
+  function readJson<T>(key: string): Record<string, Record<string, T>> {
     try {
       return JSON.parse(localStorage.getItem(key) || "{}");
     } catch {
       return {};
     }
-  };
-  const writeJson = (key: string, value: any): void =>
+  }
+  const writeJson = (key: string, value: unknown): void =>
     localStorage.setItem(key, JSON.stringify(value));
 
   // ----- Slots -----

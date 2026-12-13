@@ -29,7 +29,7 @@ export interface ExistingArtist {
   country?: string;
   genres?: string[];
   socials?: Record<string, string>;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface CreateOrEditArtistOptions {
@@ -183,7 +183,7 @@ export async function createOrEditArtist({
 
   formFields.forEach((field) => {
     const fieldKey = field.id.replace("artist-", "");
-    let value: any = existingArtist?.[fieldKey] ?? "";
+    let value: unknown = existingArtist?.[fieldKey] ?? "";
     if (field.id === "artist-genres" && existingArtist?.genres) {
       value = existingArtist.genres.join(", ");
     }

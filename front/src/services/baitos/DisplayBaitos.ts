@@ -14,16 +14,17 @@ import { createAsideContent } from "../../components/layout/asideLayout";
 // ---------------------------------
 
 export interface Job {
+  baitoid?: string | number;
   id?: string | number;
   title?: string;
   description?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface JobsApiResponse {
   data?: Job[];
   jobs?: Job[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type ViewMode = "grid" | "list";
@@ -191,7 +192,7 @@ export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean)
     }
 
     paged.forEach((job, idx) => {
-      list.append(buildCard(job as any));
+      list.append(buildCard({ ...job, baitoid: job.baitoid ?? job.id ?? "" }));
 
       // Inject an in-list native ad every 5 job items
       if ((idx + 1) % 5 === 0) {

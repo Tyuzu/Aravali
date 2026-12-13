@@ -17,7 +17,7 @@ export interface Album {
   releaseDate?: string;
   description?: string;
   published?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ArtistEvent {
@@ -27,7 +27,7 @@ export interface ArtistEvent {
   venue?: string;
   city?: string;
   country?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface EventFieldConfig {

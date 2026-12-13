@@ -6,7 +6,6 @@ import "../../../css/subpages/vendors.css";
 
 interface HireVendorsOptions {
   onChange?: () => Promise<void> | void;
-  [key: string]: any;
 }
 
 /**

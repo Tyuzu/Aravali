@@ -232,9 +232,8 @@ function createSongForm(song: Song = {}): HTMLFormElement {
     controls: true,
     style: { display: "none", marginTop: "10px" },
   }) as HTMLAudioElement;
-  const imagePreview = Imagex({
-    style: "display:none;max-height:120px;margin-top:10px;",
-  } as any) as HTMLImageElement;
+  const imagePreview = Imagex({}) as HTMLImageElement;
+  imagePreview.style.cssText = "display:none;max-height:120px;margin-top:10px;";
 
   const audioGroup = createFormGroup({
     type: "file",

@@ -14,7 +14,7 @@ export interface BookingItem {
   seats?: number;
   pricePaid?: number;
   status?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface PricingTier {
@@ -29,7 +29,7 @@ export interface PricingTier {
   daysOfWeek?: number[];
   features?: string[];
   createdAt?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface BookingSlot {
@@ -41,5 +41,5 @@ export interface BookingSlot {
   tierId?: string;
   tierName?: string;
   generated?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }

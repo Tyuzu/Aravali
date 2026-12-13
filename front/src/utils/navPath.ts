@@ -3,12 +3,12 @@ export function normalizeNavPath(value: string | null | undefined): string {
     return "/";
   }
 
-  let candidate = value.trim();
-  if (!candidate) {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.includes("\\") || trimmed.startsWith("//")) {
     return "/";
   }
 
-  candidate = candidate.startsWith("#/") ? candidate.slice(1) : candidate;
+  let candidate = trimmed.startsWith("#/") ? trimmed.slice(1) : trimmed;
   candidate = candidate.split("#")[0];
 
   const queryIndex = candidate.indexOf("?");
@@ -16,8 +16,8 @@ export function normalizeNavPath(value: string | null | undefined): string {
     candidate = candidate.slice(0, queryIndex);
   }
 
-  if (!candidate.startsWith("/")) {
-    candidate = `/${candidate}`;
+  if (!candidate.startsWith("/") || candidate.startsWith("//")) {
+    return "/";
   }
 
   if (candidate.length > 1 && candidate.endsWith("/")) {

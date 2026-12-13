@@ -16,7 +16,7 @@ import { updateImageWithCrop } from "../../utils/bannerEditor.js";
 import Imagex from "../../components/base/Imagex.js";
 import { renderPostsTab } from "./moretabs.js";
 import { displayNotices } from "../notices/notices.js";
-import { renderBandMembers, renderManageMembersButton } from "./memberManage.js";
+import { renderBandMembers, renderManageMembersButton, type BandMember } from "./memberManage.js";
 import {
   blueskySVG,
   facebookSVG,
@@ -42,8 +42,8 @@ export interface ArtistProfile extends ExistingArtist {
   subscribed?: boolean;
   banner?: string;
   photo?: string;
-  members?: any[];
-  [key: string]: any;
+  members?: BandMember[];
+  [key: string]: unknown;
 }
 
 interface TabConfig {
@@ -380,7 +380,7 @@ function renderOverviewTab(
     artistDiv.appendChild(renderManageMembersButton(artist.artistid, container));
   }
   if (artist.members && artist.members.length > 0) {
-    artistDiv.appendChild(renderBandMembers(artist as any, isCreator));
+    artistDiv.appendChild(renderBandMembers({ ...artist, members: artist.members ?? [] }, isCreator));
   }
 
   renderAlbumsTab(artist.artistid, isCreator).then((c) => {

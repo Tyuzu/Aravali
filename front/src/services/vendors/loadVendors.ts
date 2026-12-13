@@ -3,10 +3,10 @@ import { fetchEventVendors, fetchVendors } from "./vendorService.js";
 import { getVendorId, getVendorName, normalizeVendorList } from "./vendorUtils.js";
 import { renderVendorCard } from "./vendorCardComponent.js";
 import { createElement } from "../../components/createElement.js";
+import type { VendorRecord } from "./vendorUtils.js";
 
-interface VendorHiringRecord {
+interface VendorHiringRecord extends VendorRecord {
   status?: string;
-  [key: string]: any;
 }
 
 interface LoadVendorsOptions {
@@ -16,9 +16,12 @@ interface LoadVendorsOptions {
 
 function getVendorHiringRecord(
   vendorId: string,
-  eventVendors: any[]
+  eventVendors: VendorRecord[]
 ): VendorHiringRecord | undefined {
-  return eventVendors.find((eventVendor) => String(getVendorId(eventVendor)) === String(vendorId));
+  return eventVendors.find(
+    (eventVendor): eventVendor is VendorHiringRecord =>
+      String(getVendorId(eventVendor)) === String(vendorId)
+  );
 }
 
 /**
@@ -54,8 +57,8 @@ export async function loadVendors(
   toolbar.append(searchInput, categorySelect);
   container.appendChild(toolbar);
 
-  let vendors: any[] = [];
-  let eventVendors: any[] = [];
+  let vendors: VendorRecord[] = [];
+  let eventVendors: VendorRecord[] = [];
 
   // 1. Fetch data arrays asynchronously
   try {

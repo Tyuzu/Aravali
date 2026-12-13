@@ -30,7 +30,7 @@ interface BaitoData {
   benefits?: string;
   phone?: string;
   email?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface CreateOrEditBaitoOptions {
@@ -52,7 +52,7 @@ interface ValidationResult {
     phone: string;
     category: FormDataEntryValue | null;
     subcategory: FormDataEntryValue | null;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 
@@ -94,11 +94,11 @@ function populateSelect(
   select.value = selectedValue || "";
 }
 
-function formatDateInputValue(value: any): string {
+function formatDateInputValue(value: unknown): string {
   if (!value) {
     return "";
   }
-  const date = value instanceof Date ? value : new Date(value);
+  const date = value instanceof Date ? value : typeof value === "string" || typeof value === "number" ? new Date(value) : new Date(0);
   return Number.isNaN(date.getTime()) ? "" : date.toISOString().split("T")[0];
 }
 
@@ -334,7 +334,7 @@ function validateForm(form: HTMLFormElement): ValidationResult | null {
 }
 
 // --- Payload builder ---
-function buildPayload(fd: FormData, requiredFields: Record<string, any>): FormData {
+function buildPayload(fd: FormData, requiredFields: Record<string, unknown>): FormData {
   const payload = new FormData();
   Object.entries(requiredFields).forEach(([k, v]) => {
     if (v !== null && v !== undefined) {

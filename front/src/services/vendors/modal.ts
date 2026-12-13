@@ -1,4 +1,5 @@
 import { createElement } from "../../components/createElement.js";
+import type { ElementAttributes } from "../../components/createElement.js";
 
 export interface CreateModalOptions {
   title?: string;
@@ -48,19 +49,19 @@ export function createModal({
     closeBtn,
   ]) as HTMLElement;
 
-  const bodyAttributes: Record<string, any> = bodyId
+  const bodyAttributes: ElementAttributes = bodyId
     ? { class: "modal-body", id: bodyId }
     : { class: "modal-body" };
   const body = createElement("div", bodyAttributes) as HTMLElement;
 
   const content = createElement("div", { class: "modal-content" }, [header, body]) as HTMLElement;
 
-  const modalAttributes: Record<string, any> = {
+  const modalAttributes: ElementAttributes = {
     class: ["modal", className].filter(Boolean).join(" "),
     role: "dialog",
     "aria-modal": "true",
     events: {
-      click: (event: MouseEvent) => {
+      click: (event: Event) => {
         if (event.target === modal) {
           close();
         }

@@ -19,12 +19,12 @@ import { Worker } from "./WorkerModal";
 interface Slot {
   date: string;
   start: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface SlotsApiResponse {
   slots?: Slot[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function displayWorkerProfile(
@@ -131,7 +131,7 @@ export async function displayWorkerProfile(
     displayBooking(
       {
         entityType: "worker",
-        entityId: worker.baitoWorkerId ?? workerId,
+        entityId: String(worker.baitoWorkerId ?? workerId),
         entityCategory: "Worker",
         userId: currentUser !== undefined ? String(currentUser) : "guest",
         isAdmin: isOwnerOrAdmin,
@@ -203,7 +203,7 @@ function createSectionCard(title: string, children: (HTMLElement | null)[]): HTM
   ]) as HTMLElement;
 }
 
-function renderDetail(icon: string, label: string, value: any): HTMLElement | null {
+function renderDetail(icon: string, label: string, value: unknown): HTMLElement | null {
   if (!value) {
     return null;
   }

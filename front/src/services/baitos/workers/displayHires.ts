@@ -17,7 +17,7 @@ import { Worker } from "./WorkerModal";
 interface WorkersApiResponse {
   data?: Worker[];
   workers?: Worker[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function displayHireWorkers(

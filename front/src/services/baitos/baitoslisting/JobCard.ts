@@ -25,7 +25,7 @@ export interface BaitoJob {
   subcategory?: string;
   location?: string;
   createdAt?: string | number | Date;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function buildCard(job: BaitoJob): HTMLElement {

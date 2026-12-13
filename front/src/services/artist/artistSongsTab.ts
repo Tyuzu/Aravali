@@ -21,13 +21,13 @@ export interface Song {
   poster?: string;
   audioUrl?: string;
   published?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface PlayerInstance {
   container: HTMLElement;
   play: (song: Song, idx: number, btn: HTMLButtonElement) => void;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // ------------------------ Helpers ------------------------

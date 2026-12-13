@@ -11,7 +11,9 @@ function buildId() {
   let revision = "nogit";
   try {
     revision = execFileSync("git", ["rev-parse", "--short=10", "HEAD"], { encoding: "utf8" }).trim();
-  } catch {}
+  } catch {
+    // Git is optional; retain the deterministic no-git fallback for source archives.
+  }
 
   return `${revision}-${Date.now().toString(36)}`;
 }

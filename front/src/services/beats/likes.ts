@@ -5,7 +5,7 @@ import { toggleLike as apiToggleLike } from "./api.js";
 export interface ToggleLikeResponse {
   liked: boolean;
   count: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**

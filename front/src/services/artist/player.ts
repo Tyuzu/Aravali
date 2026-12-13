@@ -11,7 +11,7 @@ export interface Song {
   audioUrl?: string;
   audioextn?: string;
   _playBtn?: HTMLElement | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface PlayerState {

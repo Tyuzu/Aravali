@@ -20,13 +20,13 @@ export interface Artist {
   category?: string;
   bio?: string;
   photo?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface ArtistsApiResponse {
   data?: Artist[];
   artists?: Artist[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type ViewMode = "grid" | "list";

@@ -21,7 +21,7 @@ interface ToggleActionOptions {
 interface ApiResponse {
   ok?: boolean;
   status?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**

@@ -203,7 +203,7 @@ function editBaito(baito: Baito, isLoggedIn: boolean, container: HTMLElement): v
     requirements: Array.isArray(baito.requirements)
       ? (baito.requirements as string[]).join("\n")
       : baito.requirements || "",
-  } as any;
+  } as Record<string, unknown>;
   createOrEditBaito({ isLoggedIn, contentContainer: container, baito: normalized, mode: "edit" });
 }
 

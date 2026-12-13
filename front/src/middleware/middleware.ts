@@ -142,15 +142,27 @@ function normalizeLoginRedirectTarget(value: string | null | undefined): string 
   }
 
   const trimmed = value.trim();
-  if (!trimmed) {
+  if (!trimmed || trimmed.includes("\\") || trimmed.startsWith("//")) {
     return null;
   }
 
   let candidate = trimmed.startsWith("#/") ? trimmed.slice(1) : trimmed;
   candidate = candidate.split("#")[0];
 
-  if (!candidate.startsWith("/")) {
+  if (!candidate.startsWith("/") || candidate.startsWith("//")) {
     return null;
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      const parsed = new URL(candidate, window.location.origin);
+      if (parsed.origin !== window.location.origin) {
+        return null;
+      }
+      candidate = `${parsed.pathname}${parsed.search}`;
+    } catch {
+      return null;
+    }
   }
 
   if (candidate.length > 1 && candidate.endsWith("/")) {

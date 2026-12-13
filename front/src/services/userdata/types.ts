@@ -21,7 +21,7 @@ export interface EntityItem {
   created_at: string | number | Date;
   image_url?: string;
   caption?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface TabStructure {

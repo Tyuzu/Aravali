@@ -42,4 +42,4 @@ export {
   saveScroll,
   restoreScroll,
 } from "./core";
-export { readJSON, writeJSON, STORAGE_SCHEMA_VERSION } from "./storage.js";
+export { readJSON, readLocalJSON, writeJSON, STORAGE_SCHEMA_VERSION } from "./storage.js";
