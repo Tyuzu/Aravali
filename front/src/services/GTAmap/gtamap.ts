@@ -16,6 +16,14 @@ import { fetchGtaMapEntities, fetchGtaMapData, fetchGtaMapDistance } from "./api
 import type { GtaMapEntityOption, GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
 import { createMapStructure } from "./gtamap.dom.js";
 
+interface DistrictBorderFeature {
+  name: string;
+  geometry: {
+    type: "Polygon" | "MultiPolygon";
+    coordinates: number[][][] | number[][][][];
+  };
+}
+
 interface GtaMapResponse {
   entity?: string;
   title?: string;
@@ -99,6 +107,8 @@ export async function displayGtaMap(
     wsConnection: null,
     reconnectTimer: null,
   };
+  let districtBorderFeatures: DistrictBorderFeature[] = [];
+
   const dom = createMapStructure(container, state, entities, {
     onEntityChange: async (val: string) => {
       state.activeEntity = val;
@@ -917,6 +927,7 @@ export async function displayGtaMap(
       renderFloorSelector();
       renderDistrictSelector();
       renderTerritoryHeatmaps(state.territories);
+      if (state.activeEntity === "haryana") await loadDistrictBorders();
       renderAllMarkers();
 
       if (state.activeEntity) {
@@ -950,6 +961,9 @@ export async function displayGtaMap(
     else nextUrl.searchParams.delete("district");
     window.history.replaceState(null, "", nextUrl);
 
+    svgTerritoryLayer.querySelectorAll(".gta-district-polygon").forEach((polygon) => polygon.remove());
+    renderDistrictBorders();
+
     if (!district) {
       resetTransformState(state);
       applyTransform();
@@ -974,10 +988,83 @@ export async function displayGtaMap(
   }
 
   /* =========================================================
+        District Borders Loading & Rendering
+        ========================================================= */
+
+  async function loadDistrictBorders(): Promise<void> {
+    if (districtBorderFeatures.length) {
+      renderDistrictBorders();
+      return;
+    }
+
+    try {
+      const response = await fetch("/assets/maps/data/haryana-districts.json", { cache: "force-cache" });
+      if (!response.ok) throw new Error(`District map returned ${response.status}`);
+      const data = await response.json() as { features?: DistrictBorderFeature[] };
+      districtBorderFeatures = data.features ?? [];
+      renderDistrictBorders();
+    } catch (err) {
+      console.warn("Could not load Haryana district boundaries", err);
+    }
+  }
+
+  function renderDistrictBorders(): void {
+    if (state.activeEntity !== "haryana" || !districtBorderFeatures.length) return;
+
+    let minLon = Infinity;
+    let minLat = Infinity;
+    let maxLon = -Infinity;
+    let maxLat = -Infinity;
+
+    const collectRings = (geometry: DistrictBorderFeature["geometry"]): number[][][] => {
+      if (geometry.type === "Polygon") return geometry.coordinates as number[][][];
+      return (geometry.coordinates as number[][][][]).flat();
+    };
+
+    districtBorderFeatures.forEach((feature) => {
+      collectRings(feature.geometry).forEach((ring) => {
+        ring.forEach((point) => {
+          const lon = point[0];
+          const lat = point[1];
+          minLon = Math.min(minLon, lon);
+          minLat = Math.min(minLat, lat);
+          maxLon = Math.max(maxLon, lon);
+          maxLat = Math.max(maxLat, lat);
+        });
+      });
+    });
+
+    const lonSpan = Math.max(maxLon - minLon, 0.0001);
+    const latSpan = Math.max(maxLat - minLat, 0.0001);
+
+    collectRings;
+    districtBorderFeatures.forEach((feature) => {
+      collectRings(feature.geometry).forEach((ring) => {
+        const points = ring.map((point) => {
+          const x = ((point[0] - minLon) / lonSpan) * 100;
+          const y = (1 - (point[1] - minLat) / latSpan) * 100;
+          return `${x.toFixed(3)},${y.toFixed(3)}`;
+        }).join(" ");
+
+        const active = feature.name.toLowerCase() === state.activeDistrict.toLowerCase();
+        const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        polygon.setAttribute("points", points);
+        polygon.setAttribute("fill", active ? "rgba(196, 167, 231, 0.42)" : "rgba(84, 164, 200, 0.08)");
+        polygon.setAttribute("stroke", active ? "#c4a7e7" : "rgba(11, 110, 168, 0.78)");
+        polygon.setAttribute("stroke-width", active ? "1.1" : "0.65");
+        polygon.setAttribute("class", "gta-district-polygon");
+        polygon.setAttribute("data-district", feature.name);
+        svgTerritoryLayer.appendChild(polygon);
+      });
+    });
+  }
+
+  /* =========================================================
         Initial Data Load
         ========================================================= */
 
   await loadMapData();
+  await loadDistrictBorders();
 }
 
 function createStateMapPlaceholder(entity: string, title: string): string {

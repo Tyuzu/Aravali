@@ -92,21 +92,37 @@ export async function saveSong(
   );
 }
 
+export async function createAlbum(artistID: string | number, data: unknown) {
+  return await apiFetch(`/artists/${artistID}/albums`, "POST", data);
+}
+
+export async function addSongToAlbum(
+  artistID: string | number,
+  albumID: string | number,
+  songID: string | number
+) {
+  return await apiFetch(`/artists/${artistID}/albums/${albumID}/songs`, "POST", { songid: songID });
+}
+
+export async function removeSongFromAlbum(
+  artistID: string | number,
+  albumID: string | number,
+  songID: string | number
+) {
+  return await apiFetch(
+    `/artists/${artistID}/albums/${albumID}/songs/${encodeURIComponent(String(songID))}`,
+    "DELETE"
+  );
+}
+
 export default {
   getArtist,
   listArtists,
   getArtistSongs,
   deleteArtistSong,
   getAlbums,
+  createAlbum,
+  addSongToAlbum,
+  removeSongFromAlbum,
   getMerch,
-  getEvents,
-  createEvent,
-  addArtistToEvent,
-  createArtist,
-  updateArtist,
-  deleteArtist,
-  deleteMember,
-  addMember,
-  updateMember,
-  saveSong,
 };

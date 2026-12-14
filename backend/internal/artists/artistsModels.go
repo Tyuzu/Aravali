@@ -45,10 +45,13 @@ type ArtistEvent struct {
 }
 
 type ArtistAlbum struct {
-	Title       string `json:"title"`
-	ReleaseDate string `json:"releaseDate"`
-	Description string `json:"description"`
-	Published   bool   `json:"published"`
+	AlbumID     string   `json:"albumid" bson:"albumid"`
+	ArtistID    string   `json:"artistid" bson:"artistid"`
+	Title       string   `json:"title" bson:"title"`
+	ReleaseDate string   `json:"releaseDate" bson:"releaseDate"`
+	Description string   `json:"description" bson:"description"`
+	Published   bool     `json:"published" bson:"published"`
+	Songs       []string `json:"songs" bson:"songs"`
 }
 
 type ArtistPost struct {

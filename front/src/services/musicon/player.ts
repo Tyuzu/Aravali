@@ -97,10 +97,12 @@ class AudioPlayer {
     }
 
     const switchSong = () => {
-      audio.src = `${song.audioUrl}${song.audioextn || ""}`;
+      audio.src = resolveSongAudioUrl(song);
       audio.currentTime = startTime;
       audio.volume = this.state.volume;
-      audio.play();
+      void audio.play().catch(() => {
+        Notify("Unable to play this song", { type: "error" });
+      });
       this.state.currentSong = song;
       if (typeof idx === "number") {
         this.state.currentIndex = idx;
@@ -167,6 +169,7 @@ class PlayerUI {
   volumeSlider: HTMLInputElement | null;
   repeatBtn: HTMLElement | null;
   shuffleBtn: HTMLElement | null;
+  nowPlaying: HTMLElement | null;
 
   constructor(container: HTMLElement, state: PlayerState, audioPlayer: AudioPlayer) {
     this.container = container;
@@ -178,6 +181,7 @@ class PlayerUI {
     this.volumeSlider = null;
     this.repeatBtn = null;
     this.shuffleBtn = null;
+    this.nowPlaying = null;
   }
 
   _createAudioElement(): HTMLAudioElement {
@@ -230,7 +234,9 @@ class PlayerUI {
     nextBtn.addEventListener("click", () => this.audioPlayer.playNext());
     playBtn.addEventListener("click", () => {
       if (audio.src) {
-        audio.play();
+        void audio.play().catch(() => {
+          Notify("Unable to play this song", { type: "error" });
+        });
       }
     });
     pauseBtn.addEventListener("click", () => {
@@ -242,6 +248,10 @@ class PlayerUI {
     this.repeatBtn?.addEventListener("click", () => {
       const currentIndex = REPEAT_MODES.indexOf(this.state.repeat);
       this.state.repeat = REPEAT_MODES[(currentIndex + 1) % REPEAT_MODES.length];
+      this.repeatBtn?.classList.toggle("active", this.state.repeat !== "none");
+      if (this.repeatBtn) {
+        this.repeatBtn.setAttribute("aria-label", `Repeat: ${this.state.repeat}`);
+      }
       Notify(`Repeat mode: ${this.state.repeat}`);
     });
 
@@ -305,6 +315,22 @@ class PlayerUI {
         }
       }
     });
+
+    audio.addEventListener("error", () => {
+      if (audio.src) {
+        Notify("Audio failed to load", { type: "error" });
+      }
+    });
+
+    audio.addEventListener("play", () => {
+      playBtn.classList.add("active");
+      pauseBtn.classList.remove("active");
+      this._updateNowPlaying();
+    });
+    audio.addEventListener("pause", () => {
+      playBtn.classList.remove("active");
+      pauseBtn.classList.add("active");
+    });
   }
 
   _createFooter(): void {
@@ -320,6 +346,14 @@ class PlayerUI {
     const playcon = createElement("div", { class: "playcon" }, []);
     const progresscon = createElement("div", { class: "progresscon" }, []);
     const volumecon = createElement("div", { class: "volumecon" }, []);
+    const nowPlaying = createElement("div", { class: "now-playing" }, [
+      createElement("div", { class: "now-playing-text" }, [
+        createElement("strong", {}, ["Nothing playing"]),
+        createElement("small", {}, ["Choose a song to start listening"]),
+      ]),
+    ]);
+
+    this.nowPlaying = nowPlaying;
 
     this.footer = createElement("footer", { class: "songs-footer hvflex" });
     const audio = this._createAudioElement();
@@ -332,10 +366,26 @@ class PlayerUI {
     if (this.volumeSlider) {
       volumecon.append(this.volumeSlider);
     }
-    this.footer.append(volumecon, playcon, progresscon);
+    this.footer.append(nowPlaying, volumecon, playcon, progresscon);
     this.container.append(this.footer);
 
     this._setupEventListeners(audio, prevBtn, playBtn, pauseBtn, nextBtn);
+  }
+
+  _updateNowPlaying(): void {
+    if (!this.nowPlaying) {
+      return;
+    }
+
+    const song = this.state.currentSong;
+    const title = this.nowPlaying.querySelector("strong");
+    const artist = this.nowPlaying.querySelector("small");
+    if (title) {
+      title.textContent = song?.title || "Nothing playing";
+    }
+    if (artist) {
+      artist.textContent = song?.genre || (song ? "Music" : "Choose a song to start listening");
+    }
   }
 }
 
@@ -433,3 +483,20 @@ document.addEventListener("keydown", (e: KeyboardEvent) => {
     activePlayer.playPrev();
   }
 });
+
+// Function to resolve song audio URL
+function resolveSongAudioUrl(song: Song): string {
+  const baseUrl = song.audioUrl || "";
+  if (!baseUrl) return "";
+
+  const extension = String(song.audioextn || "").trim();
+  if (!extension) return baseUrl;
+
+  const normalizedExtension = extension.startsWith(".") ? extension : `.${extension}`;
+  const lowerUrl = baseUrl.toLowerCase();
+  if (lowerUrl.endsWith(normalizedExtension.toLowerCase())) return baseUrl;
+
+  const pathname = lowerUrl.split(/[?#]/)[0];
+  if (/\.(mp3|mp4|m4a|aac|ogg|oga|wav|flac|webm)$/i.test(pathname)) return baseUrl;
+  return `${baseUrl}${normalizedExtension}`;
+}

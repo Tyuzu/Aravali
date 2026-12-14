@@ -6,6 +6,7 @@ import { renderSongsSection } from "./sections.js";
 import { getContentContainer, showLoadingOverlay, hideLoadingOverlay } from "./uiHelpers.js";
 import { renderCardGrid } from "./cardGrid.js";
 import { Player } from "./types.js";
+import Modal from "../../components/ui/Modal.js";
 
 export function ensureToolbar(
   container: HTMLElement,
@@ -20,7 +21,23 @@ export function ensureToolbar(
   toolbar = createElement("div", { class: "music-toolbar" });
   container.prepend(toolbar);
 
+  const heading = createElement("div", { class: "music-toolbar-heading" }, [
+    createElement("span", { class: "music-toolbar-eyebrow" }, ["Your sound"]),
+    createElement("strong", {}, ["Music Library"]),
+  ]);
+  toolbar.append(heading);
+
+  const actions = createElement("nav", { class: "music-toolbar-actions", "aria-label": "Music library views" });
+  toolbar.append(actions);
+
   const content = getContentContainer(container);
+
+  const setActive = (active: HTMLElement) => {
+    actions.querySelectorAll("button").forEach((button) => {
+      button.classList.toggle("active", button === active);
+      button.setAttribute("aria-current", button === active ? "page" : "false");
+    });
+  };
 
   const viewPlaylistsBtn = createElement("button", {}, ["View Playlists"]);
   viewPlaylistsBtn.addEventListener("click", async () => {
@@ -36,7 +53,9 @@ export function ensureToolbar(
       (pl) => createPlaylistCard(pl, container, player, isLoggedIn),
       "No playlists found."
     );
+    setActive(viewPlaylistsBtn);
   });
+  actions.append(viewPlaylistsBtn);
 
   const createPlaylistBtn = createElement("button", {}, ["Create Playlist"]) as HTMLButtonElement;
   createPlaylistBtn.addEventListener("click", async () => {
@@ -45,25 +64,55 @@ export function ensureToolbar(
       return;
     }
 
-    const name = prompt("Enter playlist name:");
-    if (!name) {
-      return;
-    }
+    const form = createElement("form", { class: "playlist-create-form" }, []) as HTMLFormElement;
+    const nameInput = createElement("input", {
+      type: "text",
+      name: "name",
+      placeholder: "Playlist name",
+      required: "true",
+      maxlength: "100",
+    }) as HTMLInputElement;
+    const submitBtn = createElement("button", { type: "submit" }, ["Create Playlist"]);
+    form.append(nameInput, submitBtn);
 
-    createPlaylistBtn.disabled = true;
-    try {
-      const res = await MusicAPI.createPlaylist({ name });
-      if (res?.success) {
-        MusicAPI.invalidate();
-        Notify("Playlist created successfully", { type: "success" });
-        viewPlaylistsBtn.click();
-      } else {
-        Notify("Failed to create playlist", { type: "error" });
+    const modalInstance = Modal({
+      title: "Create Playlist",
+      content: form,
+      onClose: () => {},
+      autofocusSelector: "input[name='name']",
+    });
+
+    form.addEventListener("submit", async (event: Event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        Notify("Enter a playlist name", { type: "error" });
+        nameInput.focus();
+        return;
       }
-    } finally {
-      createPlaylistBtn.disabled = false;
-    }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating...";
+      try {
+        const res = await MusicAPI.createPlaylist({ name });
+        if (res?.success) {
+          MusicAPI.invalidate();
+          modalInstance?.close();
+          Notify("Playlist created successfully", { type: "success" });
+          viewPlaylistsBtn.click();
+        } else {
+          Notify(res?.error || "Failed to create playlist", { type: "error" });
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create Playlist";
+        }
+      } catch {
+        Notify("Failed to create playlist", { type: "error" });
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Playlist";
+      }
+    });
   });
+  actions.append(createPlaylistBtn);
 
   const likesBtn = createElement("button", {}, ["Liked Songs"]);
   likesBtn.addEventListener("click", async () => {
@@ -83,9 +132,10 @@ export function ensureToolbar(
     } else {
       renderSongsSection("Liked Songs", likedSongs, content, player);
     }
+    setActive(likesBtn);
   });
+  actions.append(likesBtn);
 
-  toolbar.append(viewPlaylistsBtn, createPlaylistBtn, likesBtn);
   return toolbar;
 }
 
@@ -94,7 +144,7 @@ export function ensureBackButton(container: HTMLElement, onClick: () => void): v
     return;
   }
 
-  const backBtn = createElement("button", { class: "back-btn" }, ["⬅ Back"]);
+  const backBtn = createElement("button", { class: "back-btn", type: "button", "aria-label": "Back to music home" }, ["←", createElement("span", {}, ["Back"])]);
   backBtn.addEventListener("click", onClick);
   container.prepend(backBtn);
 }

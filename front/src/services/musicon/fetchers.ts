@@ -49,8 +49,8 @@ export const MusicAPI = {
   likedSongs: (): Promise<Song[]> => safeFetch<Song>("/musicon/user/liked"),
 
   likeSong: (songid: string): Promise<ApiResponse<{ liked: boolean }>> =>
-    apiRequest<{ liked: boolean }>(`/musicon/user/liked/${songid}`, "POST"),
+    apiRequest<{ liked: boolean }>(`/musicon/user/liked/${encodeURIComponent(songid)}`, "POST"),
 
   unlikeSong: (songid: string): Promise<ApiResponse<{ liked: boolean }>> =>
-    apiRequest<{ liked: boolean }>(`/musicon/user/liked/${songid}`, "DELETE"),
+    apiRequest<{ liked: boolean }>(`/musicon/user/liked/${encodeURIComponent(songid)}`, "DELETE"),
 };

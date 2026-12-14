@@ -38,4 +38,8 @@ func AddArtistRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *mi
 	router.HandlerFunc(http.MethodPost, "/api/v1/artists/:id/events", rateLimiter.Limit(authmidware(CreateArtistEvent(app))))
 	router.HandlerFunc(http.MethodPut, "/api/v1/artists/:id/events", rateLimiter.Limit(authmidware(UpdateArtistEvent(app))))
 	router.HandlerFunc(http.MethodDelete, "/api/v1/artists/:id/events", rateLimiter.Limit(authmidware(DeleteArtistEvent(app))))
+	router.HandlerFunc(http.MethodPost, "/api/v1/artists/:id/albums", rateLimiter.Limit(authmidware(CreateArtistAlbum(app))))
+
+	router.HandlerFunc(http.MethodPost, "/api/v1/artists/:id/albums/:albumid/songs", rateLimiter.Limit(authmidware(AddSongToArtistAlbum(app))))
+	router.HandlerFunc(http.MethodDelete, "/api/v1/artists/:id/albums/:albumid/songs/:songid", rateLimiter.Limit(authmidware(RemoveSongFromArtistAlbum(app))))
 }

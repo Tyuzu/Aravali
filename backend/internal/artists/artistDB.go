@@ -137,3 +137,16 @@ func AddEventToDB(ctx context.Context, app *infra.Deps, artistEvent ArtistEvent)
 	userdata.SetUserData("event", event.EventID, artistEvent.ArtistID, "", "", app)
 	return nil
 }
+
+func InsertArtistAlbum(ctx context.Context, db db.Database, album *ArtistAlbum) error {
+	return db.Insert(ctx, ArtistAlbumsCollection, album)
+}
+
+func FindArtistAlbumByID(ctx context.Context, db db.Database, artistID, albumID string, result *ArtistAlbum) error {
+	return db.FindOne(ctx, ArtistAlbumsCollection, map[string]any{"artistid": artistID, "albumid": albumID}, result)
+}
+
+func UpdateArtistAlbumSongs(ctx context.Context, db db.Database, artistID, albumID string, update map[string]any) error {
+	_, err := db.UpdateOne(ctx, ArtistAlbumsCollection, map[string]any{"artistid": artistID, "albumid": albumID}, update)
+	return err
+}

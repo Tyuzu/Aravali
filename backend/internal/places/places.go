@@ -47,6 +47,8 @@ func parseAndBuildPlace(r *http.Request, mode string) (Place, map[string]any, er
 			place.ZipCode = val.(string)
 		case "phone":
 			place.Phone = val.(string)
+		case "location":
+			place.Location = val.(Coordinates)
 		case "banner":
 			place.Banner = val.(string)
 		case "placeid":
@@ -116,7 +118,31 @@ func parseAndBuildPlace(r *http.Request, mode string) (Place, map[string]any, er
 		apply("zipCode", zipcode)
 	}
 	if phone := strings.TrimSpace(r.FormValue("phone")); phone != "" {
+		if len(phone) < 7 || len(phone) > 15 {
+			return Place{}, nil, fmt.Errorf("phone number must contain 7 to 15 digits")
+		}
+		for _, digit := range phone {
+			if digit < '0' || digit > '9' {
+				return Place{}, nil, fmt.Errorf("phone number must contain digits only")
+			}
+		}
 		apply("phone", phone)
+	}
+
+	latitudeStr := strings.TrimSpace(r.FormValue("latitude"))
+	longitudeStr := strings.TrimSpace(r.FormValue("longitude"))
+	if latitudeStr != "" || longitudeStr != "" {
+		if latitudeStr == "" || longitudeStr == "" {
+			return Place{}, nil, fmt.Errorf("latitude and longitude are both required")
+		}
+		latitude, latErr := strconv.ParseFloat(latitudeStr, 64)
+		longitude, lonErr := strconv.ParseFloat(longitudeStr, 64)
+		if latErr != nil || lonErr != nil || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 {
+			return Place{}, nil, fmt.Errorf("invalid coordinates")
+		}
+		apply("location", Coordinates{Latitude: latitude, Longitude: longitude})
+	} else if mode == "create" {
+		return Place{}, nil, fmt.Errorf("place location is required")
 	}
 
 	// timestamps + ids

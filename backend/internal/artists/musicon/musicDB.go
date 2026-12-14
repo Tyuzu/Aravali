@@ -162,7 +162,6 @@ func upsertLikedSongsPlaylist(ctx context.Context, app *infra.Deps, userID, song
 			"userid":      userID,
 			"name":        "Liked Songs",
 			"description": "Auto-generated liked songs playlist",
-			"songs":       []string{},
 			"duration":    0,
 			"createdAt":   now,
 		},

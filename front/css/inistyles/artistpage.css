@@ -253,6 +253,188 @@
   font-size: 0.88rem;
 }
 
+/* === Album Management === */
+.albums-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.albums-header p {
+  margin: 0;
+}
+
+.add-album-btn {
+  min-height: 36px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.albums-wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.album-block {
+  position: relative;
+  min-width: 0;
+  padding: 14px;
+  background: color-mix(in srgb, var(--color-card-bg) 88%, var(--color-primary) 12%);
+  border: 1px solid var(--color-border-light);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.album-block:hover,
+.album-block:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.album-block h3 {
+  margin: 24px 0 6px;
+  font-size: 1rem;
+}
+
+.album-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.album-status.published {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+}
+
+.album-status.draft {
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+}
+
+.album-release,
+.album-description,
+.albums-empty {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.album-description {
+  margin-top: 8px;
+}
+
+.album-song-count {
+  margin: 10px 0 8px;
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.album-manage-songs-btn {
+  min-height: 34px;
+  width: 100%;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-fg);
+  cursor: pointer;
+}
+
+.album-manage-songs-btn:hover {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.album-form {
+  display: grid;
+  gap: 10px;
+  min-width: min(420px, calc(100vw - 48px));
+}
+
+.album-form input,
+.album-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--color-fg);
+  background: var(--color-input-bg, var(--color-bg));
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.album-form textarea {
+  resize: vertical;
+}
+
+.album-published-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.album-published-field input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.album-submit-btn {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-btn-bg);
+  color: var(--color-btn-fg);
+  cursor: pointer;
+}
+
+.album-songs-form {
+  display: grid;
+  gap: 12px;
+  min-width: min(460px, calc(100vw - 48px));
+}
+
+.album-songs-list {
+  display: grid;
+  max-height: min(420px, 55vh);
+  overflow-y: auto;
+  gap: 8px;
+}
+
+.album-song-option {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.album-song-option input {
+  grid-row: 1 / 3;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.album-song-option-title {
+  font-weight: 700;
+}
+
+.album-song-option small {
+  color: var(--color-muted);
+}
+
 @media (width <= 640px) {
   .tab-contents {
     padding: 12px;
@@ -294,4 +476,60 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 18px;
+}
+
+.album-view-modal {
+  min-width: min(520px, calc(100vw - 48px));
+}
+
+.album-view-release,
+.album-view-description {
+  color: var(--color-muted);
+}
+
+.album-view-description {
+  margin: 8px 0 14px;
+}
+
+.album-view-songs {
+  display: grid;
+  max-height: 420px;
+  overflow-y: auto;
+  gap: 8px;
+}
+
+.album-view-song {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-card-bg) 92%, transparent);
+}
+
+.album-view-song-number {
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.album-view-song-info {
+  min-width: 0;
+}
+
+.album-view-song-info strong,
+.album-view-song-info small {
+  display: block;
+}
+
+.album-view-song-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.album-view-song-info small {
+  color: var(--color-muted);
 }

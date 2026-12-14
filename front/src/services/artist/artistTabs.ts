@@ -1,11 +1,23 @@
 // albumsAndEventsTab.ts
 
-import { getAlbums, getMerch, getEvents, createEvent, addArtistToEvent } from "./api.js";
+import {
+  getAlbums,
+  getArtistSongs,
+  getMerch,
+  getEvents,
+  createEvent,
+  createAlbum,
+  addSongToAlbum,
+  removeSongFromAlbum,
+  addArtistToEvent,
+} from "./api.js";
 import { displayMerchandise } from "../merch/merchUI.js";
 import { createElement } from "../../components/createElement.js";
 import Modal from "../../components/ui/Modal.js";
 import Button from "../../components/base/Button.js";
 import { navigate } from "../../routes/navigate.js";
+import Notify from "../../components/ui/Notify.js";
+import { MusicAPI } from "../musicon/fetchers.js";
 
 // ---------------------------------
 // INTERFACES & TYPES
@@ -13,10 +25,12 @@ import { navigate } from "../../routes/navigate.js";
 
 export interface Album {
   albumid?: string | number;
+  artistid?: string | number;
   title?: string;
   releaseDate?: string;
   description?: string;
   published?: boolean;
+  songs?: string[];
   [key: string]: unknown;
 }
 
@@ -37,46 +51,112 @@ interface EventFieldConfig {
   required?: boolean;
 }
 
+interface AlbumSong {
+  songid?: string | number;
+  title?: string;
+  genre?: string;
+  duration?: string;
+}
+
 export async function renderAlbumsTab(
   artistID: string | number,
   isCreator: boolean
 ): Promise<HTMLElement> {
   const container = createElement("div", { class: "albums-container" }, []) as HTMLElement;
 
-  const heading = createElement("p", {}, [createElement("strong", {}, ["🎶 Albums"])]);
-  container.append(heading);
+  const header = createElement("div", { class: "albums-header" }, [
+    createElement("p", {}, [createElement("strong", {}, ["🎶 Albums"])]),
+  ]);
+
+  if (isCreator) {
+    const addAlbumBtn = Button(
+      "+ Add Album",
+      "",
+      { click: () => openAlbumModal(artistID, container) },
+      "action-btn buttonx add-album-btn"
+    ) as HTMLElement;
+    header.append(addAlbumBtn);
+  }
+
+  container.append(header);
 
   let albums: Album[] = [];
   try {
     albums = (await getAlbums(artistID)) as Album[];
   } catch {
-    const msg = createElement("p", {}, ["Error loading albums."]);
-    container.append(msg);
+    container.append(createElement("p", { class: "albums-empty" }, ["Error loading albums."]));
     return container;
   }
 
-  if (!albums || !albums.length) {
-    const msg = createElement("p", {}, ["No albums available."]);
-    container.append(msg);
+  const visibleAlbums = albums.filter((album) => album.published || isCreator);
+  if (!visibleAlbums.length) {
+    container.append(createElement("p", { class: "albums-empty" }, ["No albums available."]));
     return container;
   }
 
   const listWrapper = createElement("div", { class: "albums-wrapper" }, []) as HTMLElement;
 
-  albums.forEach((a) => {
-    if (!a.published && !isCreator) {
-      return;
-    }
-
-    const title = createElement("h3", {}, [a.title || ""]);
-    const release = createElement("p", {}, [
+  visibleAlbums.forEach((album) => {
+    const title = createElement("h3", {}, [album.title || "Untitled Album"]);
+    const release = createElement("p", { class: "album-release" }, [
       createElement("strong", {}, ["Release:"]),
       " ",
-      a.releaseDate || "",
+      album.releaseDate || "Not set",
     ]);
-    const desc = createElement("p", {}, [a.description || ""]);
+    const desc = createElement("p", { class: "album-description" }, [
+      album.description || "",
+    ]);
 
-    const block = createElement("div", { class: "album-block" }, [title, release, desc]);
+    const status = isCreator
+      ? createElement("span", { class: `album-status ${album.published ? "published" : "draft"}` }, [
+          album.published ? "Published" : "Draft",
+        ])
+      : null;
+
+    const blockChildren: HTMLElement[] = [
+      status || createElement("span", { class: "album-status published" }, ["Album"]),
+      title,
+      release,
+      desc,
+    ];
+
+    const songCount = Array.isArray(album.songs) ? album.songs.length : 0;
+    blockChildren.push(createElement("p", { class: "album-song-count" }, [`${songCount} ${songCount === 1 ? "song" : "songs"}`]));
+
+    if (isCreator && album.albumid !== undefined) {
+      const manageBtn = Button(
+        "Manage Songs",
+        "button",
+        { click: () => openAlbumSongsModal(artistID, album, container) },
+        "album-manage-songs-btn"
+      ) as HTMLElement;
+      blockChildren.push(manageBtn);
+    }
+
+    const block = createElement("article", {
+      class: "album-block",
+      role: "button",
+      tabindex: "0",
+      "aria-label": `View ${album.title || "Untitled Album"}`,
+    }, blockChildren);
+
+    const openAlbum = () => {
+      if (album.albumid !== undefined) {
+        openAlbumViewModal(album);
+      }
+    };
+    block.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest("button, a, input, label")) {
+        return;
+      }
+      openAlbum();
+    });
+    block.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openAlbum();
+      }
+    });
 
     listWrapper.append(block);
   });
@@ -245,6 +325,204 @@ function openAddToEventModal(artistID: string | number): void {
       modalInstance?.close();
     } catch (err) {
       console.error("Error adding artist to event", err);
+    }
+  });
+}
+
+// ALBUM VIEW MODAL
+function openAlbumViewModal(album: Album): void {
+  const content = createElement("div", { class: "album-view-modal" }, [
+    createElement("p", { class: "album-view-release" }, [
+      createElement("strong", {}, ["Release:"]),
+      " ",
+      album.releaseDate || "Not set",
+    ]),
+  ]) as HTMLElement;
+
+  if (album.description) {
+    content.append(createElement("p", { class: "album-view-description" }, [album.description]));
+  }
+
+  const songList = createElement("div", { class: "album-view-songs" }, [
+    createElement("p", { class: "albums-empty" }, ["Loading songs..."]),
+  ]);
+  content.append(songList);
+
+  Modal({
+    title: album.title || "Untitled Album",
+    content,
+    onClose: () => {},
+  });
+
+  void MusicAPI.albumSongs(String(album.albumid)).then((songs) => {
+    songList.replaceChildren();
+
+    if (!songs.length) {
+      songList.append(createElement("p", { class: "albums-empty" }, ["No songs in this album."]));
+      return;
+    }
+
+    songs.forEach((song, index) => {
+      const meta = [song.genre, song.duration].filter(Boolean).join(" • ");
+      const row = createElement("div", { class: "album-view-song" }, [
+        createElement("span", { class: "album-view-song-number" }, [String(index + 1).padStart(2, "0")]),
+        createElement("div", { class: "album-view-song-info" }, [
+          createElement("strong", {}, [song.title || "Untitled"]),
+          meta ? createElement("small", {}, [meta]) : createElement("small", {}, ["Song"]),
+        ]),
+      ]);
+      songList.append(row);
+    });
+  }).catch(() => {
+    songList.replaceChildren(createElement("p", { class: "albums-empty" }, ["Error loading album songs."]));
+  });
+}
+
+// ALBUM CREATION MODAL
+function openAlbumModal(artistID: string | number, albumsContainer: HTMLElement): void {
+  const form = createElement("form", { class: "album-form" }, []) as HTMLFormElement;
+
+  const titleInput = createElement("input", {
+    type: "text",
+    name: "title",
+    placeholder: "Album title",
+    required: "true",
+  });
+  const releaseInput = createElement("input", {
+    type: "date",
+    name: "releaseDate",
+  });
+  const descriptionInput = createElement("textarea", {
+    name: "description",
+    placeholder: "Album description",
+    rows: "4",
+  }) as HTMLTextAreaElement;
+
+  const publishedLabel = createElement("label", { class: "album-published-field" }, []);
+  const publishedInput = createElement("input", {
+    type: "checkbox",
+    name: "published",
+  }) as HTMLInputElement;
+  publishedLabel.append(publishedInput, createElement("span", {}, ["Publish album"]));
+
+  const submitBtn = createElement("button", { type: "submit", class: "album-submit-btn" }, ["Add Album"]);
+  form.append(titleInput, releaseInput, descriptionInput, publishedLabel, submitBtn);
+
+  const modalInstance = Modal({
+    title: "Add Artist Album",
+    content: form,
+    onClose: () => {},
+    autofocusSelector: "input[name='title']",
+  });
+
+  form.addEventListener("submit", async (event: Event) => {
+    event.preventDefault();
+    const formData = new FormData(form);
+
+    const submitButton = submitBtn as HTMLButtonElement;
+    submitButton.disabled = true;
+
+    try {
+      await createAlbum(artistID, {
+        title: String(formData.get("title") || ""),
+        releaseDate: String(formData.get("releaseDate") || ""),
+        description: String(formData.get("description") || ""),
+        published: publishedInput.checked,
+      });
+      modalInstance?.close();
+      Notify("Album added successfully", { type: "success" });
+
+      const refreshed = await renderAlbumsTab(artistID, true);
+      albumsContainer.replaceWith(refreshed);
+    } catch (error) {
+      console.error("Failed to add album", error);
+      Notify("Failed to add album", { type: "error" });
+      submitButton.disabled = false;
+    }
+  });
+}
+
+// MANAGE SONGS MODAL
+function openAlbumSongsModal(
+  artistID: string | number,
+  album: Album,
+  albumsContainer: HTMLElement
+): void {
+  const form = createElement("form", { class: "album-songs-form" }, []) as HTMLFormElement;
+  const songList = createElement("div", { class: "album-songs-list" }, [
+    createElement("p", { class: "albums-empty" }, ["Loading songs..."]),
+  ]);
+  const submitBtn = createElement("button", {
+    type: "submit",
+    class: "album-submit-btn",
+  }, ["Save Album Songs"]);
+  form.append(songList, submitBtn);
+
+  const modalInstance = Modal({
+    title: `Manage Songs — ${album.title || "Untitled Album"}`,
+    content: form,
+    onClose: () => {},
+  });
+
+  const initialSongIDs = new Set((album.songs || []).map(String));
+
+  void getArtistSongs(artistID).then((songsResult) => {
+    const songs = (songsResult as AlbumSong[]) || [];
+    songList.replaceChildren();
+
+    if (!songs.length) {
+      songList.append(createElement("p", { class: "albums-empty" }, ["No artist songs available."]));
+      return;
+    }
+
+    songs.forEach((song) => {
+      if (song.songid === undefined || song.songid === null) return;
+
+      const songID = String(song.songid);
+      const checkbox = createElement("input", {
+        type: "checkbox",
+        name: "song",
+        value: songID,
+      }) as HTMLInputElement;
+      checkbox.checked = initialSongIDs.has(songID);
+
+      const label = createElement("label", { class: "album-song-option" }, [
+        checkbox,
+        createElement("span", { class: "album-song-option-title" }, [song.title || "Untitled"]),
+        createElement("small", {}, [[song.genre, song.duration].filter(Boolean).join(" • ")]),
+      ]);
+      songList.append(label);
+    });
+  }).catch(() => {
+    songList.replaceChildren(createElement("p", { class: "albums-empty" }, ["Error loading artist songs."]));
+  });
+
+  form.addEventListener("submit", async (event: Event) => {
+    event.preventDefault();
+    if (album.albumid === undefined) return;
+
+    const selectedIDs = new Set(
+      Array.from(songList.querySelectorAll<HTMLInputElement>("input[name='song']:checked"))
+        .map((checkbox) => checkbox.value)
+    );
+    const toAdd = Array.from(selectedIDs).filter((songID) => !initialSongIDs.has(songID));
+    const toRemove = Array.from(initialSongIDs).filter((songID) => !selectedIDs.has(songID));
+
+    (submitBtn as HTMLButtonElement).disabled = true;
+    try {
+      await Promise.all([
+        ...toAdd.map((songID) => addSongToAlbum(artistID, album.albumid!, songID)),
+        ...toRemove.map((songID) => removeSongFromAlbum(artistID, album.albumid!, songID)),
+      ]);
+      modalInstance?.close();
+      Notify("Album songs updated", { type: "success" });
+
+      const refreshed = await renderAlbumsTab(artistID, true);
+      albumsContainer.replaceWith(refreshed);
+    } catch (error) {
+      console.error("Failed to update album songs", error);
+      Notify("Failed to update album songs", { type: "error" });
+      (submitBtn as HTMLButtonElement).disabled = false;
     }
   });
 }
