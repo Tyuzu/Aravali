@@ -48,6 +48,82 @@
   opacity: 1;
 }
 
+/* Final shared ad polish: keep media frames stable across page variants. */
+.ad-slot {
+  background: var(--color-card-bg, var(--color-bg-secondary));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  box-shadow:
+    0 10px 24px rgb(15 23 42 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+.ad-slot .ad-card-link {
+  border-radius: inherit;
+  background: transparent;
+}
+
+.ad-slot .ad-card-media {
+  align-self: stretch;
+  height: 72px;
+  border-radius: var(--radius-sm, 6px);
+  background:
+    linear-gradient(
+      135deg,
+      var(--color-bg-tertiary),
+      var(--color-bg-secondary)
+    );
+}
+
+.ad-slot .ad-card-img {
+  display: block;
+  width: 100% !important;
+  max-width: none;
+  height: 100% !important;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ad-layout-horizontal .ad-card-media,
+.ad-layout-horizontal .ad-card-img {
+  height: 96px;
+}
+
+.ad-layout-banner .ad-card-media,
+.ad-layout-banner .ad-card-img {
+  height: 72px;
+}
+
+.ad-layout-compact .ad-card-media,
+.ad-layout-compact .ad-card-img {
+  height: 64px;
+}
+
+.ad-layout-vertical .ad-card-media,
+.ad-layout-vertical .ad-card-img {
+  height: 168px;
+}
+
+.ad-slot .ad-card-title {
+  letter-spacing: -0.01em;
+}
+
+.ad-slot .ad-card-desc {
+  opacity: 0.9;
+}
+
+.ad-slot .ad-badge {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ad-slot .ad-card-cta {
+  border-radius: 999px;
+}
+
 /* ==========================================================================
    Ad Card Link & Media (.ad-card-link, .ad-card-media, .ad-card-img)
    ========================================================================== */
@@ -359,6 +435,25 @@
 
 /* Mobile Viewports */
 @media (width <= 640px) {
+  .ad-slot {
+    border-radius: var(--radius-sm, 6px);
+  }
+
+  .ad-layout-horizontal .ad-card-media,
+  .ad-layout-horizontal .ad-card-img {
+    height: 84px;
+  }
+
+  .ad-layout-banner .ad-card-media,
+  .ad-layout-banner .ad-card-img {
+    height: 64px;
+  }
+
+  .ad-layout-compact .ad-card-media,
+  .ad-layout-compact .ad-card-img {
+    height: 56px;
+  }
+
   .ad-layout-horizontal .ad-card-link,
   .ad-layout-banner .ad-card-link {
     flex-direction: row;

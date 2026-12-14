@@ -62,6 +62,7 @@ export async function displayGtaMap(
     deliveryMissions: [],
     territories: [],
     liveEvents: [],
+    searchQuery: "",
 
     isMeasuring: false,
     measurePoints: [],
@@ -84,6 +85,10 @@ export async function displayGtaMap(
       state.isMeasuring = !state.isMeasuring;
       state.measurePoints = [];
       renderMeasurementLayer();
+    },
+    onSearch: (query: string) => {
+      state.searchQuery = query.trim().toLowerCase();
+      renderAllMarkers();
     },
   });
 
@@ -696,7 +701,20 @@ export async function displayGtaMap(
       if (state.activeCategories.has("all")) {
         return true;
       }
-      return state.activeCategories.has(loc.category);
+      if (!state.activeCategories.has(loc.category)) {
+        return false;
+      }
+      if (!state.searchQuery) {
+        return true;
+      }
+      const haystack = [
+        loc.name,
+        loc.description,
+        loc.category,
+        loc.details?.address,
+        loc.details?.source,
+      ].filter(Boolean).join(" ").toLowerCase();
+      return haystack.includes(state.searchQuery);
     });
 
     filteredLocations.forEach(renderSingleMarker);
@@ -828,6 +846,18 @@ export async function displayGtaMap(
           ])
         );
       }
+      if (loc.details.source) {
+        detailsPanel.appendChild(
+          createElement("p", { class: "gta-details-info" }, [`Source: ${loc.details.source}`])
+        );
+      }
+      if (loc.details.url) {
+        const openLink = createElement("a", {
+          class: "gta-details-link",
+          href: loc.details.url,
+        }, ["Open record →"]);
+        detailsPanel.appendChild(openLink);
+      }
     }
 
     detailsPanel.classList.remove("hidden");
@@ -868,16 +898,21 @@ export async function displayGtaMap(
       renderTerritoryHeatmaps(state.territories);
       renderAllMarkers();
 
-      if (mapData?.permalink) {
+      if (mapData.permalink) {
         applyPermalinkFocus(mapData.permalink);
       }
+
+      if (state.activeEntity) {
+        initLiveTrackingWS();
+      }
     } catch (err) {
-      console.error("Failed to load map data:", err);
+      console.error("Error loading GTA map data:", err);
     }
   }
 
-  // Initialize Map and Realtime Connections
+  /* =========================================================
+        Initial Data Load
+        ========================================================= */
+
   await loadMapData();
-  initLiveTrackingWS();
-  applyTransform();
 }

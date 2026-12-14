@@ -13,7 +13,7 @@ import (
 // AddMapRoutes registers all map endpoints including WebSocket tracking
 func AddMapRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *middleware.RateLimiter) {
 	// Unified Map Endpoint with Permalinks & Floor Multi-layers
-	router.HandlerFunc(http.MethodGet, "/api/v1/gta/map", rateLimiter.Limit(GetGtaMap))
+	router.HandlerFunc(http.MethodGet, "/api/v1/gta/map", rateLimiter.Limit(GetGtaMap(app)))
 
 	// Distance measurement route
 	router.HandlerFunc(http.MethodGet, "/api/v1/gta/map/distance", rateLimiter.Limit(CalculateDistance))

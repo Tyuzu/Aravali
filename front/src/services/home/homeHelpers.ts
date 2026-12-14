@@ -259,7 +259,20 @@ export function createAuthForms(): HTMLElement {
       buildForm({
         id: "login-form",
         title: "Login",
-        handler: login as EventListener,
+        handler: async (event: Event) => {
+          event.preventDefault();
+          const form = event.currentTarget as HTMLFormElement;
+          const username = (form.querySelector("#login-username") as HTMLInputElement).value.trim();
+          const password = (form.querySelector("#login-password") as HTMLInputElement).value;
+          const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+          submitButton.disabled = true;
+          try {
+            await login({ username, password });
+          } finally {
+            submitButton.disabled = false;
+          }
+        },
         fields: [
           inputField({
             type: "text",
@@ -278,7 +291,21 @@ export function createAuthForms(): HTMLElement {
       buildForm({
         id: "signup-form",
         title: "Signup",
-        handler: signup as EventListener,
+        handler: async (event: Event) => {
+          event.preventDefault();
+          const form = event.currentTarget as HTMLFormElement;
+          const email = (form.querySelector("#signup-email") as HTMLInputElement).value.trim();
+          const username = (form.querySelector("#signup-username") as HTMLInputElement).value.trim();
+          const password = (form.querySelector("#signup-password") as HTMLInputElement).value;
+          const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+          submitButton.disabled = true;
+          try {
+            await signup({ email, username, password });
+          } finally {
+            submitButton.disabled = false;
+          }
+        },
         fields: [
           inputField({
             type: "email",

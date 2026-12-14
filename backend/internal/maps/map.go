@@ -1,8 +1,10 @@
 package maps
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"math"
 	"net/http"
 	"strconv"
@@ -10,9 +12,14 @@ import (
 	"sync"
 	"time"
 
+	"scav/config"
+	"scav/infra"
 	"scav/utils"
 
 	"github.com/gorilla/websocket"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // --- Domain Structs ---
@@ -40,6 +47,9 @@ type LocationDetails struct {
 	Address   string `json:"address,omitempty"`
 	Price     int    `json:"price,omitempty"`
 	IntelData string `json:"intelData,omitempty"`
+	Source    string `json:"source,omitempty"`
+	SourceID  string `json:"sourceId,omitempty"`
+	URL       string `json:"url,omitempty"`
 }
 
 type LiveEvent struct {
@@ -97,11 +107,12 @@ type CategoryFilter struct {
 }
 
 type MapConfig struct {
-	Entity      string          `json:"entity"`
-	Title       string          `json:"title"`
-	Map         MapAsset        `json:"map"`
-	LockedAreas []LockedArea    `json:"lockedAreas"`
-	Floors      []InteriorFloor `json:"floors,omitempty"` // Multi-floor configurations
+	Entity      string           `json:"entity"`
+	Title       string           `json:"title"`
+	Map         MapAsset         `json:"map"`
+	Categories  []CategoryFilter `json:"categories,omitempty"`
+	LockedAreas []LockedArea     `json:"lockedAreas"`
+	Floors      []InteriorFloor  `json:"floors,omitempty"` // Multi-floor configurations
 }
 
 type MapResponseData struct {
@@ -338,133 +349,150 @@ var DefaultStore = NewMapStore()
 
 // --- Handlers ---
 
-func GetGtaMap(w http.ResponseWriter, r *http.Request) {
-	entity := r.URL.Query().Get("entity")
-	if entity == "" {
-		entity = "ls"
-	}
+func GetGtaMap(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		entity := r.URL.Query().Get("entity")
+		if entity == "" {
+			entity = "ls"
+		}
 
-	filterCat := r.URL.Query().Get("category")
-	isAuthenticated := r.URL.Query().Get("auth") == "true"
+		filterCat := r.URL.Query().Get("category")
+		searchQuery := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+		isAuthenticated := r.URL.Query().Get("auth") == "true"
 
-	DefaultStore.mu.RLock()
-	cfg, ok := DefaultStore.configs[entity]
-	if !ok {
+		DefaultStore.mu.RLock()
+		cfg, ok := DefaultStore.configs[entity]
+		if !ok {
+			DefaultStore.mu.RUnlock()
+			utils.RespondWithJSON(w, http.StatusNotFound, APIResponse{Success: false, Error: fmt.Sprintf("entity '%s' not found", entity)})
+			return
+		}
+
+		progressCopy := make(map[string]int, len(DefaultStore.playerMissionsCompleted))
+		for k, v := range DefaultStore.playerMissionsCompleted {
+			progressCopy[k] = v
+		}
+
+		rawMarkers := append([]LocationMarker{}, DefaultStore.markers[entity]...)
+		rawMarkers = append(rawMarkers, fetchEntityMarkers(r.Context(), app)...)
+		territories := DefaultStore.territories[entity]
 		DefaultStore.mu.RUnlock()
-		utils.RespondWithJSON(w, http.StatusNotFound, APIResponse{Success: false, Error: fmt.Sprintf("entity '%s' not found", entity)})
-		return
-	}
 
-	progressCopy := make(map[string]int, len(DefaultStore.playerMissionsCompleted))
-	for k, v := range DefaultStore.playerMissionsCompleted {
-		progressCopy[k] = v
-	}
-
-	rawMarkers := DefaultStore.markers[entity]
-	territories := DefaultStore.territories[entity]
-	DefaultStore.mu.RUnlock()
-
-	var activeLocks []LockedArea
-	for _, area := range cfg.LockedAreas {
-		if !isUnlockedForEntity(area, progressCopy, entity) {
-			activeLocks = append(activeLocks, area)
-		}
-	}
-
-	catCounts := make(map[string]int)
-	now := time.Now()
-
-	processedMarkers := make([]LocationMarker, 0, len(rawMarkers))
-	for _, marker := range rawMarkers {
-		m := marker
-		catCounts[m.Category]++
-
-		if filterCat != "" && filterCat != "all" && m.Category != filterCat {
-			continue
-		}
-
-		if m.MembersOnly && !isAuthenticated {
-			m.Details.IntelData = ""
-		}
-
-		if m.LiveEvent != nil && m.LiveEvent.IsLive {
-			rem := m.LiveEvent.EndsAt.Sub(now)
-			if rem > 0 {
-				m.LiveEvent.RemainingSecs = int64(rem.Seconds())
-			} else {
-				m.LiveEvent.IsLive = false
-				m.LiveEvent.RemainingSecs = 0
+		var activeLocks []LockedArea
+		for _, area := range cfg.LockedAreas {
+			if !isUnlockedForEntity(area, progressCopy, entity) {
+				activeLocks = append(activeLocks, area)
 			}
 		}
 
-		processedMarkers = append(processedMarkers, m)
-	}
+		catCounts := make(map[string]int)
+		now := time.Now()
 
-	categories := []CategoryFilter{
-		{ID: "all", Label: "All Icons", Icon: "🌐", Count: len(rawMarkers)},
-		{ID: "property", Label: "Properties", Icon: "🏢", Count: catCounts["property"]},
-		{ID: "intel", Label: "Intel & Secrets", Icon: "🔒", Count: catCounts["intel"]},
-		{ID: "live_event", Label: "Live Events", Icon: "💀", Count: catCounts["live_event"]},
-	}
+		processedMarkers := make([]LocationMarker, 0, len(rawMarkers))
+		for _, marker := range rawMarkers {
+			m := marker
+			catCounts[m.Category]++
 
-	// FEATURE: Deep-Linking & Permalinks Resolution
-	var permalink *PermalinkInfo
-	targetMarkerID := r.URL.Query().Get("marker")
-	xStr := r.URL.Query().Get("x")
-	yStr := r.URL.Query().Get("y")
-	floorStr := r.URL.Query().Get("floor")
+			if filterCat != "" && filterCat != "all" && m.Category != filterCat {
+				continue
+			}
 
-	if targetMarkerID != "" || (xStr != "" && yStr != "") {
-		zoom, _ := strconv.Atoi(r.URL.Query().Get("zoom"))
-		if zoom == 0 {
-			zoom = 4 // Default focus zoom level
-		}
+			if m.MembersOnly && !isAuthenticated {
+				m.Details.IntelData = ""
+			}
 
-		focusX, _ := strconv.ParseFloat(xStr, 64)
-		focusY, _ := strconv.ParseFloat(yStr, 64)
-
-		if targetMarkerID != "" {
-			for _, m := range processedMarkers {
-				if m.ID == targetMarkerID {
-					focusX = m.X
-					focusY = m.Y
-					break
+			if m.LiveEvent != nil && m.LiveEvent.IsLive {
+				rem := m.LiveEvent.EndsAt.Sub(now)
+				if rem > 0 {
+					m.LiveEvent.RemainingSecs = int64(rem.Seconds())
+				} else {
+					m.LiveEvent.IsLive = false
+					m.LiveEvent.RemainingSecs = 0
 				}
 			}
+
+			if searchQuery != "" {
+				haystack := strings.ToLower(strings.Join([]string{m.Name, m.Description, m.Details.Address, m.Details.Source, m.Category}, " "))
+				if !strings.Contains(haystack, searchQuery) {
+					continue
+				}
+			}
+
+			processedMarkers = append(processedMarkers, m)
 		}
 
-		var floorPtr *int
-		if floorStr != "" {
-			if fVal, err := strconv.Atoi(floorStr); err == nil {
-				floorPtr = &fVal
+		categories := []CategoryFilter{
+			{ID: "all", Label: "All Icons", Icon: "🌐", Count: len(rawMarkers)},
+			{ID: "property", Label: "Properties", Icon: "🏢", Count: catCounts["property"]},
+			{ID: "intel", Label: "Intel & Secrets", Icon: "🔒", Count: catCounts["intel"]},
+			{ID: "live_event", Label: "Live Events", Icon: "💀", Count: catCounts["live_event"]},
+			{ID: "delivery", Label: "Deliveries", Icon: "📦", Count: catCounts["delivery"]},
+			{ID: "event", Label: "Events", Icon: "🎟️", Count: catCounts["event"]},
+			{ID: "farm", Label: "Farms", Icon: "🌾", Count: catCounts["farm"]},
+			{ID: "place", Label: "Places", Icon: "📍", Count: catCounts["place"]},
+			{ID: "petrol_pump", Label: "Petrol Pumps", Icon: "⛽", Count: catCounts["petrol_pump"]},
+			{ID: "baito", Label: "Baitos", Icon: "💼", Count: catCounts["baito"]},
+		}
+
+		// FEATURE: Deep-Linking & Permalinks Resolution
+		var permalink *PermalinkInfo
+		targetMarkerID := r.URL.Query().Get("marker")
+		xStr := r.URL.Query().Get("x")
+		yStr := r.URL.Query().Get("y")
+		floorStr := r.URL.Query().Get("floor")
+
+		if targetMarkerID != "" || (xStr != "" && yStr != "") {
+			zoom, _ := strconv.Atoi(r.URL.Query().Get("zoom"))
+			if zoom == 0 {
+				zoom = 4 // Default focus zoom level
+			}
+
+			focusX, _ := strconv.ParseFloat(xStr, 64)
+			focusY, _ := strconv.ParseFloat(yStr, 64)
+
+			if targetMarkerID != "" {
+				for _, m := range processedMarkers {
+					if m.ID == targetMarkerID {
+						focusX = m.X
+						focusY = m.Y
+						break
+					}
+				}
+			}
+
+			var floorPtr *int
+			if floorStr != "" {
+				if fVal, err := strconv.Atoi(floorStr); err == nil {
+					floorPtr = &fVal
+				}
+			}
+
+			permalink = &PermalinkInfo{
+				URL:        r.URL.String(),
+				TargetID:   targetMarkerID,
+				Entity:     entity,
+				Zoom:       zoom,
+				FocusPoint: Point2D{X: focusX, Y: focusY},
+				FloorLevel: floorPtr,
 			}
 		}
 
-		permalink = &PermalinkInfo{
-			URL:        r.URL.String(),
-			TargetID:   targetMarkerID,
-			Entity:     entity,
-			Zoom:       zoom,
-			FocusPoint: Point2D{X: focusX, Y: focusY},
-			FloorLevel: floorPtr,
-		}
+		utils.RespondWithJSON(w, http.StatusOK, APIResponse{
+			Success: true,
+			Data: MapResponseData{
+				Entity:         cfg.Entity,
+				Title:          cfg.Title,
+				Map:            cfg.Map,
+				Categories:     categories,
+				Locations:      processedMarkers,
+				Territories:    territories,
+				LockedAreas:    activeLocks,
+				Floors:         cfg.Floors,
+				PlayerProgress: progressCopy,
+				Permalink:      permalink,
+			},
+		})
 	}
-
-	utils.RespondWithJSON(w, http.StatusOK, APIResponse{
-		Success: true,
-		Data: MapResponseData{
-			Entity:         cfg.Entity,
-			Title:          cfg.Title,
-			Map:            cfg.Map,
-			Categories:     categories,
-			Locations:      processedMarkers,
-			Territories:    territories,
-			LockedAreas:    activeLocks,
-			Floors:         cfg.Floors,
-			PlayerProgress: progressCopy,
-			Permalink:      permalink,
-		},
-	})
 }
 
 // FEATURE: Real-Time Player & Vehicle Tracking WebSocket Handler
@@ -627,4 +655,298 @@ func isUnlockedForEntity(area LockedArea, progress map[string]int, currentEntity
 	}
 
 	return true
+}
+
+// --- MongoDB Integration ---
+
+type MongoStore struct {
+	client     *mongo.Client
+	database   *mongo.Database
+	mu         sync.RWMutex
+	cachedMaps map[string]MapConfig
+}
+
+func NewMongoStore(uri, dbName string) (*MongoStore, error) {
+	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
+	if err != nil {
+		return nil, err
+	}
+
+	db := client.Database(dbName)
+
+	store := &MongoStore{
+		client:     client,
+		database:   db,
+		cachedMaps: make(map[string]MapConfig),
+	}
+
+	return store, nil
+}
+
+func (s *MongoStore) Close() {
+	s.client.Disconnect(context.TODO())
+}
+
+func (s *MongoStore) LoadMapConfig(entity string) (MapConfig, error) {
+	s.mu.RLock()
+	if cfg, ok := s.cachedMaps[entity]; ok {
+		s.mu.RUnlock()
+		return cfg, nil
+	}
+	s.mu.RUnlock()
+
+	collection := s.database.Collection("map_configs")
+	var cfg MapConfig
+	err := collection.FindOne(context.TODO(), bson.M{"entity": entity}).Decode(&cfg)
+	if err != nil {
+		return MapConfig{}, err
+	}
+
+	s.mu.Lock()
+	s.cachedMaps[entity] = cfg
+	s.mu.Unlock()
+
+	return cfg, nil
+}
+
+func (s *MongoStore) SearchMapMarkers(entity, query string) ([]LocationMarker, error) {
+	collection := s.database.Collection("map_markers")
+
+	cursor, err := collection.Find(context.TODO(), bson.M{
+		"entity": entity,
+		"$or": []bson.M{
+			{"name": bson.M{"$regex": query, "$options": "i"}},
+			{"description": bson.M{"$regex": query, "$options": "i"}},
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(context.TODO())
+
+	var markers []LocationMarker
+	if err = cursor.All(context.TODO(), &markers); err != nil {
+		return nil, err
+	}
+
+	return markers, nil
+}
+
+func (s *MongoStore) AggregateMapData(entity string) (MapResponseData, error) {
+	cfg, err := s.LoadMapConfig(entity)
+	if err != nil {
+		return MapResponseData{}, err
+	}
+
+	markers, err := s.SearchMapMarkers(entity, "")
+	if err != nil {
+		return MapResponseData{}, err
+	}
+
+	territories, err := s.LoadTerritories(entity)
+	if err != nil {
+		return MapResponseData{}, err
+	}
+
+	return MapResponseData{
+		Entity:         cfg.Entity,
+		Title:          cfg.Title,
+		Map:            cfg.Map,
+		Categories:     cfg.Categories,
+		Locations:      markers,
+		Territories:    territories,
+		LockedAreas:    cfg.LockedAreas,
+		Floors:         cfg.Floors,
+		PlayerProgress: make(map[string]int),
+		Permalink:      nil,
+	}, nil
+}
+
+func (s *MongoStore) LoadTerritories(entity string) ([]Territory, error) {
+	collection := s.database.Collection("territories")
+
+	cursor, err := collection.Find(context.TODO(), bson.M{"entity": entity})
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(context.TODO())
+
+	var territories []Territory
+	if err = cursor.All(context.TODO(), &territories); err != nil {
+		return nil, err
+	}
+
+	return territories, nil
+}
+
+func stringValue(m bson.M, keys ...string) string {
+	for _, key := range keys {
+		if v, ok := m[key].(string); ok {
+			return v
+		}
+	}
+	return ""
+}
+
+func floatValue(m bson.M, keys ...string) float64 {
+	for _, key := range keys {
+		switch v := m[key].(type) {
+		case float64:
+			return v
+		case float32:
+			return float64(v)
+		case int:
+			return float64(v)
+		case int32:
+			return float64(v)
+		case int64:
+			return float64(v)
+		}
+	}
+	return 0
+}
+
+func nestedCoordinate(m bson.M, keys ...string) (float64, float64) {
+	for _, key := range keys {
+		if nested, ok := m[key].(bson.M); ok {
+			lat := floatValue(nested, "latitude", "lat")
+			lng := floatValue(nested, "longitude", "lng")
+			if lat != 0 || lng != 0 {
+				return lat, lng
+			}
+		}
+	}
+	return 0, 0
+}
+
+func stablePosition(seed string) (float64, float64) {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(seed))
+	v := h.Sum32()
+	return 12 + float64(v%7600)/100.0, 12 + float64((v>>8)%7600)/100.0
+}
+
+func getMapCoordinate(m bson.M) (float64, float64) {
+	lat := floatValue(m, "latitude", "lat")
+	lng := floatValue(m, "longitude", "lng")
+	if lat == 0 && lng == 0 {
+		lat, lng = nestedCoordinate(m, "coords", "location", "pickup_loc", "dropoff_loc")
+	}
+	return lat, lng
+}
+
+func fetchEntityMarkers(ctx context.Context, app *infra.Deps) []LocationMarker {
+	markers := make([]LocationMarker, 0)
+	collections := []struct {
+		name     string
+		category string
+		source   string
+		idKeys   []string
+		nameKeys []string
+		url      func(string) string
+	}{
+		{config.Collections.DeliveriesCollection, "delivery", "Deliveries", []string{"deliveryid", "id", "_id"}, []string{"title", "name", "status"}, func(id string) string { return "/deliveries" }},
+		{config.Collections.EventsCollection, "event", "Events", []string{"eventid", "id", "_id"}, []string{"title", "name"}, func(id string) string { return "/events/" + id }},
+		{config.Collections.FarmsCollection, "farm", "Farms", []string{"farmid", "id", "_id"}, []string{"name", "title"}, func(id string) string { return "/farms/" + id }},
+		{config.Collections.PlacesCollection, "place", "Places", []string{"placeid", "id", "_id"}, []string{"name", "title"}, func(id string) string { return "/places/" + id }},
+		{config.Collections.BaitoCollection, "baito", "Baitos", []string{"baitoid", "id", "_id"}, []string{"title", "name"}, func(id string) string { return "/baitos/" + id }},
+	}
+
+	if app == nil || app.DB == nil {
+		return markers
+	}
+
+	for _, spec := range collections {
+		if spec.name == "" {
+			continue
+		}
+		docs := make([]bson.M, 0)
+		if err := app.DB.FindMany(ctx, spec.name, bson.M{}, &docs, options.Find().SetLimit(500)); err != nil {
+			continue
+		}
+		for _, doc := range docs {
+			id := stringValue(doc, spec.idKeys...)
+			name := stringValue(doc, spec.nameKeys...)
+			if name == "" {
+				name = spec.source
+			}
+			category := spec.category
+
+			lat, lng := getMapCoordinate(doc)
+			x, y := stablePosition(spec.category + ":" + id + ":" + name)
+			if lat != 0 || lng != 0 {
+				x = ((lng + 180) / 360) * 100
+				y = (1 - (lat+90)/180) * 100
+			}
+			if category == "place" {
+				placeText := strings.ToLower(strings.Join([]string{name, stringValue(doc, "category", "place", "type")}, " "))
+				if strings.Contains(placeText, "petrol") || strings.Contains(placeText, "fuel") || strings.Contains(placeText, "gas station") {
+					category = "petrol_pump"
+				}
+			}
+
+			address := stringValue(doc, "address", "location", "place")
+			description := stringValue(doc, "description", "short_desc", "requirements", "status")
+			markers = append(markers, LocationMarker{
+				ID:          spec.category + "_" + id,
+				Name:        name,
+				Category:    category,
+				X:           math.Min(99, math.Max(1, x)),
+				Y:           math.Min(99, math.Max(1, y)),
+				Icon:        categoryIcon(category),
+				Description: description,
+				Details: LocationDetails{
+					Address:  address,
+					Source:   spec.source,
+					SourceID: id,
+					URL:      spec.url(id),
+				},
+			})
+
+			if spec.category == "delivery" {
+				for _, stopKey := range []string{"pickup_loc", "dropoff_loc"} {
+					if stop, ok := doc[stopKey].(bson.M); ok {
+						lat = floatValue(stop, "lat", "latitude")
+						lng = floatValue(stop, "lng", "longitude")
+						if lat != 0 || lng != 0 {
+							stopName := stringValue(stop, "address")
+							if stopName == "" {
+								stopName = strings.Title(stopKey[:len(stopKey)-4]) + " delivery point"
+							}
+							markers = append(markers, LocationMarker{
+								ID:          spec.category + "_" + id + "_" + stopKey,
+								Name:        stopName,
+								Category:    "delivery",
+								X:           ((lng + 180) / 360) * 100,
+								Y:           (1 - (lat+90)/180) * 100,
+								Icon:        "📦",
+								Description: "Delivery " + stopKey,
+								Details:     LocationDetails{Address: stopName, Source: "Deliveries", SourceID: id, URL: "/deliveries"},
+							})
+						}
+					}
+				}
+			}
+		}
+	}
+	return markers
+}
+
+func categoryIcon(category string) string {
+	switch category {
+	case "delivery":
+		return "📦"
+	case "event":
+		return "🎟️"
+	case "farm":
+		return "🌾"
+	case "place":
+		return "📍"
+	case "petrol_pump":
+		return "⛽"
+	case "baito":
+		return "💼"
+	default:
+		return "📍"
+	}
 }

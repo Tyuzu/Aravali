@@ -10,6 +10,7 @@ export function createMapStructure(
     copyPermalink: () => void;
     toggleFullscreen: () => void;
     onMeasureToggle: () => void;
+    onSearch: (query: string) => void;
   }
 ) {
   container.replaceChildren();
@@ -75,10 +76,17 @@ export function createMapStructure(
   ]);
 
   const categoryFilterBar = createElement("div", { class: "gta-category-filters" });
+  const searchInput = createElement("input", {
+    class: "gta-map-search",
+    type: "search",
+    placeholder: "Search farms, events, places, jobs...",
+    events: {
+      input: (e: Event) => callbacks.onSearch((e.target as HTMLInputElement).value),
+    },
+  }) as HTMLInputElement;
   const mapHeader = createElement("div", { class: "gta-map-header" }, [
-    createElement("h3", { class: "gta-map-title" }, ["GTA Map Explorer"]),
     categoryFilterBar,
-    createElement("div", { class: "gta-map-header-actions" }, [entitySelector, zoomControls]),
+    createElement("div", { class: "gta-map-header-actions" }, [entitySelector, searchInput, zoomControls]),
   ]);
 
   const svgTerritoryLayer = createElement("svg", {
@@ -168,5 +176,6 @@ export function createMapStructure(
     mapImage,
     transformLayer,
     mapViewport,
+    searchInput,
   };
 }

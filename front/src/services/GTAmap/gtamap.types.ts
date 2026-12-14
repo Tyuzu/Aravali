@@ -17,6 +17,9 @@ export interface GtaLocation {
   details?: {
     address?: string;
     price?: number;
+    source?: string;
+    sourceId?: string;
+    url?: string;
   };
   liveEvent?: {
     isLive: boolean;
@@ -85,6 +88,7 @@ export interface GtaMapState {
   deliveryMissions: Record<string, unknown>[];
   territories: Territory[];
   liveEvents: Record<string, unknown>[];
+  searchQuery: string;
 
   isMeasuring: boolean;
   measurePoints: TerritoryPoint[];
