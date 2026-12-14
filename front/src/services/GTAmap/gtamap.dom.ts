@@ -7,9 +7,7 @@ export function createMapStructure(
   _state: GtaMapState,
   callbacks: {
     onEntityChange: (v: string) => Promise<void>;
-    copyPermalink: () => void;
     toggleFullscreen: () => void;
-    onMeasureToggle: () => void;
     onSearch: (query: string) => void;
   }
 ) {
@@ -35,14 +33,6 @@ export function createMapStructure(
   ) as HTMLSelectElement;
 
   const floorSelectorBar = createElement("div", { class: "gta-floor-selector hidden" });
-  const shareBtn = createElement(
-    "button",
-    {
-      class: "gta-btn-share",
-      events: { click: () => callbacks.copyPermalink() },
-    },
-    ["🔗 Share Link"]
-  );
   const fullScreenBtn = createElement(
     "button",
     {
@@ -51,24 +41,12 @@ export function createMapStructure(
     },
     ["⛶"]
   );
-  const measureBtn = createElement(
-    "button",
-    {
-      class: "gta-btn-measure",
-      events: {
-        click: () => callbacks.onMeasureToggle(),
-      },
-    },
-    ["📏 Ruler"]
-  );
 
   const zoomInBtn = createElement("button", { class: "gta-btn-zoom-in" }, ["+"]);
   const zoomOutBtn = createElement("button", { class: "gta-btn-zoom-out" }, ["−"]);
   const zoomResetBtn = createElement("button", { class: "gta-btn-zoom-reset" }, ["Reset"]);
 
   const zoomControls = createElement("div", { class: "gta-zoom-controls" }, [
-    shareBtn,
-    measureBtn,
     fullScreenBtn,
     zoomInBtn,
     zoomOutBtn,
@@ -155,9 +133,7 @@ export function createMapStructure(
     mapWrapper,
     entitySelector,
     floorSelectorBar,
-    shareBtn,
     fullScreenBtn,
-    measureBtn,
     zoomInBtn,
     zoomOutBtn,
     zoomResetBtn,

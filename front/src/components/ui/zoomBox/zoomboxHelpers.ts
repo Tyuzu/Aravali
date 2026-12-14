@@ -140,8 +140,9 @@ export const smoothZoom = (
   state.panX = (state.panX || 0) - offsetX * (zoomFactor - 1);
   state.panY = (state.panY || 0) - offsetY * (zoomFactor - 1);
 
-  const viewWidth = window.innerWidth;
-  const viewHeight = window.innerHeight;
+  const viewRect = container?.getBoundingClientRect();
+  const viewWidth = viewRect?.width || container?.clientWidth || window.innerWidth;
+  const viewHeight = viewRect?.height || container?.clientHeight || window.innerHeight;
   const imgWidth = (img.offsetWidth || rect.width) * state.zoomLevel;
   const imgHeight = (img.offsetHeight || rect.height) * state.zoomLevel;
   const maxPanX = Math.max(0, (imgWidth - viewWidth) / 2);
@@ -326,11 +327,23 @@ export function handleTouchMove(
     state.zoomLevel = Math.max(1, Math.min(3, (state.initialZoom || 1) * scaleFactor));
 
     const zoomFactor = state.zoomLevel / prevZoom;
-    const viewCenterX = window.innerWidth / 2;
-    const viewCenterY = window.innerHeight / 2;
+    const viewRect = container?.getBoundingClientRect();
+    const viewCenterX = (viewRect?.left || 0) + (viewRect?.width || img.offsetWidth) / 2;
+    const viewCenterY = (viewRect?.top || 0) + (viewRect?.height || img.offsetHeight) / 2;
 
-    state.panX = (state.panX || 0) - (viewCenterX - (state.panX || 0)) * (zoomFactor - 1);
-    state.panY = (state.panY || 0) - (viewCenterY - (state.panY || 0)) * (zoomFactor - 1);
+    const pinchCenterX = (t0.clientX + t1.clientX) / 2;
+    const pinchCenterY = (t0.clientY + t1.clientY) / 2;
+    state.panX = (state.panX || 0) - (pinchCenterX - viewCenterX) * (zoomFactor - 1);
+    state.panY = (state.panY || 0) - (pinchCenterY - viewCenterY) * (zoomFactor - 1);
+
+    const viewWidth = viewRect?.width || img.offsetWidth;
+    const viewHeight = viewRect?.height || img.offsetHeight;
+    const imgWidth = img.offsetWidth * state.zoomLevel;
+    const imgHeight = img.offsetHeight * state.zoomLevel;
+    const maxPanX = Math.max(0, (imgWidth - viewWidth) / 2);
+    const maxPanY = Math.max(0, (imgHeight - viewHeight) / 2);
+    state.panX = Math.min(maxPanX, Math.max(-maxPanX, state.panX));
+    state.panY = Math.min(maxPanY, Math.max(-maxPanY, state.panY));
 
     updateTransform(img, state);
     showZoomIndicator(container as HTMLElement | null, state.zoomLevel);

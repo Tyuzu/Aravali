@@ -50,8 +50,9 @@ export function handlePointerMove(e: PointerEvent, state: ZoomBoxState, img: HTM
   state.panY = currentY - state.startY;
 
   // Boundary check during active dragging to prevent offscreen movement
-  const viewWidth = window.innerWidth;
-  const viewHeight = window.innerHeight;
+  const viewport = img.closest<HTMLElement>(".gta-map-viewport");
+  const viewWidth = viewport?.clientWidth || window.innerWidth;
+  const viewHeight = viewport?.clientHeight || window.innerHeight;
   const imgWidth = img.offsetWidth || img.getBoundingClientRect().width;
   const imgHeight = img.offsetHeight || img.getBoundingClientRect().height;
 
@@ -100,8 +101,9 @@ export function handlePointerUp(e: PointerEvent, state: ZoomBoxState, img: HTMLE
       return;
     }
 
-    const viewWidth = window.innerWidth;
-    const viewHeight = window.innerHeight;
+    const viewport = img.closest<HTMLElement>(".gta-map-viewport");
+    const viewWidth = viewport?.clientWidth || window.innerWidth;
+    const viewHeight = viewport?.clientHeight || window.innerHeight;
     const imgWidth = (img.offsetWidth || img.getBoundingClientRect().width) * state.zoomLevel;
     const imgHeight = (img.offsetHeight || img.getBoundingClientRect().height) * state.zoomLevel;
 

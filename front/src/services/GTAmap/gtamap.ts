@@ -79,13 +79,7 @@ export async function displayGtaMap(
       applyTransform();
       await loadMapData();
     },
-    copyPermalink: () => copyPermalinkToClipboard(),
     toggleFullscreen: () => toggleFullscreen(),
-    onMeasureToggle: () => {
-      state.isMeasuring = !state.isMeasuring;
-      state.measurePoints = [];
-      renderMeasurementLayer();
-    },
     onSearch: (query: string) => {
       state.searchQuery = query.trim().toLowerCase();
       renderAllMarkers();
@@ -95,7 +89,6 @@ export async function displayGtaMap(
   const {
     mapWrapper,
     floorSelectorBar,
-    measureBtn,
     zoomInBtn,
     zoomOutBtn,
     zoomResetBtn,
@@ -115,6 +108,8 @@ export async function displayGtaMap(
 
   // Wire zoom controls now that DOM elements exist
   zoomInBtn.addEventListener("click", () => {
+    mapImage.style.removeProperty("transform");
+    mapImage.style.removeProperty("transform-origin");
     smoothZoom(
       {
         deltaY: -1,
@@ -128,6 +123,8 @@ export async function displayGtaMap(
     applyTransform();
   });
   zoomOutBtn.addEventListener("click", () => {
+    mapImage.style.removeProperty("transform");
+    mapImage.style.removeProperty("transform-origin");
     smoothZoom(
       {
         deltaY: 1,
@@ -145,16 +142,13 @@ export async function displayGtaMap(
     applyTransform();
   });
 
-  // Ensure measure button UI updates to reflect state after toggle
-  measureBtn.addEventListener("click", () => {
-    measureBtn.classList.toggle("active", state.isMeasuring);
-  });
-
   /* =========================================================
         Transform & Render Loop
         ========================================================= */
 
   function applyTransform(): void {
+    mapImage.style.removeProperty("transform");
+    mapImage.style.removeProperty("transform-origin");
     updateTransform(transformLayer, state);
     const counterScale = Math.max(0.6, 1 / Math.sqrt(state.zoomLevel || 1));
     markersOverlay.style.setProperty("--gta-marker-scale", String(counterScale));
@@ -264,57 +258,6 @@ export async function displayGtaMap(
     };
 
     state.wsConnection = ws;
-  }
-
-  /* =========================================================
-        Deep-Linking & Permalinks
-        ========================================================= */
-
-  function copyPermalinkToClipboard(): void {
-    const url = new URL(window.location.href);
-    url.searchParams.set("entity", state.activeEntity);
-    url.searchParams.set("zoom", state.zoomLevel.toFixed(1));
-    url.searchParams.set("x", state.cursorCoords.x.toFixed(2));
-    url.searchParams.set("y", state.cursorCoords.y.toFixed(2));
-
-    if (state.currentFloor !== null) {
-      url.searchParams.set("floor", String(state.currentFloor));
-    } else {
-      url.searchParams.delete("floor");
-    }
-
-    navigator.clipboard.writeText(url.toString()).then(() => {
-      alert("Map permalink copied to clipboard!");
-    });
-  }
-
-  function applyPermalinkFocus(permalink: {
-    floorLevel?: number;
-    focusPoint?: { x: number; y: number };
-    zoom?: number;
-  }): void {
-    if (!permalink) {
-      return;
-    }
-
-    if (permalink.floorLevel !== undefined && permalink.floorLevel !== null) {
-      switchFloor(permalink.floorLevel);
-    }
-
-    if (permalink.focusPoint && (permalink.focusPoint.x || permalink.focusPoint.y)) {
-      focusOnCoordinate(permalink.focusPoint.x, permalink.focusPoint.y, permalink.zoom || 2);
-    }
-  }
-
-  function focusOnCoordinate(xPct: number, yPct: number, targetZoom: number = 2): void {
-    state.zoomLevel = targetZoom;
-    const viewportWidth = mapViewport.clientWidth;
-    const viewportHeight = mapViewport.clientHeight;
-
-    state.panX = viewportWidth / 2 - (xPct / 100) * viewportWidth * state.zoomLevel;
-    state.panY = viewportHeight / 2 - (yPct / 100) * viewportHeight * state.zoomLevel;
-
-    applyTransform();
   }
 
   /* =========================================================
@@ -666,6 +609,8 @@ export async function displayGtaMap(
     "wheel",
     (e: WheelEvent) => {
       e.preventDefault();
+      mapImage.style.removeProperty("transform");
+      mapImage.style.removeProperty("transform-origin");
       smoothZoom(e, mapImage, state, mapViewport);
       applyTransform();
     },
@@ -897,10 +842,6 @@ export async function displayGtaMap(
       renderFloorSelector();
       renderTerritoryHeatmaps(state.territories);
       renderAllMarkers();
-
-      if (mapData.permalink) {
-        applyPermalinkFocus(mapData.permalink);
-      }
 
       if (state.activeEntity) {
         initLiveTrackingWS();
