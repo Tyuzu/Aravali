@@ -53,8 +53,8 @@ for (const item of statesAndUnionTerritories) {
         title: item.title,
         type: item.type,
         map: {
-          image: "/assets/maps/loc/fallback_map.png",
-          fallbackImage: "/assets/maps/loc/fallback_map.png",
+          image: `/assets/maps/india/${item.entity}.svg`,
+          fallbackImage: `/assets/maps/india/${item.entity}.svg`,
           dimensions: { width: 4096, height: 4096 }
         },
         categories: [],

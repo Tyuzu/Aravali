@@ -17,6 +17,8 @@ import type { GtaMapEntityOption, GtaMapState, GtaLocation, LiveEntity, Territor
 import { createMapStructure } from "./gtamap.dom.js";
 
 interface GtaMapResponse {
+  entity?: string;
+  title?: string;
   locations?: GtaLocation[];
   territories?: Territory[];
   floors?: GtaMapState["floors"];
@@ -98,6 +100,9 @@ export async function displayGtaMap(
   const dom = createMapStructure(container, state, entities, {
     onEntityChange: async (val: string) => {
       state.activeEntity = val;
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("entity", val);
+      window.history.replaceState(null, "", nextUrl);
       state.currentFloor = null;
       resetTransformState(state);
       applyTransform();
@@ -878,10 +883,16 @@ export async function displayGtaMap(
       state.locations = mapData.locations ?? [];
       state.territories = mapData.territories ?? [];
       state.floors = mapData.floors ?? [];
-      state.baseMapImageSrc =
-        mapData.map?.image ?? `${SRC_URL || ""}/assets/maps/${state.activeEntity}_map.png`;
+      const configuredImage = mapData.map?.image;
+      const isPlaceholder = !configuredImage || configuredImage.includes("fallback_map") || configuredImage.includes("fallbacks.png");
+      const selectedEntity = entities.find((item) => item.entity === state.activeEntity);
+      const friendlyTitle = mapData.title || selectedEntity?.title || state.activeEntity;
+      state.baseMapImageSrc = isPlaceholder
+        ? createStateMapPlaceholder(mapData.entity || state.activeEntity, friendlyTitle)
+        : configuredImage;
 
       mapImage.src = state.baseMapImageSrc || "";
+      mapImage.alt = friendlyTitle || "GTA Map";
 
       renderCategoryFilters(mapData.categories ?? []);
       renderFloorSelector();
@@ -901,4 +912,23 @@ export async function displayGtaMap(
         ========================================================= */
 
   await loadMapData();
+}
+
+function createStateMapPlaceholder(entity: string, title: string): string {
+  const safeTitle = title.replace(/[<>&"']/g, (char) => ({
+    "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;",
+  })[char] || char);
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4096 4096">
+      <rect width="4096" height="4096" fill="#f7f1df"/>
+      <g stroke="#b9ad91" stroke-width="8" opacity="0.28">
+        ${Array.from({ length: 16 }, (_, i) => `<path d="M${i * 256} 0V4096M0 ${i * 256}H4096"/>`).join("")}
+      </g>
+      <path d="M2020 236L2330 430L2580 360L2820 620L2660 880L2880 1080L2750 1370L2910 1680L2700 1940L2840 2240L2640 2480L2480 2820L2170 3190L1840 3520L1660 3200L1390 2940L1260 2620L980 2380L760 2080L880 1760L710 1460L820 1180L1110 840L1360 620L1660 430L2020 236Z"
+        fill="#eee8d5" stroke="#0b6ea8" stroke-width="32" stroke-linejoin="round"/>
+      <text x="2048" y="1950" fill="#1f2d2d" font-family="Segoe UI, Arial, sans-serif" font-size="150" font-weight="700" text-anchor="middle">${safeTitle}</text>
+      <text x="2048" y="2100" fill="#616161" font-family="Segoe UI, Arial, sans-serif" font-size="84" text-anchor="middle">${entity}</text>
+      <text x="2048" y="2220" fill="#616161" font-family="Segoe UI, Arial, sans-serif" font-size="72" text-anchor="middle">Map image not configured</text>
+    </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }

@@ -103,7 +103,7 @@ export function createMapStructure(
 
   const mapImage = Imagex({
     src: "",
-    fallback: "/assets/maps/loc/fallback_map.png",
+    fallback: "/assets/maps/loc/fallback_map.svg",
     class: "gta-map-image",
     alt: "GTA Map",
     draggable: false,
