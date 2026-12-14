@@ -98,3 +98,8 @@ export interface GtaMapState {
   reconnectTimer: number | null;
   baseMapImageSrc?: string;
 }
+
+export interface GtaMapEntityOption {
+  entity: string;
+  title: string;
+}

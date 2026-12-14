@@ -1,10 +1,8 @@
 package maps
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
-	"hash/fnv"
 	"math"
 	"net/http"
 	"strconv"
@@ -12,14 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"scav/config"
 	"scav/infra"
 	"scav/utils"
 
 	"github.com/gorilla/websocket"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // --- Domain Structs ---
@@ -185,23 +179,10 @@ var upgrader = websocket.Upgrader{
 // --- Thread-Safe Store ---
 
 type MapStore struct {
-	mu                      sync.RWMutex
-	playerMissionsCompleted map[string]int
-	configs                 map[string]MapConfig
-	markers                 map[string][]LocationMarker
-	territories             map[string][]Territory
-	Hub                     *LiveTrackHub
+	Hub *LiveTrackHub
 }
 
-const (
-	nativeMapWidth   = 4096
-	nativeMapHeight  = 4096
-	metersPerPctUnit = 50.0
-)
-
-func pxToPct(px int, total int) float64 {
-	return (float64(px) / float64(total)) * 100.0
-}
+const metersPerPctUnit = 50.0
 
 func NewLiveTrackHub() *LiveTrackHub {
 	hub := &LiveTrackHub{
@@ -249,100 +230,7 @@ func (h *LiveTrackHub) run() {
 }
 
 func NewMapStore() *MapStore {
-	now := time.Now()
-	floor1Level := 1
-	floor2Level := 2
-
-	return &MapStore{
-		Hub: NewLiveTrackHub(),
-		playerMissionsCompleted: map[string]int{
-			"ls": 3,
-			"sf": 0,
-			"lv": 0,
-			"cp": 1,
-		},
-		configs: map[string]MapConfig{
-			"ls": {
-				Entity: "ls",
-				Title:  "Los Santos & Blaine County",
-				Map: MapAsset{
-					Image:         "/assets/maps/loc/ls_map.jpg",
-					FallbackImage: "/assets/maps/loc/fallback_map.png",
-					Dimensions:    MapDimensions{Width: nativeMapWidth, Height: nativeMapHeight},
-				},
-				LockedAreas: []LockedArea{
-					{ID: "sf", Label: "San Fierro (Locked)", X: pxToPct(1024, nativeMapWidth), Y: pxToPct(341, nativeMapHeight), Width: pxToPct(682, nativeMapWidth), Height: pxToPct(512, nativeMapHeight), Condition: "mission>=5", DependsOn: "ls"},
-				},
-				// FEATURE: Multi-Floor / Interior Maps Setup
-				Floors: []InteriorFloor{
-					{
-						Level: 1,
-						Name:  "Maze Bank Lobby & Concourse",
-						Image: "/assets/maps/interiors/ls_maze_lobby.jpg",
-						Locations: []LocationMarker{
-							{ID: "m1_f1_1", Name: "Security Desk", Category: "intel", X: 50.0, Y: 50.0, FloorLevel: &floor1Level, Description: "Lobby main keycard desk."},
-						},
-					},
-					{
-						Level: 2,
-						Name:  "Maze Bank Executive Office",
-						Image: "/assets/maps/interiors/ls_maze_exec.jpg",
-						Locations: []LocationMarker{
-							{ID: "m1_f2_1", Name: "CEO Safe", Category: "intel", X: 45.2, Y: 38.9, FloorLevel: &floor2Level, Description: "Main vault safe inside CEO suite."},
-						},
-					},
-				},
-			},
-			"cp": {
-				Entity: "cp",
-				Title:  "Cayo Perico Island",
-				Map: MapAsset{
-					Image:         "/assets/maps/loc/cp_map.jpg",
-					FallbackImage: "/assets/maps/loc/fallback_map.png",
-					Dimensions:    MapDimensions{Width: nativeMapWidth, Height: nativeMapHeight},
-				},
-				LockedAreas: []LockedArea{},
-			},
-		},
-		territories: map[string][]Territory{
-			"ls": {
-				{ID: "t1", GangName: "Chamberlain Gang Families", Color: "rgba(34, 197, 94, 0.4)", ControlPct: 82.5, PolygonPoints: []Point2D{{X: 42.5, Y: 58.0}, {X: 48.0, Y: 58.0}, {X: 49.2, Y: 64.5}, {X: 41.8, Y: 64.0}}},
-			},
-		},
-		markers: map[string][]LocationMarker{
-			"ls": {
-				{
-					ID:          "m1",
-					Name:        "Maze Bank Tower",
-					Category:    "property",
-					X:           pxToPct(1986, nativeMapWidth),
-					Y:           pxToPct(2551, nativeMapHeight),
-					Icon:        "🏢",
-					IconURL:     "/assets/maps/legends/cafe_food.png",
-					Description: "Executive office building located in Pillbox Hill.",
-					MembersOnly: false,
-					Details:     LocationDetails{Address: "Pillbox Hill, Downtown Los Santos", Price: 4000000},
-				},
-				{
-					ID:          "m_event_1",
-					Name:        "Fort Zancudo Armored Convoy",
-					Category:    "live_event",
-					X:           pxToPct(1150, nativeMapWidth),
-					Y:           pxToPct(1820, nativeMapHeight),
-					Icon:        "💀",
-					IconURL:     "/assets/maps/legends/event_boss.png",
-					Description: "High-value military transport convoy carrying experimental weapons.",
-					MembersOnly: false,
-					LiveEvent: &LiveEvent{
-						IsLive:           true,
-						EventName:        "Military Supply Intercept",
-						EndsAt:           now.Add(45 * time.Minute),
-						RewardMultiplier: 2.5,
-					},
-				},
-			},
-		},
-	}
+	return &MapStore{Hub: NewLiveTrackHub()}
 }
 
 var DefaultStore = NewMapStore()
@@ -352,31 +240,40 @@ var DefaultStore = NewMapStore()
 func GetGtaMap(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		entity := r.URL.Query().Get("entity")
+		mapsDB := NewMapsDB(app)
 		if entity == "" {
-			entity = "ls"
+			entities, err := mapsDB.LoadMapEntities(r.Context())
+			if err != nil || len(entities) == 0 {
+				utils.RespondWithJSON(w, http.StatusNotFound, APIResponse{Success: false, Error: "no map entities configured"})
+				return
+			}
+			entity = entities[0].Entity
 		}
 
 		filterCat := r.URL.Query().Get("category")
 		searchQuery := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
 		isAuthenticated := r.URL.Query().Get("auth") == "true"
 
-		DefaultStore.mu.RLock()
-		cfg, ok := DefaultStore.configs[entity]
-		if !ok {
-			DefaultStore.mu.RUnlock()
+		cfg, err := mapsDB.LoadMapConfig(r.Context(), entity)
+		if err != nil {
 			utils.RespondWithJSON(w, http.StatusNotFound, APIResponse{Success: false, Error: fmt.Sprintf("entity '%s' not found", entity)})
 			return
 		}
 
-		progressCopy := make(map[string]int, len(DefaultStore.playerMissionsCompleted))
-		for k, v := range DefaultStore.playerMissionsCompleted {
-			progressCopy[k] = v
+		progressCopy, err := mapsDB.GetPlayerProgress(r.Context(), entity)
+		if err != nil {
+			progressCopy = make(map[string]int)
 		}
 
-		rawMarkers := append([]LocationMarker{}, DefaultStore.markers[entity]...)
-		rawMarkers = append(rawMarkers, fetchEntityMarkers(r.Context(), app)...)
-		territories := DefaultStore.territories[entity]
-		DefaultStore.mu.RUnlock()
+		rawMarkers, err := mapsDB.LoadMarkers(r.Context(), entity, searchQuery)
+		if err != nil {
+			utils.RespondWithJSON(w, http.StatusInternalServerError, APIResponse{Success: false, Error: "failed to load map markers"})
+			return
+		}
+		territories, err := mapsDB.LoadTerritories(r.Context(), entity)
+		if err != nil {
+			territories = []Territory{}
+		}
 
 		var activeLocks []LockedArea
 		for _, area := range cfg.LockedAreas {
@@ -578,60 +475,80 @@ func CalculateDistance(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func UpdatePlayerProgress(w http.ResponseWriter, r *http.Request) {
-	entity := r.URL.Query().Get("entity")
-	if entity == "" {
-		entity = "ls"
-	}
+func UpdatePlayerProgress(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		entity := r.URL.Query().Get("entity")
+		mapsDB := NewMapsDB(app)
+		if entity == "" {
+			entities, err := mapsDB.LoadMapEntities(r.Context())
+			if err != nil || len(entities) == 0 {
+				utils.RespondWithJSON(w, http.StatusBadRequest, APIResponse{Success: false, Error: "no map entity configured"})
+				return
+			}
+			entity = entities[0].Entity
+		}
 
-	DefaultStore.mu.Lock()
-	defer DefaultStore.mu.Unlock()
-
-	if _, ok := DefaultStore.configs[entity]; !ok {
-		utils.RespondWithJSON(w, http.StatusBadRequest, APIResponse{Success: false, Error: "invalid entity"})
-		return
-	}
-
-	DefaultStore.playerMissionsCompleted[entity]++
-	newVal := DefaultStore.playerMissionsCompleted[entity]
-
-	utils.RespondWithJSON(w, http.StatusOK, APIResponse{
-		Success: true,
-		Data: map[string]interface{}{
-			"entity":            entity,
-			"missionsCompleted": newVal,
-		},
-	})
-}
-
-func GetPlayerProgress(w http.ResponseWriter, r *http.Request) {
-	entity := r.URL.Query().Get("entity")
-
-	DefaultStore.mu.RLock()
-	defer DefaultStore.mu.RUnlock()
-
-	if entity != "" {
-		val, ok := DefaultStore.playerMissionsCompleted[entity]
-		if !ok {
+		if _, err := mapsDB.LoadMapConfig(r.Context(), entity); err != nil {
 			utils.RespondWithJSON(w, http.StatusBadRequest, APIResponse{Success: false, Error: "invalid entity"})
 			return
 		}
+
+		newVal, err := mapsDB.IncrementPlayerProgress(r.Context(), entity)
+		if err != nil {
+			utils.RespondWithJSON(w, http.StatusInternalServerError, APIResponse{Success: false, Error: "failed to update map progress"})
+			return
+		}
+
 		utils.RespondWithJSON(w, http.StatusOK, APIResponse{
 			Success: true,
 			Data: map[string]interface{}{
 				"entity":            entity,
-				"missionsCompleted": val,
+				"missionsCompleted": newVal,
 			},
 		})
-		return
 	}
+}
 
-	progressCopy := make(map[string]int, len(DefaultStore.playerMissionsCompleted))
-	for k, v := range DefaultStore.playerMissionsCompleted {
-		progressCopy[k] = v
+func GetPlayerProgress(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		entity := r.URL.Query().Get("entity")
+		mapsDB := NewMapsDB(app)
+		progress, err := mapsDB.GetPlayerProgress(r.Context(), entity)
+		if err != nil {
+			utils.RespondWithJSON(w, http.StatusInternalServerError, APIResponse{Success: false, Error: "failed to load map progress"})
+			return
+		}
+
+		if entity != "" {
+			val, ok := progress[entity]
+			if !ok {
+				utils.RespondWithJSON(w, http.StatusNotFound, APIResponse{Success: false, Error: "progress not found"})
+				return
+			}
+			utils.RespondWithJSON(w, http.StatusOK, APIResponse{
+				Success: true,
+				Data: map[string]interface{}{
+					"entity":            entity,
+					"missionsCompleted": val,
+				},
+			})
+			return
+		}
+
+		utils.RespondWithJSON(w, http.StatusOK, APIResponse{Success: true, Data: progress})
 	}
+}
 
-	utils.RespondWithJSON(w, http.StatusOK, APIResponse{Success: true, Data: progressCopy})
+func GetGtaMapEntities(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		entities, err := NewMapsDB(app).LoadMapEntities(r.Context())
+		if err != nil {
+			utils.RespondWithJSON(w, http.StatusInternalServerError, APIResponse{Success: false, Error: "failed to load map entities"})
+			return
+		}
+
+		utils.RespondWithJSON(w, http.StatusOK, APIResponse{Success: true, Data: entities})
+	}
 }
 
 func isUnlockedForEntity(area LockedArea, progress map[string]int, currentEntity string) bool {
@@ -655,298 +572,4 @@ func isUnlockedForEntity(area LockedArea, progress map[string]int, currentEntity
 	}
 
 	return true
-}
-
-// --- MongoDB Integration ---
-
-type MongoStore struct {
-	client     *mongo.Client
-	database   *mongo.Database
-	mu         sync.RWMutex
-	cachedMaps map[string]MapConfig
-}
-
-func NewMongoStore(uri, dbName string) (*MongoStore, error) {
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		return nil, err
-	}
-
-	db := client.Database(dbName)
-
-	store := &MongoStore{
-		client:     client,
-		database:   db,
-		cachedMaps: make(map[string]MapConfig),
-	}
-
-	return store, nil
-}
-
-func (s *MongoStore) Close() {
-	s.client.Disconnect(context.TODO())
-}
-
-func (s *MongoStore) LoadMapConfig(entity string) (MapConfig, error) {
-	s.mu.RLock()
-	if cfg, ok := s.cachedMaps[entity]; ok {
-		s.mu.RUnlock()
-		return cfg, nil
-	}
-	s.mu.RUnlock()
-
-	collection := s.database.Collection("map_configs")
-	var cfg MapConfig
-	err := collection.FindOne(context.TODO(), bson.M{"entity": entity}).Decode(&cfg)
-	if err != nil {
-		return MapConfig{}, err
-	}
-
-	s.mu.Lock()
-	s.cachedMaps[entity] = cfg
-	s.mu.Unlock()
-
-	return cfg, nil
-}
-
-func (s *MongoStore) SearchMapMarkers(entity, query string) ([]LocationMarker, error) {
-	collection := s.database.Collection("map_markers")
-
-	cursor, err := collection.Find(context.TODO(), bson.M{
-		"entity": entity,
-		"$or": []bson.M{
-			{"name": bson.M{"$regex": query, "$options": "i"}},
-			{"description": bson.M{"$regex": query, "$options": "i"}},
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	defer cursor.Close(context.TODO())
-
-	var markers []LocationMarker
-	if err = cursor.All(context.TODO(), &markers); err != nil {
-		return nil, err
-	}
-
-	return markers, nil
-}
-
-func (s *MongoStore) AggregateMapData(entity string) (MapResponseData, error) {
-	cfg, err := s.LoadMapConfig(entity)
-	if err != nil {
-		return MapResponseData{}, err
-	}
-
-	markers, err := s.SearchMapMarkers(entity, "")
-	if err != nil {
-		return MapResponseData{}, err
-	}
-
-	territories, err := s.LoadTerritories(entity)
-	if err != nil {
-		return MapResponseData{}, err
-	}
-
-	return MapResponseData{
-		Entity:         cfg.Entity,
-		Title:          cfg.Title,
-		Map:            cfg.Map,
-		Categories:     cfg.Categories,
-		Locations:      markers,
-		Territories:    territories,
-		LockedAreas:    cfg.LockedAreas,
-		Floors:         cfg.Floors,
-		PlayerProgress: make(map[string]int),
-		Permalink:      nil,
-	}, nil
-}
-
-func (s *MongoStore) LoadTerritories(entity string) ([]Territory, error) {
-	collection := s.database.Collection("territories")
-
-	cursor, err := collection.Find(context.TODO(), bson.M{"entity": entity})
-	if err != nil {
-		return nil, err
-	}
-	defer cursor.Close(context.TODO())
-
-	var territories []Territory
-	if err = cursor.All(context.TODO(), &territories); err != nil {
-		return nil, err
-	}
-
-	return territories, nil
-}
-
-func stringValue(m bson.M, keys ...string) string {
-	for _, key := range keys {
-		if v, ok := m[key].(string); ok {
-			return v
-		}
-	}
-	return ""
-}
-
-func floatValue(m bson.M, keys ...string) float64 {
-	for _, key := range keys {
-		switch v := m[key].(type) {
-		case float64:
-			return v
-		case float32:
-			return float64(v)
-		case int:
-			return float64(v)
-		case int32:
-			return float64(v)
-		case int64:
-			return float64(v)
-		}
-	}
-	return 0
-}
-
-func nestedCoordinate(m bson.M, keys ...string) (float64, float64) {
-	for _, key := range keys {
-		if nested, ok := m[key].(bson.M); ok {
-			lat := floatValue(nested, "latitude", "lat")
-			lng := floatValue(nested, "longitude", "lng")
-			if lat != 0 || lng != 0 {
-				return lat, lng
-			}
-		}
-	}
-	return 0, 0
-}
-
-func stablePosition(seed string) (float64, float64) {
-	h := fnv.New32a()
-	_, _ = h.Write([]byte(seed))
-	v := h.Sum32()
-	return 12 + float64(v%7600)/100.0, 12 + float64((v>>8)%7600)/100.0
-}
-
-func getMapCoordinate(m bson.M) (float64, float64) {
-	lat := floatValue(m, "latitude", "lat")
-	lng := floatValue(m, "longitude", "lng")
-	if lat == 0 && lng == 0 {
-		lat, lng = nestedCoordinate(m, "coords", "location", "pickup_loc", "dropoff_loc")
-	}
-	return lat, lng
-}
-
-func fetchEntityMarkers(ctx context.Context, app *infra.Deps) []LocationMarker {
-	markers := make([]LocationMarker, 0)
-	collections := []struct {
-		name     string
-		category string
-		source   string
-		idKeys   []string
-		nameKeys []string
-		url      func(string) string
-	}{
-		{config.Collections.DeliveriesCollection, "delivery", "Deliveries", []string{"deliveryid", "id", "_id"}, []string{"title", "name", "status"}, func(id string) string { return "/deliveries" }},
-		{config.Collections.EventsCollection, "event", "Events", []string{"eventid", "id", "_id"}, []string{"title", "name"}, func(id string) string { return "/events/" + id }},
-		{config.Collections.FarmsCollection, "farm", "Farms", []string{"farmid", "id", "_id"}, []string{"name", "title"}, func(id string) string { return "/farms/" + id }},
-		{config.Collections.PlacesCollection, "place", "Places", []string{"placeid", "id", "_id"}, []string{"name", "title"}, func(id string) string { return "/places/" + id }},
-		{config.Collections.BaitoCollection, "baito", "Baitos", []string{"baitoid", "id", "_id"}, []string{"title", "name"}, func(id string) string { return "/baitos/" + id }},
-	}
-
-	if app == nil || app.DB == nil {
-		return markers
-	}
-
-	for _, spec := range collections {
-		if spec.name == "" {
-			continue
-		}
-		docs := make([]bson.M, 0)
-		if err := app.DB.FindMany(ctx, spec.name, bson.M{}, &docs, options.Find().SetLimit(500)); err != nil {
-			continue
-		}
-		for _, doc := range docs {
-			id := stringValue(doc, spec.idKeys...)
-			name := stringValue(doc, spec.nameKeys...)
-			if name == "" {
-				name = spec.source
-			}
-			category := spec.category
-
-			lat, lng := getMapCoordinate(doc)
-			x, y := stablePosition(spec.category + ":" + id + ":" + name)
-			if lat != 0 || lng != 0 {
-				x = ((lng + 180) / 360) * 100
-				y = (1 - (lat+90)/180) * 100
-			}
-			if category == "place" {
-				placeText := strings.ToLower(strings.Join([]string{name, stringValue(doc, "category", "place", "type")}, " "))
-				if strings.Contains(placeText, "petrol") || strings.Contains(placeText, "fuel") || strings.Contains(placeText, "gas station") {
-					category = "petrol_pump"
-				}
-			}
-
-			address := stringValue(doc, "address", "location", "place")
-			description := stringValue(doc, "description", "short_desc", "requirements", "status")
-			markers = append(markers, LocationMarker{
-				ID:          spec.category + "_" + id,
-				Name:        name,
-				Category:    category,
-				X:           math.Min(99, math.Max(1, x)),
-				Y:           math.Min(99, math.Max(1, y)),
-				Icon:        categoryIcon(category),
-				Description: description,
-				Details: LocationDetails{
-					Address:  address,
-					Source:   spec.source,
-					SourceID: id,
-					URL:      spec.url(id),
-				},
-			})
-
-			if spec.category == "delivery" {
-				for _, stopKey := range []string{"pickup_loc", "dropoff_loc"} {
-					if stop, ok := doc[stopKey].(bson.M); ok {
-						lat = floatValue(stop, "lat", "latitude")
-						lng = floatValue(stop, "lng", "longitude")
-						if lat != 0 || lng != 0 {
-							stopName := stringValue(stop, "address")
-							if stopName == "" {
-								stopName = strings.Title(stopKey[:len(stopKey)-4]) + " delivery point"
-							}
-							markers = append(markers, LocationMarker{
-								ID:          spec.category + "_" + id + "_" + stopKey,
-								Name:        stopName,
-								Category:    "delivery",
-								X:           ((lng + 180) / 360) * 100,
-								Y:           (1 - (lat+90)/180) * 100,
-								Icon:        "📦",
-								Description: "Delivery " + stopKey,
-								Details:     LocationDetails{Address: stopName, Source: "Deliveries", SourceID: id, URL: "/deliveries"},
-							})
-						}
-					}
-				}
-			}
-		}
-	}
-	return markers
-}
-
-func categoryIcon(category string) string {
-	switch category {
-	case "delivery":
-		return "📦"
-	case "event":
-		return "🎟️"
-	case "farm":
-		return "🌾"
-	case "place":
-		return "📍"
-	case "petrol_pump":
-		return "⛽"
-	case "baito":
-		return "💼"
-	default:
-		return "📍"
-	}
 }

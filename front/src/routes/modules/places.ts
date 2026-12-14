@@ -71,6 +71,15 @@ export const placesRoutes: AppRoute[] = [
   },
 
   {
+    path: "/places/:id",
+    component: () => import("../../pages/places/placePage.js"),
+    functionName: "Place",
+    meta: {
+      title: "Place",
+    },
+  },
+
+  {
     path: "/itinerary/:id",
     component: () => import("../../pages/itinerary/itineraryDisplay.js"),
     functionName: "Itinerary",

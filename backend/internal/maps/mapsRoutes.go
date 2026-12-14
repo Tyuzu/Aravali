@@ -22,6 +22,9 @@ func AddMapRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *middl
 	router.HandlerFunc(http.MethodGet, "/api/v1/gta/map/ws", HandleLiveTrackingWS)
 
 	// Player progression routes
-	router.HandlerFunc(http.MethodPost, "/api/v1/player/progress", rateLimiter.Limit(UpdatePlayerProgress))
-	router.HandlerFunc(http.MethodGet, "/api/v1/player/progress", rateLimiter.Limit(GetPlayerProgress))
+	router.HandlerFunc(http.MethodPost, "/api/v1/player/progress", rateLimiter.Limit(UpdatePlayerProgress(app)))
+	router.HandlerFunc(http.MethodGet, "/api/v1/player/progress", rateLimiter.Limit(GetPlayerProgress(app)))
+
+	// Database-backed map entities endpoint
+	router.HandlerFunc(http.MethodGet, "/api/v1/gta/maps", rateLimiter.Limit(GetGtaMapEntities(app)))
 }

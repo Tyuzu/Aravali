@@ -1,0 +1,72 @@
+// Run with:
+// mongosh "mongodb://localhost:27017/eventdb" utilities/seedIndianMaps.mongodb
+
+const statesAndUnionTerritories = [
+  { entity: "andhra-pradesh", title: "Andhra Pradesh", type: "state" },
+  { entity: "arunachal-pradesh", title: "Arunachal Pradesh", type: "state" },
+  { entity: "assam", title: "Assam", type: "state" },
+  { entity: "bihar", title: "Bihar", type: "state" },
+  { entity: "chhattisgarh", title: "Chhattisgarh", type: "state" },
+  { entity: "goa", title: "Goa", type: "state" },
+  { entity: "gujarat", title: "Gujarat", type: "state" },
+  { entity: "haryana", title: "Haryana", type: "state" },
+  { entity: "himachal-pradesh", title: "Himachal Pradesh", type: "state" },
+  { entity: "jharkhand", title: "Jharkhand", type: "state" },
+  { entity: "karnataka", title: "Karnataka", type: "state" },
+  { entity: "kerala", title: "Kerala", type: "state" },
+  { entity: "madhya-pradesh", title: "Madhya Pradesh", type: "state" },
+  { entity: "maharashtra", title: "Maharashtra", type: "state" },
+  { entity: "manipur", title: "Manipur", type: "state" },
+  { entity: "meghalaya", title: "Meghalaya", type: "state" },
+  { entity: "mizoram", title: "Mizoram", type: "state" },
+  { entity: "nagaland", title: "Nagaland", type: "state" },
+  { entity: "odisha", title: "Odisha", type: "state" },
+  { entity: "punjab", title: "Punjab", type: "state" },
+  { entity: "rajasthan", title: "Rajasthan", type: "state" },
+  { entity: "sikkim", title: "Sikkim", type: "state" },
+  { entity: "tamil-nadu", title: "Tamil Nadu", type: "state" },
+  { entity: "telangana", title: "Telangana", type: "state" },
+  { entity: "tripura", title: "Tripura", type: "state" },
+  { entity: "uttar-pradesh", title: "Uttar Pradesh", type: "state" },
+  { entity: "uttarakhand", title: "Uttarakhand", type: "state" },
+  { entity: "west-bengal", title: "West Bengal", type: "state" },
+
+  { entity: "andaman-nicobar", title: "Andaman and Nicobar Islands", type: "union-territory" },
+  { entity: "chandigarh", title: "Chandigarh", type: "union-territory" },
+  { entity: "dadra-nagar-haveli-daman-diu", title: "Dadra and Nagar Haveli and Daman and Diu", type: "union-territory" },
+  { entity: "delhi", title: "Delhi", type: "union-territory" },
+  { entity: "jammu-kashmir", title: "Jammu and Kashmir", type: "union-territory" },
+  { entity: "ladakh", title: "Ladakh", type: "union-territory" },
+  { entity: "lakshadweep", title: "Lakshadweep", type: "union-territory" },
+  { entity: "puducherry", title: "Puducherry", type: "union-territory" }
+];
+
+let inserted = 0;
+let modified = 0;
+
+for (const item of statesAndUnionTerritories) {
+  const result = db.maps.updateOne(
+    { entity: item.entity },
+    {
+      $set: {
+        entity: item.entity,
+        title: item.title,
+        type: item.type,
+        map: {
+          image: "/assets/maps/loc/fallback_map.png",
+          fallbackImage: "/assets/maps/loc/fallback_map.png",
+          dimensions: { width: 4096, height: 4096 }
+        },
+        categories: [],
+        lockedAreas: [],
+        floors: []
+      }
+    },
+    { upsert: true }
+  );
+
+  inserted += result.upsertedCount || 0;
+  modified += result.modifiedCount || 0;
+}
+
+print(`Indian map configs: inserted=${inserted} modified=${modified} total=${statesAndUnionTerritories.length}`);

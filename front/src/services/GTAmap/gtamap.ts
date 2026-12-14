@@ -12,8 +12,8 @@ import {
   resetTransformState,
 } from "../../components/ui/zoomBox/zoomboxHelpers.js";
 import { handlePointerDown, handlePointerMove, handlePointerUp } from "./pointerEvents.js";
-import { fetchGtaMapData, fetchGtaMapDistance } from "./api.js";
-import type { GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
+import { fetchGtaMapEntities, fetchGtaMapData, fetchGtaMapDistance } from "./api.js";
+import type { GtaMapEntityOption, GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
 import { createMapStructure } from "./gtamap.dom.js";
 
 interface GtaMapResponse {
@@ -28,7 +28,7 @@ interface GtaMapResponse {
 export async function displayGtaMap(
   container: HTMLElement,
   isLoggedIn: boolean,
-  entity: string = "ls"
+  entity: string = ""
 ): Promise<void> {
   const urlParams = new URLSearchParams(window.location.search);
   const initialMarker = urlParams.get("marker");
@@ -36,6 +36,30 @@ export async function displayGtaMap(
   const initialY = urlParams.get("y") ? parseFloat(urlParams.get("y")!) : null;
   const initialZoom = urlParams.get("zoom") ? parseFloat(urlParams.get("zoom")!) : 1;
   const initialFloor = urlParams.get("floor") ? parseInt(urlParams.get("floor")!, 10) : null;
+
+  let entities: GtaMapEntityOption[] = [];
+  try {
+    const entityResponse: unknown = await fetchGtaMapEntities();
+    const entityRecord = entityResponse && typeof entityResponse === "object"
+      ? (entityResponse as Record<string, unknown>)
+      : {};
+    const entityData = entityRecord.data ?? entityResponse;
+    if (Array.isArray(entityData)) {
+      entities = entityData.filter((item): item is GtaMapEntityOption =>
+        !!item && typeof item === "object" &&
+        typeof (item as GtaMapEntityOption).entity === "string" &&
+        typeof (item as GtaMapEntityOption).title === "string"
+      );
+    }
+  } catch (err) {
+    console.error("Error loading GTA map entities:", err);
+  }
+
+  const requestedEntity = urlParams.get("entity") || entity;
+  const activeEntity = entities.find((item) => item.entity === requestedEntity)?.entity
+    ?? entities[0]?.entity
+    ?? requestedEntity
+    ?? "";
 
   const state: GtaMapState = {
     zoomLevel: initialZoom,
@@ -49,7 +73,7 @@ export async function displayGtaMap(
     velocityX: 0,
     velocityY: 0,
     currentIndex: 0,
-    activeEntity: urlParams.get("entity") || entity,
+    activeEntity,
 
     floors: [],
     currentFloor: initialFloor,
@@ -71,7 +95,7 @@ export async function displayGtaMap(
     wsConnection: null,
     reconnectTimer: null,
   };
-  const dom = createMapStructure(container, state, {
+  const dom = createMapStructure(container, state, entities, {
     onEntityChange: async (val: string) => {
       state.activeEntity = val;
       state.currentFloor = null;
@@ -763,44 +787,65 @@ export async function displayGtaMap(
 
   function showLocationDetails(loc: GtaLocation): void {
     detailsPanel.innerHTML = "";
-    const closeBtn = createElement(
-      "button",
-      {
-        class: "gta-details-close",
-        events: { click: () => detailsPanel.classList.add("hidden") },
-      },
-      ["✕"]
-    );
-    const title = createElement("h4", { class: "gta-details-title" }, [loc.name]);
+
+    const closeBtn = createElement("button", {
+      class: "gta-details-close",
+      type: "button",
+      "aria-label": "Close details",
+      events: { click: () => detailsPanel.classList.add("hidden") },
+    }, ["✕"]);
+
+    const categoryLabel = loc.category
+      ? loc.category.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())
+      : "Map Location";
+
+    const header = createElement("div", { class: "gta-details-header" }, [
+      createElement("span", { class: "gta-details-icon" }, [loc.icon || "📍"]),
+      createElement("div", { class: "gta-details-heading" }, [
+        createElement("span", { class: "gta-details-category" }, [categoryLabel]),
+        createElement("h4", { class: "gta-details-title" }, [loc.name]),
+      ]),
+    ]);
+
     const desc = createElement("p", { class: "gta-details-desc" }, [
       loc.description || "No description available.",
     ]);
+
     detailsPanel.appendChild(closeBtn);
-    detailsPanel.appendChild(title);
+    detailsPanel.appendChild(header);
     detailsPanel.appendChild(desc);
+
     if (loc.details) {
+      const metadata = createElement("div", { class: "gta-details-meta" });
+
       if (loc.details.address) {
-        detailsPanel.appendChild(
-          createElement("p", { class: "gta-details-info" }, [`Address: ${loc.details.address}`])
-        );
+        metadata.appendChild(createElement("div", { class: "gta-details-info" }, [
+          createElement("span", { class: "gta-details-info-label" }, ["Address"]),
+          createElement("span", { class: "gta-details-info-value" }, [loc.details.address]),
+        ]));
       }
       if (loc.details.price) {
-        detailsPanel.appendChild(
-          createElement("p", { class: "gta-details-info" }, [
-            `Price: $${loc.details.price.toLocaleString()}`,
-          ])
-        );
+        metadata.appendChild(createElement("div", { class: "gta-details-info" }, [
+          createElement("span", { class: "gta-details-info-label" }, ["Price"]),
+          createElement("span", { class: "gta-details-info-value" }, [`$${loc.details.price.toLocaleString()}`]),
+        ]));
       }
       if (loc.details.source) {
-        detailsPanel.appendChild(
-          createElement("p", { class: "gta-details-info" }, [`Source: ${loc.details.source}`])
-        );
+        metadata.appendChild(createElement("div", { class: "gta-details-info" }, [
+          createElement("span", { class: "gta-details-info-label" }, ["Source"]),
+          createElement("span", { class: "gta-details-info-value" }, [loc.details.source]),
+        ]));
       }
+
+      if (metadata.childElementCount) {
+        detailsPanel.appendChild(metadata);
+      }
+
       if (loc.details.url) {
         const openLink = createElement("a", {
           class: "gta-details-link",
           href: loc.details.url,
-        }, ["Open record →"]);
+        }, ["Open record", createElement("span", { class: "gta-details-link-arrow" }, ["→"])]);
         detailsPanel.appendChild(openLink);
       }
     }

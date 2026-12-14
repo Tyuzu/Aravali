@@ -1,10 +1,11 @@
 import { createElement } from "../../components/createElement.js";
 import { Imagex } from "../../components/base/Imagex.js";
-import type { GtaMapState } from "./gtamap.types";
+import type { GtaMapEntityOption, GtaMapState } from "./gtamap.types";
 
 export function createMapStructure(
   container: HTMLElement,
-  _state: GtaMapState,
+  state: GtaMapState,
+  entities: GtaMapEntityOption[],
   callbacks: {
     onEntityChange: (v: string) => Promise<void>;
     toggleFullscreen: () => void;
@@ -26,11 +27,12 @@ export function createMapStructure(
       },
     },
     [
-      createElement("option", { value: "ls" }, ["Los Santos"]),
-      createElement("option", { value: "cp" }, ["Cayo Perico"]),
-      createElement("option", { value: "sa" }, ["San Andreas"]),
+      ...entities.map((item) =>
+        createElement("option", { value: item.entity }, [item.title])
+      ),
     ]
   ) as HTMLSelectElement;
+  entitySelector.value = state.activeEntity;
 
   const floorSelectorBar = createElement("div", { class: "gta-floor-selector hidden" });
   const fullScreenBtn = createElement(
