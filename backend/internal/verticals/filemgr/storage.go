@@ -70,10 +70,17 @@ func writeValidatedFile(reader io.Reader, header *multipart.FileHeader, destDir 
 	}
 
 	mimeType := strings.ToLower(http.DetectContentType(headerBytes))
-	if mimeType == "application/octet-stream" && header != nil {
-		if formMime := strings.ToLower(strings.TrimSpace(header.Header.Get("Content-Type"))); formMime != "" {
-			mimeType = formMime
+	signatureType := detectSignatureMIME(headerBytes)
+	if signatureType != "" {
+		mimeType = signatureType
+	} else if mimeType == "application/octet-stream" {
+		if header != nil {
+			formMime := strings.ToLower(strings.TrimSpace(header.Header.Get("Content-Type")))
+			if formMime != "" {
+				return "", "", "", fmt.Errorf("%w: unrecognized file signature for declared %s", ErrInvalidMIME, formMime)
+			}
 		}
+		return "", "", "", fmt.Errorf("%w: unrecognized file signature", ErrInvalidMIME)
 	}
 
 	if !isMIMEAllowed(mimeType, picType) {

@@ -92,6 +92,14 @@ func ensureSafeFilename(name string, ext string) (string, string) {
 
 func getSafeFilename(original string, ext string, userid string, entity EntityType, picType PictureType, fn func(string) string) (string, string) {
 	if entity == EntityUser && picType == PicPhoto {
+		userid = strings.TrimSpace(userid)
+		if userid == "" {
+			userid = uuid.NewString()
+		}
+		userid = ensureSafeIdentifier(userid)
+		if userid == "" {
+			userid = uuid.NewString()
+		}
 		return userid, ext
 	}
 
@@ -105,6 +113,18 @@ func getSafeFilename(original string, ext string, userid string, entity EntityTy
 		name = uuid.NewString()
 	}
 	return ensureSafeFilename(name, ext)
+}
+
+func ensureSafeIdentifier(value string) string {
+	value = strings.TrimSpace(value)
+	value = strings.ToLower(value)
+	value = strings.ReplaceAll(value, " ", "_")
+	value = regexp.MustCompile(`[^a-z0-9_-]`).ReplaceAllString(value, "")
+	value = regexp.MustCompile(`_+`).ReplaceAllString(value, "_")
+	if len(value) > 128 {
+		value = value[:128]
+	}
+	return strings.Trim(value, "._-")
 }
 
 func isMIMEAllowed(mimeType string, picType PictureType) bool {
@@ -287,4 +307,67 @@ func validateRemoteHost(rawURL string) error {
 
 func generateUniqueID() string {
 	return uuid.NewString()
+}
+
+func validateStoredFilename(filename string) error {
+	if filename == "" || filename == "." || filename == ".." {
+		return fmt.Errorf("invalid filename")
+	}
+	if strings.ContainsAny(filename, `/\\`) || filepath.Base(filename) != filename {
+		return fmt.Errorf("invalid filename")
+	}
+	base := strings.TrimSuffix(filename, filepath.Ext(filename))
+	ext := strings.ToLower(filepath.Ext(filename))
+	if base == "" || !regexp.MustCompile(`^[a-zA-Z0-9_-]+$`).MatchString(base) {
+		return fmt.Errorf("invalid filename")
+	}
+	if ext == "" {
+		return fmt.Errorf("invalid filename extension")
+	}
+	return nil
+}
+
+func detectSignatureMIME(data []byte) string {
+	if len(data) >= 4 {
+		if data[0] == 0xff && data[1] == 0xd8 && data[2] == 0xff {
+			return "image/jpeg"
+		}
+		if bytes.HasPrefix(data, []byte("\x89PNG\r\n\x1a\n")) {
+			return "image/png"
+		}
+		if bytes.HasPrefix(data, []byte("GIF87a")) || bytes.HasPrefix(data, []byte("GIF89a")) {
+			return "image/gif"
+		}
+		if bytes.HasPrefix(data, []byte("%PDF-")) {
+			return "application/pdf"
+		}
+		if len(data) >= 12 && bytes.HasPrefix(data, []byte("RIFF")) && bytes.HasPrefix(data[8:], []byte("WEBP")) {
+			return "image/webp"
+		}
+		if len(data) >= 12 && bytes.HasPrefix(data, []byte("RIFF")) && bytes.HasPrefix(data[8:], []byte("WAVE")) {
+			return "audio/wav"
+		}
+		if bytes.HasPrefix(data, []byte("ID3")) {
+			return "audio/mpeg"
+		}
+		if len(data) >= 7 && (bytes.HasPrefix(data, []byte{0xff, 0xf1}) || bytes.HasPrefix(data, []byte{0xff, 0xf9})) {
+			return "audio/aac"
+		}
+		if len(data) >= 12 && bytes.HasPrefix(data[4:], []byte("ftyp")) {
+			brand := strings.ToLower(string(data[8:12]))
+			switch brand {
+			case "m4a ", "m4b ":
+				return "audio/mp4"
+			case "mp42", "isom", "avc1":
+				return "video/mp4"
+			}
+		}
+		if len(data) >= 4 && bytes.HasPrefix(data, []byte{0x1a, 0x45, 0xdf, 0xa3}) {
+			return "video/webm"
+		}
+	}
+	if len(data) >= 2 && data[0] == 0xff && (data[1]&0xe0) == 0xe0 {
+		return "audio/mpeg"
+	}
+	return ""
 }

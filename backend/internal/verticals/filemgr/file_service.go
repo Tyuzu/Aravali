@@ -72,6 +72,9 @@ func (fs *FileService) processRegularFile(app *infra.Deps, r *http.Request, file
 	}
 
 	mimeType := http.DetectContentType(buf[:n])
+	if entity == EntitySong && picType == PicFile && strings.HasPrefix(mimeType, "audio/") {
+		picType = PicAudio
+	}
 
 	switch picType {
 	case PicBanner, PicMember, PicPhoto, PicPoster, PicSeating, PicThumb:
@@ -94,13 +97,6 @@ func (fs *FileService) processRegularFile(app *infra.Deps, r *http.Request, file
 	savedName, ext, err := SaveFileForEntity(file, fileHeader, entity, picType, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to save file: %w", err)
-	}
-
-	if picType == PicAudio || picType == PicSong {
-		ext = ".mp3"
-	}
-	if picType == PicVideo {
-		ext = ".mp4"
 	}
 
 	return []Attachment{{Filename: savedName, Extension: ext, Key: string(picType)}}, nil

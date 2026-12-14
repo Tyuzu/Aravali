@@ -36,7 +36,13 @@ func AddFiledropRoutes(
 		"/api/v1/filedrop",
 		OptionsHandler,
 	)
+
 	// Proxy handler for external media supporting both query parameter & wildcard paths
-	router.HandlerFunc(http.MethodGet, "/static/proxy/*url", ProxyHandler)
-	router.HandlerFunc(http.MethodGet, "/static/proxy", ProxyHandler)
+	// Proxy external media only for authenticated, rate-limited clients.
+	proxyChain := middleware.Chain(
+		rateLimiter.Limit,
+		authMid,
+	)
+	router.HandlerFunc(http.MethodGet, "/static/proxy/*url", proxyChain(ProxyHandler))
+	router.HandlerFunc(http.MethodGet, "/static/proxy", proxyChain(ProxyHandler))
 }

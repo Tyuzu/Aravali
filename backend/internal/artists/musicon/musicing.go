@@ -48,6 +48,26 @@ func getPaginationParams(r *http.Request) (limit int, page int) {
 	return
 }
 
+func getOffsetLimitParams(r *http.Request) (skip int, limit int) {
+	skip = 0
+	limit = 20
+
+	if s := r.URL.Query().Get("skip"); s != "" {
+		if parsed, err := strconv.Atoi(s); err == nil && parsed >= 0 {
+			skip = parsed
+		}
+	}
+	if l := r.URL.Query().Get("limit"); l != "" {
+		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 {
+			limit = parsed
+		}
+	}
+	if limit > 100 {
+		limit = 100
+	}
+	return
+}
+
 // --------------------------- Albums & Songs ---------------------------
 
 func GetAlbums(app *infra.Deps) http.HandlerFunc {
@@ -80,7 +100,16 @@ func GetAlbumSongs(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		songs, err := fetchSongsByIDs(ctx, album.Songs, app)
+		skip, limit := getOffsetLimitParams(r)
+		if skip >= len(album.Songs) {
+			respondJSON(w, http.StatusOK, []Song{}, "No more songs found")
+			return
+		}
+		end := skip + limit
+		if end > len(album.Songs) {
+			end = len(album.Songs)
+		}
+		songs, err := fetchSongsByIDs(ctx, album.Songs[skip:end], app)
 		if err != nil {
 			respondError(w, http.StatusInternalServerError, "Failed to fetch songs")
 			return
@@ -104,7 +133,16 @@ func GetPlaylistSongs(app *infra.Deps) http.HandlerFunc {
 			return
 		}
 
-		songs, err := fetchSongsByIDs(ctx, playlist.Songs, app)
+		skip, limit := getOffsetLimitParams(r)
+		if skip >= len(playlist.Songs) {
+			respondJSON(w, http.StatusOK, []Song{}, "Playlist has no more songs")
+			return
+		}
+		end := skip + limit
+		if end > len(playlist.Songs) {
+			end = len(playlist.Songs)
+		}
+		songs, err := fetchSongsByIDs(ctx, playlist.Songs[skip:end], app)
 		if err != nil {
 			respondError(w, http.StatusInternalServerError, "Failed to fetch songs")
 			return

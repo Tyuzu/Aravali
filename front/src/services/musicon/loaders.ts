@@ -98,8 +98,7 @@ async function loadSongs<TArgs extends unknown[]>(
     content.append(batchActions);
   }
 
-  const loadMoreFunction = async (): Promise<Song[]> => {
-    const offset = songs.length;
+  const loadMoreFunction = async (offset: number): Promise<Song[]> => {
     return await fetchFunction(...([...fetchParams, offset] as unknown as TArgs));
   };
 

@@ -140,11 +140,28 @@ export function ensureToolbar(
 }
 
 export function ensureBackButton(container: HTMLElement, onClick: () => void): void {
-  if (container.querySelector(".back-btn")) {
-    return;
-  }
+  container.querySelector(".back-btn")?.remove();
 
-  const backBtn = createElement("button", { class: "back-btn", type: "button", "aria-label": "Back to music home" }, ["←", createElement("span", {}, ["Back"])]);
-  backBtn.addEventListener("click", onClick);
+  const backBtn = createElement("button", {
+    class: "back-btn",
+    type: "button",
+    "aria-label": "Back to music home",
+  }, ["←", createElement("span", {}, ["Back"])]) as HTMLButtonElement;
+
+  backBtn.addEventListener("click", (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (backBtn.disabled) {
+      return;
+    }
+    backBtn.disabled = true;
+    container.querySelector(".musicon")?.replaceChildren();
+    try {
+      onClick();
+    } finally {
+      backBtn.disabled = false;
+    }
+  });
+
   container.prepend(backBtn);
 }

@@ -155,6 +155,7 @@ export function openSongModal({
           entityType: "song",
           entityId: String(song.songid || ""),
           file: audioFile,
+          key: "audio",
         })) as UploadResponse;
 
         uploadedFiles.audio = res.filename || res.key;
@@ -175,6 +176,7 @@ export function openSongModal({
           entityType: "song",
           entityId: String(song.songid || ""),
           file: posterFile,
+          key: "poster",
         })) as UploadResponse;
 
         uploadedFiles.poster = res.filename || res.key;

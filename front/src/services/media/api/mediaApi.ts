@@ -72,6 +72,9 @@ function getFileTypeKey(file: File): string {
   if (file.type.startsWith("video/")) {
     return "video";
   }
+  if (file.type.startsWith("audio/")) {
+    return "audio";
+  }
   return "file";
 }
 
