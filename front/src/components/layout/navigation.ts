@@ -1,11 +1,7 @@
 import "../../../css/layout/navi.css";
 import { t } from "../../i18n/i18n.js";
 import { getCurrentAppLocation, navigate } from "../../routes/navigate.js";
-import {
-  getActiveDomainMetadata,
-  getCurrentAllowedFeatures,
-  getPrimaryFeature,
-} from "../../config/domainFeatures.js";
+import { getCurrentAllowedFeatures, getPrimaryFeature } from "../../config/domainFeatures.js";
 import { getState } from "../../state/state.js";
 import { normalizeNavPath } from "../../utils/navPath.js";
 import { enableDragDrop, getNavOrder } from "./navigationDrag.js";
@@ -143,10 +139,7 @@ const createNav = (): HTMLDivElement => {
   const allNavItems: NavItemConfig[] = primaryFeature
     ? [
         { href: "/", label: t("nav.home", {}, "Home") },
-        {
-          href: variantRoots[primaryFeature] || "/",
-          label: getActiveDomainMetadata().title,
-        },
+        { href: "/dash", label: t("nav.dash", {}, "Dashboards") },
       ]
     : [
         { href: "/", label: t("nav.home", {}, "Home") },
