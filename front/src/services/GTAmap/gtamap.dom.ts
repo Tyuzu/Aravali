@@ -8,6 +8,7 @@ export function createMapStructure(
   entities: GtaMapEntityOption[],
   callbacks: {
     onEntityChange: (v: string) => Promise<void>;
+    onDistrictChange: (v: string) => void;
     toggleFullscreen: () => void;
     onSearch: (query: string) => void;
   }
@@ -33,6 +34,17 @@ export function createMapStructure(
     ]
   ) as HTMLSelectElement;
   entitySelector.value = state.activeEntity;
+
+  const districtSelector = createElement(
+    "select",
+    {
+      class: "gta-map-selector gta-district-selector hidden",
+      events: {
+        change: (e: Event) => callbacks.onDistrictChange((e.target as HTMLSelectElement).value),
+      },
+    },
+    [createElement("option", { value: "" }, ["All districts"])]
+  ) as HTMLSelectElement;
 
   const floorSelectorBar = createElement("div", { class: "gta-floor-selector hidden" });
   const fullScreenBtn = createElement(
@@ -66,7 +78,7 @@ export function createMapStructure(
   }) as HTMLInputElement;
   const mapHeader = createElement("div", { class: "gta-map-header" }, [
     categoryFilterBar,
-    createElement("div", { class: "gta-map-header-actions" }, [entitySelector, searchInput, zoomControls]),
+    createElement("div", { class: "gta-map-header-actions" }, [entitySelector, districtSelector, searchInput, zoomControls]),
   ]);
 
   const svgTerritoryLayer = createElement("svg", {
@@ -134,6 +146,7 @@ export function createMapStructure(
   return {
     mapWrapper,
     entitySelector,
+    districtSelector,
     floorSelectorBar,
     fullScreenBtn,
     zoomInBtn,

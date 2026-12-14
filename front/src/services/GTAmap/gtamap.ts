@@ -38,6 +38,7 @@ export async function displayGtaMap(
   const initialY = urlParams.get("y") ? parseFloat(urlParams.get("y")!) : null;
   const initialZoom = urlParams.get("zoom") ? parseFloat(urlParams.get("zoom")!) : 1;
   const initialFloor = urlParams.get("floor") ? parseInt(urlParams.get("floor")!, 10) : null;
+  const initialDistrict = urlParams.get("district") || "";
 
   let entities: GtaMapEntityOption[] = [];
   try {
@@ -76,6 +77,7 @@ export async function displayGtaMap(
     velocityY: 0,
     currentIndex: 0,
     activeEntity,
+    activeDistrict: initialDistrict,
 
     floors: [],
     currentFloor: initialFloor,
@@ -104,6 +106,7 @@ export async function displayGtaMap(
       nextUrl.searchParams.set("entity", val);
       window.history.replaceState(null, "", nextUrl);
       state.currentFloor = null;
+      state.activeDistrict = "";
       resetTransformState(state);
       applyTransform();
       await loadMapData();
@@ -113,10 +116,12 @@ export async function displayGtaMap(
       state.searchQuery = query.trim().toLowerCase();
       renderAllMarkers();
     },
+    onDistrictChange: (district: string) => switchDistrict(district),
   });
 
   const {
     mapWrapper,
+    districtSelector,
     floorSelectorBar,
     zoomInBtn,
     zoomOutBtn,
@@ -672,6 +677,11 @@ export async function displayGtaMap(
           return false;
         }
       }
+      if (state.activeDistrict) {
+        const districtText = [loc.name, loc.description, loc.details?.address, loc.details?.source]
+          .filter(Boolean).join(" ").toLowerCase();
+        if (!districtText.includes(state.activeDistrict.toLowerCase())) return false;
+      }
       if (state.activeCategories.has("all")) {
         return true;
       }
@@ -894,8 +904,18 @@ export async function displayGtaMap(
       mapImage.src = state.baseMapImageSrc || "";
       mapImage.alt = friendlyTitle || "GTA Map";
 
+      if (!isPlaceholder && configuredImage?.includes("/assets/maps/india/")) {
+        try {
+          state.baseMapImageSrc = await createStateOnlyMapSource(configuredImage);
+          mapImage.src = state.baseMapImageSrc;
+        } catch (err) {
+          console.warn("Could not crop state SVG; using configured asset", err);
+        }
+      }
+
       renderCategoryFilters(mapData.categories ?? []);
       renderFloorSelector();
+      renderDistrictSelector();
       renderTerritoryHeatmaps(state.territories);
       renderAllMarkers();
 
@@ -905,6 +925,52 @@ export async function displayGtaMap(
     } catch (err) {
       console.error("Error loading GTA map data:", err);
     }
+  }
+
+  function renderDistrictSelector(): void {
+    districtSelector.replaceChildren();
+    districtSelector.appendChild(createElement("option", { value: "" }, ["All districts"]));
+    if (state.activeEntity !== "haryana") {
+      districtSelector.classList.add("hidden");
+      return;
+    }
+
+    const districts = ["Ambala","Panchkula","Yamunanagar","Kurukshetra","Kaithal","Karnal","Panipat","Sonipat","Jind","Fatehabad","Sirsa","Hisar","Bhiwani","Charkhi Dadri","Rohtak","Jhajjar","Rewari","Mahendragarh","Gurugram","Faridabad","Palwal","Nuh"];
+    districts.forEach((name) => districtSelector.appendChild(createElement("option", { value: name }, [name])));
+    districtSelector.value = state.activeDistrict;
+    districtSelector.classList.remove("hidden");
+    if (state.activeDistrict) switchDistrict(state.activeDistrict);
+  }
+
+  function switchDistrict(district: string): void {
+    state.activeDistrict = district;
+    districtSelector.value = district;
+    const nextUrl = new URL(window.location.href);
+    if (district) nextUrl.searchParams.set("district", district);
+    else nextUrl.searchParams.delete("district");
+    window.history.replaceState(null, "", nextUrl);
+
+    if (!district) {
+      resetTransformState(state);
+      applyTransform();
+      renderAllMarkers();
+      return;
+    }
+
+    const districts: Record<string, [number, number]> = {
+      Ambala:[48,18], Panchkula:[46,12], Yamunanagar:[55,22], Kurukshetra:[49,27], Kaithal:[43,32],
+      Karnal:[52,38], Panipat:[58,48], Sonipat:[60,57], Jind:[39,50], Fatehabad:[29,45], Sirsa:[21,43],
+      Hisar:[27,58], Bhiwani:[31,72], "Charkhi Dadri":[38,74], Rohtak:[46,65], Jhajjar:[51,75],
+      Rewari:[61,82], Mahendragarh:[52,88], Gurugram:[68,76], Faridabad:[69,68], Palwal:[67,58], Nuh:[61,63],
+    };
+    const point = districts[district];
+    if (point) {
+      state.zoomLevel = 4.5;
+      state.panX = -((point[0] - 50) / 100) * mapViewport.clientWidth * state.zoomLevel;
+      state.panY = -((point[1] - 50) / 100) * mapViewport.clientHeight * state.zoomLevel;
+      applyTransform();
+    }
+    renderAllMarkers();
   }
 
   /* =========================================================
@@ -930,5 +996,33 @@ function createStateMapPlaceholder(entity: string, title: string): string {
       <text x="2048" y="2100" fill="#616161" font-family="Segoe UI, Arial, sans-serif" font-size="84" text-anchor="middle">${entity}</text>
       <text x="2048" y="2220" fill="#616161" font-family="Segoe UI, Arial, sans-serif" font-size="72" text-anchor="middle">Map image not configured</text>
     </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+async function createStateOnlyMapSource(assetUrl: string): Promise<string> {
+  const response = await fetch(assetUrl, { cache: "force-cache" });
+  if (!response.ok) return assetUrl;
+  const text = await response.text();
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const selected = doc.querySelector("#selected-state") as SVGGElement | null;
+  if (!selected) return assetUrl;
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  selected.querySelectorAll("polygon,polyline").forEach((shape) => {
+    (shape.getAttribute("points") || "").trim().split(/\s+/).forEach((pair) => {
+      const [x, y] = pair.split(",").map(Number);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+    });
+  });
+  if (!Number.isFinite(minX)) return assetUrl;
+
+  const width = Math.max(1, maxX - minX);
+  const height = Math.max(1, maxY - minY);
+  const padding = Math.max(width, height) * 0.06;
+  const viewBox = `${minX - padding} ${minY - padding} ${width + padding * 2} ${height + padding * 2}`;
+  selected.removeAttribute("filter");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img"><rect x="${minX - padding}" y="${minY - padding}" width="${width + padding * 2}" height="${height + padding * 2}" fill="#f7f1df"/><g>${selected.innerHTML}</g></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }

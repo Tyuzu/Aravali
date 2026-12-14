@@ -76,6 +76,7 @@ export interface GtaMapState {
   velocityY: number;
   currentIndex: number;
   activeEntity: string;
+  activeDistrict: string;
 
   floors: GtaFloor[];
   currentFloor: number | null;

@@ -120,7 +120,7 @@ export const smoothZoom = (
   const prevZoom = state.zoomLevel || 1;
 
   const targetZoom = state.zoomLevel * (event.deltaY > 0 ? 0.9 : 1.1);
-  const maxZoom = Math.max(naturalW / (img.width || 1), naturalH / (img.height || 1), 16);
+  const maxZoom = Math.max(naturalW / (img.width || 1), naturalH / (img.height || 1), 64);
   const clampedZoom = Math.max(1, Math.min(targetZoom, maxZoom));
 
   if (clampedZoom !== targetZoom) {
