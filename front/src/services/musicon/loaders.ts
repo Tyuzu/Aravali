@@ -2,7 +2,12 @@ import { createElement } from "../../components/createElement.js";
 import Button from "../../components/base/Button.js"; // Import your custom Button component
 import Notify from "../../components/ui/Notify.js";
 import { MusicAPI } from "./fetchers.js";
-import { getContentContainer, showLoadingOverlay, hideLoadingOverlay } from "./uiHelpers.js";
+import {
+  getContentContainer,
+  setMusicBackButtonVisible,
+  showLoadingOverlay,
+  hideLoadingOverlay,
+} from "./uiHelpers.js";
 import { renderSongsSection } from "./sections.js";
 import { Song, Player } from "./types.js";
 
@@ -32,6 +37,7 @@ async function loadSongs<TArgs extends unknown[]>(
   } = options;
 
   const content = getContentContainer(container);
+  setMusicBackButtonVisible(container, true);
   showLoadingOverlay(content, loadingText);
   const songs = await fetchFunction(...fetchParams);
   hideLoadingOverlay(content);

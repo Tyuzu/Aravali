@@ -9,6 +9,13 @@ export function getContentContainer(container: HTMLElement): HTMLElement {
   return content;
 }
 
+export function setMusicBackButtonVisible(container: HTMLElement, visible: boolean): void {
+  const backButton = container.querySelector<HTMLButtonElement>(".back-btn");
+  if (backButton) {
+    backButton.hidden = !visible;
+  }
+}
+
 export function showLoadingOverlay(content: HTMLElement, text: string = "Loading..."): void {
   let overlay = content.querySelector(".music-loading-overlay") as HTMLElement;
 
@@ -20,7 +27,7 @@ export function showLoadingOverlay(content: HTMLElement, text: string = "Loading
       {
         class: "music-loading-overlay",
         style:
-          "position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.8);",
+          "position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(18,18,18,0.88); border-radius:8px;",
       },
       [textNode]
     ) as HTMLElement;

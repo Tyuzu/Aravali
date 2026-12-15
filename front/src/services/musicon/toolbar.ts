@@ -3,7 +3,12 @@ import Notify from "../../components/ui/Notify.js";
 import { MusicAPI } from "./fetchers.js";
 import { createPlaylistCard } from "./cards.js";
 import { renderSongsSection } from "./sections.js";
-import { getContentContainer, showLoadingOverlay, hideLoadingOverlay } from "./uiHelpers.js";
+import {
+  getContentContainer,
+  setMusicBackButtonVisible,
+  showLoadingOverlay,
+  hideLoadingOverlay,
+} from "./uiHelpers.js";
 import { renderCardGrid } from "./cardGrid.js";
 import { Player } from "./types.js";
 import Modal from "../../components/ui/Modal.js";
@@ -41,6 +46,7 @@ export function ensureToolbar(
 
   const viewPlaylistsBtn = createElement("button", {}, ["View Playlists"]);
   viewPlaylistsBtn.addEventListener("click", async () => {
+    setMusicBackButtonVisible(container, true);
     showLoadingOverlay(content, "Loading playlists...");
     const playlists = isLoggedIn ? await MusicAPI.playlists(true) : [];
     hideLoadingOverlay(content);
@@ -121,6 +127,7 @@ export function ensureToolbar(
       return;
     }
 
+    setMusicBackButtonVisible(container, true);
     showLoadingOverlay(content, "Loading liked songs...");
     const likedSongs = await MusicAPI.likedSongs();
     hideLoadingOverlay(content);
@@ -148,7 +155,8 @@ export function ensureBackButton(container: HTMLElement, onClick: () => void): v
   const backBtn = createElement("button", {
     class: "back-btn",
     type: "button",
-    "aria-label": "Back to music home",
+    "aria-label": "Back to music library",
+    hidden: true,
   }, ["←", createElement("span", {}, ["Back"])]) as HTMLButtonElement;
 
   backBtn.addEventListener("click", (event: Event) => {
@@ -158,7 +166,6 @@ export function ensureBackButton(container: HTMLElement, onClick: () => void): v
       return;
     }
     backBtn.disabled = true;
-    container.querySelector(".musicon")?.replaceChildren();
     try {
       onClick();
     } finally {

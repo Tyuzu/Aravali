@@ -131,6 +131,14 @@ function renderNav(force = false): void {
     return;
   }
 
+  if (getPrimaryFeature()) {
+    nav.replaceChildren();
+    nav.hidden = true;
+    layoutState.navRendered = true;
+    return;
+  }
+
+  nav.hidden = false;
   if (!layoutState.navRendered || force) {
     const nextNav = createNav();
     if (nextNav) {
