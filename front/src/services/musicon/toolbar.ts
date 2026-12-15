@@ -136,6 +136,9 @@ export function ensureToolbar(
   });
   actions.append(likesBtn);
 
+  // Set the initial active view to "View Playlists"
+  setActive(viewPlaylistsBtn);
+
   return toolbar;
 }
 

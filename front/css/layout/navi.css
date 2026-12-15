@@ -34,8 +34,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs, 8px);
-  min-height: 48px;
-  padding: 6px 8px;
+  min-height: 52px;
+  padding: 6px;
   background-color: color-mix(in srgb, var(--color-bg, #fff) 92%, transparent);
   border: 0;
   border-bottom: 1px solid var(--color-border, rgb(0 0 0 / 10%));
@@ -69,20 +69,24 @@
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
-  padding-inline: 2px;
+  min-width: 0;
+  padding: 2px 6px;
   margin: 0;
   list-style: none;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   scroll-behavior: smooth;
+  scroll-padding-inline: 6px;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 8px,
-    #000 calc(100% - 8px),
+    #000 12px,
+    #000 calc(100% - 12px),
     transparent 100%
   );
 }
@@ -95,6 +99,7 @@
 .navigation__item {
   flex: 0 0 auto;
   min-width: 0;
+  scroll-snap-align: start;
 }
 
 .navigation__link {
@@ -102,12 +107,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 999px;
   font-size: 0.84rem;
   font-weight: var(--font-weight-medium, 500);
-  line-height: 1.4;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--color-fg, #1a1a1a);
   text-decoration: none;
@@ -116,11 +121,12 @@
   cursor: pointer;
   user-select: none;
   transition:
-    color var(--transition-fast, 0.2s ease),
-    background-color var(--transition-fast, 0.2s ease),
-    transform var(--transition-fast, 0.2s ease),
-    box-shadow var(--transition-fast, 0.2s ease);
-  min-height: 36px;
+    color var(--transition-fast, 0.18s ease),
+    background-color var(--transition-fast, 0.18s ease),
+    border-color var(--transition-fast, 0.18s ease),
+    transform var(--transition-fast, 0.18s ease),
+    box-shadow var(--transition-fast, 0.18s ease);
+  min-height: 38px;
 }
 
 /* States: Hover, Focus, Active */
@@ -215,22 +221,46 @@
 
 /* --- Expanded Drawer State --- */
 .toggle:checked ~ .navigation__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-height: 52px;
+  padding: 8px;
   border-radius: var(--radius-md, 14px);
+  border-bottom-color: transparent;
   box-shadow: 0 12px 32px -4px rgb(0 0 0 / 12%);
 }
 
 .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
-  flex-wrap: wrap;
-  overflow-x: visible;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  align-content: start;
+  gap: 6px;
+  max-height: min(240px, 40dvh);
+  padding: 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  mask-image: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.toggle:checked ~ .navigation__inner .navigation__item {
+  width: 100%;
+  animation: navItemFade 0.25s cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+.toggle:checked ~ .navigation__inner .navigation__item .navigation__link {
+  width: 100%;
+}
+
+.toggle:checked ~ .navigation__inner .navigation__toggle {
+  align-self: start;
 }
 
 .toggle:checked ~ .navigation__inner .navigation__toggle .navigation__link::after {
   transform: translateY(-50%) rotate(180deg);
   background-color: var(--color-primary, #06f);
-}
-
-.toggle:checked ~ .navigation__inner .navigation__item {
-  animation: navItemFade 0.25s cubic-bezier(0, 0, 0.2, 1) forwards;
 }
 
 @keyframes navItemFade {
@@ -248,18 +278,40 @@
 /* --- Mobile Adaptive Layout --- */
 @media (width <= 640px) {
   .navigation__inner {
-    min-height: 44px;
-    padding: 4px 6px;
+    min-height: 48px;
+    gap: 4px;
+    padding: 5px;
   }
 
   .navigation__link {
-    min-height: 34px;
-    padding-inline: 9px;
+    min-height: 36px;
+    padding-inline: 10px;
   }
 
   .navigation__toggle {
     margin-left: 2px;
-    padding-left: 4px;
+  }
+
+  .toggle:checked ~ .navigation__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toggle:checked ~ .navigation__inner .navigation__toggle {
+    position: sticky;
+    bottom: 0;
+    justify-self: end;
+    margin-top: 6px;
+  }
+
+  .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 240px;
+  }
+}
+
+@media (width <= 380px) {
+  .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

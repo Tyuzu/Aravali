@@ -215,7 +215,7 @@ function invokeRender(
   if (Object.keys(params).length > 0) {
     return (renderFn as ParamRenderFunction)(auth, params, container, context);
   }
-  if (renderFn.length >= 3) {
+  if (renderFn.length >= 4) {
     return (renderFn as ParamRenderFunction)(auth, params, container, context);
   }
   if (renderFn.length <= 1) {
