@@ -12,21 +12,11 @@ import {
   resetTransformState,
 } from "../../components/ui/zoomBox/zoomboxHelpers.js";
 import { handlePointerDown, handlePointerMove, handlePointerUp } from "./pointerEvents.js";
-import { fetchGtaMapEntities, fetchGtaMapData, fetchGtaMapDistance } from "./api.js";
-import type { GtaMapEntityOption, GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
+import { fetchGtaMapData, fetchGtaMapDeliveries, fetchGtaMapDistance } from "./api.js";
+import type { GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
 import { createMapStructure } from "./gtamap.dom.js";
 
-interface DistrictBorderFeature {
-  name: string;
-  geometry: {
-    type: "Polygon" | "MultiPolygon";
-    coordinates: number[][][] | number[][][][];
-  };
-}
-
 interface GtaMapResponse {
-  entity?: string;
-  title?: string;
   locations?: GtaLocation[];
   territories?: Territory[];
   floors?: GtaMapState["floors"];
@@ -38,7 +28,7 @@ interface GtaMapResponse {
 export async function displayGtaMap(
   container: HTMLElement,
   isLoggedIn: boolean,
-  entity: string = ""
+  entity: string = "india"
 ): Promise<void> {
   const urlParams = new URLSearchParams(window.location.search);
   const initialMarker = urlParams.get("marker");
@@ -46,31 +36,14 @@ export async function displayGtaMap(
   const initialY = urlParams.get("y") ? parseFloat(urlParams.get("y")!) : null;
   const initialZoom = urlParams.get("zoom") ? parseFloat(urlParams.get("zoom")!) : 1;
   const initialFloor = urlParams.get("floor") ? parseInt(urlParams.get("floor")!, 10) : null;
-  const initialDistrict = urlParams.get("district") || "";
-
-  let entities: GtaMapEntityOption[] = [];
-  try {
-    const entityResponse: unknown = await fetchGtaMapEntities();
-    const entityRecord = entityResponse && typeof entityResponse === "object"
-      ? (entityResponse as Record<string, unknown>)
-      : {};
-    const entityData = entityRecord.data ?? entityResponse;
-    if (Array.isArray(entityData)) {
-      entities = entityData.filter((item): item is GtaMapEntityOption =>
-        !!item && typeof item === "object" &&
-        typeof (item as GtaMapEntityOption).entity === "string" &&
-        typeof (item as GtaMapEntityOption).title === "string"
-      );
-    }
-  } catch (err) {
-    console.error("Error loading GTA map entities:", err);
-  }
-
   const requestedEntity = urlParams.get("entity") || entity;
-  const activeEntity = entities.find((item) => item.entity === requestedEntity)?.entity
-    ?? entities[0]?.entity
-    ?? requestedEntity
-    ?? "";
+  const activeEntity = ["india", "ls", "cp"].includes(requestedEntity) ? requestedEntity : "india";
+  if (activeEntity !== requestedEntity) {
+    urlParams.set("entity", activeEntity);
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("entity", activeEntity);
+    window.history.replaceState(null, "", nextUrl);
+  }
 
   const state: GtaMapState = {
     zoomLevel: initialZoom,
@@ -85,7 +58,6 @@ export async function displayGtaMap(
     velocityY: 0,
     currentIndex: 0,
     activeEntity,
-    activeDistrict: initialDistrict,
 
     floors: [],
     currentFloor: initialFloor,
@@ -107,16 +79,10 @@ export async function displayGtaMap(
     wsConnection: null,
     reconnectTimer: null,
   };
-  let districtBorderFeatures: DistrictBorderFeature[] = [];
-
-  const dom = createMapStructure(container, state, entities, {
+  const dom = createMapStructure(container, state, {
     onEntityChange: async (val: string) => {
       state.activeEntity = val;
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set("entity", val);
-      window.history.replaceState(null, "", nextUrl);
       state.currentFloor = null;
-      state.activeDistrict = "";
       resetTransformState(state);
       applyTransform();
       await loadMapData();
@@ -126,12 +92,10 @@ export async function displayGtaMap(
       state.searchQuery = query.trim().toLowerCase();
       renderAllMarkers();
     },
-    onDistrictChange: (district: string) => switchDistrict(district),
   });
 
   const {
     mapWrapper,
-    districtSelector,
     floorSelectorBar,
     zoomInBtn,
     zoomOutBtn,
@@ -349,6 +313,54 @@ export async function displayGtaMap(
 
       categoryFilterBar.appendChild(chip);
     });
+  }
+
+  async function loadOwnDeliveryMarkers(): Promise<GtaLocation[]> {
+    try {
+      const response = await fetchGtaMapDeliveries();
+      const responseRecord = response && typeof response === "object"
+        ? response as Record<string, unknown>
+        : {};
+      const rawDeliveries = Array.isArray(response)
+        ? response
+        : Array.isArray(responseRecord.data)
+          ? responseRecord.data
+          : Array.isArray(responseRecord.deliveries)
+            ? responseRecord.deliveries
+            : [];
+      const markers: GtaLocation[] = [];
+
+      rawDeliveries.forEach((value, index) => {
+        if (!value || typeof value !== "object") return;
+        const delivery = value as Record<string, unknown>;
+        const deliveryId = String(delivery.deliveryid ?? delivery.id ?? index);
+        (["pickup_loc", "dropoff_loc"] as const).forEach((stopKey) => {
+          const stop = delivery[stopKey];
+          if (!stop || typeof stop !== "object") return;
+          const location = stop as Record<string, unknown>;
+          const lat = Number(location.lat ?? location.latitude);
+          const lng = Number(location.lng ?? location.longitude);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 6 || lat > 38 || lng < 68 || lng > 98) return;
+
+          const stopLabel = stopKey === "pickup_loc" ? "Pickup" : "Drop-off";
+          const address = typeof location.address === "string" ? location.address : "";
+          markers.push({
+            id: `delivery_${deliveryId}_${stopKey}`,
+            name: address || `${stopLabel} location`,
+            category: "delivery",
+            x: ((lng - 68) / 30) * 100,
+            y: ((38 - lat) / 32) * 100,
+            icon: "📦",
+            description: `${stopLabel} for your delivery (${String(delivery.status ?? "active")})`,
+            details: { address, source: "Your deliveries", sourceId: deliveryId, url: "/deliveries" },
+          });
+        });
+      });
+      return markers;
+    } catch (error) {
+      console.warn("Could not load your delivery map markers", error);
+      return [];
+    }
   }
 
   /* =========================================================
@@ -687,11 +699,6 @@ export async function displayGtaMap(
           return false;
         }
       }
-      if (state.activeDistrict) {
-        const districtText = [loc.name, loc.description, loc.details?.address, loc.details?.source]
-          .filter(Boolean).join(" ").toLowerCase();
-        if (!districtText.includes(state.activeDistrict.toLowerCase())) return false;
-      }
       if (state.activeCategories.has("all")) {
         return true;
       }
@@ -812,65 +819,44 @@ export async function displayGtaMap(
 
   function showLocationDetails(loc: GtaLocation): void {
     detailsPanel.innerHTML = "";
-
-    const closeBtn = createElement("button", {
-      class: "gta-details-close",
-      type: "button",
-      "aria-label": "Close details",
-      events: { click: () => detailsPanel.classList.add("hidden") },
-    }, ["✕"]);
-
-    const categoryLabel = loc.category
-      ? loc.category.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())
-      : "Map Location";
-
-    const header = createElement("div", { class: "gta-details-header" }, [
-      createElement("span", { class: "gta-details-icon" }, [loc.icon || "📍"]),
-      createElement("div", { class: "gta-details-heading" }, [
-        createElement("span", { class: "gta-details-category" }, [categoryLabel]),
-        createElement("h4", { class: "gta-details-title" }, [loc.name]),
-      ]),
-    ]);
-
+    const closeBtn = createElement(
+      "button",
+      {
+        class: "gta-details-close",
+        events: { click: () => detailsPanel.classList.add("hidden") },
+      },
+      ["✕"]
+    );
+    const title = createElement("h4", { class: "gta-details-title" }, [loc.name]);
     const desc = createElement("p", { class: "gta-details-desc" }, [
       loc.description || "No description available.",
     ]);
-
     detailsPanel.appendChild(closeBtn);
-    detailsPanel.appendChild(header);
+    detailsPanel.appendChild(title);
     detailsPanel.appendChild(desc);
-
     if (loc.details) {
-      const metadata = createElement("div", { class: "gta-details-meta" });
-
       if (loc.details.address) {
-        metadata.appendChild(createElement("div", { class: "gta-details-info" }, [
-          createElement("span", { class: "gta-details-info-label" }, ["Address"]),
-          createElement("span", { class: "gta-details-info-value" }, [loc.details.address]),
-        ]));
+        detailsPanel.appendChild(
+          createElement("p", { class: "gta-details-info" }, [`Address: ${loc.details.address}`])
+        );
       }
       if (loc.details.price) {
-        metadata.appendChild(createElement("div", { class: "gta-details-info" }, [
-          createElement("span", { class: "gta-details-info-label" }, ["Price"]),
-          createElement("span", { class: "gta-details-info-value" }, [`$${loc.details.price.toLocaleString()}`]),
-        ]));
+        detailsPanel.appendChild(
+          createElement("p", { class: "gta-details-info" }, [
+            `Price: $${loc.details.price.toLocaleString()}`,
+          ])
+        );
       }
       if (loc.details.source) {
-        metadata.appendChild(createElement("div", { class: "gta-details-info" }, [
-          createElement("span", { class: "gta-details-info-label" }, ["Source"]),
-          createElement("span", { class: "gta-details-info-value" }, [loc.details.source]),
-        ]));
+        detailsPanel.appendChild(
+          createElement("p", { class: "gta-details-info" }, [`Source: ${loc.details.source}`])
+        );
       }
-
-      if (metadata.childElementCount) {
-        detailsPanel.appendChild(metadata);
-      }
-
       if (loc.details.url) {
         const openLink = createElement("a", {
           class: "gta-details-link",
           href: loc.details.url,
-        }, ["Open record", createElement("span", { class: "gta-details-link-arrow" }, ["→"])]);
+        }, ["Open record →"]);
         detailsPanel.appendChild(openLink);
       }
     }
@@ -900,34 +886,25 @@ export async function displayGtaMap(
         response && typeof response === "object" ? (response as Record<string, unknown>) : {};
       const mapData = (responseRecord.data ?? response) as GtaMapResponse;
 
-      state.locations = mapData.locations ?? [];
+      const deliveryMarkers = isLoggedIn && state.activeEntity === "india"
+        ? await loadOwnDeliveryMarkers()
+        : [];
+      state.locations = [...(mapData.locations ?? []), ...deliveryMarkers];
       state.territories = mapData.territories ?? [];
       state.floors = mapData.floors ?? [];
-      const configuredImage = mapData.map?.image;
-      const isPlaceholder = !configuredImage || configuredImage.includes("fallback_map") || configuredImage.includes("fallbacks.png");
-      const selectedEntity = entities.find((item) => item.entity === state.activeEntity);
-      const friendlyTitle = mapData.title || selectedEntity?.title || state.activeEntity;
-      state.baseMapImageSrc = isPlaceholder
-        ? createStateMapPlaceholder(mapData.entity || state.activeEntity, friendlyTitle)
-        : configuredImage;
+      state.baseMapImageSrc =
+        mapData.map?.image ?? `${SRC_URL || ""}/assets/maps/loc/fallback_map.svg`;
 
       mapImage.src = state.baseMapImageSrc || "";
-      mapImage.alt = friendlyTitle || "GTA Map";
 
-      if (!isPlaceholder && configuredImage?.includes("/assets/maps/india/")) {
-        try {
-          state.baseMapImageSrc = await createStateOnlyMapSource(configuredImage);
-          mapImage.src = state.baseMapImageSrc;
-        } catch (err) {
-          console.warn("Could not crop state SVG; using configured asset", err);
-        }
-      }
-
-      renderCategoryFilters(mapData.categories ?? []);
+      const categories = [...(mapData.categories ?? [])];
+      const deliveryCategory = categories.find((category) => category.id === "delivery");
+      if (deliveryCategory) deliveryCategory.count = deliveryMarkers.length;
+      const allCategory = categories.find((category) => category.id === "all");
+      if (allCategory) allCategory.count = state.locations.length;
+      renderCategoryFilters(categories);
       renderFloorSelector();
-      renderDistrictSelector();
       renderTerritoryHeatmaps(state.territories);
-      if (state.activeEntity === "haryana") await loadDistrictBorders();
       renderAllMarkers();
 
       if (state.activeEntity) {
@@ -938,178 +915,9 @@ export async function displayGtaMap(
     }
   }
 
-  function renderDistrictSelector(): void {
-    districtSelector.replaceChildren();
-    districtSelector.appendChild(createElement("option", { value: "" }, ["All districts"]));
-    if (state.activeEntity !== "haryana") {
-      districtSelector.classList.add("hidden");
-      return;
-    }
-
-    const districts = ["Ambala","Panchkula","Yamunanagar","Kurukshetra","Kaithal","Karnal","Panipat","Sonipat","Jind","Fatehabad","Sirsa","Hisar","Bhiwani","Charkhi Dadri","Rohtak","Jhajjar","Rewari","Mahendragarh","Gurugram","Faridabad","Palwal","Nuh"];
-    districts.forEach((name) => districtSelector.appendChild(createElement("option", { value: name }, [name])));
-    districtSelector.value = state.activeDistrict;
-    districtSelector.classList.remove("hidden");
-    if (state.activeDistrict) switchDistrict(state.activeDistrict);
-  }
-
-  function switchDistrict(district: string): void {
-    state.activeDistrict = district;
-    districtSelector.value = district;
-    const nextUrl = new URL(window.location.href);
-    if (district) nextUrl.searchParams.set("district", district);
-    else nextUrl.searchParams.delete("district");
-    window.history.replaceState(null, "", nextUrl);
-
-    svgTerritoryLayer.querySelectorAll(".gta-district-polygon").forEach((polygon) => polygon.remove());
-    renderDistrictBorders();
-
-    if (!district) {
-      resetTransformState(state);
-      applyTransform();
-      renderAllMarkers();
-      return;
-    }
-
-    const districts: Record<string, [number, number]> = {
-      Ambala:[48,18], Panchkula:[46,12], Yamunanagar:[55,22], Kurukshetra:[49,27], Kaithal:[43,32],
-      Karnal:[52,38], Panipat:[58,48], Sonipat:[60,57], Jind:[39,50], Fatehabad:[29,45], Sirsa:[21,43],
-      Hisar:[27,58], Bhiwani:[31,72], "Charkhi Dadri":[38,74], Rohtak:[46,65], Jhajjar:[51,75],
-      Rewari:[61,82], Mahendragarh:[52,88], Gurugram:[68,76], Faridabad:[69,68], Palwal:[67,58], Nuh:[61,63],
-    };
-    const point = districts[district];
-    if (point) {
-      state.zoomLevel = 4.5;
-      state.panX = -((point[0] - 50) / 100) * mapViewport.clientWidth * state.zoomLevel;
-      state.panY = -((point[1] - 50) / 100) * mapViewport.clientHeight * state.zoomLevel;
-      applyTransform();
-    }
-    renderAllMarkers();
-  }
-
-  /* =========================================================
-        District Borders Loading & Rendering
-        ========================================================= */
-
-  async function loadDistrictBorders(): Promise<void> {
-    if (districtBorderFeatures.length) {
-      renderDistrictBorders();
-      return;
-    }
-
-    try {
-      const response = await fetch("/assets/maps/data/haryana-districts.json", { cache: "force-cache" });
-      if (!response.ok) throw new Error(`District map returned ${response.status}`);
-      const data = await response.json() as { features?: DistrictBorderFeature[] };
-      districtBorderFeatures = data.features ?? [];
-      renderDistrictBorders();
-    } catch (err) {
-      console.warn("Could not load Haryana district boundaries", err);
-    }
-  }
-
-  function renderDistrictBorders(): void {
-    if (state.activeEntity !== "haryana" || !districtBorderFeatures.length) return;
-
-    let minLon = Infinity;
-    let minLat = Infinity;
-    let maxLon = -Infinity;
-    let maxLat = -Infinity;
-
-    const collectRings = (geometry: DistrictBorderFeature["geometry"]): number[][][] => {
-      if (geometry.type === "Polygon") return geometry.coordinates as number[][][];
-      return (geometry.coordinates as number[][][][]).flat();
-    };
-
-    districtBorderFeatures.forEach((feature) => {
-      collectRings(feature.geometry).forEach((ring) => {
-        ring.forEach((point) => {
-          const lon = point[0];
-          const lat = point[1];
-          minLon = Math.min(minLon, lon);
-          minLat = Math.min(minLat, lat);
-          maxLon = Math.max(maxLon, lon);
-          maxLat = Math.max(maxLat, lat);
-        });
-      });
-    });
-
-    const lonSpan = Math.max(maxLon - minLon, 0.0001);
-    const latSpan = Math.max(maxLat - minLat, 0.0001);
-
-    collectRings;
-    districtBorderFeatures.forEach((feature) => {
-      collectRings(feature.geometry).forEach((ring) => {
-        const points = ring.map((point) => {
-          const x = ((point[0] - minLon) / lonSpan) * 100;
-          const y = (1 - (point[1] - minLat) / latSpan) * 100;
-          return `${x.toFixed(3)},${y.toFixed(3)}`;
-        }).join(" ");
-
-        const active = feature.name.toLowerCase() === state.activeDistrict.toLowerCase();
-        const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-        polygon.setAttribute("points", points);
-        polygon.setAttribute("fill", active ? "rgba(196, 167, 231, 0.42)" : "rgba(84, 164, 200, 0.08)");
-        polygon.setAttribute("stroke", active ? "#c4a7e7" : "rgba(11, 110, 168, 0.78)");
-        polygon.setAttribute("stroke-width", active ? "1.1" : "0.65");
-        polygon.setAttribute("class", "gta-district-polygon");
-        polygon.setAttribute("data-district", feature.name);
-        svgTerritoryLayer.appendChild(polygon);
-      });
-    });
-  }
-
   /* =========================================================
         Initial Data Load
         ========================================================= */
 
   await loadMapData();
-  await loadDistrictBorders();
-}
-
-function createStateMapPlaceholder(entity: string, title: string): string {
-  const safeTitle = title.replace(/[<>&"']/g, (char) => ({
-    "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;",
-  })[char] || char);
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4096 4096">
-      <rect width="4096" height="4096" fill="#f7f1df"/>
-      <g stroke="#b9ad91" stroke-width="8" opacity="0.28">
-        ${Array.from({ length: 16 }, (_, i) => `<path d="M${i * 256} 0V4096M0 ${i * 256}H4096"/>`).join("")}
-      </g>
-      <path d="M2020 236L2330 430L2580 360L2820 620L2660 880L2880 1080L2750 1370L2910 1680L2700 1940L2840 2240L2640 2480L2480 2820L2170 3190L1840 3520L1660 3200L1390 2940L1260 2620L980 2380L760 2080L880 1760L710 1460L820 1180L1110 840L1360 620L1660 430L2020 236Z"
-        fill="#eee8d5" stroke="#0b6ea8" stroke-width="32" stroke-linejoin="round"/>
-      <text x="2048" y="1950" fill="#1f2d2d" font-family="Segoe UI, Arial, sans-serif" font-size="150" font-weight="700" text-anchor="middle">${safeTitle}</text>
-      <text x="2048" y="2100" fill="#616161" font-family="Segoe UI, Arial, sans-serif" font-size="84" text-anchor="middle">${entity}</text>
-      <text x="2048" y="2220" fill="#616161" font-family="Segoe UI, Arial, sans-serif" font-size="72" text-anchor="middle">Map image not configured</text>
-    </svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-}
-
-async function createStateOnlyMapSource(assetUrl: string): Promise<string> {
-  const response = await fetch(assetUrl, { cache: "force-cache" });
-  if (!response.ok) return assetUrl;
-  const text = await response.text();
-  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
-  const selected = doc.querySelector("#selected-state") as SVGGElement | null;
-  if (!selected) return assetUrl;
-
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  selected.querySelectorAll("polygon,polyline").forEach((shape) => {
-    (shape.getAttribute("points") || "").trim().split(/\s+/).forEach((pair) => {
-      const [x, y] = pair.split(",").map(Number);
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-      minX = Math.min(minX, x); minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
-    });
-  });
-  if (!Number.isFinite(minX)) return assetUrl;
-
-  const width = Math.max(1, maxX - minX);
-  const height = Math.max(1, maxY - minY);
-  const padding = Math.max(width, height) * 0.06;
-  const viewBox = `${minX - padding} ${minY - padding} ${width + padding * 2} ${height + padding * 2}`;
-  selected.removeAttribute("filter");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img"><rect x="${minX - padding}" y="${minY - padding}" width="${width + padding * 2}" height="${height + padding * 2}" fill="#f7f1df"/><g>${selected.innerHTML}</g></svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }

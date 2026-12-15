@@ -18,6 +18,10 @@ export async function fetchGtaMapData(
   return await apiFetch(endpoint);
 }
 
+export async function fetchGtaMapDeliveries(): Promise<unknown> {
+  return await apiFetch("/deliveries");
+}
+
 export async function fetchGtaMapDistance(
   x1: number,
   y1: number,
@@ -25,8 +29,4 @@ export async function fetchGtaMapDistance(
   y2: number
 ): Promise<unknown> {
   return await apiFetch(`/gta/map/distance?x1=${x1}&y1=${y1}&x2=${x2}&y2=${y2}`);
-}
-
-export async function fetchGtaMapEntities(): Promise<unknown> {
-  return await apiFetch("/gta/maps");
 }

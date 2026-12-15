@@ -6,5 +6,5 @@ export async function MapGTA(isLoggedIn: boolean, contentContainer: HTMLElement)
   contentContainer.replaceChildren();
   const mapcon = createElement("div", { class: "mapcon" });
   contentContainer.appendChild(mapcon);
-  displayGtaMap(mapcon, isLoggedIn);
+  displayGtaMap(mapcon, isLoggedIn, "india");
 }

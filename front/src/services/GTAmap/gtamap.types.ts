@@ -76,7 +76,6 @@ export interface GtaMapState {
   velocityY: number;
   currentIndex: number;
   activeEntity: string;
-  activeDistrict: string;
 
   floors: GtaFloor[];
   currentFloor: number | null;
@@ -98,9 +97,4 @@ export interface GtaMapState {
   wsConnection: WebSocket | null;
   reconnectTimer: number | null;
   baseMapImageSrc?: string;
-}
-
-export interface GtaMapEntityOption {
-  entity: string;
-  title: string;
 }
