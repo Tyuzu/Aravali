@@ -348,6 +348,14 @@
 
 .progresscon {
   justify-content: flex-end;
+  column-gap: 12px;
+}
+
+.progresscon button {
+  min-width: max-content;
+  padding: 0 3px;
+  color: var(--music-muted);
+  font-size: 0.72rem;
 }
 
 .now-playing {
@@ -400,7 +408,7 @@
   backdrop-filter: blur(4px);
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .music-toolbar {
     align-items: flex-start;
     flex-direction: column;
@@ -427,7 +435,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .musicon {
     padding: 16px 12px 116px;
   }

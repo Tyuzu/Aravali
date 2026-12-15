@@ -2,7 +2,12 @@ import { createElement } from "../../components/createElement.js";
 import Notify from "../../components/ui/Notify.js";
 import { MusicAPI } from "./fetchers.js";
 import { initPlayer } from "./player.js";
-import { getContentContainer, showLoadingOverlay, hideLoadingOverlay } from "./uiHelpers.js";
+import {
+  getContentContainer,
+  hideLoadingOverlay,
+  setMusicBackButtonVisible,
+  showLoadingOverlay,
+} from "./uiHelpers.js";
 import { ensureToolbar, ensureBackButton } from "./toolbar.js";
 import { createPlaylistCard, createAlbumCard } from "./cards.js";
 import { renderSongsSection } from "./sections.js";
@@ -21,11 +26,24 @@ export async function displayMusic(rootContainer: HTMLElement, isLoggedIn: boole
   rootContainer.appendChild(container);
 
   const player = initPlayer(container);
-
   ensureToolbar(container, player, isLoggedIn);
-  ensureBackButton(container, () => displayMusic(rootContainer, isLoggedIn));
-
   const content = getContentContainer(container);
+  let homeContent: Node[] = [];
+
+  ensureBackButton(container, () => {
+    if (!homeContent.length) {
+      return;
+    }
+
+    content.replaceChildren(...homeContent);
+    setMusicBackButtonVisible(container, false);
+
+    const defaultView = container.querySelector(".music-toolbar-actions button");
+    container.querySelectorAll(".music-toolbar-actions button").forEach((button) => {
+      button.classList.toggle("active", button === defaultView);
+      button.setAttribute("aria-current", button === defaultView ? "page" : "false");
+    });
+  });
 
   const renderToken = ++currentRenderToken;
 
@@ -71,6 +89,8 @@ export async function displayMusic(rootContainer: HTMLElement, isLoggedIn: boole
     if (!content.children.length) {
       content.append(createElement("p", {}, ["No music available."]));
     }
+
+    homeContent = Array.from(content.childNodes);
   } catch {
     content.replaceChildren(createElement("p", {}, ["Error loading music."]));
     Notify("Failed to load music", { type: "error" });
