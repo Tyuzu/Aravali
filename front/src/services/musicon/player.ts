@@ -197,10 +197,10 @@ class PlayerUI {
     pauseBtn: HTMLElement;
     nextBtn: HTMLElement;
   } {
-    const prevBtn = createElement("button", { class: "prev-btn" }, ["⏮"]);
-    const playBtn = createElement("button", { class: "play-btn" }, ["▶"]);
-    const pauseBtn = createElement("button", { class: "pause-btn" }, ["⏸"]);
-    const nextBtn = createElement("button", { class: "next-btn" }, ["⏭"]);
+    const prevBtn = createElement("button", { class: "prev-btn", "aria-label": "Previous song" }, ["⏮"]);
+    const playBtn = createElement("button", { class: "play-btn", "aria-label": "Play" }, ["▶"]);
+    const pauseBtn = createElement("button", { class: "pause-btn", "aria-label": "Pause", hidden: "true" }, ["⏸"]);
+    const nextBtn = createElement("button", { class: "next-btn", "aria-label": "Next song" }, ["⏭"]);
 
     this.repeatBtn = createElement("button", { class: "repeat-btn" }, [REPEAT_TEXT]);
     this.shuffleBtn = createElement("button", { class: "shuffle-btn" }, [SHUFFLE_TEXT]);
@@ -233,10 +233,15 @@ class PlayerUI {
     prevBtn.addEventListener("click", () => this.audioPlayer.playPrev());
     nextBtn.addEventListener("click", () => this.audioPlayer.playNext());
     playBtn.addEventListener("click", () => {
-      if (audio.src) {
+      if (!audio.src) {
+        return;
+      }
+      if (audio.paused) {
         void audio.play().catch(() => {
           Notify("Unable to play this song", { type: "error" });
         });
+      } else {
+        audio.pause();
       }
     });
     pauseBtn.addEventListener("click", () => {
@@ -323,13 +328,38 @@ class PlayerUI {
     });
 
     audio.addEventListener("play", () => {
+      playBtn.textContent = "⏸";
+      playBtn.setAttribute("aria-label", "Pause");
       playBtn.classList.add("active");
       pauseBtn.classList.remove("active");
+
+      const currentSong = this.state.currentSong;
+      getContentContainer(this.container)
+        .querySelectorAll<HTMLElement>(".song-row")
+        .forEach((row) => {
+          const rowPlayBtn = row.querySelector<HTMLButtonElement>(".song-play-btn");
+          if (!rowPlayBtn) return;
+          const isCurrentSong = currentSong && row.dataset.songid === currentSong.songid;
+          rowPlayBtn.textContent = isCurrentSong ? "⏸" : "▶";
+          rowPlayBtn.setAttribute("aria-label", isCurrentSong ? "Pause" : "Play");
+        });
       this._updateNowPlaying();
     });
     audio.addEventListener("pause", () => {
+      playBtn.textContent = "▶";
+      playBtn.setAttribute("aria-label", "Play");
       playBtn.classList.remove("active");
       pauseBtn.classList.add("active");
+
+      getContentContainer(this.container)
+        .querySelectorAll<HTMLElement>(".song-row")
+        .forEach((row) => {
+          const rowPlayBtn = row.querySelector<HTMLButtonElement>(".song-play-btn");
+          if (rowPlayBtn) {
+            rowPlayBtn.textContent = "▶";
+            rowPlayBtn.setAttribute("aria-label", "Play");
+          }
+        });
     });
   }
 

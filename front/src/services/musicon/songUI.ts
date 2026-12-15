@@ -4,6 +4,7 @@ import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePath
 import { MusicAPI } from "./fetchers.js";
 import { Song, Player } from "./types.js";
 import { setButtonTextSafely } from "./uiHelpers.js";
+import Modal from "../../components/ui/Modal.js";
 
 export function createAddToPlaylistBtn(
   song: Song,
@@ -25,34 +26,45 @@ export function createAddToPlaylistBtn(
         return;
       }
 
-      const choice = prompt(
-        `Select playlist by number:\n${playlists.map((pl, idx) => `${idx + 1}. ${pl.name}`).join("\n")}`
-      );
-      if (!choice) {
-        return;
-      }
+      const chooser = createElement("div", { class: "playlist-picker" });
+      playlists.forEach((playlist) => {
+        const playlistID = playlist.playlistID || playlist.playlistid;
+        if (!playlistID) return;
 
-      const index = parseInt(choice, 10) - 1;
-      if (isNaN(index) || !playlists[index]) {
-        Notify("Invalid selection", { type: "error" });
-        return;
-      }
+        const chooseBtn = createElement(
+          "button",
+          {
+            type: "button",
+            class: "playlist-picker-item",
+          },
+          [playlist.name || "Untitled playlist"]
+        );
+        chooseBtn.addEventListener("click", async () => {
+          chooseBtn.disabled = true;
+          try {
+            const res = await MusicAPI.addSongToPlaylist(playlistID, { songid: song.songid });
+            if (res?.success) {
+              MusicAPI.invalidate();
+              modalInstance?.close();
+              Notify(`Added "${song.title}" to playlist "${playlist.name}"`, { type: "success" });
+            } else {
+              Notify(res?.error || "Failed to add song", { type: "error" });
+            }
+          } catch (err) {
+            console.error("[add-to-playlist] Error:", err);
+            Notify("Network error while adding song to playlist", { type: "error" });
+          } finally {
+            chooseBtn.disabled = false;
+          }
+        });
+        chooser.append(chooseBtn);
+      });
 
-      const playlistID = playlists[index].playlistID || playlists[index].playlistid;
-
-      const res = await MusicAPI.addSongToPlaylist(playlistID, { songid: song.songid });
-      if (res?.success) {
-        Notify(`Added "${song.title}" to playlist "${playlists[index].name}"`);
-      } else if (
-        res?.error &&
-        (String(res.error).toLowerCase().includes("unauthorized") ||
-          String(res.error).toLowerCase().includes("401") ||
-          String(res.error).toLowerCase().includes("403"))
-      ) {
-        Notify("You are not authorized. Please log in.", { type: "info" });
-      } else {
-        Notify(`Failed to add song: ${res?.error || "unknown"}`, { type: "error" });
-      }
+      const modalInstance = Modal({
+        title: "Add to playlist",
+        content: chooser,
+        size: "small",
+      });
     } catch (err) {
       console.error("[add-to-playlist] Error:", err);
       Notify("Network error while adding song to playlist", { type: "error" });
