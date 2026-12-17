@@ -30,12 +30,6 @@
   gap: 10px;
   width: min(95vw, 1200px);
   margin-top: 12px;
-  color: #fff;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
   box-sizing: border-box;
 }
 

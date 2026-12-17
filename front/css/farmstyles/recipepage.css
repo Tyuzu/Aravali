@@ -2,7 +2,7 @@
    FLUENT DESIGN SYSTEM TOKENS & DESIGN VARIABLES
    ========================================================================== */
 :root {
-  --fluent-font-family: "Segoe UI", -apple-system, blinkmacsystemfont, roboto, sans-serif;
+  --fluent-font-family: var(--font-base);
 
   /* Color Palette - Light Theme */
   --fluent-bg-canvas: #f3f3f3;

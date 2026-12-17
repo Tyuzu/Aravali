@@ -12,9 +12,9 @@
   --container-padding: var(--space-md);
 
   /* Typography - Fluent Font Families */
-  --font-base: "Segoe UI", -apple-system, blinkmacsystemfont, roboto, "Helvetica Neue", sans-serif;
+  --font-base: "Breezesans", -apple-system, blinkmacsystemfont, roboto, "Helvetica Neue", sans-serif;
   --font-heading:
-    "Segoe UI", -apple-system, blinkmacsystemfont, roboto, "Helvetica Neue", sans-serif;
+    "Breezesans", -apple-system, blinkmacsystemfont, roboto, "Helvetica Neue", sans-serif;
   --font-body: var(--font-base);
   --font-mono: "Consolas", "Courier New", monospace;
 

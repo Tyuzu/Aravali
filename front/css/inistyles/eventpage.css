@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .eventpage {
-  font-family: var(--font-base, "Segoe UI", sans-serif);
+  font-family: var(--font-base, sans-serif);
   background-color: var(--color-bg-secondary, #fafafa);
   color: var(--color-fg, #242424);
   font-size: var(--font-size-base, 1rem);

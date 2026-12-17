@@ -95,6 +95,19 @@
   display: none;
 }
 
+
+.navigation__list li:nth-child(3n-2) a {
+font-size: medium;
+}
+
+.navigation__list li:nth-child(3n-1) a {
+font-size: small;
+}
+
+.navigation__list li:nth-child(3n) a {
+font-size: large;
+}
+
 /* Items & Links */
 .navigation__item {
   flex: 0 0 auto;
@@ -110,8 +123,6 @@
   padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: var(--font-weight-medium, 500);
   line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--color-fg, #1a1a1a);
