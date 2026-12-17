@@ -143,7 +143,7 @@
   box-shadow: var(--shadow-elev-1);
   overflow: hidden;
 }
-
+/*
 .tab-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -212,7 +212,7 @@
 .tab-content[hidden] {
   display: none;
 }
-
+*/
 /* Listing Card Grid (.card-grid & .image-card) */
 .card-grid {
   display: grid;

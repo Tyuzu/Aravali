@@ -301,7 +301,7 @@
 .layout-aside .aside-actions-group .buttonx:hover {
   transform: translateY(-1px);
 }
-
+/*
 .layout-aside .aside-ad-section {
   margin: 0;
   padding: 0;
@@ -316,7 +316,7 @@
   border: 0;
   box-shadow: none;
 }
-
+*/
 @media (width <= 600px) {
   .layout-aside .aside-actions-section {
     padding: 0.8rem;
@@ -330,8 +330,8 @@
   .layout-aside .aside-actions-group .buttonx {
     min-height: 42px;
   }
-
+/*
   .layout-aside .aside-ad-section {
     border-radius: 14px;
-  }
+  }*/
 }

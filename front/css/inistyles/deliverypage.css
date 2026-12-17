@@ -15,14 +15,14 @@
     padding: var(--space-4, 1rem);
   }
 }
-
+/*
 .layout-main {
   display: flex;
   flex-direction: column;
   gap: var(--space-5, 1.25rem);
   min-width: 0;
 }
-
+*/
 .delivery-detail-header-row {
   display: flex;
   align-items: center;
@@ -275,7 +275,7 @@
   border-top: 1px solid var(--color-border, #e2e8f0);
   background: var(--color-surface-subtle, #f8fafc);
 }
-
+/*
 .btn-danger,
 .buttonx {
   display: inline-flex;
@@ -324,8 +324,9 @@
 .buttonx.secondary:hover {
   background: var(--color-surface-subtle, #f8fafc);
 }
-
+*/
 /* Aside Panel */
+/*
 .layout-aside {
   display: flex;
   flex-direction: column;
@@ -358,7 +359,7 @@
   flex-direction: column;
   gap: var(--space-2, 0.5rem);
 }
-
+*/
 /* Advert Slots */
 /*
 .advert {

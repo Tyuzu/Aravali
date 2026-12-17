@@ -1,123 +1,104 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
 
-    <!-- Responsive / mobile browser configuration -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<head>
+  <meta charset="UTF-8" />
 
-    <!-- Primary document metadata -->
-    <title>Scav</title>
-    <meta
-      name="description"
-      content="Scav is a fast, lightweight web application designed for responsive client-side navigation and reliable performance."
-    />
-    <meta name="author" content="Scav Team" />
+  <!-- Responsive / mobile browser configuration -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-    <!-- Adaptive browser status bar color -->
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)" />
+  <!-- Primary document metadata -->
+  <title>Scav</title>
+  <meta name="description"
+    content="Scav is a fast, lightweight web application designed for responsive client-side navigation and reliable performance." />
+  <meta name="author" content="Scav Team" />
 
-    <!-- Prevent automatic phone/email detection from changing the UI -->
-    <meta name="format-detection" content="telephone=no" />
+  <!-- Adaptive browser status bar color -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)" />
 
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://indium.netlify.app/" />
+  <!-- Prevent automatic phone/email detection from changing the UI -->
+  <meta name="format-detection" content="telephone=no" />
 
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://indium.netlify.app/" />
-    <meta property="og:title" content="Scav" />
-    <meta
-      property="og:description"
-      content="A fast, lightweight web application built for responsive navigation and reliable performance."
-    />
-    <meta property="og:image" content="https://indium.netlify.app/assets/preview.png" />
-    <meta property="og:image:alt" content="Scav application preview" />
-    <meta property="og:site_name" content="Scav" />
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://indium.netlify.app/" />
 
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://indium.netlify.app/" />
-    <meta name="twitter:title" content="Scav" />
-    <meta
-      name="twitter:description"
-      content="A fast, lightweight web application built for responsive navigation and reliable performance."
-    />
-    <meta name="twitter:image" content="https://indium.netlify.app/assets/preview.png" />
-    <meta name="twitter:image:alt" content="Scav application preview" />
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://indium.netlify.app/" />
+  <meta property="og:title" content="Scav" />
+  <meta property="og:description"
+    content="A fast, lightweight web application built for responsive navigation and reliable performance." />
+  <meta property="og:image" content="https://indium.netlify.app/assets/preview.png" />
+  <meta property="og:image:alt" content="Scav application preview" />
+  <meta property="og:site_name" content="Scav" />
 
-    <!-- PWA / application -->
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Scav" />
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://indium.netlify.app/" />
+  <meta name="twitter:title" content="Scav" />
+  <meta name="twitter:description"
+    content="A fast, lightweight web application built for responsive navigation and reliable performance." />
+  <meta name="twitter:image" content="https://indium.netlify.app/assets/preview.png" />
+  <meta name="twitter:image:alt" content="Scav application preview" />
 
-    <!-- Icons -->
-    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
-    <link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/assets/icon-192.png" sizes="192x192" />
+  <!-- PWA / application -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Scav" />
 
-    <!-- Sitemap -->
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+  <!-- Icons -->
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/assets/icon-192.png" sizes="192x192" />
 
-    <!-- Backend connection -->
-    <link rel="dns-prefetch" href="https://aravali-i0ez.onrender.com" />
-    <link rel="preconnect" href="https://aravali-i0ez.onrender.com" crossorigin />
+  <!-- Sitemap -->
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <!-- Critical stylesheet -->
-    <link rel="stylesheet" href="/css/style.css" />
+  <!-- Backend connection -->
+  <link rel="dns-prefetch" href="https://aravali-i0ez.onrender.com" />
+  <link rel="preconnect" href="https://aravali-i0ez.onrender.com" crossorigin />
 
-    <!-- Leaflet map assets (CDN) -->
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      crossorigin=""
-    />
-    <script
-      defer
-      data-leaflet-cdn="true"
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-      crossorigin=""
-    ></script>
+  <!-- Critical stylesheet -->
+  <link rel="stylesheet" href="/css/style.css" />
 
-    <!-- Main application module and script -->
-    <script type="module" src="/src/app.ts"></script>
-  </head>
+  <!-- Leaflet map assets (CDN) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script defer data-leaflet-cdn="true" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <body>
-    <!-- Accessibility Skip Link -->
-    <a href="#content" class="sr-only focusable">Skip to main content</a>
+  <!-- Main application module and script -->
+  <script type="module" src="/src/app.ts"></script>
+</head>
 
-    <noscript>
-      <div class="noscript-message" role="alert">
-        <h1>JavaScript is required</h1>
-        <p>Please enable JavaScript in your browser settings to use Scav.</p>
-      </div>
-    </noscript>
+<body>
+  <!-- Accessibility Skip Link -->
+  <a href="#content" class="sr-only focusable">Skip to main content</a>
 
-    <!-- Application shell populated dynamically by SPA router -->
-    <div id="app" class="app">
-      <header id="pageheader" class="pageheader" role="banner"></header>
-
-      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation"></nav>
-
-      <div
-        id="secnav"
-        class="secnav"
-        role="region"
-        aria-label="Secondary navigation"
-        aria-live="polite"
-      ></div>
-
-      <main id="content" class="content-main" tabindex="-1" aria-live="polite"></main>
-
-      <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
-
-      <div id="modalcon" role="region" aria-live="polite" aria-atomic="true"></div>
-
-      <footer id="pagefooter" class="pagefooter" role="contentinfo"></footer>
+  <noscript>
+    <div class="noscript-message" role="alert">
+      <h1>JavaScript is required</h1>
+      <p>Please enable JavaScript in your browser settings to use Scav.</p>
     </div>
-  </body>
+  </noscript>
+
+  <!-- Application shell populated dynamically by SPA router -->
+  <div id="app" class="app">
+    <header id="pageheader" class="pageheader" role="banner"></header>
+
+    <nav id="primary-nav" class="primary-nav" aria-label="Main navigation"></nav>
+
+    <div id="secnav" class="secnav" role="region" aria-label="Secondary navigation" aria-live="polite"></div>
+
+    <main id="content" class="content-main" tabindex="-1" aria-live="polite"><span style="display: flex; width: 100%;justify-content: center;font-size: larger;">Loading</span></main>
+
+    <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="modalcon" role="region" aria-live="polite" aria-atomic="true"></div>
+
+    <footer id="pagefooter" class="pagefooter" role="contentinfo"></footer>
+  </div>
+</body>
+
 </html>
