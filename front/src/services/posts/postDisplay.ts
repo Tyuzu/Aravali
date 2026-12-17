@@ -14,7 +14,7 @@ import Imagex from "../../components/base/Imagex.js";
 import { fetchUserMeta } from "../../utils/usersMeta.js";
 import ZoomBox from "../../components/ui/zoomBox/ZoomBox.js";
 import { renderRelatedPosts } from "./relatedPosts.js";
-import { adspace } from "../ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 
 /* ---------------------- TYPES ---------------------- */
 export interface TextBlock {

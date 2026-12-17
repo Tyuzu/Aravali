@@ -2,7 +2,7 @@ import { createElement } from "../../components/createElement.js";
 import { getState } from "../../state/state.js";
 import { fetchRecipeById } from "./api.js";
 import { displayMedia } from "../media/ui/mediaGallery.js";
-import { adspace } from "../ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 
 import {
   getFavorites,

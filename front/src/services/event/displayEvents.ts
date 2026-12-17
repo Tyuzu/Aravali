@@ -3,7 +3,7 @@ import { Button } from "../../components/base/Button.js";
 import Imagex from "../../components/base/Imagex.js";
 import { navigate } from "../../routes/navigate.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
-import { adspace } from "../../services/ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 import { fetchEventsPage } from "./api.js";
 import Datex from "../../components/base/Datex.js";
 import { createMainLayout } from "../../components/layout/mainLayout.js";

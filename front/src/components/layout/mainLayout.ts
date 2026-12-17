@@ -1,5 +1,5 @@
 import { createElement } from "../../components/createElement.js";
-import { adspace } from "../../services/ads/newads.js";
+import { adspace } from "../../services/ads/newsda.js";
 
 export type ContentInput = Node | string | number | boolean | null | undefined | ContentInput[];
 

@@ -8,7 +8,7 @@ import {
   createSearchBar,
 } from "./homeHelpers.js";
 import { createListingTabs } from "./listingcon.js";
-import { adspace } from "../../services/ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 import { createMainLayout } from "../../components/layout/mainLayout.js";
 import { createAsideContent } from "../../components/layout/asideLayout.js";
 

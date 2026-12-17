@@ -4,7 +4,7 @@ import Datex from "../../components/base/Datex.js";
 import Notify from "../../components/ui/Notify.js";
 import { createMainLayout } from "../../components/layout/mainLayout.js";
 import { createAsideContent } from "../../components/layout/asideLayout.js";
-import { adspace } from "../../services/ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 import { navigate } from "../../routes/navigate.js";
 import {
   fetchDriverStatus,

@@ -12,7 +12,7 @@ import {
   resetTransformState,
 } from "../../components/ui/zoomBox/zoomboxHelpers.js";
 import { handlePointerDown, handlePointerMove, handlePointerUp } from "./pointerEvents.js";
-import { fetchGtaMapData, fetchGtaMapDeliveries, fetchGtaMapDistance } from "./api.js";
+import { fetchGtaMapData, fetchGtaMapDeliveries, fetchGtaMapDistance, fetchGtaPlaceDetails } from "./api.js";
 import type { GtaMapState, GtaLocation, LiveEntity, Territory, CategoryItem } from "./gtamap.types";
 import { createMapStructure } from "./gtamap.dom.js";
 
@@ -281,7 +281,9 @@ export async function displayGtaMap(
       { id: "live_event", label: "💀 Live Events" },
     ];
 
-    categories.forEach((cat) => {
+    categories
+      .filter((cat) => cat.id === "all" || cat.count === undefined || cat.count > 0)
+      .forEach((cat) => {
       const isActive = state.activeCategories.has(cat.id);
       const chip = createElement(
         "button",
@@ -312,7 +314,7 @@ export async function displayGtaMap(
       );
 
       categoryFilterBar.appendChild(chip);
-    });
+      });
   }
 
   async function loadOwnDeliveryMarkers(): Promise<GtaLocation[]> {
@@ -817,51 +819,121 @@ export async function displayGtaMap(
     svgRouteLayer.appendChild(path);
   }
 
+  let detailsRequestId = 0;
+
   function showLocationDetails(loc: GtaLocation): void {
+    const requestId = ++detailsRequestId;
     detailsPanel.innerHTML = "";
     const closeBtn = createElement(
       "button",
       {
         class: "gta-details-close",
-        events: { click: () => detailsPanel.classList.add("hidden") },
+        type: "button",
+        "aria-label": "Close place details",
+        events: {
+          click: () => {
+            detailsRequestId++;
+            detailsPanel.classList.add("hidden");
+          },
+        },
       },
       ["✕"]
     );
     const title = createElement("h4", { class: "gta-details-title" }, [loc.name]);
-    const desc = createElement("p", { class: "gta-details-desc" }, [
-      loc.description || "No description available.",
+    const heading = createElement("div", { class: "gta-details-heading" }, [title]);
+    const badges = createElement("div", { class: "gta-details-badges" }, [
+      createElement("span", { class: "gta-details-badge" }, [formatMapCategory(loc.category)]),
     ]);
+    const approximate = (loc.description || "").toLowerCase().includes("approximate map position");
+    if (approximate) {
+      badges.appendChild(createElement("span", { class: "gta-details-badge approximate" }, ["Approximate location"]));
+    }
+    const description = (loc.description || "No description available.")
+      .replace(/\s*Approximate map position: this place has no saved coordinates\.?/i, "")
+      .trim();
+    const desc = createElement("p", { class: "gta-details-desc" }, [
+      description || "No description available.",
+    ]);
+    const infoList = createElement("div", { class: "gta-details-info-list" });
+    const addInfo = (label: string, value: string) => {
+      if (!value.trim()) return;
+      infoList.appendChild(createElement("div", { class: "gta-details-info-row" }, [
+        createElement("span", { class: "gta-details-info-label" }, [label]),
+        createElement("span", { class: "gta-details-info-value" }, [value]),
+      ]));
+    };
+
     detailsPanel.appendChild(closeBtn);
-    detailsPanel.appendChild(title);
+    detailsPanel.appendChild(heading);
+    detailsPanel.appendChild(badges);
     detailsPanel.appendChild(desc);
     if (loc.details) {
-      if (loc.details.address) {
-        detailsPanel.appendChild(
-          createElement("p", { class: "gta-details-info" }, [`Address: ${loc.details.address}`])
-        );
-      }
-      if (loc.details.price) {
-        detailsPanel.appendChild(
-          createElement("p", { class: "gta-details-info" }, [
-            `Price: $${loc.details.price.toLocaleString()}`,
-          ])
-        );
-      }
-      if (loc.details.source) {
-        detailsPanel.appendChild(
-          createElement("p", { class: "gta-details-info" }, [`Source: ${loc.details.source}`])
-        );
-      }
-      if (loc.details.url) {
-        const openLink = createElement("a", {
-          class: "gta-details-link",
-          href: loc.details.url,
-        }, ["Open record →"]);
-        detailsPanel.appendChild(openLink);
-      }
+      addInfo("Address", loc.details.address || "");
+      if (loc.details.price) addInfo("Price", `$${loc.details.price.toLocaleString()}`);
+      addInfo("Source", loc.details.source || "");
     }
-
+    detailsPanel.appendChild(infoList);
+    if (loc.details?.url) {
+      const openLink = createElement("a", {
+        class: "gta-details-link",
+        href: loc.details.url,
+      }, ["View full record", createElement("span", { "aria-hidden": "true" }, ["→"])]);
+      detailsPanel.appendChild(openLink);
+    }
     detailsPanel.classList.remove("hidden");
+
+    if (loc.details?.source?.toLowerCase() === "places" && loc.details.sourceId) {
+      void fetchGtaPlaceDetails(loc.details.sourceId).then((response) => {
+        if (requestId !== detailsRequestId || detailsPanel.classList.contains("hidden")) return;
+        const record = response && typeof response === "object"
+          ? response as Record<string, unknown>
+          : {};
+        const place = record.data && typeof record.data === "object"
+          ? record.data as Record<string, unknown>
+          : record;
+        const metadata = createElement("section", { class: "gta-details-extra" });
+        const detailText = (key: string) => typeof place[key] === "string" ? place[key] as string : "";
+        const locationContext = [detailText("city"), detailText("zipCode"), detailText("country")]
+          .filter(Boolean)
+          .join(", ");
+        const status = detailText("status");
+        if (status) {
+          badges.appendChild(createElement("span", {
+            class: `gta-details-badge status-${status.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`,
+          }, [status.charAt(0).toUpperCase() + status.slice(1)]));
+        }
+        addInfo("Area", locationContext);
+        addInfo("Contact", detailText("phone"));
+        addInfo("Accessibility", detailText("accessibility_info"));
+        const website = detailText("website") || detailText("website_url");
+        if (website) {
+          const websiteLink = createElement("a", {
+            class: "gta-details-link secondary",
+            href: website,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          }, ["Visit website", createElement("span", { "aria-hidden": "true" }, ["↗"])]);
+          metadata.appendChild(websiteLink);
+        }
+        const tags = Array.isArray(place.tags)
+          ? place.tags.filter((tag): tag is string => typeof tag === "string" && !!tag.trim())
+          : [];
+        if (tags.length) {
+          metadata.appendChild(createElement("div", { class: "gta-details-tags" },
+            tags.slice(0, 6).map((tag) => createElement("span", { class: "gta-details-tag" }, [tag]))));
+        }
+        if (metadata.childElementCount || infoList.childElementCount > (loc.details?.source ? 2 : 1)) {
+          detailsPanel.insertBefore(metadata, detailsPanel.querySelector(".gta-details-link"));
+        }
+      }).catch(() => {
+        // Keep the map-provided details visible when the record request fails.
+      });
+    }
+  }
+
+  function formatMapCategory(category: string): string {
+    if (category === "petrol_pump") return "Petrol pump";
+    return category.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 
   /* =========================================================

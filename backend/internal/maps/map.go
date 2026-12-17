@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"math"
 	"net/http"
 	"strconv"
@@ -839,6 +840,45 @@ func getMapCoordinate(m bson.M) (float64, float64) {
 	return lat, lng
 }
 
+func stableMapPosition(seed string) (float64, float64) {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(seed))
+	hash := h.Sum32()
+	return 15 + float64(hash%7000)/100, 15 + float64((hash>>8)%7000)/100
+}
+
+func isPetrolPumpPlace(doc bson.M, name string) bool {
+	values := []string{
+		name,
+		stringValue(doc, "category"),
+		stringValue(doc, "subcategory"),
+		stringValue(doc, "place"),
+		stringValue(doc, "type"),
+		stringValue(doc, "description"),
+	}
+	if tags, ok := doc["tags"].(bson.A); ok {
+		for _, tag := range tags {
+			if value, ok := tag.(string); ok {
+				values = append(values, value)
+			}
+		}
+	}
+	if fields, ok := doc["custom_fields"].(bson.M); ok {
+		for _, value := range fields {
+			if text, ok := value.(string); ok {
+				values = append(values, text)
+			}
+		}
+	}
+	placeText := strings.ToLower(strings.Join(values, " "))
+	for _, keyword := range []string{"petrol", "petroleum", "fuel", "gas station", "gasoline", "service station"} {
+		if strings.Contains(placeText, keyword) {
+			return true
+		}
+	}
+	return false
+}
+
 func fetchEntityMarkers(ctx context.Context, app *infra.Deps) []LocationMarker {
 	markers := make([]LocationMarker, 0)
 	collections := []struct {
@@ -876,20 +916,26 @@ func fetchEntityMarkers(ctx context.Context, app *infra.Deps) []LocationMarker {
 			category := spec.category
 
 			lat, lng := getMapCoordinate(doc)
-			if lat < 6 || lat > 38 || lng < 68 || lng > 98 {
-				continue
-			}
-			x := ((lng - 68) / 30) * 100
-			y := ((38 - lat) / 32) * 100
-			if category == "place" {
-				placeText := strings.ToLower(strings.Join([]string{name, stringValue(doc, "category", "place", "type")}, " "))
-				if strings.Contains(placeText, "petrol") || strings.Contains(placeText, "fuel") || strings.Contains(placeText, "gas station") {
-					category = "petrol_pump"
+			approximateLocation := lat == 0 && lng == 0
+			var x, y float64
+			if approximateLocation && spec.category == "place" {
+				x, y = stableMapPosition("place:" + id + ":" + name)
+			} else {
+				if lat < 6 || lat > 38 || lng < 68 || lng > 98 {
+					continue
 				}
+				x = ((lng - 68) / 30) * 100
+				y = ((38 - lat) / 32) * 100
+			}
+			if category == "place" && isPetrolPumpPlace(doc, name) {
+				category = "petrol_pump"
 			}
 
 			address := stringValue(doc, "address", "location", "place")
 			description := stringValue(doc, "description", "short_desc", "requirements", "status")
+			if approximateLocation && spec.category == "place" {
+				description = strings.TrimSpace(description + " Approximate map position: this place has no saved coordinates.")
+			}
 			markers = append(markers, LocationMarker{
 				ID:          spec.category + "_" + id,
 				Name:        name,

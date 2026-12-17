@@ -360,6 +360,7 @@
 }
 
 /* Advert Slots */
+/*
 .advert {
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: var(--radius-md, 8px);
@@ -472,7 +473,7 @@
   font-weight: var(--font-semibold, 600);
   color: var(--color-primary, #2563eb);
 }
-
+*/
 /* Theme-safe delivery detail overrides */
 .delivery-detail-page .delivery-detail-header-row h1,
 .delivery-detail-page .delivery-card-header h2,

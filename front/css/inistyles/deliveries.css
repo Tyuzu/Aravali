@@ -397,6 +397,7 @@
 }
 
 /* Advert Slots */
+/*
 .advert {
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: var(--radius-md, 8px);
@@ -502,7 +503,7 @@
   font-size: var(--text-xs, 0.75rem);
   color: var(--color-text-secondary, #475569);
 }
-
+*/
 /* Theme-safe delivery overrides */
 .deliveries-page .deliveries-header-row h1,
 .deliveries-page .card-title,

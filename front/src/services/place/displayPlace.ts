@@ -29,7 +29,7 @@ import Notify from "../../components/ui/Notify.js";
 import { displayBooking } from "../booking/booking.js";
 import Bannerx from "../../components/base/Bannerx.js";
 import { EntityType } from "../../utils/imagePaths.js";
-import { adspace } from "../ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 
 export type PlaceCoordinates = SharedPlaceCoordinates;
 export type Place = SharedPlace;

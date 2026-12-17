@@ -7,7 +7,7 @@ import Button from "../../../components/base/Button";
 import { createFilterForm } from "./components/filterForm";
 import { createListingCard } from "./components/listingCard";
 import type { CropApiResponse, CropListing } from "./types";
-import { adspace } from "../../ads/newads.js";
+import { adspace } from "../../ads/newsda.js";
 
 /**
  * Main entry function to fetch and display crop listings.

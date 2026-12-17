@@ -3,7 +3,7 @@ import Datex from "../../components/base/Datex.js";
 import Button from "../../components/base/Button.js";
 import { createMainLayout } from "../../components/layout/mainLayout.js";
 import { createAsideContent } from "../../components/layout/asideLayout.js";
-import { adspace } from "../../services/ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 import { navigate } from "../../routes/navigate.js";
 import {
   fetchDeliveryTracking,

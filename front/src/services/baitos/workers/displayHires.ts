@@ -5,7 +5,7 @@ import { Button } from "../../../components/base/Button";
 import { navigate } from "../../../routes/navigate";
 import { renderWorkerList } from "./WorkerList";
 import { listWorkers } from "../api.js";
-import { adspace } from "../../../services/ads/newads";
+import { adspace } from "../../ads/newsda.js";
 import { createMainLayout } from "../../../components/layout/mainLayout";
 import { createAsideContent } from "../../../components/layout/asideLayout";
 import { Worker } from "./WorkerModal";

@@ -16,7 +16,7 @@ import Imagex from "../../../components/base/Imagex";
 import Bannerx from "../../../components/base/Bannerx";
 import Datex from "../../../components/base/Datex";
 import { reportEntity } from "../../reporting/reporting.js";
-import { adspace } from "../../ads/newads.js";
+import { adspace } from "../../ads/newsda.js";
 import Modal from "../../../components/ui/Modal.js";
 
 // ---------------------------------

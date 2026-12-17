@@ -10,7 +10,7 @@ import { createIconButton } from "../../utils/svgIconButton.js";
 import { hireVendors } from "../vendors/vendors.js";
 import Bannerx from "../../components/base/Bannerx.js";
 import Datex from "../../components/base/Datex.js";
-import { adspace } from "../ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 import { apiFetch } from "../../api/api.js";
 import { navigate } from "../../routes/navigate.js";
 import Notify from "../../components/ui/Notify.js";

@@ -21,6 +21,9 @@ export async function fetchGtaMapData(
 export async function fetchGtaMapDeliveries(): Promise<unknown> {
   return await apiFetch("/deliveries");
 }
+export async function fetchGtaPlaceDetails(placeId: string): Promise<unknown> {
+  return await apiFetch(`/places/place/${encodeURIComponent(placeId)}`);
+}
 
 export async function fetchGtaMapDistance(
   x1: number,

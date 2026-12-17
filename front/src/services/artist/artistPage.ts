@@ -30,7 +30,7 @@ import {
 } from "../../components/svgs/socialSVGs.js";
 import { createIconButton } from "../../utils/svgIconButton.js";
 import { payViaStripe } from "../pay/pay.js";
-import { adspace } from "../ads/newads.js";
+import { adspace } from "../ads/newsda.js";
 
 // ---------------------------------
 // INTERFACES & TYPES

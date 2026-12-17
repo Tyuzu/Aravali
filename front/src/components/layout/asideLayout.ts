@@ -1,6 +1,6 @@
 import "../../../css/layout/aside.css";
 import { createElement } from "../../components/createElement.js";
-import { adspace } from "../../services/ads/newads.js";
+import { adspace } from "../../services/ads/newsda.js";
 
 type PrimitiveContent = Node | string | number | boolean | null | undefined;
 
