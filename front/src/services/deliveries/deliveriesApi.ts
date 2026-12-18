@@ -17,6 +17,7 @@ export interface DeliveryData {
   dropoff_contact?: string;
   payout?: number | string;
   vehicle_type?: string;
+  receiver_id?: string;
   [key: string]: unknown;
 }
 

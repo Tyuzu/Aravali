@@ -544,65 +544,107 @@ function formatDriverCurrency(value: unknown): string {
 export async function DriverRegistration(container: HTMLElement | null): Promise<void> {
   if (!container) return;
   container.replaceChildren();
-  const form = createElement("form", { class: "driver-registration-form" }) as HTMLFormElement;
-  let name = "";
-  let phone = "";
-  let vehicleType = "bike";
-  try {
-    const profile = await fetchDriverProfile();
-    name = String(profile.name || "");
-    phone = String(profile.phone || "");
-    vehicleType = String(profile.vehicle_type || "bike");
-  } catch {
-    // A missing profile means the user can register.
-  }
+
+  const existingProfile = await fetchDriverProfile().catch(() => null);
+  const name = String(existingProfile?.name || "");
+  const phone = String(existingProfile?.phone || "");
+  const vehicleType = String(existingProfile?.vehicle_type || "bike");
+  const isUpdate = Boolean(name || phone);
+
+  const form = createElement("form", {
+    class: "driver-registration-form",
+    autocomplete: "on",
+  }) as HTMLFormElement;
 
   const nameInput = createElement("input", {
+    id: "driver-name",
     name: "name",
+    type: "text",
     value: name,
-    placeholder: "Full name",
+    placeholder: "e.g. Aaron Smith",
     required: "true",
+    autocomplete: "name",
   }) as HTMLInputElement;
+
   const phoneInput = createElement("input", {
+    id: "driver-phone",
     name: "phone",
+    type: "tel",
     value: phone,
-    placeholder: "Phone number",
+    placeholder: "+91 98765 43210",
     required: "true",
+    autocomplete: "tel",
+    inputmode: "tel",
+    minlength: 7,
+    maxlength: 20,
   }) as HTMLInputElement;
-  const vehicleSelect = createElement("select", { name: "vehicle_type" }, [
-    createElement(
-      "option",
-      { value: "bike", selected: vehicleType === "bike" ? "true" : undefined },
-      ["Bike"]
-    ),
-    createElement(
-      "option",
-      { value: "car", selected: vehicleType === "car" ? "true" : undefined },
-      ["Car"]
-    ),
-    createElement(
-      "option",
-      { value: "van", selected: vehicleType === "van" ? "true" : undefined },
-      ["Van"]
-    ),
+
+  const vehicleSelect = createElement("select", {
+    id: "driver-vehicle",
+    name: "vehicle_type",
+  }, [
+    createElement("option", { value: "bike", selected: vehicleType === "bike" ? "true" : undefined }, ["Bike"]),
+    createElement("option", { value: "car", selected: vehicleType === "car" ? "true" : undefined }, ["Car"]),
+    createElement("option", { value: "van", selected: vehicleType === "van" ? "true" : undefined }, ["Van"]),
   ]) as HTMLSelectElement;
+
   const submit = Button({
-    title: "Save Courier Profile",
+    title: isUpdate ? "Update Courier Profile" : "Save Courier Profile",
     id: "btn-save-driver-profile",
     classes: "buttonx primary",
     type: "submit",
-  });
+  }) as HTMLButtonElement;
+
+  const backButton = Button({
+    title: "Back",
+    classes: "buttonx secondary",
+    type: "button",
+  }) as HTMLButtonElement;
+  backButton.addEventListener("click", () => navigate("/dash/driver"));
+
+  const header = createElement("div", { class: "driver-registration-header" }, [
+    createElement("div", { class: "driver-registration-heading" }, [
+      createElement("span", { class: "driver-registration-eyebrow" }, ["Courier account"]),
+      createElement("h1", {}, [isUpdate ? "Update courier profile" : "Become a courier"]),
+      createElement("p", {}, ["Add your contact and vehicle details to start receiving delivery assignments."]),
+    ]),
+  ]);
+
+  const nameField = createElement("div", { class: "driver-form-field" }, [
+    createElement("label", { for: "driver-name" }, ["Full name"]),
+    nameInput,
+  ]);
+
+  const phoneField = createElement("div", { class: "driver-form-field" }, [
+    createElement("label", { for: "driver-phone" }, ["Phone number"]),
+    phoneInput,
+    createElement("span", { class: "driver-field-hint" }, ["We’ll use this for delivery updates."]),
+  ]);
+
+  const vehicleField = createElement("div", { class: "driver-form-field" }, [
+    createElement("label", { for: "driver-vehicle" }, ["Vehicle type"]),
+    vehicleSelect,
+  ]);
 
   form.append(
-    createElement("h1", {}, ["Register or Update Courier Profile"]),
-    createElement("label", {}, ["Name", nameInput]),
-    createElement("label", {}, ["Phone", phoneInput]),
-    createElement("label", {}, ["Vehicle", vehicleSelect]),
-    submit
+    header,
+    createElement("div", { class: "driver-registration-fields" }, [
+      nameField,
+      phoneField,
+      vehicleField,
+    ]),
+    createElement("div", { class: "driver-registration-actions" }, [backButton, submit])
   );
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    (submit as HTMLButtonElement).disabled = true;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Saving…";
     try {
       await updateDriverProfile({
         name: nameInput.value.trim(),
@@ -615,9 +657,11 @@ export async function DriverRegistration(container: HTMLElement | null): Promise
       Notify(err instanceof Error ? err.message : "Failed to save courier profile", {
         type: "error",
       });
-      (submit as HTMLButtonElement).disabled = false;
+      submit.disabled = false;
+      submit.textContent = isUpdate ? "Update Courier Profile" : "Save Courier Profile";
     }
   });
+
   container.append(createElement("main", { class: "driver-registration-page" }, [form]));
 }
 

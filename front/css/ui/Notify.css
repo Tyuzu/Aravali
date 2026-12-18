@@ -36,6 +36,7 @@
 
 .notify.warning {
   background-color: var(--color-warning);
+  color: black;
 }
 
 .notify.hide {

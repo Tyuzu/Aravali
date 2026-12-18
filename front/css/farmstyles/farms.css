@@ -355,7 +355,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
 }
-
+/*
 .farm__cta .buttonx {
   min-height: 44px;
   border: 1px solid var(--color-border-light);
@@ -370,7 +370,7 @@
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg-tertiary));
   transform: translateY(-1px);
 }
-
+*/
 /* Sidebar Weather & Map Widgets */
 .farm__weather h3,
 .farm__featured h3,

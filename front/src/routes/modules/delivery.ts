@@ -31,8 +31,6 @@ export const deliveryRoutes: AppRoute[] = [
     functionName: "DriverDash",
     meta: {
       requiresAuth: true,
-      roles: ["driver", "admin"],
-      roleMatchMode: "ANY",
       title: "Driver Dashboard",
     },
   },

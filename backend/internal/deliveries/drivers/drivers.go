@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
+	"scav/config"
 	"scav/infra"
 	"scav/internal/deliveries"
 	"scav/middleware"
@@ -15,7 +17,10 @@ import (
 // resolveDriverID returns only an identity established by the driver profile context.
 // User IDs are not accepted as courier identities.
 func resolveDriverID(r *http.Request) string {
-	return deliveries.GetDriverIDFromContext(r.Context())
+	if driverID := deliveries.GetDriverIDFromContext(r.Context()); driverID != "" {
+		return driverID
+	}
+	return utils.GetUserIDFromRequest(r)
 }
 
 func requireRegisteredDriver(app *infra.Deps, r *http.Request) (string, bool) {
@@ -80,6 +85,26 @@ func UpdateProfile(app *infra.Deps) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Failed to update driver")
 			return
 		}
+
+		var user struct {
+			Role []string `json:"role" bson:"role"`
+		}
+		if err := app.DB.FindOne(ctx, config.Collections.UserCollection, map[string]any{"userid": driverID}, &user); err == nil {
+			seen := make(map[string]bool, len(user.Role)+1)
+			roles := make([]string, 0, len(user.Role)+1)
+			for _, role := range user.Role {
+				normalized := strings.ToLower(strings.TrimSpace(role))
+				if normalized != "" && !seen[normalized] {
+					seen[normalized] = true
+					roles = append(roles, normalized)
+				}
+			}
+			if !seen["driver"] {
+				roles = append(roles, "driver")
+			}
+			_, _ = app.DB.UpdateOne(ctx, config.Collections.UserCollection, map[string]any{"userid": driverID}, map[string]any{"$set": map[string]any{"role": roles, "updated_at": time.Now().UTC()}})
+		}
+
 		utils.RespondWithJSON(w, http.StatusOK, map[string]string{"status": "updated"})
 	}
 }

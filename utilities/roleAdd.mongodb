@@ -1,5 +1,8 @@
-// Run with: mongosh "mongodb://localhost:27017/Aravali" utilities/roleAdd.mongodb --file --eval "const adminUsername='YOUR_USERNAME'"
-const adminUsername = typeof adminUsername !== "undefined" ? adminUsername : "ara";
+#to run :  ADMIN_USERNAME="bob" mongosh "mongodb://localhost:27017/eventdb" --file utilities/roleAdd.mongodb
+
+const adminUsername =
+  (typeof process !== "undefined" && process.env.ADMIN_USERNAME) ||
+  (typeof adminUsername !== "undefined" ? adminUsername : "bob");
 
 if (!adminUsername || adminUsername === "YOUR_USERNAME") {
   throw new Error("Set adminUsername to an existing account username.");

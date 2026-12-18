@@ -47,6 +47,7 @@ interface DeliveryItem {
   courier_id?: string | number;
   userid?: string;
   driverid?: string;
+  receiver_id?: string;
   [key: string]: unknown;
 }
 
@@ -424,7 +425,10 @@ export async function displayDelivery(
       }
     }
 
-    if (userRole === "sender" && currentStatus === "CREATED") {
+    const isCreator = Boolean(item.userid && currentUser && String(item.userid) === currentUser);
+    const isReceiver = Boolean(item.receiver_id && currentUser && String(item.receiver_id) === currentUser);
+
+    if ((isCreator || isReceiver) && currentStatus === "CREATED") {
       const cancelBtn = Button({
         title: "Cancel Delivery Order",
         id: "btn-cancel-delivery",

@@ -16,7 +16,6 @@ func AddDriverRoutes(router *httprouter.Router, app *infra.Deps, rateLimiter *mi
 	protected := func(h http.HandlerFunc) http.HandlerFunc {
 		chain := middleware.Chain(
 			authmidware,
-			middleware.RequireRoles("driver", "courier", "admin"),
 			requireRegisteredDriverMiddleware(app),
 			middleware.Middleware(rateLimiter.Limit),
 		)

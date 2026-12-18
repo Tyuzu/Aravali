@@ -38,7 +38,8 @@ interface DeliveryItem {
   is_fragile?: boolean;
   expires_at?: string | number;
   created_at?: string | number;
-  [key: string]: unknown;
+  userid?: string;
+  receiver_id?: string;
 }
 
 interface DisplayDeliveriesOptions {
@@ -618,31 +619,45 @@ function createDeliveryCard(
     });
     claimBtn.setAttribute("aria-label", `Claim delivery ${deliveryId} for ${payout}`);
     cardActions.append(claimBtn);
-  } else if (userRole === "sender" && status === "CREATED") {
-    const cancelBtn = Button({
-      title: "Cancel Order",
-      events: {
-        click: async (e: MouseEvent) => {
-          e.stopPropagation();
-          if (!(await confirmDeliveryAction("Cancel this delivery request?"))) return;
-          try {
-            await cancelDelivery(deliveryId);
-            Notify("Delivery request cancelled.", { type: "info" });
-            item.status = "CANCELLED";
-            if (onRenderList) {
-              onRenderList();
+  } else if (status === "CREATED") {
+    let currentUser = "";
+    try {
+      const stored = JSON.parse(localStorage.getItem("user") || "null") as {
+        userid?: string;
+        id?: string;
+        userId?: string;
+      } | null;
+      currentUser = stored?.userid || stored?.userId || stored?.id || localStorage.getItem("__userid__") || "";
+    } catch {
+      currentUser = localStorage.getItem("__userid__") || "";
+    }
+    const canCancel =
+      (item.userid && String(item.userid) === currentUser) ||
+      (item.receiver_id && String(item.receiver_id) === currentUser);
+    if (!canCancel) {
+      // No cancel action for unrelated users.
+    } else {
+      const cancelBtn = Button({
+        title: "Cancel Order",
+        events: {
+          click: async (e: MouseEvent) => {
+            e.stopPropagation();
+            if (!(await confirmDeliveryAction("Cancel this delivery request?"))) return;
+            try {
+              await cancelDelivery(deliveryId);
+              Notify("Delivery request cancelled.", { type: "info" });
+              item.status = "CANCELLED";
+              if (onRenderList) onRenderList();
+            } catch (err: unknown) {
+              Notify(err instanceof Error ? err.message : "Failed to cancel order.", { type: "error" });
             }
-          } catch (err: unknown) {
-            Notify(err instanceof Error ? err.message : "Failed to cancel order.", {
-              type: "error",
-            });
-          }
+          },
         },
-      },
-      classes: "btn-secondary",
-    });
-    cancelBtn.setAttribute("aria-label", `Cancel delivery order ${deliveryId}`);
-    cardActions.append(cancelBtn);
+        classes: "btn-secondary",
+      });
+      cancelBtn.setAttribute("aria-label", `Cancel delivery order ${deliveryId}`);
+      cardActions.append(cancelBtn);
+    }
   }
 
   // View Details default link button

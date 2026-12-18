@@ -113,7 +113,8 @@ func IsDeliveryParticipant(ctx context.Context, app *infra.Deps, deliveryID, ten
 	}
 	isSender := delivery.UserID == userID
 	isCourier := delivery.DriverID != nil && *delivery.DriverID != "" && (*delivery.DriverID == userID || *delivery.DriverID == driverID)
-	if !isSender && !isCourier {
+	isReceiver := delivery.ReceiverID != "" && delivery.ReceiverID == userID
+	if !isSender && !isCourier && !isReceiver {
 		return Delivery{}, fmt.Errorf("not authorized to access this delivery")
 	}
 	return delivery, nil

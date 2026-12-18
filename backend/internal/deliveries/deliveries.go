@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math/big"
 	"net/http"
+	"strings"
 	"time"
 
 	"scav/infra"
@@ -46,8 +47,8 @@ func UpdateDeliveryStatus(app *infra.Deps) http.HandlerFunc {
 
 		switch req.Status {
 		case StatusCancelled:
-			if current.UserID != userID {
-				utils.RespondWithError(w, http.StatusForbidden, "Only the sender can cancel this delivery")
+			if !isDeliveryCanceller(&current, userID) {
+				utils.RespondWithError(w, http.StatusForbidden, "Only the delivery creator or receiver can cancel this delivery")
 				return
 			}
 		case StatusAssigned, StatusAccepted, StatusPickedUp, StatusInTransit, StatusDelivered:
@@ -87,8 +88,8 @@ func CancelDelivery(app *infra.Deps) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusNotFound, "Delivery not found")
 			return
 		}
-		if current.UserID != utils.GetUserIDFromRequest(r) {
-			utils.RespondWithError(w, http.StatusForbidden, "Only the sender can cancel this delivery")
+		if !isDeliveryCanceller(&current, utils.GetUserIDFromRequest(r)) {
+			utils.RespondWithError(w, http.StatusForbidden, "Only the delivery creator or receiver can cancel this delivery")
 			return
 		}
 		delivery, err := updateDeliveryStatus(app, r, deliveryID, StatusCancelled)
@@ -215,6 +216,7 @@ func CreateDelivery(app *infra.Deps) http.HandlerFunc {
 			DropoffLoc     OptionalLocation `json:"dropoff_loc"`
 			PickupContact  string           `json:"pickup_contact"`
 			DropoffContact string           `json:"dropoff_contact"`
+			ReceiverID     string           `json:"receiver_id"`
 			Payout         float64          `json:"payout"`
 			PackageWeight  float64          `json:"package_weight"`
 			VehicleType    string           `json:"vehicle_type"`
@@ -277,6 +279,7 @@ func CreateDelivery(app *infra.Deps) http.HandlerFunc {
 		delivery := Delivery{
 			DeliveryID:          deliveryID,
 			UserID:              utils.GetUserIDFromRequest(r),
+			ReceiverID:          strings.TrimSpace(req.ReceiverID),
 			TenantID:            GetTenantIDFromContext(ctx),
 			Status:              StatusCreated,
 			PickupLoc:           pickupLocation,
@@ -404,4 +407,9 @@ func authorizeCourierLifecycle(app *infra.Deps, r *http.Request, deliveryID stri
 		}
 	}
 	return &delivery, nil
+}
+
+func isDeliveryCanceller(delivery *Delivery, userID string) bool {
+	userID = strings.TrimSpace(userID)
+	return userID != "" && (delivery.UserID == userID || delivery.ReceiverID == userID)
 }

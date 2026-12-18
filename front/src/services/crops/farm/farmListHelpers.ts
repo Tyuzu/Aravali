@@ -206,7 +206,7 @@ export function renderCTAFarm(container: HTMLElement): void {
       title: "Buy Tools",
       id: "buytools-crp-btn",
       events: { click: () => navigate("/tools") },
-      classes: "buttonx",
+      classes: "buttonx primary",
     }),
     Button({
       title: "Chats",
@@ -224,7 +224,7 @@ export function renderCTAFarm(container: HTMLElement): void {
       title: "Create Farm",
       id: "crt-frm-btn",
       events: { click: () => navigate("/create-farm") },
-      classes: "buttonx",
+      classes: "buttonx primary",
     }),
   ]);
 

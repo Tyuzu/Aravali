@@ -124,6 +124,7 @@ export async function CreateDelivery(
         ),
         pickup_contact: String(formData.get("pickupContact") || "").trim() || undefined,
         dropoff_contact: String(formData.get("dropoffContact") || "").trim() || undefined,
+        receiver_id: String(formData.get("receiverId") || "").trim() || undefined,
         payout,
         package_weight: packageWeight,
         vehicle_type: String(formData.get("vehicleType") || "").trim() || undefined,
@@ -247,6 +248,14 @@ export async function CreateDelivery(
     additionalProps: { step: "any" },
   });
 
+  const receiverIdGroup = createFormGroup({
+    type: "text",
+    id: "receiverId",
+    name: "receiverId",
+    label: "Receiver Account ID (Optional)",
+    placeholder: "Account/user ID of the receiver",
+  });
+
   const pickupContactGroup = createFormGroup({
     type: "tel",
     id: "pickupContact",
@@ -336,6 +345,7 @@ export async function CreateDelivery(
       dropoffAddressGroup,
       createElement("div", { class: "form-row" }, [dropoffLatGroup, dropoffLngGroup]),
       dropoffContactGroup,
+      receiverIdGroup,
 
       createElement("div", { class: "form-row" }, [payoutGroup, packageWeightGroup]),
       createElement("div", { class: "form-row" }, [vehicleTypeGroup, expiresAtGroup]),

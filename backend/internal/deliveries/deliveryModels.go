@@ -29,6 +29,7 @@ type Delivery struct {
 	DeliveryID          string              `json:"deliveryid" bson:"id"`
 	TenantID            string              `json:"tenantid" bson:"tenantid"`
 	UserID              string              `json:"userid" bson:"userid"`
+	ReceiverID          string              `json:"receiver_id,omitempty" bson:"receiver_id,omitempty"`
 	DriverID            *string             `json:"driverid" bson:"driverid"`
 	Status              string              `json:"status" bson:"status"`
 	StatusHistory       []StatusHistoryItem `json:"status_history,omitempty" bson:"status_history,omitempty"`
