@@ -94,6 +94,9 @@ export const createNavItem = (href: string, label: string): HTMLLIElement => {
   anchor.className = "navigation__link";
   anchor.textContent = label;
   anchor.addEventListener("click", (event: MouseEvent) => handleNavigation(event, href));
+  // Keep the anchor itself from starting a native browser link drag.
+  // Reordering is handled exclusively by navigationDrag.ts on the <li>.
+  anchor.setAttribute("draggable", "false");
 
   li.appendChild(anchor);
   return li;

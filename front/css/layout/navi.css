@@ -223,7 +223,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   min-height: 52px;
-  padding: 8px;
   border-radius: var(--radius-md, 14px);
   border-bottom-color: transparent;
   box-shadow: 0 12px 32px -4px rgb(0 0 0 / 12%);

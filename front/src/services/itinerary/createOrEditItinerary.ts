@@ -352,7 +352,7 @@ export async function renderItineraryForm(
 
   dayCount = 0;
 
-  const form = createElement("form", { class: "create-section" }, []) as HTMLFormElement;
+  const form = createElement("form", { class: "create-section itinerary-form" }, []) as HTMLFormElement;
 
   form.append(
     createElement("h2", {}, [mode === "edit" ? "Edit Itinerary" : "Create Itinerary"]),

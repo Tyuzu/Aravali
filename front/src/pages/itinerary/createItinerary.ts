@@ -7,7 +7,7 @@ export async function CreateItinerary(
 ): Promise<void> {
   contentContainer.replaceChildren();
   const content = document.createElement("div");
-  content.className = "create-section";
+  content.className = "create-section itinerary-create-page";
   contentContainer.appendChild(content);
 
   createItinerary(isLoggedIn, content);

@@ -4,9 +4,16 @@ import { navigate } from "../../routes/navigate.js";
 
 export async function Hashtag(
   isLoggedIn: boolean,
-  params: Record<string, string | undefined> | string | undefined,
+  params: Record<string, string | undefined> | string | HTMLElement | undefined,
   contentContainer: HTMLElement
 ): Promise<void> {
+  // The router invokes 3-argument renderers as (auth, container, context)
+  // when a route has no params. Normalize that shape for /hashtags.
+  if (params instanceof HTMLElement) {
+    contentContainer = params;
+    params = undefined;
+  }
+
   const resolved =
     typeof params === "string" ? params : params?.tag || params?.id || params?.hashtag || "";
 
