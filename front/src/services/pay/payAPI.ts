@@ -67,6 +67,16 @@ export async function topupWallet(
   );
 }
 
+export async function cancelWalletTopup(
+  transactionId: string
+): Promise<{ success?: boolean; status?: string; message?: string }> {
+  return await apiFetch<{ success?: boolean; status?: string; message?: string }>(
+    "/wallet/topup/cancel",
+    "POST",
+    { transaction_id: transactionId }
+  );
+}
+
 export async function getWalletTransactions(
   skip: number,
   limit: number

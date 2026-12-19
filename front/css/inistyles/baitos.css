@@ -313,6 +313,7 @@
 
 /* Language Dropdown Selector */
 #lang-toggle {
+  display: none;
   width: 100%;
   padding: var(--space-sm) var(--space-md);
   margin-top: var(--space-xs);

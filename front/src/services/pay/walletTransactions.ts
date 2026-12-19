@@ -67,6 +67,7 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
       success: "badge-success",
       failed: "badge-failed",
       reversed: "badge-reversed",
+      canceled: "badge-reversed",
     };
 
     return createElement(
@@ -203,6 +204,11 @@ export function WalletTransactions({ onBalanceChange }: WalletTransactionsProps)
       );
     }
   }
+
+  container.addEventListener("wallet:transactions-changed", () => {
+    skip = 0;
+    void loadTransactions();
+  });
 
   loadTransactions();
   return container;

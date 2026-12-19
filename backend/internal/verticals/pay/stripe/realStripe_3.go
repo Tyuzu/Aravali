@@ -274,6 +274,8 @@ func StripeWebhook(app *infra.Deps) http.HandlerFunc {
 					cancel()
 					if err != nil {
 						logger.L.Sugar().Errorw("topup_processing_failed", "error", err, "payment_intent", pi.ID)
+						utils.RespondWithError(w, http.StatusInternalServerError, "Failed to process wallet top-up")
+						return
 					}
 					break
 				}
@@ -295,8 +297,13 @@ func StripeWebhook(app *infra.Deps) http.HandlerFunc {
 			if err := json.Unmarshal(event.Data.Raw, &pi); err == nil {
 				if pi.Metadata["kind"] == "wallet_topup" {
 					ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-					_ = failStripeTopup(ctx, pi.ID, pi.Metadata["topupTxnID"], pi.Metadata["topupUserID"], app)
+					err := failStripeTopup(ctx, pi.ID, pi.Metadata["topupTxnID"], pi.Metadata["topupUserID"], app)
 					cancel()
+					if err != nil {
+						logger.L.Sugar().Errorw("topup_failure_recording_failed", "error", err, "payment_intent", pi.ID)
+						utils.RespondWithError(w, http.StatusInternalServerError, "Failed to record wallet top-up failure")
+						return
+					}
 				}
 				logger.L.Sugar().Warnw("payment_intent_failed", "payment_intent", pi.ID, "error", pi.LastPaymentError)
 			}

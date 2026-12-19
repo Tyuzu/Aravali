@@ -3,7 +3,7 @@ import { Button } from "../../components/base/Button.js";
 import { formatCurrency, Paise, toPaise } from "./money.js";
 import { v4 as uuidv4 } from "uuid";
 import Notify from "../../components/ui/Notify.js";
-import { getWalletBalance, topupWallet } from "./api.js";
+import { cancelWalletTopup, getWalletBalance, topupWallet } from "./api.js";
 import type { WalletBalanceResponse, WalletTopupResponse } from "./types.js";
 import Modal from "../../components/ui/Modal.js";
 import { STRIPE_PUB_KEY } from "./pubkey.js";
@@ -186,8 +186,34 @@ export function WalletManager(): WalletManagerInstance {
                 mount?.parentElement?.appendChild(confirmBtn);
               },
               onClose: () => {
-                if (!settled)
-                  Notify("Top-up checkout closed before confirmation", { type: "warning" });
+                if (!settled) {
+                  const transactionId = res.transaction_id;
+                  if (transactionId) {
+                    void cancelWalletTopup(transactionId)
+                      .then((cancelRes) => {
+                        if (cancelRes.status === "canceled") {
+                          currentIdempotencyKey = uuidv4();
+                          Notify("Top-up canceled. No funds were added.", { type: "success" });
+                          document
+                            .getElementById("wallet-transactions")
+                            ?.dispatchEvent(new Event("wallet:transactions-changed"));
+                        } else {
+                          Notify(
+                            cancelRes.message || "Payment is still processing; check its status shortly.",
+                            { type: "warning" }
+                          );
+                        }
+                      })
+                      .catch((error: unknown) => {
+                        console.error("Top-up cancellation error:", error);
+                        Notify("Could not confirm top-up cancellation. Please check the transaction status.", {
+                          type: "warning",
+                        });
+                      });
+                  } else {
+                    Notify("Top-up checkout closed before confirmation", { type: "warning" });
+                  }
+                }
                 elementsInstance = null;
               },
             });

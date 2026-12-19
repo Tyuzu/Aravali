@@ -20,6 +20,7 @@ func AddPayRoutes(r *httprouter.Router, app *infra.Deps, rl *middleware.RateLimi
 
 	r.HandlerFunc(http.MethodGet, "/api/v1/wallet/balance", middleware.Chain(rl.Limit, auth)(paySvc.GetBalance))
 	r.HandlerFunc(http.MethodPost, "/api/v1/wallet/topup", middleware.Chain(rl.Limit, auth, middleware.WithTxn)(paySvc.TopUp))
+	r.HandlerFunc(http.MethodPost, "/api/v1/wallet/topup/cancel", middleware.Chain(rl.Limit, auth, middleware.WithTxn)(paySvc.CancelTopUp))
 	r.HandlerFunc(http.MethodPost, "/api/v1/wallet/pay", middleware.Chain(rl.Limit, auth, middleware.WithTxn)(paySvc.Pay))
 	r.HandlerFunc(http.MethodPost, "/api/v1/wallet/transfer", middleware.Chain(rl.Limit, auth, middleware.WithTxn)(paySvc.Transfer))
 	r.HandlerFunc(http.MethodPost, "/api/v1/wallet/refund", middleware.Chain(rl.Limit, auth, middleware.WithTxn)(paySvc.Refund))

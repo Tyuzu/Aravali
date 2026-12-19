@@ -14,7 +14,7 @@ func failStripeTopup(ctx context.Context, piID, txnID, userID string, app *infra
 		return errors.New("invalid topup metadata")
 	}
 	_, err := app.DB.UpdateOne(ctx, config.Collections.TransactionCollection, map[string]any{
-		"_id": txnID, "userid": userID, "type": "topup", "status": map[string]any{"$ne": "success"},
+		"_id": txnID, "userid": userID, "type": "topup", "status": "initiated",
 	}, map[string]any{"$set": map[string]any{
 		"status": "failed", "updated_at": time.Now().UTC(), "meta.payment_intent_id": piID,
 	}})
@@ -35,7 +35,7 @@ func processStripeTopup(ctx context.Context, piID, txnID, userID string, amount 
 	if txn.Status == "success" {
 		return nil
 	}
-	if txn.Status == "reversed" || txn.Status == "failed" {
+	if txn.Status == "reversed" || txn.Status == "failed" || txn.Status == "canceled" {
 		return errors.New("topup transaction is closed")
 	}
 

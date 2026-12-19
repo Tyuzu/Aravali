@@ -129,11 +129,97 @@ func (p *PaymentService) TopUp(w http.ResponseWriter, r *http.Request) {
 		utils.RespondWithError(w, http.StatusBadGateway, "Payment provider could not create the top-up. Please try again.")
 		return
 	}
+	if _, err := p.app.DB.UpdateOne(ctx, transactionsCollection, map[string]any{
+		"_id": txnID, "userid": userID, "status": "initiated",
+	}, map[string]any{"$set": map[string]any{
+		"meta.payment_intent_id": pi.ID,
+		"updated_at":             time.Now(),
+	}}); err != nil {
+		_, _ = paymentintent.Cancel(pi.ID, nil)
+		p.failTxn(ctx, txnID)
+		utils.RespondWithError(w, http.StatusInternalServerError, "failed to save payment details")
+		return
+	}
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
 		"success":        true,
 		"initiated":      true,
 		"transaction_id": txnID,
 		"clientSecret":   pi.ClientSecret,
+	})
+}
+
+func (p *PaymentService) CancelTopUp(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	userID := utils.GetUserIDFromRequest(r)
+	var req struct {
+		TransactionID string `json:"transaction_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.TransactionID == "" {
+		utils.RespondWithError(w, http.StatusBadRequest, "transaction_id is required")
+		return
+	}
+
+	txn, err := p.findTransactionByID(ctx, req.TransactionID)
+	if err != nil || txn.UserID != userID || txn.Type != "topup" {
+		utils.RespondWithError(w, http.StatusNotFound, "top-up not found")
+		return
+	}
+	if txn.Status != "initiated" {
+		utils.RespondWithJSON(w, http.StatusOK, map[string]any{
+			"success": txn.Status == "canceled",
+			"status":  txn.Status,
+		})
+		return
+	}
+
+	piID, _ := txn.Meta["payment_intent_id"].(string)
+	if piID == "" {
+		utils.RespondWithError(w, http.StatusConflict, "payment intent is unavailable; top-up remains pending")
+		return
+	}
+
+	pi, err := paymentintent.Get(piID, nil)
+	if err != nil {
+		utils.RespondWithError(w, http.StatusBadGateway, "could not verify payment status")
+		return
+	}
+	if pi.Metadata["kind"] != "wallet_topup" || pi.Metadata["topupTxnID"] != txn.ID || pi.Metadata["topupUserID"] != userID {
+		utils.RespondWithError(w, http.StatusConflict, "payment intent does not match this top-up")
+		return
+	}
+	if pi.Status == stripe.PaymentIntentStatusSucceeded {
+		utils.RespondWithJSON(w, http.StatusConflict, map[string]any{
+			"success": false,
+			"status":  "initiated",
+			"message": "payment already completed; wallet update is processing",
+		})
+		return
+	}
+	if pi.Status != stripe.PaymentIntentStatusCanceled {
+		if _, err := paymentintent.Cancel(pi.ID, nil); err != nil {
+			utils.RespondWithJSON(w, http.StatusConflict, map[string]any{
+				"success": false,
+				"status":  "initiated",
+				"message": "payment is still processing and could not be canceled",
+			})
+			return
+		}
+	}
+
+	_, err = p.app.DB.UpdateOne(ctx, transactionsCollection, map[string]any{
+		"_id": txn.ID, "userid": userID, "type": "topup", "status": "initiated",
+	}, map[string]any{"$set": map[string]any{
+		"status":     "canceled",
+		"updated_at": time.Now(),
+	}})
+	if err != nil {
+		utils.RespondWithError(w, http.StatusInternalServerError, "payment canceled but transaction update failed")
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
+		"success": true,
+		"status":  "canceled",
 	})
 }

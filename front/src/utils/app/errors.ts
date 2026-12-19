@@ -50,7 +50,7 @@ export function showApplicationError(): void {
 
   const main = document.createElement("main");
   const heading = document.createElement("h1");
-  heading.textContent = "Scav couldn't start";
+  heading.textContent = "Aravali couldn't start";
   const message = document.createElement("p");
   message.textContent =
     "Something went wrong while loading the application. Please refresh the page or try again.";
