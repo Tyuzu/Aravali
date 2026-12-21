@@ -11,23 +11,55 @@ declare global {
   }
 }
 
+const LEAFLET_VERSION = "1.9.4";
+const LEAFLET_JS_URL = `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist/leaflet.js`;
+const LEAFLET_CSS_URL = `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist/leaflet.css`;
+
+function ensureLeafletCss(): void {
+  const existingLink = document.querySelector<HTMLLinkElement>('link[data-leaflet-cdn="true"]');
+  if (existingLink) return;
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = LEAFLET_CSS_URL;
+  link.dataset.leafletCdn = "true";
+  document.head.appendChild(link);
+}
+
 async function loadLeafletFromCdn(): Promise<typeof Leaflet> {
+  ensureLeafletCss();
+
   if (window.L) return window.L;
 
   return await new Promise((resolve, reject) => {
-    const existingScript = document.querySelector<HTMLScriptElement>("script[data-leaflet-cdn]");
+    const existingScript = document.querySelector<HTMLScriptElement>('script[data-leaflet-cdn="true"]');
     const script = existingScript ?? document.createElement("script");
+
     if (!existingScript) {
       script.dataset.leafletCdn = "true";
-      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      script.src = LEAFLET_JS_URL;
       script.crossOrigin = "";
       document.head.appendChild(script);
     }
-    script.addEventListener("load", () => {
+
+    const onLoad = (): void => {
+      cleanup();
       if (window.L) resolve(window.L);
       else reject(new Error("Leaflet failed to load from CDN"));
-    }, { once: true });
-    script.addEventListener("error", () => reject(new Error("Unable to load Leaflet CDN script")), { once: true });
+    };
+
+    const onError = (): void => {
+      cleanup();
+      reject(new Error("Unable to load Leaflet CDN script"));
+    };
+
+    const cleanup = (): void => {
+      script.removeEventListener("load", onLoad);
+      script.removeEventListener("error", onError);
+    };
+
+    script.addEventListener("load", onLoad, { once: true });
+    script.addEventListener("error", onError, { once: true });
   });
 }
 
@@ -49,13 +81,79 @@ interface FieldConfig {
   additionalProps?: Record<string, unknown>;
 }
 
-const categoryMap: CategoryMap = {
-  "Food & Beverage": ["Restaurant", "Cafe", "Bakery"],
-  "Health & Wellness": ["Hospital", "Clinic", "Gym", "Yoga Center"],
-  Entertainment: ["Theater", "Stadium", "Museum", "Arena"],
-  Services: ["Saloon", "Studio", "Petrol Pump", "Shop"],
-  "Public Facilities": ["Toilet", "Park"],
-  Business: ["Business", "Hotel", "Other"],
+export const categoryMap: CategoryMap = {
+  "Food & Beverage": [
+    "Restaurant", "Cafe", "Bakery", "Fast Food", "Bar & Pub", "Street Food",
+    "Sweet Shop", "Ice Cream Parlor", "Juice & Smoothie Bar", "Cloud Kitchen",
+    "Food Court", "Brewery", "Tea House", "Catering Service", "Roastery",
+  ],
+  "Health & Wellness": [
+    "Hospital", "Clinic", "Pharmacy", "Diagnostic Lab", "Dentist", "Gym",
+    "Yoga Center", "Spa & Massage", "Physiotherapy", "Eye Care", "Veterinary Clinic",
+    "Mental Health Clinic", "Blood Bank", "Rehabilitation Center", "Nutritionist",
+  ],
+  Entertainment: [
+    "Theater", "Cinema", "Stadium", "Museum", "Arena", "Art Gallery",
+    "Amusement Park", "Gaming Zone", "Bowling Alley", "Nightclub", "Event Venue",
+    "Zoo", "Aquarium", "Escape Room", "Comedy Club", "Concert Hall",
+  ],
+  Services: [
+    "Saloon", "Studio", "Petrol Pump", "Shop", "Bank", "ATM", "Repair Center",
+    "Laundry & Dry Cleaning", "Car Wash", "Tailor", "Courier & Logistics",
+    "Real Estate", "Legal Services", "Photography Studio", "Travel Agency",
+    "Printing Press", "Locksmith", "Pest Control", "Moving & Packers", "Event Planner",
+  ],
+  "Public Facilities": [
+    "Toilet", "Park", "Police Station", "Fire Station", "Post Office",
+    "Community Center", "Government Office", "Parking Lot", "Water Fountain",
+    "Playground", "Public Restroom", "Embassy / Consulate", "Courthouse", "Recycling Center",
+  ],
+  Business: [
+    "Business", "Hotel", "Resort", "Coworking Space", "Corporate Office",
+    "Warehouse", "Factory", "Conference Center", "Hostel", "PG / Paying Guest",
+    "Motel", "Boutique Stay", "Consultancy", "Agency", "Other",
+  ],
+  Shopping: [
+    "Shopping Mall", "Supermarket", "Grocery Store", "Clothing Store",
+    "Electronics Store", "Hardware Store", "Bookstore", "Jewelry Store",
+    "Furniture Store", "Optician", "Footwear Store", "Toy Store", "Sports Goods",
+    "Pet Store", "Department Store", "Flea Market", "Duty-Free Shop",
+  ],
+  Education: [
+    "School", "College", "University", "Coaching Center", "Library",
+    "Play School", "Driving School", "Music Academy", "Dance Academy",
+    "Vocational Institute", "Test Prep Center", "Coding Bootcamp", "Research Institute",
+  ],
+  Transport: [
+    "Bus Stand", "Railway Station", "Metro Station", "Airport", "Taxi Stand",
+    "Auto Stand", "EV Charging Station", "Bike Rental", "Ferry Terminal",
+    "Helipad", "Truck Stop", "Toll Plaza", "Car Rental",
+  ],
+  "Religious & Spiritual": [
+    "Temple", "Mosque", "Church", "Gurudwara", "Ashram",
+    "Meditation Center", "Monastery", "Synagogue", "Shrine",
+  ],
+  "Sports & Recreation": [
+    "Cricket Ground", "Football Turf", "Tennis Court", "Badminton Court",
+    "Swimming Pool", "Golf Course", "Skatepark", "Climbing Gym",
+    "Shooting Range", "Sports Club", "Camping Site",
+  ],
+  "Finance & Insurance": [
+    "Insurance Agency", "Wealth Management", "Tax Consultancy",
+    "Currency Exchange", "Loan & Microfinance", "Accounting Firm", "Pawn Shop",
+  ],
+  "Construction & Home": [
+    "Architect", "Interior Designer", "Contractor", "Plumber",
+    "Electrician", "Carpenter", "Building Materials", "Solar Installer", "Landscaping",
+  ],
+  "Agriculture & Rural": [
+    "Farm", "Nursery & Garden Center", "Dairy Farm", "Grain Market (Mandi)",
+    "Seed & Fertilizer Shop", "Cold Storage", "Poultry Farm", "Orchard",
+  ],
+  "Media & Tech": [
+    "Data Center", "TV / Radio Station", "Internet Cafe", "IT Park",
+    "Podcast Studio", "Game Studio", "Telecom Store",
+  ],
 };
 
 async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement): Promise<void> {
@@ -103,7 +201,7 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
     })
   );
 
-  // Standard Form fields
+  // Standard form fields
   const fields: FieldConfig[] = [
     {
       label: "Place Name",
@@ -120,7 +218,7 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
       required: true,
     },
     { label: "Address", type: "text", id: "place-address", placeholder: "Address", required: true },
-    { label: "City", type: "text", id: "place-city" },
+    { label: "City", type: "text", id: "place-city", placeholder: "City", required: true },
     { label: "Country", type: "text", id: "place-country", placeholder: "Country", required: true },
     {
       label: "Zip Code",
@@ -148,13 +246,13 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
   ];
   fields.forEach((field) => form.appendChild(createFormGroup(field)));
 
-  const phoneInput = form.querySelector("#phone") as HTMLInputElement;
-  phoneInput.addEventListener("input", () => {
+  const phoneInput = form.querySelector("#phone") as HTMLInputElement | null;
+  phoneInput?.addEventListener("input", () => {
     const numericValue = phoneInput.value.replace(/[^0-9]/g, "").slice(0, 15);
     if (phoneInput.value !== numericValue) phoneInput.value = numericValue;
   });
 
-  // Tags Section
+  // Tags section
   const tagWrapper = createElement("div", { class: "form-group" }, [
     createElement("label", {}, ["Tags"]),
     createElement("div", { style: "display:flex; gap:8px;" }, [
@@ -214,7 +312,6 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
   const addTagBtn = tagWrapper.querySelector("#add-tag-btn") as HTMLButtonElement;
   addTagBtn.addEventListener("click", addTag);
 
-  // Prevent Enter inside tag input from triggering form submit
   tagInput.addEventListener("keydown", (e: KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -231,18 +328,28 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
 
     const selected = categoryMap[target.value] || [];
     selected.forEach((subcat) => {
-      const option = createElement("option", { value: subcat }, [subcat]);
-      sub.appendChild(option);
+      sub.appendChild(createElement("option", { value: subcat }, [subcat]));
     });
   });
 
-  // Location Picker Section
+  // Location picker section
   const locationWrapper = createElement("div", { class: "form-group place-location-group" }, [
-    createElement("label", {}, ["Place Location", createElement("span", { class: "form-required" }, ["*"])]),
-    createElement("div", { id: "place-location-map", class: "place-location-map", "aria-label": "Map for selecting the place location" }),
+    createElement("label", {}, [
+      "Place Location",
+      createElement("span", { class: "form-required" }, ["*"]),
+    ]),
+    createElement("div", {
+      id: "place-location-map",
+      class: "place-location-map",
+      "aria-label": "Map for selecting the place location",
+    }),
     createElement("div", { class: "place-location-actions" }, [
-      createElement("button", { type: "button", id: "use-my-location-btn", class: "btn" }, ["Use my current location"]),
-      createElement("span", { id: "place-location-status", class: "place-location-status" }, ["Click the map to drop a pin"]),
+      createElement("button", { type: "button", id: "use-my-location-btn", class: "btn" }, [
+        "Use my current location",
+      ]),
+      createElement("span", { id: "place-location-status", class: "place-location-status" }, [
+        "Click the map to drop a pin",
+      ]),
     ]),
     createElement("input", { type: "hidden", id: "place-latitude", name: "latitude", value: "" }),
     createElement("input", { type: "hidden", id: "place-longitude", name: "longitude", value: "" }),
@@ -276,6 +383,7 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
 
   let selectedMarker: Leaflet.Marker | null = null;
   let reverseGeocodeRequest = 0;
+  let reverseGeocodeTimer: ReturnType<typeof setTimeout> | null = null;
 
   const reverseGeocode = async (latitude: number, longitude: number): Promise<void> => {
     const requestId = ++reverseGeocodeRequest;
@@ -294,14 +402,21 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
       });
       if (!response.ok) throw new Error(`Reverse geocoding returned ${response.status}`);
 
-      const result = await response.json() as { address?: Record<string, string> };
+      const result = (await response.json()) as { address?: Record<string, string> };
       if (requestId !== reverseGeocodeRequest) return;
 
       const address = result.address ?? {};
-      const city = address.city || address.town || address.village || address.municipality || address.suburb || address.county;
-      if (city) cityInput.value = city;
-      if (address.country) countryInput.value = address.country;
-      if (address.postcode) zipInput.value = address.postcode;
+      const city =
+        address.city ||
+        address.town ||
+        address.village ||
+        address.municipality ||
+        address.suburb ||
+        address.county;
+      if (city && !cityInput.value.trim()) cityInput.value = city;
+      if (address.country && !countryInput.value.trim()) countryInput.value = address.country;
+      if (address.postcode && !zipInput.value.trim()) zipInput.value = address.postcode;
+
       locationStatus.textContent = `Pin: ${latitude.toFixed(6)}, ${longitude.toFixed(6)} — address details updated`;
     } catch (error) {
       if (requestId === reverseGeocodeRequest) {
@@ -311,11 +426,19 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
     }
   };
 
+  const scheduleReverseGeocode = (latitude: number, longitude: number): void => {
+    if (reverseGeocodeTimer) clearTimeout(reverseGeocodeTimer);
+    reverseGeocodeTimer = setTimeout(() => {
+      void reverseGeocode(latitude, longitude);
+    }, 350);
+  };
+
   const setSelectedLocation = (latitude: number, longitude: number): void => {
-    latitudeInput.value = latitude.toFixed(7);
-    longitudeInput.value = longitude.toFixed(7);
+    const latStr = latitude.toFixed(7);
+    const lngStr = longitude.toFixed(7);
+    latitudeInput.value = latStr;
+    longitudeInput.value = lngStr;
     locationStatus.textContent = `Pin: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-    void reverseGeocode(latitude, longitude);
 
     if (selectedMarker) {
       selectedMarker.setLatLng([latitude, longitude]);
@@ -329,13 +452,14 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
           iconAnchor: [14, 14],
         }),
       }).addTo(map);
+
       selectedMarker.on("dragend", () => {
         const position = selectedMarker?.getLatLng();
         if (position) setSelectedLocation(position.lat, position.lng);
       });
     }
 
-    reverseGeocode(latitude, longitude);
+    scheduleReverseGeocode(latitude, longitude);
   };
 
   map.on("click", (event: Leaflet.LeafletMouseEvent) => {
@@ -350,6 +474,7 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
 
     useLocationButton.disabled = true;
     locationStatus.textContent = "Finding your location...";
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
@@ -358,9 +483,10 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
         useLocationButton.disabled = false;
       },
       (error) => {
-        locationStatus.textContent = error.code === error.PERMISSION_DENIED
-          ? "Location permission was denied. Click the map instead."
-          : "Could not determine your location. Click the map instead.";
+        locationStatus.textContent =
+          error.code === error.PERMISSION_DENIED
+            ? "Location permission was denied. Click the map instead."
+            : "Could not determine your location. Click the map instead.";
         useLocationButton.disabled = false;
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
@@ -368,6 +494,10 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
   });
 
   // Submit handler
+  const submitButton = createElement("button", { type: "submit", class: "btn btn-primary" }, [
+    "Create Place",
+  ]) as HTMLButtonElement;
+
   form.addEventListener("submit", async (e: SubmitEvent) => {
     e.preventDefault();
 
@@ -376,7 +506,9 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
       return;
     }
 
-    if (!latitudeInput.value || !longitudeInput.value) {
+    const lat = Number.parseFloat(latitudeInput.value);
+    const lng = Number.parseFloat(longitudeInput.value);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
       locationStatus.textContent = "Please click the map or use your current location to place a pin.";
       locationStatus.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -394,8 +526,8 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
       capacity: "capacity",
       phone: "phone",
       category: "category",
-      latitude: "latitude",
-      longitude: "longitude",
+      "place-latitude": "latitude",
+      "place-longitude": "longitude",
     };
 
     for (const [id, key] of Object.entries(fieldMap)) {
@@ -404,16 +536,26 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
         | HTMLTextAreaElement
         | HTMLSelectElement
         | null;
-      if (!input) {
-        continue;
-      }
+      if (!input) continue;
 
-      formData.append(key, input.value.trim());
+      const trimmed = input.value.trim();
+      if (trimmed !== "") {
+        formData.append(key, trimmed);
+      }
     }
 
-    // Send array values consistently
+    // Explicit fallback guarantees coordinates are always present
+    formData.set("latitude", lat.toFixed(7));
+    formData.set("longitude", lng.toFixed(7));
+
+    // Also include main category in case backend expects it
+    if (mainCategorySelect.value.trim()) {
+      formData.append("mainCategory", mainCategorySelect.value.trim());
+    }
+
     tags.forEach((tag) => formData.append("tags[]", tag));
 
+    submitButton.disabled = true;
     try {
       await createPlace(formData);
       Notify("Place created successfully!", { type: "success", duration: 3000 });
@@ -421,12 +563,11 @@ async function createPlaceForm(isLoggedIn: boolean, createSection: HTMLElement):
     } catch (err) {
       Notify("Failed to create place. Try again.", { duration: 3000, type: "error" });
       console.error("Error creating place:", err);
+    } finally {
+      submitButton.disabled = false;
     }
   });
 
-  const submitButton = createElement("button", { type: "submit", class: "btn btn-primary" }, [
-    "Create Place",
-  ]);
   form.appendChild(submitButton);
 
   createSection.appendChild(createElement("h2", {}, ["Create Place"]));

@@ -3,18 +3,20 @@ import { getPlaceById, updatePlaceRequest, deletePlaceRequest } from "./api.js";
 import { navigate } from "../../routes/navigate.js";
 import Notify from "../../components/ui/Notify.js";
 import { createFormGroup } from "../../components/form/createFormGroupEnhanced.js";
-import { Place } from "./placeDetails.js";
+// import { Place } from "./placeDetails.js";
 
-type CategoryMap = Record<string, string[]>;
+import { categoryMap } from "./createPlaceService.js";
 
-const categoryMap: CategoryMap = {
-  "Food & Beverage": ["Restaurant", "Cafe", "Bakery"],
-  "Health & Wellness": ["Hospital", "Clinic", "Gym", "Yoga Center"],
-  Entertainment: ["Theater", "Stadium", "Museum", "Arena"],
-  Services: ["Saloon", "Studio", "Petrol Pump", "Shop"],
-  "Public Facilities": ["Toilet", "Park"],
-  Business: ["Business", "Hotel", "Other"],
-};
+// type CategoryMap = Record<string, string[]>;
+
+// const categoryMap: CategoryMap = {
+//   "Food & Beverage": ["Restaurant", "Cafe", "Bakery"],
+//   "Health & Wellness": ["Hospital", "Clinic", "Gym", "Yoga Center"],
+//   Entertainment: ["Theater", "Stadium", "Museum", "Arena"],
+//   Services: ["Saloon", "Studio", "Petrol Pump", "Shop"],
+//   "Public Facilities": ["Toilet", "Park"],
+//   Business: ["Business", "Hotel", "Other"],
+// };
 
 interface FormFieldConfig {
   label: string;

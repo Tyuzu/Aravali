@@ -377,7 +377,7 @@ export async function displayDelivery(
           title: "Accept Delivery",
           id: "btn-accept",
           events: { click: async () => handleStatusUpdate(id, "ACCEPTED", container, options) },
-          classes: "btn-primary",
+          classes: "buttonx primary",
         });
         acceptBtn.setAttribute("aria-label", `Accept delivery #${id}`);
         actionsContainer.append(acceptBtn);
@@ -388,7 +388,7 @@ export async function displayDelivery(
           events: {
             click: async () => handleStatusUpdate(id, "PICKED_UP", container, options),
           },
-          classes: "btn-primary",
+          classes: "buttonx primary",
         });
         pickupBtn.setAttribute("aria-label", `Mark package for delivery #${id} as picked up`);
         actionsContainer.append(pickupBtn);
@@ -399,7 +399,7 @@ export async function displayDelivery(
           events: {
             click: async () => handleStatusUpdate(id, "IN_TRANSIT", container, options),
           },
-          classes: "btn-primary",
+          classes: "buttonx primary",
         });
         transitBtn.setAttribute("aria-label", `Start transit for delivery #${id}`);
         actionsContainer.append(transitBtn);
@@ -418,7 +418,7 @@ export async function displayDelivery(
               }
             },
           },
-          classes: "btn-success",
+          classes: "buttonx primary",
         });
         completeBtn.setAttribute("aria-label", `Complete delivery #${id} with handover OTP`);
         actionsContainer.append(completeBtn);

@@ -130,7 +130,7 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-
+/* 
 .logoicon {
   flex-shrink: 0;
   width: 38px;
@@ -148,7 +148,7 @@
 
 .logoicon svg.clrful {
   stroke: var(--stroke-svg, #616161);
-}
+} */
 
 .event-countdown {
   width: fit-content;

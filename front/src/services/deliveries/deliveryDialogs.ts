@@ -31,12 +31,12 @@ export function requestDeliveryOTP(
 
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.className = "btn-secondary";
+    cancel.className = "buttonx secondary";
     cancel.textContent = "Cancel";
 
     const submit = document.createElement("button");
     submit.type = "submit";
-    submit.className = "btn-success";
+    submit.className = "buttonx success";
     submit.textContent = "Verify";
 
     const closeAndResolve = (value: string | null) => {
@@ -83,12 +83,12 @@ export function confirmDeliveryAction(message: string): Promise<boolean> {
 
     const cancel = document.createElement("button");
     cancel.type = "button";
-    cancel.className = "btn-secondary";
+    cancel.className = "buttonx secondary";
     cancel.textContent = "Cancel";
 
     const confirm = document.createElement("button");
     confirm.type = "button";
-    confirm.className = "btn-danger";
+    confirm.className = "buttonx danger";
     confirm.textContent = "Confirm";
 
     const closeAndResolve = (value: boolean) => {

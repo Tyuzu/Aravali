@@ -90,7 +90,7 @@
   margin: var(--space-md) 0;
   background: var(--color-card-bg);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  /* border-radius: var(--radius-card); */
   box-shadow: var(--shadow-elev-1);
 }
 

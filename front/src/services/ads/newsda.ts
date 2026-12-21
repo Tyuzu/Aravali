@@ -1,7 +1,7 @@
 import "../../../css/subpages/sda.css";
 import { createElement } from "../../components/createElement.js";
 import { t } from "../../i18n/i18n.js";
-import { fetchAdPayload, trackImpression, trackClick } from "./api.js";
+import { fetchAdPayload, trackImpression, trackClick } from "./sdaAPI";
 
 // --- Types & Interfaces ---
 

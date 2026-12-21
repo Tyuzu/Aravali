@@ -1,86 +1,92 @@
 /* ==========================================================================
-   Creative Floating Navigation Component (#primary-nav)
+   Floating Navigation Component (#primary-nav)
    ========================================================================== */
 
-/* Main Container: Floating Glass Bar */
 #primary-nav.primary-nav {
+  /* Scoped design tokens with fallbacks */
+  --nav-bg: var(--color-bg, #fff);
+  --nav-bg-alt: var(--color-bg-secondary, rgb(0 0 0 / 3%));
+  --nav-fg: var(--color-fg, #1a1a1a);
+  --nav-primary: var(--color-primary, #06f);
+  --nav-border: var(--color-border, rgb(0 0 0 / 10%));
+  --nav-active-bg: var(--color-nav-active-bg, var(--nav-primary));
+  --nav-active-fg: var(--color-nav-active-fg, #fff);
+  --nav-radius: var(--radius-md, 14px);
+  --nav-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   position: relative;
   z-index: 90;
   width: 100%;
-
-  /* max-width: var(--max-width, 1200px); */
   margin: 0 auto;
-
-  /* padding: 0 var(--space-xs, 8px); */
 }
 
-/* Hidden Toggle Checkbox */
+/* Visually hidden toggle checkbox (sr-only) */
 #primary-nav .toggle {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
-/* Glass Inner Container */
-.navigation__inner {
+/* Inner Glass Bar */
+#primary-nav .navigation__inner {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs, 8px);
-  min-height: 52px;
-  background-color: color-mix(in srgb, var(--color-bg, #fff) 92%, transparent);
-  border: 0;
-  border-bottom: 1px solid var(--color-border, rgb(0 0 0 / 10%));
-  box-shadow: 0 4px 16px rgb(15 23 42 / 0.04);
-
-  /* backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: 
-    0 4px 20px -2px rgba(0, 0, 0, 0.05),
-    0 1px 3px rgba(0, 0, 0, 0.02);
-  transition: 
-    border-color var(--transition-fast, 0.2s ease),
-    box-shadow var(--transition-fast, 0.2s ease),
-    border-radius var(--transition-medium, 0.3s ease); */
+  gap: 6px;
+  min-height: 46px;
+  padding: 4px 6px;
+  background-color: color-mix(in srgb, var(--nav-bg) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border-bottom: 1px solid var(--nav-border);
+  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
+  transition:
+    border-color 0.2s var(--nav-ease),
+    box-shadow 0.2s var(--nav-ease),
+    border-radius 0.25s var(--nav-ease);
 }
 
-.navigation__inner:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--color-primary, #06f) 30%,
-    var(--color-border, rgb(0 0 0 / 10%))
-  );
+#primary-nav .navigation__inner:hover {
+  border-color: color-mix(in srgb, var(--nav-primary) 24%, var(--nav-border));
   box-shadow:
-    0 6px 24px -2px rgb(0 0 0 / 8%),
-    0 2px 4px rgb(0 0 0 / 3%);
+    0 6px 24px -4px rgb(15 23 42 / 8%),
+    0 2px 4px rgb(15 23 42 / 3%);
 }
 
-/* --- Scrollable Nav List --- */
-.navigation__list.horizontal {
+/* --- Horizontal Scrollable List --- */
+#primary-nav .navigation__list.horizontal {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 4px;
   width: 100%;
   min-width: 0;
-  padding: 2px 6px;
   margin: 0;
+  padding: 2px 10px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-behavior: smooth;
-  scroll-padding-inline: 6px;
+  scroll-padding-inline: 10px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+
+  /* Soft edge fade */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
   mask-image: linear-gradient(
     to right,
     transparent 0,
@@ -90,112 +96,102 @@
   );
 }
 
-.navigation__list.horizontal::-webkit-scrollbar {
+#primary-nav .navigation__list.horizontal::-webkit-scrollbar {
   display: none;
 }
 
 /* Items & Links */
-.navigation__item {
+#primary-nav .navigation__item {
   flex: 0 0 auto;
   min-width: 0;
   scroll-snap-align: start;
 }
 
-.navigation__link {
+#primary-nav .navigation__link {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
+  min-height: 36px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 500;
   line-height: 1.25;
-  font-size: var(--font-size-sm);
   letter-spacing: -0.01em;
-  color: var(--color-fg, #1a1a1a);
+  color: var(--nav-fg);
   text-decoration: none;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: transparent;
   cursor: pointer;
   user-select: none;
   transition:
-    color var(--transition-fast, 0.18s ease),
-    background-color var(--transition-fast, 0.18s ease),
-    border-color var(--transition-fast, 0.18s ease),
-    transform var(--transition-fast, 0.18s ease),
-    box-shadow var(--transition-fast, 0.18s ease);
-  min-height: 38px;
+    color 0.16s var(--nav-ease),
+    background-color 0.16s var(--nav-ease),
+    border-color 0.16s var(--nav-ease),
+    transform 0.16s var(--nav-ease),
+    box-shadow 0.16s var(--nav-ease);
 }
 
-/* States: Hover, Focus, Active */
-.navigation__link:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--color-primary, #06f) 18%,
-    var(--color-border, rgb(0 0 0 / 10%))
-  );
-  background-color: color-mix(
-    in srgb,
-    var(--color-primary, #06f) 8%,
-    var(--color-card-bg, transparent)
+#primary-nav .navigation__link:hover {
+  border-color: color-mix(in srgb, var(--nav-primary) 20%, var(--nav-border));
+  background-color: color-mix(in srgb, var(--nav-primary) 8%, transparent);
+  color: var(--nav-primary);
+  transform: translateY(-1px);
+}
+
+#primary-nav .navigation__link:focus-visible {
+  outline: 2px solid var(--nav-primary);
+  outline-offset: 2px;
+}
+
+#primary-nav .navigation__link:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Active Page Pill */
+#primary-nav .navigation__link.active {
+  color: var(--nav-active-fg);
+  background-color: var(--nav-active-bg);
+  font-weight: var(--font-weight-bold, 600);
+  border-color: color-mix(in srgb, var(--nav-active-bg) 80%, #000);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--nav-active-bg) 28%, transparent);
+}
+
+#primary-nav .navigation__link.active:hover {
+  color: var(--nav-active-fg);
+  background-color: var(
+    --color-nav-active-hover-bg,
+    color-mix(in srgb, var(--nav-active-bg) 88%, #000)
   );
   transform: translateY(-1px);
 }
 
-.navigation__link:focus-visible {
-  outline: 2px solid var(--color-primary, #06f);
-  outline-offset: 2px;
-}
-
-.navigation__link:active {
-  transform: translateY(0) scale(0.97);
-}
-
-/* Active Page Pill Indicator */
-.navigation__link.active {
-  color: var(--color-nav-active-fg, var(--color-bg, #fff));
-  background-color: var(--color-nav-active-bg, var(--color-primary, #06f));
-  font-weight: var(--font-weight-bold, 600);
-  border-color: color-mix(
-    in srgb,
-    var(--color-nav-active-bg, var(--color-primary, #06f)) 78%,
-    #000
-  );
-  box-shadow: 0 3px 10px
-    color-mix(in srgb, var(--color-nav-active-bg, var(--color-primary, #06f)) 28%, transparent);
-}
-
-.navigation__link.active:hover {
-  color: var(--color-nav-active-fg, var(--color-primary-fg, #fff));
-  background-color: var(
-    --color-nav-active-hover-bg,
-    color-mix(in srgb, var(--color-nav-active-bg, var(--color-primary, #06f)) 90%, #000)
-  );
-}
-
-/* --- "More" Toggle Trigger --- */
-.navigation__toggle {
+/* --- "More" Toggle Button --- */
+#primary-nav .navigation__toggle {
   flex-shrink: 0;
-  margin: 0 0 0 4px;
   padding-left: 6px;
-  border-left: 1px solid var(--color-border, rgb(0 0 0 / 10%));
-  background: color-mix(in srgb, var(--color-bg, #fff) 96%, transparent);
+  border-left: 1px solid var(--nav-border);
 }
 
-.navigation__toggle .navigation__link {
-  padding: 7px 28px 7px 10px;
+#primary-nav .navigation__toggle .navigation__link {
+  padding: 6px 28px 6px 12px;
   border-radius: 10px;
-  background-color: var(--color-bg-secondary, rgb(0 0 0 / 3%));
-  border: 1px solid var(--color-border, rgb(0 0 0 / 8%));
+  background-color: var(--nav-bg-alt);
+  border: 1px solid var(--nav-border);
   font-weight: var(--font-weight-bold, 600);
 }
 
-.navigation__toggle .navigation__link:hover {
-  border-color: color-mix(in srgb, var(--color-primary, #06f) 40%, transparent);
+#primary-nav .navigation__toggle .navigation__link:hover {
+  border-color: color-mix(in srgb, var(--nav-primary) 40%, transparent);
+  background-color: color-mix(in srgb, var(--nav-primary) 6%, var(--nav-bg-alt));
 }
 
-/* Animated Masked Chevron Icon */
-.navigation__toggle .navigation__link::after {
+/* Chevron Icon */
+#primary-nav .navigation__toggle .navigation__link::after {
   content: "";
   position: absolute;
   right: 10px;
@@ -203,61 +199,65 @@
   width: 12px;
   height: 12px;
   background-color: var(--stroke-svg, currentColor);
-
-  /* Cross-browser CSS Masking */
+  -webkit-mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m6 9 6 6 6-6"/%3E%3C/svg%3E')
+    center / contain no-repeat;
   mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="m6 9 6 6 6-6"/%3E%3C/svg%3E')
-    center/contain no-repeat;
+    center / contain no-repeat;
   transform: translateY(-50%) rotate(0deg);
   transition:
-    transform var(--transition-fast, 0.2s) cubic-bezier(0.4, 0, 0.2, 1),
-    background-color var(--transition-fast, 0.2s);
+    transform 0.22s var(--nav-ease),
+    background-color 0.2s var(--nav-ease);
 }
 
-.navigation__toggle .navigation__link:hover::after {
-  background-color: var(--color-primary, #06f);
+#primary-nav .navigation__toggle .navigation__link:hover::after {
+  background-color: var(--nav-primary);
 }
 
-/* --- Expanded Drawer State --- */
-.toggle:checked ~ .navigation__inner {
+/* --- Expanded Grid Drawer State --- */
+#primary-nav .toggle:checked ~ .navigation__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  min-height: 52px;
-  border-radius: var(--radius-md, 14px);
+  padding: 8px;
+  border-radius: var(--nav-radius);
   border-bottom-color: transparent;
-  box-shadow: 0 12px 32px -4px rgb(0 0 0 / 12%);
+  box-shadow: 0 12px 32px -6px rgb(15 23 42 / 14%);
 }
 
-.toggle:checked ~ .navigation__inner .navigation__list.horizontal {
+#primary-nav .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   align-content: start;
   gap: 6px;
-  max-height: min(240px, 40dvh);
+  max-height: min(280px, 45dvh);
   padding: 2px;
   overflow-x: hidden;
   overflow-y: auto;
+  -webkit-mask-image: none;
   mask-image: none;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
   scrollbar-gutter: stable;
 }
 
-.toggle:checked ~ .navigation__inner .navigation__item {
+#primary-nav .toggle:checked ~ .navigation__inner .navigation__item {
   width: 100%;
-  animation: navItemFade 0.25s cubic-bezier(0, 0, 0.2, 1) forwards;
+  animation: navItemFade 0.2s var(--nav-ease) backwards;
 }
 
-.toggle:checked ~ .navigation__inner .navigation__item .navigation__link {
+#primary-nav .toggle:checked ~ .navigation__inner .navigation__item .navigation__link {
   width: 100%;
 }
 
-.toggle:checked ~ .navigation__inner .navigation__toggle {
+#primary-nav .toggle:checked ~ .navigation__inner .navigation__toggle {
   align-self: start;
+  padding-left: 8px;
+  border-left: 1px solid var(--nav-border);
 }
 
-.toggle:checked ~ .navigation__inner .navigation__toggle .navigation__link::after {
+#primary-nav .toggle:checked ~ .navigation__inner .navigation__toggle .navigation__link::after {
   transform: translateY(-50%) rotate(180deg);
-  background-color: var(--color-primary, #06f);
+  background-color: var(--nav-primary);
 }
 
 @keyframes navItemFade {
@@ -265,55 +265,63 @@
     opacity: 0;
     transform: translateY(-4px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* --- Mobile Adaptive Layout --- */
+/* --- Responsive Mobile Layout --- */
 @media (width <= 640px) {
-  .navigation__inner {
-    min-height: 48px;
+  #primary-nav .navigation__inner {
+    min-height: 44px;
     gap: 4px;
   }
 
-  .navigation__link {
-    min-height: 36px;
+  #primary-nav .navigation__link {
+    min-height: 34px;
     padding-inline: 10px;
   }
 
-  .navigation__toggle {
-    margin-left: 2px;
-  }
-
-  .toggle:checked ~ .navigation__inner {
+  #primary-nav .toggle:checked ~ .navigation__inner {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .toggle:checked ~ .navigation__inner .navigation__toggle {
+  #primary-nav .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 260px;
+  }
+
+  #primary-nav .toggle:checked ~ .navigation__inner .navigation__toggle {
     position: sticky;
     bottom: 0;
     justify-self: end;
     margin-top: 6px;
-  }
-
-  .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: 240px;
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
 @media (width <= 380px) {
-  .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
+  #primary-nav .toggle:checked ~ .navigation__inner .navigation__list.horizontal {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* ==========================================================
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  #primary-nav *,
+  #primary-nav *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
    Variant Secondary Navigation (#secnav)
-   ========================================================== */
+   ========================================================================== */
+
 #secnav.secnav {
   position: relative;
   z-index: 80;
@@ -329,6 +337,7 @@
   width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .secnav-nav::-webkit-scrollbar {
@@ -361,6 +370,10 @@
   font-weight: var(--font-weight-medium, 500);
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .secnav-nav .nav-link:hover {
