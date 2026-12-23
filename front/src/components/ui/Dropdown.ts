@@ -99,7 +99,7 @@ export function createDropdownMenu(
   const toggle = toggleElement ?? document.createElement("button");
   if (!toggleElement) {
     toggle.id = id;
-    toggle.className = "menu-toggle";
+    toggle.className = "dd-menu-toggle";
     (toggle as HTMLButtonElement).type = "button";
     toggle.textContent = labelText;
   } else {

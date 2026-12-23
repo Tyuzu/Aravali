@@ -436,6 +436,7 @@
 }
 
 @media (width <= 640px) {
+  /*
   .tab-contents {
     padding: 12px;
   }
@@ -448,7 +449,7 @@
     min-height: 38px;
     padding: 7px 10px;
   }
-
+*/
   .artist-details {
     grid-template-columns: 1fr;
   }

@@ -233,7 +233,7 @@
 }
 
 /* ─────────── Aside & Widgets ─────────── */
-.layout-aside {
+/*.layout-aside {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -253,7 +253,7 @@
   border-radius: 12px;
   background: var(--color-card-bg, var(--color-surface));
 }
-
+*/
 .aside-section {
   /* background: var(--color-surface); */
   /* border-radius: var(--radius-md); */

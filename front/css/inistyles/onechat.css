@@ -372,7 +372,7 @@
   position: relative;
   display: inline-block;
 }
-
+/* 
 #menu-btn,
 .header-content-dropdown > button {
   display: inline-flex;
@@ -404,7 +404,7 @@
 .message-item.mine #menu-btn:hover,
 .message-item.mine .header-content-dropdown > button:hover {
   background-color: var(--color-primary-hover);
-}
+} */
 
 .menu-content {
   display: none;

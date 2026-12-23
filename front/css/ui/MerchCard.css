@@ -57,30 +57,9 @@
 
 /* Action button */
 .merch-actions {
+  display: grid;
+  gap: var(--space-sm);
   margin-top: 12px;
-}
-
-.merch-actions button {
-  background: linear-gradient(135deg, #ff7eb3, #ff758c);
-  color: white;
-  border: none;
-  padding: 10px 16px;
-  font-size: 14px;
-  font-weight: bold;
-  border-radius: 8px;
-  cursor: pointer;
-  transition:
-    background 0.3s ease-in-out,
-    transform 0.2s ease-in-out;
-}
-
-.merch-actions button:hover {
-  background: linear-gradient(135deg, #ff5e8a, #ff3d67);
-  transform: scale(1.05);
-}
-
-.merch-actions button:active {
-  transform: scale(0.95);
 }
 
 /* .merch-card {

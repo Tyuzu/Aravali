@@ -52,7 +52,7 @@
   display: flex;
 }
 
-.menu-toggle {
+.dd-menu-toggle {
   background-color: var(--color-btn-bg, #fff);
   color: var(--color-btn-fg, #111);
   padding: 6px 10px;
@@ -62,7 +62,7 @@
   cursor: pointer;
 }
 
-.menu-toggle:hover {
+.dd-menu-toggle:hover {
   background-color: var(--color-btn-hover-bg, #f5f5f5);
 }
 

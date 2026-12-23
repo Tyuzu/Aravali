@@ -76,28 +76,44 @@ async function displayEventMerchTab(
   }
 }
 
+const parseValidDate = (value?: string | Date | null): number | null => {
+  if (!value) return null;
+
+  if (value instanceof Date) {
+    const time = value.getTime();
+    return Number.isFinite(time) && value.getUTCFullYear() > 1 ? time : null;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith("0001-01-01")) return null;
+
+  const time = new Date(trimmed).getTime();
+  return Number.isFinite(time) ? time : null;
+};
+
 const getEventStatus = (eventData: EventData): "ongoing" | "active" => {
   const explicitStatus = String(eventData.status ?? "").toLowerCase();
-  if (explicitStatus === "ongoing" || explicitStatus === "past" || explicitStatus === "completed") {
-    return "ongoing";
-  }
-
-  const endValue = eventData.end_date_time ?? eventData.date;
-  const startValue = eventData.start_date_time ?? eventData.date;
-  const endTime = new Date(endValue).getTime();
-  const startTime = new Date(startValue).getTime();
-  const now = Date.now();
-
-  if (Number.isFinite(endTime) && endTime <= now) {
-    return "ongoing";
-  }
   if (
-    Number.isFinite(startTime) &&
-    startTime <= now &&
-    (!Number.isFinite(endTime) || endTime > now)
+    explicitStatus === "ongoing" ||
+    explicitStatus === "past" ||
+    explicitStatus === "completed"
   ) {
     return "ongoing";
   }
+
+  const fallbackTime = parseValidDate(eventData.date);
+  const startTime = parseValidDate(eventData.start_date_time) ?? fallbackTime;
+  const endTime = parseValidDate(eventData.end_date_time);
+  const now = Date.now();
+
+  if (endTime !== null && endTime <= now) {
+    return "ongoing";
+  }
+
+  if (startTime !== null && startTime <= now && (endTime === null || endTime > now)) {
+    return "ongoing";
+  }
+
   return "active";
 };
 
@@ -148,8 +164,8 @@ const setupTabs = (
   isLoggedIn: boolean
 ): TabItem[] => {
   const tabs: TabItem[] = [];
-  const status = getEventStatus(eventData);
-
+  const status = getEventStatus(eventData); 
+  
   if (status === "active") {
     tabs.push(
       {
@@ -206,9 +222,9 @@ async function displayEvent(
     const userState = getState("user");
     const currentUserId = String(
       getState("userid") ??
-        (typeof userState === "string" ? userState : "") ??
-        (typeof userState === "object" && userState ? userState.userid : "") ??
-        ""
+      (typeof userState === "string" ? userState : "") ??
+      (typeof userState === "object" && userState ? userState.userid : "") ??
+      ""
     );
     const eventCreatorId = String(eventData.creatorid ?? "");
     const isCreator = Boolean(
@@ -231,7 +247,7 @@ async function displayEvent(
     }
 
     const tabs = setupTabs(eventData, eventId, isCreator, isLoggedIn);
-    const tabUI = createTabs(tabs, `event-tabs:${eventId}`, null, (_newTabId) => {});
+    const tabUI = createTabs(tabs, `event-tabs:${eventId}`, null, (_newTabId) => { });
     container.appendChild(tabUI);
 
     if (eventData?.seating) {
@@ -256,3 +272,4 @@ async function displayEvent(
 // --- Exports ---
 export { editEvent, fetchEventData, displayEvent };
 import type { MerchItem } from "../merch/merchUI.js";
+import { stat } from "fs";

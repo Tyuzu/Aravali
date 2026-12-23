@@ -129,6 +129,15 @@ function getCreationLinks(): DropdownMenuItem[] {
       return [
         { href: "/create-farm", text: "Create Farm" },
         { href: "/create-recipe", text: "Create Recipe" },
+        { href: "/create-baito", text: "Create Baito" },
+        { href: "/baitos/create-profile", text: "Create Worker Profile" },
+        { href: "/storefront?action=create&type=product", text: "Add Product" },
+        { href: "/storefront?action=create&type=tool", text: "Add Tool" },
+        { href: "/create-event", text: "Create Event" },
+        { href: "/create-artist", text: "Create Artist" },
+        { href: "/create-place", text: "Create Place" },
+        { href: "/create-itinerary", text: "Create Itinerary" },
+        { href: "/create-post", text: "Create Post" }
       ];
   }
 }

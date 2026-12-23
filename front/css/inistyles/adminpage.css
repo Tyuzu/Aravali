@@ -3,14 +3,18 @@
   width: min(1180px, calc(100% - 32px));
   margin: 24px auto;
   padding: 28px;
-  border: 1px solid rgb(148 163 184 / 18%);
+  border: 1px solid var(--color-border, rgb(148 163 184 / 18%));
   border-radius: 18px;
-  background: linear-gradient(145deg, rgb(30 41 59 / 94%), rgb(15 23 42 / 96%));
-  box-shadow: 0 18px 50px rgb(0 0 0 / 28%);
+  background: var(
+    --color-surface,
+    linear-gradient(145deg, rgb(30 41 59 / 94%), rgb(15 23 42 / 96%))
+  );
+  box-shadow: var(--shadow-elev-3, 0 18px 50px rgb(0 0 0 / 28%));
 }
 
 .admin-panel > h2 {
   margin: 0 0 22px;
+  color: var(--color-fg, #fff);
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   line-height: 1.15;
   letter-spacing: -0.035em;
@@ -23,253 +27,260 @@
   margin-bottom: 18px;
 }
 
+/* Buttons */
 .admin-action-button,
 .admin-panel button,
 .admin-coupon-form button {
   min-height: 42px;
   padding: 10px 14px;
-  border: 1px solid rgb(148 163 184 / 28%);
+  border: 1px solid var(--color-border, rgb(148 163 184 / 28%));
   border-radius: 10px;
-  background: rgb(51 65 85 / 88%);
-  color: #fff;
+  background: var(--color-btn-bg, rgb(51 65 85 / 88%));
+  color: var(--color-btn-fg, #fff);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: 160ms ease;
+  box-shadow: var(--shadow-elev-1, 0 4px 12px rgb(0 0 0 / 16%));
+  transition: transform 160ms ease, filter 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .admin-action-button {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary));
-  border-color: rgb(129 140 248 / 75%);
-  box-shadow: 0 8px 20px rgb(37 99 235 / 18%);
+  border-color: var(--color-primary, rgb(129 140 248 / 75%));
+  background: var(--color-primary, #4f46e5);
+  color: var(--color-primary-fg, #fff);
+  box-shadow: var(--shadow-elev-2, 0 8px 20px rgb(37 99 235 / 18%));
 }
 
-.admin-action-button:hover,
-.admin-panel button:hover,
-.admin-coupon-form button:hover {
+.admin-action-button:hover:enabled,
+.admin-panel button:hover:enabled,
+.admin-coupon-form button:hover:enabled {
   transform: translateY(-2px);
-  filter: brightness(1.12);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 22%);
+  filter: brightness(1.08);
+  background: var(--color-btn-hover-bg, rgb(71 85 105 / 95%));
+  box-shadow: var(--shadow-elev-2, 0 10px 24px rgb(0 0 0 / 22%));
 }
 
-.admin-action-button:focus-visible,
-.admin-panel button:focus-visible,
-.admin-coupon-form button:focus-visible,
-.admin-panel input:focus-visible,
-.admin-panel select:focus-visible,
-.admin-panel textarea:focus-visible {
-  outline: 3px solid rgb(96 165 250 / 55%);
+.admin-panel button.danger {
+  border-color: var(--color-danger, rgb(248 113 113 / 45%));
+  background: color-mix(in srgb, var(--color-danger, #dc2626) 22%, transparent);
+  color: var(--color-danger, #fca5a5);
+}
+
+.admin-panel button:disabled,
+.admin-action-button:disabled,
+.admin-coupon-form button:disabled,
+.admin-btn:disabled {
+  transform: none;
+  filter: none;
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-color: var(--color-border-light, rgb(148 163 184 / 20%));
+  background: var(--color-btn-disabled-bg, rgb(51 65 85 / 55%));
+  color: var(--color-btn-disabled-fg, #94a3b8);
+  box-shadow: none;
+}
+
+/* Focus rings */
+.admin-panel :is(button, input, select, textarea):focus-visible,
+.admin-action-button:focus-visible {
+  outline: 3px solid var(--color-input-focus, rgb(96 165 250 / 55%));
   outline-offset: 2px;
 }
 
-.admin-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
-}
-
-.admin-list .card {
-  min-height: 128px;
-  padding: 18px;
-  border: 1px solid rgb(148 163 184 / 16%);
-  border-radius: 14px;
-  background: rgb(15 23 42 / 72%);
-  box-shadow: inset 0 1px rgb(255 255 255 / 3%);
-}
-
-.admin-list .card strong {
-  display: block;
-  margin-bottom: 12px;
-  color: #cbd5e1;
-  font-size: 0.78rem;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-}
-
-.admin-list .card > div {
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1;
-}
-
-.admin-panel select,
-.admin-panel input,
-.admin-panel textarea {
+/* Inputs */
+.admin-panel :is(select, input, textarea) {
   min-height: 42px;
-  border: 1px solid rgb(148 163 184 / 28%);
+  border: 1px solid var(--color-input-border, rgb(148 163 184 / 28%));
   border-radius: 9px;
-  background: rgb(15 23 42 / 82%);
-  color: #fff;
+  background: var(--color-input-bg, rgb(15 23 42 / 82%));
+  color: var(--color-fg, #fff);
   font: inherit;
 }
 
-.admin-panel select,
-.admin-panel input {
+.admin-panel :is(select, input) {
   padding: 9px 12px;
 }
 
-.admin-coupon-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 18px;
+.admin-panel :is(select, input, textarea):focus {
+  border-color: var(--color-input-focus, #60a5fa);
 }
 
-.admin-coupon-form label {
+/* Coupon form */
+.admin-coupon-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.admin-field {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-field > span {
+  color: var(--color-muted, #cbd5e1);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-checkbox {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 42px;
+  color: var(--color-fg, #fff);
+  cursor: pointer;
 }
 
 .admin-coupon-form input[type="checkbox"] {
   min-height: auto;
   width: 18px;
   height: 18px;
-  accent-color: #4f46e5;
+  accent-color: var(--color-primary, #4f46e5);
+}
+
+/* List & cards */
+.admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.admin-list .card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 128px;
+  padding: 18px;
+  border: 1px solid var(--color-border, rgb(148 163 184 / 16%));
+  border-radius: 14px;
+  background: var(--color-card-bg, rgb(15 23 42 / 72%));
+  box-shadow: var(--shadow-elev-1, inset 0 1px rgb(255 255 255 / 3%));
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.admin-list .card:hover {
+  background: var(--color-card-hover, rgb(30 41 59 / 82%));
+}
+
+.admin-list .card.is-muted {
+  opacity: 0.72;
+}
+
+.admin-list .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-list .card h3 {
+  margin: 0;
+  color: var(--color-fg, #fff);
+  font-size: 1.05rem;
+}
+
+.admin-list .card p {
+  margin: 0;
+  color: var(--color-muted, #cbd5e1);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.admin-list .card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* KPI stat cards only */
+.admin-list .kpi-card strong {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--color-muted, #cbd5e1);
+  font-size: 0.78rem;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.admin-list .kpi-card > div {
+  color: var(--color-fg, #fff);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, rgb(148 163 184 / 30%));
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-fg, #e2e8f0);
 }
 
 .empty-state {
   grid-column: 1 / -1;
-  padding: 18px;
-  border: 1px dashed rgb(148 163 184 / 35%);
+  padding: 20px;
+  border: 1px dashed var(--color-border, rgb(148 163 184 / 35%));
   border-radius: 12px;
-  color: #cbd5e1;
+  background: var(--color-bg-secondary, rgb(15 23 42 / 45%));
+  color: var(--color-muted, #cbd5e1);
   text-align: center;
 }
 
-.admin-btn:hover:enabled {
-  background-color: #e2e2e2;
-}
-
-.admin-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
+/* Filters, entities & pagination */
 .filter-wrapper {
   display: flex;
   align-items: center;
-}
-
-.filter-wrapper label {
-  font-weight: bold;
+  gap: 10px;
 }
 
 .filter-input {
-  padding: 0.4rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
   flex: 1;
 }
 
-.report-card {
-  border: 1px solid #ccc;
-  margin-bottom: 1rem;
-  border-radius: 4px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
-}
-
-.report-header {
-  padding: 0.5rem 1rem;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.report-header span {
-  margin-right: 1rem;
-  font-size: 0.85rem;
-}
-
-.report-type {
-  font-weight: bold;
-}
-
-.status-pending {
-  background-color: #ffe4b3;
-}
-
-.status-rejected {
-  background-color: #fcd6d6;
-}
-
-.report-expanded {
-  padding: 1rem;
-  border-top: 1px solid #ccc;
-}
-
-.report-item p {
-  margin: 0.3rem 0;
-  font-size: 0.85rem;
-}
-
-.status-text {
-  font-weight: bold;
-}
-
-.status-pending.status-text {
-  color: #b36b00;
-}
-
-.notified-pending {
-  font-size: 0.8rem;
-  margin-top: 0.3rem;
-  display: inline-block;
-}
-
-.update-wrapper {
-  margin-top: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.update-wrapper select,
-.update-wrapper textarea {
-  padding: 0.4rem;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  width: 100%;
-  font-size: 0.9rem;
-}
-
-.update-wrapper textarea {
-  resize: vertical;
-}
-
 .entity-section {
-  border: 1px solid #ccc;
-  padding: 1rem;
-  font-size: 0.75rem;
-  border-radius: 4px;
+  border: 1px solid var(--color-border, rgb(148 163 184 / 25%));
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 0.82rem;
   overflow-x: auto;
   max-height: 600px;
 }
 
 .entity-section h4 {
-  margin-top: 0;
-  margin-bottom: 0.5rem;
+  margin: 0 0 8px;
   font-size: 1rem;
 }
 
 pre {
-  padding: 0.5rem;
+  margin: 0;
+  padding: 10px;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 
 .pagination-controls {
-  margin-top: 1rem;
+  margin-top: 16px;
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 10px;
 }
 
 .page-indicator {
   font-size: 0.9rem;
+  color: var(--color-muted, #cbd5e1);
 }
 
 /* Report review */
@@ -286,26 +297,24 @@ pre {
 .admin-list .report-card {
   width: 100%;
   min-width: 0;
-  min-height: 0;
   padding: 22px;
-  border-color: rgb(148 163 184 / 22%);
   border-radius: 14px;
-  background:
-    linear-gradient(rgb(15 23 42 / 78%), rgb(15 23 42 / 78%)),
-    linear-gradient(135deg, rgb(37 99 235 / 12%), rgb(99 102 241 / 8%));
+  border: 1px solid var(--color-border, rgb(148 163 184 / 22%));
+  background: var(--color-card-bg, rgb(15 23 42 / 78%));
   overflow: hidden;
 }
 
 .report-card h3 {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
+  color: var(--color-fg, #fff);
   overflow-wrap: anywhere;
   font-size: clamp(1.08rem, 2vw, 1.25rem);
   line-height: 1.35;
 }
 
 .report-card p {
-  margin: 7px 0;
-  color: #dbe3ef;
+  margin: 6px 0;
+  color: var(--color-muted, #dbe3ef);
   line-height: 1.5;
 }
 
@@ -315,10 +324,10 @@ pre {
   min-height: 28px;
   margin-top: 10px;
   padding: 5px 10px;
-  border: 1px solid rgb(251 191 36 / 28%);
   border-radius: 999px;
-  background: rgb(251 191 36 / 12%);
-  color: #fcd34d;
+  border: 1px solid var(--color-warning, #f59e0b);
+  background: var(--color-bg-tertiary, rgb(251 191 36 / 12%));
+  color: var(--color-warning, #fcd34d);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -327,15 +336,14 @@ pre {
 }
 
 .report-card .status-resolved.status-text {
-  border-color: rgb(74 222 128 / 25%);
-  background: rgb(74 222 128 / 12%);
-  color: #86efac;
+  border-color: var(--color-success, #22c55e);
+  color: var(--color-success, #86efac);
 }
 
-.report-card .status-rejected.status-text {
-  border-color: rgb(248 113 113 / 25%);
-  background: rgb(248 113 113 / 12%);
-  color: #fca5a5;
+.report-card .status-rejected.status-text,
+.status-rejected {
+  border-color: var(--color-danger, #ef4444);
+  color: var(--color-danger, #fca5a5);
 }
 
 .report-card .update-wrapper {
@@ -344,10 +352,7 @@ pre {
   gap: 10px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid rgb(148 163 184 / 16%);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
+  border-top: 1px solid var(--color-border-light, rgb(148 163 184 / 16%));
 }
 
 .report-card .update-wrapper textarea {
@@ -355,207 +360,33 @@ pre {
   width: 100%;
   min-height: 92px;
   padding: 12px 14px;
-  border: 1px solid rgb(148 163 184 / 28%);
   border-radius: 10px;
-  background: rgb(15 23 42 / 88%);
-  color: #fff;
-  font: inherit;
-  line-height: 1.5;
   resize: vertical;
 }
 
 .report-card .update-wrapper textarea::placeholder {
-  color: #94a3b8;
+  color: var(--color-light, #94a3b8);
 }
 
 .report-card .update-wrapper button {
   width: 100%;
   min-height: 44px;
+  color: var(--color-primary-fg, #fff);
 }
 
 .report-card .update-wrapper button:nth-of-type(1) {
-  border-color: rgb(74 222 128 / 38%);
-  background: linear-gradient(135deg, #15803d, #166534);
+  border-color: var(--color-success, #16a34a);
+  background: var(--color-success, #15803d);
 }
 
 .report-card .update-wrapper button:nth-of-type(2) {
-  border-color: rgb(251 146 60 / 38%);
-  background: linear-gradient(135deg, #c2410c, #9a3412);
+  border-color: var(--color-warning, #d97706);
+  background: var(--color-warning, #c2410c);
 }
 
 .report-card .update-wrapper button:nth-of-type(3) {
-  border-color: rgb(248 113 113 / 38%);
-  background: linear-gradient(135deg, #dc2626, #991b1b);
-}
-
-.report-card .update-wrapper button:disabled {
-  transform: none;
-  border-color: rgb(148 163 184 / 20%);
-  background: rgb(51 65 85 / 55%);
-  box-shadow: none;
-  filter: none;
-  opacity: 0.48;
-}
-
-.admin-list .report-card .update-wrapper,
-.admin-list .report-card .update-wrapper textarea {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-/* Theme-token overrides */
-.admin-panel {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-elev-3);
-}
-
-.admin-panel > h2,
-.report-card h3 {
-  color: var(--color-fg);
-}
-
-.admin-action-button,
-.admin-panel button,
-.admin-coupon-form button {
-  border-color: var(--color-border);
-  background: var(--color-btn-bg);
-  color: var(--color-btn-fg);
-  box-shadow: var(--shadow-elev-1);
-}
-
-.admin-action-button {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-primary-fg);
-  box-shadow: var(--shadow-elev-2);
-}
-
-.admin-action-button:hover,
-.admin-panel button:hover,
-.admin-coupon-form button:hover {
-  background: var(--color-btn-hover-bg);
-  box-shadow: var(--shadow-elev-2);
-}
-
-.admin-action-button:focus-visible,
-.admin-panel button:focus-visible,
-.admin-coupon-form button:focus-visible,
-.admin-panel input:focus-visible,
-.admin-panel select:focus-visible,
-.admin-panel textarea:focus-visible {
-  outline-color: var(--color-input-focus);
-}
-
-.admin-action-button:disabled,
-.admin-panel button:disabled,
-.admin-coupon-form button:disabled {
-  border-color: var(--color-border-light);
-  background: var(--color-btn-disabled-bg);
-  color: var(--color-btn-disabled-fg);
-  box-shadow: none;
-}
-
-.admin-list .card,
-.admin-list .report-card {
-  border-color: var(--color-border);
-  background: var(--color-card-bg);
-  box-shadow: var(--shadow-elev-1);
-}
-
-.admin-list .card:hover,
-.admin-list .report-card:hover {
-  background: var(--color-card-hover);
-}
-
-.admin-list .card strong,
-.report-card p,
-.empty-state {
-  color: var(--color-muted);
-}
-
-.admin-list .card > div {
-  color: var(--color-fg);
-}
-
-.admin-panel select,
-.admin-panel input,
-.admin-panel textarea,
-.report-card .update-wrapper textarea {
-  border-color: var(--color-input-border);
-  background: var(--color-input-bg);
-  color: var(--color-fg);
-}
-
-.admin-panel select:focus,
-.admin-panel input:focus,
-.admin-panel textarea:focus,
-.report-card .update-wrapper textarea:focus {
-  border-color: var(--color-input-focus);
-}
-
-.report-card .update-wrapper textarea::placeholder {
-  color: var(--color-light);
-}
-
-.empty-state {
-  border-color: var(--color-border);
-  background: var(--color-bg-secondary);
-}
-
-.report-card {
-  border-color: var(--color-border);
-  box-shadow: var(--shadow-elev-1);
-}
-
-.report-card .status-pending,
-.report-card .status-text.status-pending,
-.status-pending.status-text {
-  border-color: var(--color-warning);
-  background: var(--color-bg-tertiary);
-  color: var(--color-warning);
-}
-
-.report-card .status-resolved.status-text {
-  border-color: var(--color-success);
-  background: var(--color-bg-tertiary);
-  color: var(--color-success);
-}
-
-.report-card .status-rejected.status-text,
-.status-rejected {
-  border-color: var(--color-danger);
-  background: var(--color-bg-tertiary);
-  color: var(--color-danger);
-}
-
-.report-card .update-wrapper {
-  border-top-color: var(--color-border-light);
-}
-
-.report-card .update-wrapper button:nth-of-type(1) {
-  border-color: var(--color-success);
-  background: var(--color-success);
-  color: var(--color-primary-fg);
-}
-
-.report-card .update-wrapper button:nth-of-type(2) {
-  border-color: var(--color-warning);
-  background: var(--color-warning);
-  color: var(--color-primary-fg);
-}
-
-.report-card .update-wrapper button:nth-of-type(3) {
-  border-color: var(--color-danger);
-  background: var(--color-danger);
-  color: var(--color-primary-fg);
-}
-
-.report-card .update-wrapper button:disabled {
-  border-color: var(--color-border-light);
-  background: var(--color-btn-disabled-bg);
-  color: var(--color-btn-disabled-fg);
+  border-color: var(--color-danger, #dc2626);
+  background: var(--color-danger, #b91c1c);
 }
 
 @media (width <= 700px) {

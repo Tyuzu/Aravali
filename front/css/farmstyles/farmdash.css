@@ -449,11 +449,11 @@
   .farmdashpage {
     padding: var(--space-sm);
   }
-
+/*
   .tab-contents {
     padding: var(--space-sm);
   }
-
+*/
   .stats-summary {
     grid-template-columns: 1fr;
   }
