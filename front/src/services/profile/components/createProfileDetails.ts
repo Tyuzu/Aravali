@@ -25,6 +25,39 @@ export function createProfileDetails(
   const profileActions = createProfileActions(profile, isLoggedIn);
   const profileInfo = createProfileInfo(profile, isOwnProfile);
 
-  profileDetails.append(profileActions, name, username, bio, profileInfo);
+  profileDetails.append(
+    profileActions,
+    name,
+    username,
+    bio
+  );
+
+  // Check actual database field names
+  const userName =
+    typeof profile.name === "string"
+      ? profile.name.trim()
+      : "";
+
+  const phoneNumber =
+    typeof profile.phone_number === "string"
+      ? profile.phone_number.trim()
+      : "";
+
+  const hasRequiredDetails =
+    userName.length > 0 && phoneNumber.length > 0;
+
+  // Show notice only when required details are missing
+  if (isOwnProfile && !hasRequiredDetails) {
+    const purchaseNotice = document.createElement("div");
+    purchaseNotice.className = "purchase-notice";
+
+    purchaseNotice.textContent =
+      "Please add your full name and phone number to your profile before making a purchase.";
+
+    profileDetails.append(purchaseNotice);
+  }
+
+  profileDetails.append(profileInfo);
+
   return profileDetails;
 }

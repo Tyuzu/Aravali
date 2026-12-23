@@ -1,237 +1,294 @@
-/* --- General layout --- */
+/* ==========================================================================
+   Fluent-Aligned Form Sections & Place Location Picker
+   ========================================================================== */
+
+/* --- Shared Form Surfaces (.create-section & .crop-edit-form) --- */
+.create-section,
+.crop-edit-form {
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+  font-family: var(--font-body);
+  line-height: var(--line-height-base);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card, 0 2px 8px rgb(0 0 0 / 8%));
+  margin: var(--space-lg) auto;
+  padding: var(--space-lg);
+}
+
 .create-section {
-  max-width: 800px;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 0 8px rgb(0 0 0 / 10%);
+  max-width: var(--max-width-md);
 }
 
-.create-section h2 {
-  margin-bottom: 1rem;
-  font-size: 1.8rem;
+.crop-edit-form {
+  max-width: var(--max-width-sm);
+}
+
+.create-section h2,
+.crop-edit-form h2 {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
   text-align: center;
+  color: var(--color-fg);
 }
 
-/* --- Form groups --- */
+/* --- Form Groups --- */
 .form-group {
-  margin-bottom: 1rem;
   display: flex;
   flex-direction: column;
+  margin-bottom: var(--space-md);
 }
 
 .form-group label {
-  margin-bottom: 0.3rem;
-  font-weight: 600;
+  margin-bottom: var(--space-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-muted);
 }
 
 .form-group input,
 .form-group textarea,
 .form-group select {
-  padding: 0.5rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 80px;
-}
-
-/* --- Day sections --- */
-.day-section {
-  border: 1px solid #ddd;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-  border-radius: 6px;
-}
-
-.day-section h3 {
-  margin-top: 0;
-  margin-bottom: 0.8rem;
-  font-size: 1.2rem;
-}
-
-/* --- Visit entries --- */
-.visit-entry {
-  border: 1px dashed #ccc;
-  padding: 0.8rem;
-  margin-bottom: 0.8rem;
-  border-radius: 4px;
-  position: relative;
-}
-
-.visit-entry .form-group {
-  margin-bottom: 0.5rem;
-}
-
-/* --- Remove visit/day buttons --- */
-.visit-entry button,
-.day-section button {
-  font-size: 0.85rem;
-  padding: 0.3rem 0.5rem;
-}
-
-/* --- Add day button --- */
-.create-section > button[type="button"] {
-  display: block;
-  margin: 1rem 0;
-  background-color: #28a745;
-  color: white;
-}
-
-/* --- Submit button --- */
-.create-section button[type="submit"] {
-  background-color: var(--color-btn-bg);
-  color: white;
-  padding: 0.4rem 0.6rem;
-  border-radius: 4px;
-  margin-top: 1rem;
-}
-
-/* --- Message display --- */
-#create-section #message {
-  margin-top: 1rem;
-  color: #d9534f; /* red by default for errors */
-  font-weight: 600;
-}
-
-/* --- Responsive --- */
-@media (width <= 600px) {
-  .form-group {
-    flex-direction: column;
-  }
-}
-
-.crop-edit-form {
-  background-color: var(--color-surface);
-  padding: var(--space-lg);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-elev-2);
-  max-width: 600px;
-  margin: 0 auto;
-  color: var(--color-fg);
-}
-
-.crop-edit-form h2 {
-  margin-bottom: var(--space-md);
-  text-align: center;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: var(--space-md);
-}
-
-.form-group label {
-  font-size: var(--font-size-md);
-  margin-bottom: var(--space-xs);
-  color: var(--color-muted);
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea {
-  padding: var(--space-sm);
+  padding: var(--space-sm) calc(var(--space-sm) + var(--space-xs));
+  font-family: var(--font-body);
   font-size: var(--font-size-base);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg);
+  line-height: var(--line-height-normal);
   color: var(--color-fg);
-  transition: border-color var(--transition-fast);
+  background-color: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  border-color: var(--color-accent);
+.form-group input:hover,
+.form-group textarea:hover,
+.form-group select:hover {
+  border-color: var(--color-border-hover);
+}
+
+.form-group input:focus-visible,
+.form-group textarea:focus-visible,
+.form-group select:focus-visible {
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 22%, transparent);
   outline: none;
 }
 
 .form-group textarea {
   resize: vertical;
-  min-height: 80px;
+  min-height: 88px;
 }
 
 .form-group input[type="checkbox"] {
+  align-self: flex-start;
   width: auto;
-  margin-right: var(--space-sm);
+  margin: var(--space-xxs) var(--space-sm) 0 0;
+  accent-color: var(--color-primary);
 }
 
-button[type="submit"] {
-  background-color: var(--color-btn-bg);
-  color: var(--color-btn-fg);
-  font-size: var(--font-size-base);
-  padding: var(--space-sm) var(--space-md);
-  border: none;
+/* --- Day Sections --- */
+.day-section {
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.day-section h3 {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-fg);
+}
+
+/* --- Visit Entries --- */
+.visit-entry {
+  position: relative;
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-input-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+.visit-entry .form-group {
+  margin-bottom: var(--space-sm);
+}
+
+.visit-entry .form-group:last-of-type {
+  margin-bottom: var(--space-xs);
+}
+
+/* --- Buttons (Scoped & Fluent-Aligned) --- */
+.create-section button,
+.crop-edit-form button {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background-color var(--transition-fast);
-  display: block;
-  margin: var(--space-md) auto 0;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    opacity var(--transition-fast);
 }
 
-button[type="submit"]:hover {
+.create-section button:focus-visible,
+.crop-edit-form button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.create-section button:disabled,
+.crop-edit-form button:disabled {
+  background-color: var(--color-btn-disabled-bg);
+  color: var(--color-btn-disabled-fg);
+  border-color: var(--color-border-subtle);
+  cursor: not-allowed;
+}
+
+/* Remove / secondary action buttons inside days & visits */
+.visit-entry button,
+.day-section button {
+  font-size: var(--font-size-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-fg);
+  border-color: var(--color-border);
+}
+
+.visit-entry button:hover,
+.day-section button:hover {
+  background-color: var(--color-card-hover);
+  border-color: var(--color-input-border);
+}
+
+/* Add day button */
+.create-section > button[type="button"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-success);
+  color: var(--color-primary-fg);
+}
+
+.create-section > button[type="button"]:hover {
+  filter: brightness(0.92);
+}
+
+/* Submit buttons */
+.create-section button[type="submit"],
+.crop-edit-form button[type="submit"] {
+  display: block;
+  margin: var(--space-md) auto 0;
+  padding: var(--space-sm) var(--space-lg);
+  font-size: var(--font-size-base);
+  background-color: var(--color-btn-bg);
+  color: var(--color-btn-fg);
+}
+
+.create-section button[type="submit"]:hover,
+.crop-edit-form button[type="submit"]:hover {
   background-color: var(--color-btn-hover-bg);
 }
 
-@media (width <= 600px) {
-  .crop-edit-form {
-    padding: var(--space-md);
-  }
+/* --- Status / Message Display --- */
+.create-section #message,
+#create-section #message {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-danger);
+  background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
+  border-left: 3px solid var(--color-error);
+  border-radius: var(--radius-xs);
 }
 
-/* Place location picker */
+/* --- Place Location Picker --- */
 .place-location-map {
   width: 100%;
   height: 320px;
   min-height: 280px;
-  border: 1px solid var(--gta-border-color, #393552);
-  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--color-surface, #2a283e);
+  background-color: var(--color-bg-tertiary);
 }
 
 .place-location-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
   flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 .place-location-actions .btn {
-  border: 1px solid var(--color-primary, #c4a7e7);
-  background: var(--color-primary, #c4a7e7);
-  color: var(--color-bg, #232136);
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-fg);
+  background-color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.place-location-actions .btn:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .place-location-actions .btn:disabled {
-  opacity: 0.65;
+  background-color: var(--color-btn-disabled-bg);
+  color: var(--color-btn-disabled-fg);
+  border-color: var(--color-border-subtle);
+  opacity: 1;
   cursor: wait;
 }
 
 .place-location-status {
-  color: var(--color-muted, #a9a4c4);
-  font-size: 0.875rem;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
 }
 
 .place-location-pin {
   background: transparent;
   border: 0;
-  color: #ff4d6d;
+  color: var(--color-error);
   text-align: center;
   font-size: 28px;
   line-height: 28px;
-  text-shadow: 0 2px 5px rgb(0 0 0 / 45%);
+  text-shadow: 0 2px 5px var(--color-overlay);
 }
 
+/* --- Responsive --- */
 @media (width <= 600px) {
+  .create-section,
+  .crop-edit-form {
+    padding: var(--space-md);
+    margin: var(--space-md) var(--space-sm);
+  }
+
   .place-location-map {
     height: 260px;
   }

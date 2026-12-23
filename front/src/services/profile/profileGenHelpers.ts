@@ -12,6 +12,7 @@ export interface UserProfile {
   is_following?: boolean;
   last_login?: string | Date;
   email?: string;
+  phone?: string;
   is_verified?: boolean;
   email_verified?: boolean;
   wallet_balance?: number;
@@ -40,7 +41,7 @@ export interface StatItem {
 import { createProfileDetails } from "./components/createProfileDetails.js";
 import { createStatistics } from "./components/createStatistics.js";
 import { createProfileActions } from "./components/createProfileActions.js";
-import { createProfileInfo } from "./components/createProfileInfo.js";
+// import { createProfileInfo } from "./components/createProfileInfo.js";
 
 function appendChildren(parent: HTMLElement, ...children: (Node | null | undefined)[]): void {
   children.forEach((child) => {
@@ -148,7 +149,7 @@ export function previewAvatar(event: Event, previewId: string = "profile-picture
 export {
   createProfileDetails,
   createProfileActions,
-  createProfileInfo,
+  // createProfileInfo,
   createStatistics,
   appendChildren,
 };

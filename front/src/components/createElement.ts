@@ -12,6 +12,7 @@ export type ChildInput =
 type FlatChild = Node | string | number;
 
 export interface ElementAttributes {
+  attributes?: Record<string, unknown>;
   events?: Record<string, EventListenerOrEventListenerObject>;
   styles?: Partial<CSSStyleDeclaration> | Record<string, string> | string;
   style?: string | Partial<CSSStyleDeclaration> | Record<string, string>;
@@ -127,7 +128,19 @@ export function createElement(
       continue;
     }
 
-    // 5. Direct Property vs Attribute Binding
+    // 5. Nested HTML Attributes
+    if (key === "attributes" && typeof value === "object" && value !== null) {
+      for (const [attributeName, attributeValue] of Object.entries(
+        value as Record<string, unknown>
+      )) {
+        if (attributeValue !== undefined && attributeValue !== null) {
+          element.setAttribute(attributeName, String(attributeValue));
+        }
+      }
+      continue;
+    }
+
+    // 6. Direct Property vs Attribute Binding
     if (key in element && key !== "list" && key !== "type" && key !== "draggable") {
       (element as unknown as Record<string, unknown>)[key] = value;
     } else {

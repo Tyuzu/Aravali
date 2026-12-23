@@ -733,6 +733,34 @@ function createDeliveryCard(
 // Countdown timer helper
 const countdownTimers = new Set<number>();
 
+function formatCountdown(diff: number): { text: string; isoDuration: string } {
+  let totalSeconds = Math.max(0, Math.floor(diff / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  totalSeconds %= 86400;
+  const hours = Math.floor(totalSeconds / 3600);
+  totalSeconds %= 3600;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (hours > 0) parts.push(`${hours}h`);
+  if (minutes > 0 || parts.length === 0) parts.push(`${minutes}m`);
+  parts.push(`${seconds}s`);
+
+  const isoParts: string[] = [];
+  if (days > 0) isoParts.push(`${days}D`);
+  const timeParts: string[] = [];
+  if (hours > 0) timeParts.push(`${hours}H`);
+  if (minutes > 0) timeParts.push(`${minutes}M`);
+  if (seconds > 0 || timeParts.length === 0) timeParts.push(`${seconds}S`);
+
+  return {
+    text: parts.join(" "),
+    isoDuration: `P${isoParts.join("")}${timeParts.length ? `T${timeParts.join("")}` : ""}`,
+  };
+}
+
 function startCountdown(targetTimestamp: number, element: HTMLElement) {
   let timer = 0;
   function update() {
@@ -743,13 +771,11 @@ function startCountdown(targetTimestamp: number, element: HTMLElement) {
       if (timer) window.clearInterval(timer);
       return;
     }
-    const mins = Math.floor(diff / 60000);
-    const secs = Math.floor((diff % 60000) / 1000);
-    const isoDuration = `PT${mins}M${secs}S`;
 
+    const countdown = formatCountdown(diff);
     element.replaceChildren(
       "Expires in: ",
-      createElement("time", { datetime: isoDuration }, [`${mins}m ${secs}s`])
+      createElement("time", { datetime: countdown.isoDuration }, [countdown.text])
     );
   }
   update();

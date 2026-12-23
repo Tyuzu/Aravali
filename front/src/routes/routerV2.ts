@@ -438,6 +438,7 @@ export async function render(
       code: routerError.code,
       error: routerError.message,
     });
+    console.error("[ROUTE_RENDER_ERROR]", routerError, routerError.cause);
     renderError(
       contentContainer,
       routerError.code === "MODULE_LOAD" ? "500 Internal Error" : "500 Internal Error"
