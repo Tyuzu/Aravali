@@ -256,5 +256,6 @@ function renderRecipeForm(
     submitBtn
   );
 
+  form.prepend(createElement("h2", {}, "Create Recipe"));
   container.appendChild(form);
 }
