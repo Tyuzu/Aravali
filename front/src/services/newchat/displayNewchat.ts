@@ -10,25 +10,18 @@ import {
   setActiveSession,
   startChatSocket,
 } from "./chatSocket.js";
+import {
+  clearContainer,
+  createChatSoundControls,
+  createInputRow,
+  createUploadElements,
+  disableInputs,
+  type SoundPreference,
+} from "./chatViewElements.js";
+
+export type { SoundPreference } from "./chatViewElements.js";
 
 let activeFullscreenCleanup: (() => void) | null = null;
-
-export interface SoundPreference {
-  tone?: string;
-}
-
-export interface InputRowElements {
-  inputRow: HTMLElement;
-  inputField: HTMLInputElement;
-  sendButton: HTMLButtonElement;
-}
-
-export interface UploadElements {
-  fileInput: HTMLInputElement;
-  uploadButton: HTMLButtonElement;
-  dropZone: HTMLElement;
-  progressBar: HTMLProgressElement;
-}
 
 export function displayNewChat(
   contentContainer: HTMLElement,
@@ -58,7 +51,10 @@ export function displayNewChat(
   const soundControls = createChatSoundControls(
     chatid,
     messageSoundPreference,
-    notificationSoundPreference
+    notificationSoundPreference,
+    (toneType, tone) => {
+      setChatSoundPreference(String(chatid), { [toneType]: tone });
+    }
   );
 
   const fullscreenButton = createElement(
@@ -185,254 +181,4 @@ export function cleanupChat(): void {
   if (document.fullscreenElement?.classList.contains("chat-box")) {
     void document.exitFullscreen();
   }
-}
-
-/* ------------------ Helpers ------------------ */
-
-function clearContainer(container: HTMLElement): void {
-  while (container.firstChild) {
-    container.removeChild(container.firstChild);
-  }
-}
-
-function createInputRow(getSocket: () => WebSocket | null): InputRowElements {
-  const inputField = createElement("input", {
-    type: "text",
-    placeholder: "Type a message…",
-    id: "messageInput",
-    class: "message-input",
-  }) as HTMLInputElement;
-
-  function sendMessage(): void {
-    const content = inputField.value.trim();
-
-    if (!content) {
-      return;
-    }
-
-    const socket = getSocket();
-    if (!socket || socket.readyState !== WebSocket.OPEN) {
-      return;
-    }
-
-    socket.send(
-      JSON.stringify({
-        action: "chat",
-        content,
-      })
-    );
-
-    inputField.value = "";
-  }
-
-  inputField.addEventListener("keydown", (e: KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      sendMessage();
-    }
-  });
-
-  const sendButton = createElement(
-    "button",
-    {
-      type: "button",
-      class: "send-button",
-      disabled: true,
-      events: {
-        click: sendMessage as EventListener,
-      },
-    },
-    ["Send"]
-  ) as HTMLButtonElement;
-
-  const inputRow = createElement("div", { class: "input-row" }, [
-    inputField,
-    sendButton,
-  ]) as HTMLElement;
-
-  return {
-    inputRow,
-    inputField,
-    sendButton,
-  };
-}
-
-function createChatSoundControls(
-  chatid: string | number,
-  messagePreference?: SoundPreference,
-  notificationPreference?: SoundPreference
-): HTMLElement {
-  const container = createElement("details", {
-    class: "chat-sound-controls",
-  }) as HTMLDetailsElement;
-
-  const summary = createElement(
-    "summary",
-    {
-      class: "chat-sound-summary",
-      "aria-label": "Chat sound settings",
-    },
-    ["♫", createElement("span", {}, ["Sound"])]
-  );
-
-  container.append(summary);
-
-  const buildOptions = (currentVal?: string): HTMLElement[] => [
-    createElement(
-      "option",
-      { value: "default", ...(currentVal === "default" && { selected: true }) },
-      ["Default"]
-    ) as HTMLElement,
-    createElement(
-      "option",
-      { value: "chime", ...(currentVal === "chime" && { selected: true }) },
-      ["Chime"]
-    ) as HTMLElement,
-    createElement(
-      "option",
-      { value: "sharp", ...(currentVal === "sharp" && { selected: true }) },
-      ["Sharp"]
-    ) as HTMLElement,
-  ];
-
-  const messageTone = createElement(
-    "label",
-    {
-      class: "chat-sound-control",
-    },
-    [
-      "Message tone",
-      createElement(
-        "select",
-        {
-          events: {
-            change: ((e: Event) => {
-              const target = e.target as HTMLSelectElement;
-              setChatSoundPreference(String(chatid), {
-                messageTone: target.value,
-              });
-            }) as EventListener,
-          },
-        },
-        buildOptions(messagePreference?.tone)
-      ),
-    ]
-  ) as HTMLElement;
-
-  const notificationTone = createElement(
-    "label",
-    {
-      class: "chat-sound-control",
-    },
-    [
-      "Notification tone",
-      createElement(
-        "select",
-        {
-          events: {
-            change: ((e: Event) => {
-              const target = e.target as HTMLSelectElement;
-              setChatSoundPreference(String(chatid), {
-                notificationTone: target.value,
-              });
-            }) as EventListener,
-          },
-        },
-        buildOptions(notificationPreference?.tone)
-      ),
-    ]
-  ) as HTMLElement;
-
-  const panel = createElement(
-    "div",
-    {
-      class: "chat-sound-panel",
-    },
-    [messageTone, notificationTone]
-  );
-
-  container.append(panel);
-  return container;
-}
-
-function createUploadElements(): UploadElements {
-  const fileInput = createElement("input", {
-    type: "file",
-    accept: "image/*",
-    class: "file-input",
-    multiple: true,
-  }) as HTMLInputElement;
-
-  const uploadButton = createElement(
-    "button",
-    {
-      type: "button",
-      class: "upload-button",
-    },
-    ["Upload"]
-  ) as HTMLButtonElement;
-
-  const dropZone = createElement(
-    "div",
-    {
-      class: "drop-zone",
-      events: {
-        click: (() => {
-          fileInput.click();
-        }) as EventListener,
-        dragenter: ((e: DragEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.add("drag-over");
-        }) as EventListener,
-        dragover: ((e: DragEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.add("drag-over");
-        }) as EventListener,
-        dragleave: ((e: DragEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.remove("drag-over");
-        }) as EventListener,
-        drop: ((e: DragEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.remove("drag-over");
-
-          if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-            fileInput.files = e.dataTransfer.files;
-            fileInput.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-        }) as EventListener,
-      },
-    },
-    ["Drag & drop files here or click to browse"]
-  ) as HTMLElement;
-
-  const progressBar = createElement("progress", {
-    value: 0,
-    max: 100,
-    class: "upload-progress",
-    style: {
-      display: "none",
-    },
-  }) as HTMLProgressElement;
-
-  return {
-    fileInput,
-    uploadButton,
-    dropZone,
-    progressBar,
-  };
-}
-
-function disableInputs(
-  elements: (HTMLInputElement | HTMLButtonElement | null)[]
-): void {
-  elements.forEach((el) => {
-    if (el) {
-      el.disabled = true;
-    }
-  });
 }
