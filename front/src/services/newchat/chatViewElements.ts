@@ -236,13 +236,18 @@ export function createUploadElements(): UploadElements {
       return;
     }
 
-    previewList.style.display = "";
+    const imageFiles = Array.from(files).filter((file) =>
+      file.type.startsWith("image/")
+    );
 
-    Array.from(files).forEach((file, index) => {
-      if (!file.type.startsWith("image/")) {
-        return;
-      }
+    if (imageFiles.length === 0) {
+      previewList.style.display = "none";
+      return;
+    }
 
+    previewList.style.display = "flex";
+
+    imageFiles.forEach((file) => {
       const url = URL.createObjectURL(file);
       objectUrls.push(url);
 
@@ -261,12 +266,18 @@ export function createUploadElements(): UploadElements {
           events: {
             click: ((e: Event) => {
               e.stopPropagation();
+
               const current = fileInput.files;
               if (!current) return;
+
               const dt = new DataTransfer();
-              Array.from(current).forEach((f, i) => {
-                if (i !== index) dt.items.add(f);
+
+              Array.from(current).forEach((f) => {
+                if (f !== file) {
+                  dt.items.add(f);
+                }
               });
+
               fileInput.files = dt.files;
               renderPreviews(fileInput.files);
             }) as EventListener,
@@ -275,10 +286,11 @@ export function createUploadElements(): UploadElements {
         ["×"]
       );
 
-      const item = createElement("div", { class: "upload-preview-item" }, [
-        img,
-        removeBtn,
-      ]);
+      const item = createElement(
+        "div",
+        { class: "upload-preview-item" },
+        [img, removeBtn]
+      );
 
       previewList.append(item);
     });
@@ -329,7 +341,6 @@ export function createUploadElements(): UploadElements {
           if (e.dataTransfer && e.dataTransfer.files.length > 0) {
             fileInput.files = e.dataTransfer.files;
             renderPreviews(fileInput.files);
-            fileInput.dispatchEvent(new Event("change", { bubbles: true }));
           }
         }) as EventListener,
       },

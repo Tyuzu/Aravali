@@ -132,10 +132,18 @@ export function displayNewChat(
 
   let getSocket: () => WebSocket | null = () => null;
   const { inputRow, inputField, sendButton } = createInputRow(() => getSocket());
-  const { fileInput, uploadButton, dropZone, progressBar } = createUploadElements();
+  const {
+    fileInput,
+    uploadButton,
+    dropZone,
+    progressBar,
+    previewList,
+    clearPreviews,
+  } = createUploadElements();
 
   const upcon = createElement("div", { class: "upcon" }, [
     inputRow,
+    previewList,
     createElement("div", { class: "attachment-row" }, [
       dropZone,
       fileInput,
@@ -166,7 +174,14 @@ export function displayNewChat(
   );
   getSocket = () => session.socketRef.current;
 
-  setupFileUpload(fileInput, uploadButton, dropZone, chatid, progressBar);
+  setupFileUpload(
+    fileInput,
+    uploadButton,
+    dropZone,
+    chatid,
+    progressBar,
+    clearPreviews
+  );
   setActiveSession(chatid, contentContainer);
 }
 
@@ -178,7 +193,8 @@ export function cleanupChat(): void {
     activeFullscreenCleanup = null;
   }
 
-  if (document.fullscreenElement?.classList.contains("chat-box")) {
+  const fullscreenEl = document.fullscreenElement;
+  if (fullscreenEl instanceof HTMLElement && fullscreenEl.classList.contains("chat-box")) {
     void document.exitFullscreen();
   }
 }

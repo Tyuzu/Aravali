@@ -21,7 +21,8 @@ export function setupFileUpload(
   uploadButton: HTMLButtonElement,
   dropZone: HTMLElement,
   chatid: string | number,
-  progressBar: HTMLProgressElement
+  progressBar: HTMLProgressElement,
+  onUploadComplete?: () => void
 ): void {
   const MAX_FILES = 20;
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -30,7 +31,8 @@ export function setupFileUpload(
 
   function validateFile(file: File): boolean {
     const isImage =
-      file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.name);
+      file.type.startsWith("image/") ||
+      /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.name);
 
     return isImage && file.size <= MAX_FILE_SIZE;
   }
@@ -90,6 +92,7 @@ export function setupFileUpload(
       });
 
       fileInput.value = "";
+      onUploadComplete?.();
     } catch (err: unknown) {
       console.error("Chat upload failed", err);
       alert(err instanceof Error ? err.message : "Upload failed.");
@@ -114,20 +117,7 @@ export function setupFileUpload(
     if (!files) {
       return;
     }
-    processFiles(files);
-  });
-
-  dropZone.addEventListener("dragenter", (e: DragEvent) => {
-    e.preventDefault();
-    dropZone.classList.add("drag-over");
-  });
-
-  dropZone.addEventListener("dragover", (e: DragEvent) => {
-    e.preventDefault();
-  });
-
-  dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("drag-over");
+    void processFiles(files);
   });
 
   dropZone.addEventListener("drop", (e: DragEvent) => {
@@ -142,6 +132,6 @@ export function setupFileUpload(
     }
 
     fileInput.value = "";
-    processFiles(files);
+    void processFiles(files);
   });
 }
