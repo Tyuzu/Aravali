@@ -4,6 +4,7 @@ import { createFormGroup } from "../../components/form/createFormGroupEnhanced.j
 import Button from "../../components/base/Button.js";
 import { createReviewRequest, updateReviewRequest, deleteReviewRequest } from "./api.js";
 import type { Review, OnDoneCallback } from "./reviewTypes.js";
+import classes from "*.css";
 
 function handleAddReview(
   container: HTMLElement,
@@ -31,11 +32,12 @@ function handleAddReview(
     additionalProps: { rows: 3 },
   });
 
-  const submitBtn = Button({ title: "Submit", type: "submit" });
+  const submitBtn = Button({ title: "Submit", type: "submit", classes: "buttonx" });
   const cancelBtn = Button({
     title: "Cancel",
     type: "button",
     events: { click: () => container.replaceChildren() },
+    classes: "buttonx",
   });
 
   form.append(ratingGroup, commentGroup, submitBtn, cancelBtn);

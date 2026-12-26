@@ -1,99 +1,101 @@
-/* =========================================================
-   TYPES & INTERFACES
-========================================================= */
 
 export type RGBTuple = [r: number, g: number, b: number];
 export type HexContrastColor = "#000000" | "#FFFFFF";
 
-/* =========================================================
-   COLOR CONVERSION & LUMINANCE HELPERS
-========================================================= */
-
 /**
- * Normalizes and converts diverse hex string formatting into standard RGB channels
- * @returns [r, g, b] channels calibrated from 0 to 255, or null on parse failure
+ * Converts a valid HEX color into RGB.
+ * Supports #RGB, #RGBA, #RRGGBB and #RRGGBBAA.
  */
 function parseHexToRgb(hex: string): RGBTuple | null {
-  if (typeof hex !== "string") {
-    return null;
-  }
+  if (typeof hex !== "string") return null;
 
-  // Strip leading hash character if present
-  let cleanHex = hex.trim().replace(/^#/, "");
+  let value = hex.trim().replace(/^#/, "");
 
-  // Validate absolute format length criteria strings
-  if (cleanHex.length === 3 || cleanHex.length === 4) {
-    cleanHex = cleanHex
+  if (/^[0-9a-fA-F]{3,4}$/.test(value)) {
+    value = value
+      .slice(0, 3)
       .split("")
       .map((char) => char + char)
       .join("");
+  } else if (/^[0-9a-fA-F]{4}$/.test(value)) {
+    value = value
+      .slice(0, 3)
+      .split("")
+      .map((char) => char + char)
+      .join("");
+  } else if (/^[0-9a-fA-F]{8}$/.test(value)) {
+    value = value.slice(0, 6);
   }
 
-  // Handle hex alpha extensions smoothly by slicing off trailing channels
-  if (cleanHex.length === 8) {
-    cleanHex = cleanHex.substring(0, 6);
-  }
+  if (!/^[0-9a-fA-F]{6}$/.test(value)) return null;
 
-  if (cleanHex.length !== 6) {
-    return null; // Invalid pattern structure caught safely
-  }
+  const num = Number.parseInt(value, 16);
 
-  const num = parseInt(cleanHex, 16);
-  if (Number.isNaN(num)) {
-    return null;
-  }
-
-  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  return [
+    (num >> 16) & 255,
+    (num >> 8) & 255,
+    num & 255,
+  ];
 }
 
 /**
- * Calculates the relative luminance of a color according to W3C WCAG 2.x standards.
- * @param hexColor A 3, 4, 6, or 8 digit hex color string.
- * @returns Relative luminance value between 0.0 (darkest black) and 1.0 (lightest white).
+ * Calculates WCAG relative luminance.
  */
 export function getRelativeLuminance(hexColor: string): number {
   const rgb = parseHexToRgb(hexColor);
-  if (!rgb) {
-    return 0;
-  } // Safe runtime fallback: assume black background on processing failure
 
-  // Transform channels to sRGB linear color space
-  const [R, G, B] = rgb.map((val) => {
-    const channel = val / 255;
-    return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+  if (!rgb) return 0;
+
+  const [r, g, b] = rgb.map((value) => {
+    const channel = value / 255;
+
+    return channel <= 0.04045
+      ? channel / 12.92
+      : Math.pow((channel + 0.055) / 1.055, 2.4);
   });
 
-  // Standard human spectral weight coefficients (Rec. 709)
-  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 /**
- * Determines whether black or white text provides optimal contrast against a background.
- * @param bgColor Hex code of background color
- * @returns Hex code for highest contrast layout text ("#000000" or "#FFFFFF")
+ * Returns the most readable text color.
  */
-export function getContrastColor(bgColor: string): HexContrastColor {
-  const luminance = getRelativeLuminance(bgColor);
-
-  // WCAG standard linear contrast midpoint weight boundary calculation
-  return luminance > 0.179 ? "#000000" : "#FFFFFF";
+export function getContrastColor(
+  bgColor: string
+): HexContrastColor {
+  return getRelativeLuminance(bgColor) > 0.179
+    ? "#000000"
+    : "#FFFFFF";
 }
 
 /**
- * Applies background, border, and optimized text colors to a DOM element.
- * @param element Target element node
- * @param bgColor Target hex background color string
+ * Calculates contrast ratio between two colors.
  */
-export function applyButtonColors(element: HTMLElement | null, bgColor: string): void {
-  if (!element || !element.style) {
-    console.warn("[ContrastUtility] Provided target element node is invalid.");
-    return;
-  }
+export function getContrastRatio(
+  color1: string,
+  color2: string
+): number {
+  const l1 = getRelativeLuminance(color1);
+  const l2 = getRelativeLuminance(color2);
+
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Applies accessible colors to a button.
+ */
+export function applyButtonColors(
+  element: HTMLElement | null,
+  bgColor: string
+): void {
+  if (!element || !element.style) return;
 
   const contrastColor = getContrastColor(bgColor);
 
-  // Batch layout visual updates synchronously to prevent style thrashing
   element.style.backgroundColor = bgColor;
   element.style.color = contrastColor;
-  element.style.borderColor = contrastColor;
+  element.style.borderColor = "transparent";
 }

@@ -270,6 +270,7 @@ textarea {
   background-color: var(--color-btn-bg);
   color: var(--color-btn-fg);
   border: 1px solid transparent;
+  width: fit-content;
   box-shadow: var(--shadow-elev-1);
 }
 

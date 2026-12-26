@@ -47,13 +47,22 @@ interface UserState {
   [key: string]: unknown;
 }
 
+interface DisplayItineraryOptions {
+  /** Set true only if you want the split right pane for inline editing. */
+  showRightPane?: boolean;
+}
+
 function clear(node: HTMLElement): void {
   while (node.firstChild) {
     node.removeChild(node.firstChild);
   }
 }
 
-function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
+function displayItinerary(
+  isLoggedIn: boolean,
+  root: HTMLElement,
+  options: DisplayItineraryOptions = {}
+): void {
   clear(root);
 
   if (!isLoggedIn) {
@@ -61,26 +70,41 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
     return;
   }
 
-  const rightPane = createElement("div", { class: "itinerary-right" }, [
-    createElement("p", {}, ["Select an itinerary to see details here."]),
-  ]) as HTMLElement;
+  const showRightPane = Boolean(options.showRightPane);
 
-  const listDiv = createElement("div", {}, []) as HTMLElement;
+  const rightPane = showRightPane
+    ? (createElement("div", { class: "itinerary-right" }, [
+        createElement("p", {}, ["Select an itinerary to see details here."]),
+      ]) as HTMLElement)
+    : null;
+
+  const listDiv = createElement("div", { class: "itinerary-list-wrap" }, []) as HTMLElement;
+
+  const layoutChildren: HTMLElement[] = [
+    createElement("div", { class: "itinerary-left" }, [
+      createSearchForm(listDiv),
+      Button({
+        title: "Create Itinerary",
+        id: "create-itinerary",
+        events: { click: () => navigate("/create-itinerary") },
+        classes: "itinerary-create-btn",
+      }),
+      listDiv,
+    ]),
+  ];
+
+  if (rightPane) {
+    layoutChildren.push(rightPane);
+  }
 
   root.append(
-    createElement("div", { class: "itinerary-layout" }, [
-      createElement("div", { class: "itinerary-left" }, [
-        createSearchForm(listDiv),
-        Button({
-          title: "Create Itinerary",
-          id: "create-itinerary",
-          events: { click: () => navigate("/create-itinerary") },
-          classes: "itinerary-create-btn",
-        }),
-        listDiv,
-      ]),
-      rightPane,
-    ])
+    createElement(
+      "div",
+      {
+        class: showRightPane ? "itinerary-layout has-right-pane" : "itinerary-layout single-pane",
+      },
+      layoutChildren
+    )
   );
 
   loadItineraries();
@@ -133,6 +157,30 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
     listDiv.append(ul);
   }
 
+  function openEditTarget(itineraryId: string | number): void {
+    if (rightPane) {
+      editItinerary(rightPane, true, itineraryId);
+      return;
+    }
+
+    // Fallback when right pane is omitted: open editor inside a modal
+    const modalResult = Modal({
+      title: "Edit Itinerary",
+      content: createElement("div", { class: "itinerary-edit-modal-body" }, []),
+      size: "large",
+    });
+
+    const dialog =
+      modalResult.dialog || (modalResult as unknown as { container?: HTMLElement }).container;
+    const body = dialog?.querySelector(".modal-body") as HTMLElement | null;
+
+    if (body) {
+      editItinerary(body, true, itineraryId);
+    } else {
+      navigate(`/edit-itinerary/${itineraryId}`);
+    }
+  }
+
   function createListItem(it: Itinerary = {}): HTMLElement {
     const currentUser = getState("user") as UserState | null;
     const isCreator = currentUser?.userid === it.userid;
@@ -169,7 +217,7 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
           title: "Edit",
           id: `edit-${itineraryId}`,
           events: {
-            click: () => editItinerary(rightPane, true, itineraryId),
+            click: () => openEditTarget(itineraryId),
           },
           classes: "itinerary-btn",
         }),
@@ -203,16 +251,41 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
 
   /* ---------- View ---------- */
 
-  async function openViewModal(id: string | number): Promise<void> {
+ async function openViewModal(id: string | number): Promise<void> {
     const modalResult = Modal({
       title: "Loading…",
       content: createElement("p", {}, ["Loading itinerary…"]),
       size: "large",
-    });
+    }) as {
+      dialog?: HTMLElement;
+      container?: HTMLElement;
+      setTitle?: (title: string) => void;
+      titleEl?: HTMLElement;
+    };
 
-    const dialog =
-      modalResult.dialog || (modalResult as unknown as { container?: HTMLElement }).container;
+    const dialog = modalResult.dialog || modalResult.container;
     const body = dialog?.querySelector(".modal-body") as HTMLElement | null;
+
+    const setModalTitle = (nextTitle: string): void => {
+      if (typeof modalResult.setTitle === "function") {
+        modalResult.setTitle(nextTitle);
+        return;
+      }
+      const titleEl =
+        modalResult.titleEl ||
+        (dialog?.querySelector(".modal-title, .modal-header h2, .modal-header h3, .modal-header") as HTMLElement | null);
+
+      if (!titleEl) return;
+
+      // If we matched the whole header and it contains a heading, target the heading so we don't wipe the close button.
+      const heading = titleEl.matches(".modal-header")
+        ? (titleEl.querySelector("h1, h2, h3, h4, .modal-title") as HTMLElement | null)
+        : titleEl;
+
+      if (heading) {
+        heading.textContent = nextTitle;
+      }
+    };
 
     if (!body) {
       return;
@@ -222,9 +295,11 @@ function displayItinerary(isLoggedIn: boolean, root: HTMLElement): void {
       const resp = await fetchItineraryById(id);
       const it = ((resp as { data?: ItineraryApiItem })?.data ??
         (resp as ItineraryApiItem)) as Itinerary;
+      setModalTitle(it.name || "Itinerary Details");
       clear(body);
       body.append(renderDetails(it));
     } catch {
+      setModalTitle("Unable to Load Itinerary");
       clear(body);
       body.append(createElement("p", {}, ["Failed to load itinerary."]));
     }

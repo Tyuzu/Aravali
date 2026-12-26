@@ -95,22 +95,48 @@ function createTicketCard(
   isLoggedIn: boolean,
   onRefresh?: () => void
 ): HTMLElement {
+  const availableQuantity = Math.max(
+    0,
+    Number(ticket.quantity) || 0
+  );
+
+  const currencyCode = String(
+    ticket.currency || "INR"
+  ).toUpperCase();
+
+  const unitPrice = Number(ticket.price) || 0;
+
   const card = TicketCard({
     isl: isLoggedIn,
     seatstart: ticket.seatstart,
     seatend: ticket.seatend,
     creator: isCreator,
-    name: ticket.name,
-    price: formatCurrency(ticket.price, ticket.currency),
-    quantity: ticket.quantity,
-    color: ticket.color || "#a3a3a349",
-    attributes: { "data-ticket-id": String(ticket.ticketid) },
-    onClick: () => {
-      if (!isLoggedIn || isCreator) {
-        return;
-      }
 
-      const availableQuantity = Math.max(0, Number(ticket.quantity) || 0);
+    name: ticket.name,
+
+    // Already formatted, so do not format it again in TicketCard.
+    price: formatCurrency(unitPrice, currencyCode),
+
+    quantity: availableQuantity,
+    color: ticket.color || "#a3a3a349",
+
+    attributes: {
+      "data-ticket-id": String(ticket.ticketid),
+    },
+
+    // Creator actions
+    onEdit: () => {
+      editTicket(ticket.ticketid, eventId, onRefresh);
+    },
+
+    onDelete: () => {
+      deleteTicket(ticket.ticketid, eventId, onRefresh);
+    },
+
+    // Buyer action
+    onClick: () => {
+      if (!isLoggedIn || isCreator) return;
+
       if (availableQuantity <= 0) {
         Notify("This ticket is sold out.", {
           type: "warning",
@@ -119,32 +145,49 @@ function createTicketCard(
         return;
       }
 
-      const currencyCode = String(ticket.currency || "INR").toUpperCase();
-      const unitPrice = Number(ticket.price) || 0;
+      // Quantity input
       const quantityInput = createElement("input", {
         type: "number",
         min: 1,
         max: availableQuantity,
         step: 1,
         value: 1,
-        style: { width: "100%", maxWidth: "120px" },
-      });
+        style: {
+          width: "100%",
+          maxWidth: "120px",
+        },
+      }) as HTMLInputElement;
 
+      // Total price
       const totalLabel = createElement(
         "p",
         {
-          style: { margin: "8px 0 0", fontWeight: "bold" },
+          style: {
+            margin: "8px 0 0",
+            fontWeight: "bold",
+          },
         },
-        [`Total: ${formatCurrency(unitPrice * 1, currencyCode)}`]
+        [
+          `Total: ${formatCurrency(unitPrice, currencyCode)}`,
+        ]
       );
 
       quantityInput.addEventListener("input", () => {
         const quantity = parseInt(quantityInput.value, 10);
-        const safeQuantity = Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
-        const cappedQuantity = Math.min(safeQuantity, availableQuantity);
-        totalLabel.textContent = `Total: ${formatCurrency(unitPrice * cappedQuantity, currencyCode)}`;
+
+        const safeQuantity =
+          Number.isInteger(quantity) && quantity > 0
+            ? Math.min(quantity, availableQuantity)
+            : 0;
+
+        totalLabel.textContent =
+          `Total: ${formatCurrency(
+            unitPrice * safeQuantity,
+            currencyCode
+          )}`;
       });
 
+      // Purchase summary
       const summary = createElement(
         "div",
         {
@@ -153,132 +196,183 @@ function createTicketCard(
             gap: "8px",
             background: "#f8f8f8",
             border: "1px solid #e5e5e5",
-            borderRadius: "8px",
-            padding: "12px",
+            borderRadius: "10px",
+            padding: "14px",
             marginBottom: "12px",
           },
         },
         [
-          createElement("p", { style: { margin: "0", fontWeight: "600" } }, [`${ticket.name}`]),
-          createElement("p", { style: { margin: "0" } }, [
-            `Price: ${formatCurrency(unitPrice, currencyCode)}`,
-          ]),
-          createElement("p", { style: { margin: "0" } }, [`Available: ${availableQuantity}`]),
-          createElement("p", { style: { margin: "0" } }, [formatSeatRange(ticket)]),
+          createElement(
+            "p",
+            { style: { margin: "0", fontWeight: "600" } },
+            [ticket.name]
+          ),
+
+          createElement(
+            "p",
+            { style: { margin: "0" } },
+            [
+              `Price: ${formatCurrency(
+                unitPrice,
+                currencyCode
+              )}`,
+            ]
+          ),
+
+          createElement(
+            "p",
+            { style: { margin: "0" } },
+            [`Available: ${availableQuantity}`]
+          ),
+
+          createElement(
+            "p",
+            { style: { margin: "0" } },
+            [formatSeatRange(ticket)]
+          ),
+
           totalLabel,
         ]
       );
 
-      const wrapper = createElement("div", { class: "modal-form-group" }, [
-        summary,
-        createElement("label", { style: { display: "grid", gap: "6px" } }, [
-          "Quantity",
-          quantityInput,
-        ]),
-      ]);
+      const wrapper = createElement(
+        "div",
+        { class: "modal-form-group" },
+        [
+          summary,
+          createElement(
+            "label",
+            {
+              style: {
+                display: "grid",
+                gap: "6px",
+              },
+            },
+            ["Quantity", quantityInput]
+          ),
+        ]
+      );
 
       const modal = Modal({
         title: `Buy ${ticket.name}`,
         content: wrapper,
+
         actions: () =>
-          createElement("div", { class: "modal-actions" }, [
-            Button({
-              title: "Confirm Purchase",
-              classes: "buttonx primary",
-              events: {
-                click: () => {
-                  void (async () => {
-                    const quantity = parseInt(quantityInput.value, 10);
+          createElement(
+            "div",
+            { class: "modal-actions" },
+            [
+              Button({
+                title: "Confirm Purchase",
+                classes: "buttonx primary",
 
-                    if (
-                      !Number.isInteger(quantity) ||
-                      quantity < 1 ||
-                      quantity > availableQuantity
-                    ) {
-                      Notify(`Enter a valid quantity (1-${availableQuantity}).`, {
-                        type: "warning",
-                        dismissible: true,
-                      });
-                      return;
-                    }
+                events: {
+                  click: () => {
+                    void (async () => {
+                      const quantity = parseInt(
+                        quantityInput.value,
+                        10
+                      );
 
-                    modal.close();
-
-                    try {
-                      const paymentResult = (await showPaymentModal({
-                        paymentType: "purchase",
-                        entityType: "ticket",
-                        entityId: ticket.ticketid,
-                        entityName: ticket.name,
-                      })) as PaymentResult | null;
-
-                      if (!paymentResult?.success) {
-                        Notify("Payment cancelled or failed.", {
-                          type: "error",
-                          dismissible: true,
-                        });
+                      if (
+                        !Number.isInteger(quantity) ||
+                        quantity < 1 ||
+                        quantity > availableQuantity
+                      ) {
+                        Notify(
+                          `Enter a valid quantity (1-${availableQuantity}).`,
+                          {
+                            type: "warning",
+                            dismissible: true,
+                          }
+                        );
                         return;
                       }
 
-                      const resp = await apiFetch<ApiFetchTicketResponse>(
-                        `/ticket/event/${eventId}/${ticket.ticketid}/confirm-purchase`,
-                        "POST",
-                        { quantity }
-                      );
+                      modal.close();
 
-                      if (resp?.success) {
-                        Notify(`Ticket${quantity > 1 ? "s" : ""} purchased successfully!`, {
-                          type: "success",
-                          dismissible: true,
-                        });
-                      } else {
-                        Notify(resp?.message || "Purchase failed.", {
-                          type: "error",
-                          dismissible: true,
-                        });
+                      try {
+                        const paymentResult =
+                          (await showPaymentModal({
+                            paymentType: "purchase",
+                            entityType: "ticket",
+                            entityId: ticket.ticketid,
+                            entityName: ticket.name,
+                          })) as PaymentResult | null;
+
+                        if (!paymentResult?.success) {
+                          Notify(
+                            "Payment cancelled or failed.",
+                            {
+                              type: "error",
+                              dismissible: true,
+                            }
+                          );
+                          return;
+                        }
+
+                        const resp =
+                          await apiFetch<ApiFetchTicketResponse>(
+                            `/ticket/event/${eventId}/${ticket.ticketid}/confirm-purchase`,
+                            "POST",
+                            { quantity }
+                          );
+
+                        if (resp?.success) {
+                          Notify(
+                            `Ticket${quantity > 1 ? "s" : ""} purchased successfully!`,
+                            {
+                              type: "success",
+                              dismissible: true,
+                            }
+                          );
+
+                          onRefresh?.();
+                        } else {
+                          Notify(
+                            resp?.message || "Purchase failed.",
+                            {
+                              type: "error",
+                              dismissible: true,
+                            }
+                          );
+                        }
+                      } catch (err: unknown) {
+                        console.error(
+                          "Ticket purchase failed:",
+                          err
+                        );
+
+                        const errorMessage =
+                          err instanceof Error
+                            ? err.message
+                            : String(err);
+
+                        Notify(
+                          `Purchase failed: ${errorMessage}`,
+                          {
+                            type: "error",
+                            dismissible: true,
+                          }
+                        );
                       }
-                    } catch (err: unknown) {
-                      console.error("Ticket purchase failed:", err);
-                      const errorMessage = err instanceof Error ? err.message : String(err);
-                      Notify(`Purchase failed: ${errorMessage}`, {
-                        type: "error",
-                        dismissible: true,
-                      });
-                    }
-                  })();
+                    })();
+                  },
                 },
-              },
-            }),
-            Button({
-              title: "Cancel",
-              classes: "buttonx",
-              events: { click: () => modal.close() },
-            }),
-          ]),
+              }),
+
+              Button({
+                title: "Cancel",
+                classes: "buttonx",
+                events: {
+                  click: () => modal.close(),
+                },
+              }),
+            ]
+          ),
       });
     },
   });
-
-  if (isCreator) {
-    const actions = createElement("div", {
-      class: "flex hflex-sb",
-      style: { padding: "0 0.5rem" },
-    });
-
-    actions.append(
-      Button({
-        title: "Edit",
-        classes: "buttonx primary",
-        events: { click: () => editTicket(ticket.ticketid, eventId, onRefresh) },
-      }),
-      Button({
-        title: "Delete",
-        classes: "buttonx delete-btn",
-        events: { click: () => deleteTicket(ticket.ticketid, eventId, onRefresh) },
-      })
-    );
-    card.append(actions);
-  }
 
   return card;
 }
