@@ -16,7 +16,11 @@ import { throttle } from "../../utils/deutils.js";
 import { merechatFetch } from "./api.js";
 import { getState, setState } from "../../state/state.js";
 import { t } from "./i18n.js";
-import { uploadAttachment } from "./uploadAttachment.js";
+import {
+  uploadAttachment,
+  UploadStore,
+  UploadBatchReport,
+} from "./uploadAttachment.js";
 import { fetchUnreadChatCounts, markChatAsRead } from "./merechatsAPI.js";
 
 /* ───────────────────────────────────────── */
@@ -34,6 +38,18 @@ export interface UserState {
   userid: string | number;
   [key: string]: unknown;
 }
+
+type MessageStatus = "sending" | "sent" | "failed";
+
+interface UploadBannerController {
+  el: HTMLElement;
+  setUploading: (text: string, percent?: number) => void;
+  setReport: (report: UploadBatchReport) => void;
+  setError: (message: string) => void;
+  clear: () => void;
+}
+
+let activeLoadToken = 0;
 
 /* ───────────────────────────────────────── */
 /* Conversation labels                       */
@@ -87,9 +103,44 @@ function ensureRenderedSet(chatid: string | number): Set<string> {
   return set;
 }
 
-function scrollToBottom(container: HTMLElement | null): void {
-  if (container) {
+function isNearBottom(container: HTMLElement | null, threshold = 80): boolean {
+  if (!container) return false;
+  return container.scrollHeight - container.scrollTop - container.clientHeight <= threshold;
+}
+
+function scrollToBottom(container: HTMLElement | null, force = false): void {
+  if (!container) return;
+  if (force || isNearBottom(container)) {
     container.scrollTop = container.scrollHeight;
+  }
+}
+
+function setMessageStatus(
+  el: HTMLElement | null,
+  status: MessageStatus,
+  onRetry?: () => void
+): void {
+  if (!el) return;
+  el.dataset.status = status;
+
+  const existingRetry = el.querySelector(".chat-retry-btn");
+  if (existingRetry) existingRetry.remove();
+
+  if (status === "failed" && onRetry) {
+    const retryBtn = Button({
+      title: t("chat.retry") || "Retry",
+      classes: "chat-retry-btn",
+      type: "button",
+      "aria-label": t("chat.retry") || "Retry sending message",
+      events: {
+        click: (e: Event) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onRetry();
+        },
+      },
+    });
+    el.append(retryBtn);
   }
 }
 
@@ -102,9 +153,8 @@ export function sendMessage(
   content: string,
   targetContainer: HTMLElement | null = getMessageContainer()
 ): void {
-  if (!content || !content.trim()) {
-    return;
-  }
+  const trimmed = content?.trim();
+  if (!trimmed) return;
 
   const clientId = `c_${Date.now()}_${Math.random().toString(36).slice(2)}`;
   const user = getState("user") as UserState | undefined;
@@ -112,18 +162,29 @@ export function sendMessage(
   const optimistic: ChatMessage = {
     messageid: clientId,
     sender: user?.userid ?? "",
-    content,
+    content: trimmed,
     createdAt: new Date().toISOString(),
   };
 
-  const el = mountMessage(optimistic, { container: targetContainer });
-  pendingMap.set(clientId, { el, chatid, container: targetContainer } as PendingMessage);
+  const el = mountMessage(optimistic, { container: targetContainer }) as HTMLElement | null;
+  setMessageStatus(el, "sending");
 
-  // Smooth scroll to bottom on new message
-  scrollToBottom(targetContainer);
+  pendingMap.set(clientId, {
+    el,
+    chatid,
+    container: targetContainer,
+  } as PendingMessage);
+
+  // Always scroll on the user's own outbound message
+  scrollToBottom(targetContainer, true);
 
   const ws = ChatState.getSocket();
-  const payload: OutgoingMessagePayload = { type: "message", chatid, content, clientId };
+  const payload: OutgoingMessagePayload = {
+    type: "message",
+    chatid,
+    content: trimmed,
+    clientId,
+  };
 
   if (ws?.readyState === WebSocket.OPEN) {
     try {
@@ -134,7 +195,7 @@ export function sendMessage(
     }
   }
 
-  sendMessageRESTFallback(chatid, content, clientId, targetContainer);
+  sendMessageRESTFallback(chatid, trimmed, clientId, targetContainer);
 }
 
 async function sendMessageRESTFallback(
@@ -153,7 +214,14 @@ async function sendMessageRESTFallback(
     reconcilePending(chatid, clientId, msg, targetContainer);
   } catch (e) {
     console.error("REST send failed", e);
-    pendingMap.delete(clientId);
+    const pending = pendingMap.get(clientId) as PendingMessage | undefined;
+    const el = pending?.el instanceof HTMLElement ? pending.el : null;
+
+    setMessageStatus(el, "failed", () => {
+      el?.remove();
+      pendingMap.delete(clientId);
+      sendMessage(chatid, content, targetContainer);
+    });
   }
 }
 
@@ -163,28 +231,28 @@ export function reconcilePending(
   serverMsg: ChatMessage,
   targetContainer: HTMLElement | null = getMessageContainer()
 ): void {
-  if (!serverMsg?.messageid) {
-    return;
-  }
+  if (!serverMsg?.messageid) return;
 
+  const shouldScroll = isNearBottom(targetContainer);
   const rendered = ensureRenderedSet(chatid);
   const realId = String(serverMsg.messageid);
   const pending = pendingMap.get(clientId) as PendingMessage | undefined;
 
-  const p = pending;
-  if (p && p.el instanceof HTMLElement) {
-    if (p.previewUrl && serverMsg.media) {
+  if (pending?.el instanceof HTMLElement) {
+    if (pending.previewUrl && serverMsg.media) {
       serverMsg.media = serverMsg.media || {};
-      serverMsg.media.url = p.previewUrl;
+      serverMsg.media.url = pending.previewUrl;
       serverMsg.media.__local_preview = true;
     }
 
-    const freshElement = mountMessage(serverMsg, { container: targetContainer });
+    const freshElement = mountMessage(serverMsg, { container: targetContainer }) as HTMLElement | null;
     if (freshElement) {
-      (p.el as HTMLElement).replaceWith(freshElement);
+      setMessageStatus(freshElement, "sent");
+      pending.el.replaceWith(freshElement);
     }
   } else if (!rendered.has(realId)) {
-    mountMessage(serverMsg, { container: targetContainer });
+    const freshElement = mountMessage(serverMsg, { container: targetContainer }) as HTMLElement | null;
+    setMessageStatus(freshElement, "sent");
   }
 
   rendered.add(realId);
@@ -195,13 +263,13 @@ export function reconcilePending(
       try {
         URL.revokeObjectURL(url);
       } catch {
-        // Object URLs may already have been revoked elsewhere.
+        // Already revoked elsewhere
       }
     }, 60000);
   }
 
   pendingMap.delete(clientId);
-  scrollToBottom(targetContainer);
+  scrollToBottom(targetContainer, shouldScroll);
 }
 
 /* ───────────────────────────────────────── */
@@ -210,55 +278,81 @@ export function reconcilePending(
 
 async function loadHistory(
   chatid: string | number,
-  targetContainer: HTMLElement | null = getMessageContainer()
+  targetContainer: HTMLElement | null,
+  loadToken: number
 ): Promise<void> {
-  if (!targetContainer) {
+  if (!targetContainer) return;
+
+  const rendered = ensureRenderedSet(chatid);
+  rendered.clear();
+
+  targetContainer.dataset.chatid = String(chatid);
+  targetContainer.replaceChildren(
+    createElement("div", { class: "chat-status chat-loading" }, [
+      t("chat.loading") || "Loading messages…",
+    ])
+  );
+
+  const msgs = await safemereFetch<ChatMessage[]>(
+    `/merechats/chat/${encodeURIComponent(chatid)}/messages`
+  );
+
+  // Bail out if user switched to another chat while fetching
+  if (loadToken !== activeLoadToken || targetContainer.dataset.chatid !== String(chatid)) {
     return;
   }
 
-  const rendered = ensureRenderedSet(chatid);
-  targetContainer.replaceChildren();
-  targetContainer.dataset.chatid = String(chatid);
-
-  try {
-    const msgs =
-      (await safemereFetch<ChatMessage[]>(
-        `/merechats/chat/${encodeURIComponent(chatid)}/messages`
-      )) || [];
-
-    for (const m of msgs) {
-      const id = String(m.messageid);
-      if (!rendered.has(id)) {
-        mountMessage(m, { container: targetContainer });
-        rendered.add(id);
-      }
-    }
-
-    // Initial scroll after loading conversation history
-    scrollToBottom(targetContainer);
-  } catch (e) {
-    console.error("loadHistory failed", e);
+  if (msgs === null) {
+    const retryBtn = Button({
+      title: t("chat.retry") || "Retry",
+      classes: "chat-retry-btn",
+      type: "button",
+      events: {
+        click: () => {
+          void loadHistory(chatid, targetContainer, loadToken);
+        },
+      },
+    });
+    targetContainer.replaceChildren(
+      createElement("div", { class: "chat-status chat-error" }, [
+        createElement("span", {}, [t("chat.load_failed") || "Couldn’t load messages."]),
+        retryBtn,
+      ])
+    );
+    return;
   }
+
+  targetContainer.replaceChildren();
+
+  if (msgs.length === 0) {
+    targetContainer.append(
+      createElement("div", { class: "chat-status chat-empty" }, [
+        t("chat.no_messages") || "No messages yet. Say hello!",
+      ])
+    );
+    return;
+  }
+
+  for (const m of msgs) {
+    const id = String(m.messageid);
+    if (!rendered.has(id)) {
+      mountMessage(m, { container: targetContainer });
+      rendered.add(id);
+    }
+  }
+
+  scrollToBottom(targetContainer, true);
 }
 
 /* ───────────────────────────────────────── */
 /* UI Rendering                              */
 /* ───────────────────────────────────────── */
 
-export async function displayOneChat(
-  containerx: HTMLElement,
+function buildHeader(
   chatid: string | number,
   onBack?: () => void,
   conversationTitle?: string
-): Promise<void> {
-  let container = containerx.querySelector<HTMLElement>(".onechatcon");
-
-  if (!container) {
-    container = createElement("div", { class: "onechatcon" }) as HTMLElement;
-    containerx.replaceChildren(container);
-  }
-
-  // Header with mobile back control and conversation title
+): HTMLElement {
   const headerChildren: HTMLElement[] = [];
 
   if (onBack) {
@@ -280,30 +374,162 @@ export async function displayOneChat(
     createElement("span", { class: "chat-title" }, [`${t("chat.with")} ${title}`])
   );
 
-  const header = createElement("div", { class: "chat-header" }, headerChildren);
+  return createElement("div", { class: "chat-header" }, headerChildren) as HTMLElement;
+}
 
-  let messages = container.querySelector<HTMLElement>(".chat-messages");
+function buildUploadBanner(
+  loadToken: number,
+  onCancelBatch?: () => void
+): UploadBannerController {
+  const el = createElement("div", {
+    class: "chat-upload-banner",
+    hidden: true,
+    "aria-live": "polite",
+  }) as HTMLElement;
 
-  if (!messages) {
-    messages = createElement("div", {
-      class: "chat-messages",
-      role: "log",
-      "aria-live": "polite",
-      dataset: { chatid: String(chatid) },
-    }) as HTMLElement;
-  }
+  const isStale = (): boolean => loadToken !== activeLoadToken;
 
-  // Inputs configured for mobile keyboard & accessibility
+  const clear = (): void => {
+    el.replaceChildren();
+    el.hidden = true;
+  };
+
+  const setUploading = (text: string, percent = 0): void => {
+    if (isStale()) return;
+
+    const bar = createElement("progress", {
+      max: "100",
+      value: String(Math.max(0, Math.min(100, percent))),
+      class: "chat-upload-progress",
+    });
+
+    const cancelBtn = onCancelBatch
+      ? Button({
+          title: t("chat.cancel") || "Cancel",
+          type: "button",
+          classes: "chat-upload-cancel",
+          events: {
+            click: (e: Event) => {
+              e.preventDefault();
+              onCancelBatch();
+            },
+          },
+        })
+      : null;
+
+    el.replaceChildren(
+      createElement("span", { class: "chat-upload-text" }, [text]),
+      bar,
+      ...(cancelBtn ? [cancelBtn] : [])
+    );
+    el.hidden = false;
+  };
+
+  const setError = (message: string): void => {
+    if (isStale()) return;
+
+    const dismissBtn = Button({
+      title: t("chat.dismiss") || "Dismiss",
+      type: "button",
+      classes: "chat-upload-dismiss",
+      events: { click: clear },
+    });
+
+    el.replaceChildren(
+      createElement("span", { class: "chat-upload-error" }, [message]),
+      dismissBtn
+    );
+    el.hidden = false;
+  };
+
+  const setReport = (report: UploadBatchReport): void => {
+    if (isStale()) return;
+
+    const nodes: HTMLElement[] = [];
+
+    if (report.canceled) {
+      nodes.push(
+        createElement("div", { class: "chat-upload-note" }, [
+          t("chat.upload_canceled") || "Upload canceled.",
+        ])
+      );
+    }
+
+    if (report.skippedCount > 0) {
+      nodes.push(
+        createElement("div", { class: "chat-upload-note" }, [
+          `Skipped ${report.skippedCount} file(s) (images up to 10 MB only).`,
+        ])
+      );
+    }
+
+    for (const item of report.failed) {
+      const row = createElement("div", { class: "chat-upload-failed-row" }) as HTMLElement;
+      const label = createElement("span", {}, [`${item.file.name}: ${item.reason}`]);
+
+      const retryBtn = Button({
+        title: t("chat.retry") || "Retry",
+        type: "button",
+        classes: "chat-retry-btn",
+        events: {
+          click: async () => {
+            if (isStale()) return;
+            retryBtn.setAttribute("disabled", "true");
+            try {
+              await item.retry();
+              row.remove();
+              if (!el.querySelector(".chat-upload-failed-row")) {
+                clear();
+              }
+            } catch {
+              retryBtn.removeAttribute("disabled");
+              label.textContent = `${item.file.name}: retry failed`;
+            }
+          },
+        },
+      });
+
+      row.append(label, retryBtn);
+      nodes.push(row);
+    }
+
+    if (nodes.length === 0) {
+      clear();
+      return;
+    }
+
+    const dismissBtn = Button({
+      title: t("chat.dismiss") || "Dismiss",
+      type: "button",
+      classes: "chat-upload-dismiss",
+      events: { click: clear },
+    });
+
+    el.replaceChildren(...nodes, dismissBtn);
+    el.hidden = false;
+  };
+
+  return { el, setUploading, setReport, setError, clear };
+}
+
+function buildFooter(
+  chatid: string | number,
+  messages: HTMLElement,
+  uploadBanner: UploadBannerController,
+  loadToken: number
+): HTMLElement {
   const input = createElement("input", {
     type: "text",
     placeholder: t("chat.type_message"),
     class: "chat-input",
     autocomplete: "off",
     autocapitalize: "sentences",
-    enterkeyhint: "send", // Sets action key on native mobile keyboard to "Send"
+    enterkeyhint: "send",
   }) as HTMLInputElement;
 
+  const fileInputId = `chat-file-${String(chatid).replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const fileInput = createElement("input", {
+    id: fileInputId,
     type: "file",
     style: "display:none",
     accept: "image/*",
@@ -313,47 +539,76 @@ export async function displayOneChat(
   const uploadBtn = Button({
     title: t("chat.upload"),
     id: "",
+    type: "button",
+    "aria-label": t("chat.upload"),
+    classes: "chat-btn chat-upload-btn",
     events: {
       click: (e: Event) => {
         e.preventDefault();
         fileInput.click();
       },
     },
-    classes: "chat-btn chat-upload-btn",
   });
 
-  fileInput.addEventListener("change", () => uploadAttachment(String(chatid), fileInput));
+  fileInput.addEventListener("change", async () => {
+    if (loadToken !== activeLoadToken) return;
 
-  const handleSend = (e?: Event): void => {
-    if (e) {
-      e.preventDefault();
-    } // Handles both button taps and form submits
-    const txt = input.value.trim();
-    if (txt) {
-      sendMessage(chatid, txt, messages);
-      input.value = "";
-      input.focus(); // Retain focus for continuous messaging
+    uploadBtn.setAttribute("disabled", "true");
+    let activeFileCount = 0;
+
+    try {
+      const report = await uploadAttachment(String(chatid), fileInput, {
+        onStart: (_batchId, fileCount) => {
+          activeFileCount = fileCount;
+          uploadBanner.setUploading(
+            `Uploading ${fileCount} image${fileCount === 1 ? "" : "s"}…`,
+            0
+          );
+        },
+        onProgress: (_batchId, percent) => {
+          uploadBanner.setUploading(
+            `Uploading ${activeFileCount} image${activeFileCount === 1 ? "" : "s"}… ${percent}%`,
+            percent
+          );
+        },
+        onComplete: (_batchId, batchReport) => {
+          uploadBanner.setReport(batchReport);
+          if (batchReport.uploadedCount > 0 && batchReport.failed.length === 0) {
+            scrollToBottom(messages, true);
+          }
+        },
+        onError: (_batchId, message) => {
+          uploadBanner.setError(message);
+        },
+      });
+
+      if (report.uploadedCount === 0 && report.failed.length === 0 && report.skippedCount === 0 && !report.canceled) {
+        uploadBanner.clear();
+      }
+    } finally {
+      if (loadToken === activeLoadToken) {
+        uploadBtn.removeAttribute("disabled");
+      }
     }
-  };
+  });
 
   const sendBtn = Button({
     title: t("chat.send"),
     id: "",
+    "aria-label": t("chat.send"),
     classes: "chat-btn chat-send-btn",
   });
   sendBtn.type = "submit";
 
-  // Wrapped footer in a <form> to natively support mobile "Send" / "Go" actions
-  const formFooter = createElement(
-    "form",
-    {
-      class: "chat-footer",
-      events: { submit: handleSend },
-    },
-    [uploadBtn, fileInput, input, sendBtn]
-  );
+  const handleSend = (e?: Event): void => {
+    e?.preventDefault();
+    const txt = input.value.trim();
+    if (!txt) return;
+    sendMessage(chatid, txt, messages);
+    input.value = "";
+    input.focus();
+  };
 
-  // Send typing notification
   input.addEventListener(
     "input",
     throttle(() => {
@@ -365,16 +620,84 @@ export async function displayOneChat(
     }, 1500)
   );
 
-  if (!container.querySelector(".chat-header")) {
-    container.append(header, messages, formFooter);
+  return createElement(
+    "form",
+    {
+      class: "chat-footer",
+      events: { submit: handleSend },
+    },
+    [uploadBtn, fileInput, input, sendBtn]
+  ) as HTMLElement;
+}
+
+export async function displayOneChat(
+  containerx: HTMLElement,
+  chatid: string | number,
+  onBack?: () => void,
+  conversationTitle?: string
+): Promise<void> {
+  const loadToken = ++activeLoadToken;
+
+  // Cancel any in-flight XHR uploads from a previously opened chat
+  UploadStore.abortAll();
+
+  let container = containerx.querySelector<HTMLElement>(".onechatcon");
+  if (!container) {
+    container = createElement("div", { class: "onechatcon" }) as HTMLElement;
+    containerx.replaceChildren(container);
+  }
+  container.dataset.chatid = String(chatid);
+
+  let messages = container.querySelector<HTMLElement>(".chat-messages");
+  if (!messages) {
+    messages = createElement("div", {
+      class: "chat-messages",
+      role: "log",
+      "aria-live": "polite",
+      dataset: { chatid: String(chatid) },
+    }) as HTMLElement;
+  }
+
+  const header = buildHeader(chatid, onBack, conversationTitle);
+  const uploadBanner = buildUploadBanner(loadToken, () => {
+    UploadStore.abortAll();
+  });
+  const formFooter = buildFooter(chatid, messages, uploadBanner, loadToken);
+
+  const existingHeader = container.querySelector(".chat-header");
+  const existingBanner = container.querySelector(".chat-upload-banner");
+  const existingFooter = container.querySelector(".chat-footer");
+
+  if (existingHeader) {
+    existingHeader.replaceWith(header);
+  } else {
+    container.prepend(header);
+  }
+
+  if (!messages.parentElement) {
+    container.append(messages);
+  }
+
+  if (existingBanner) {
+    existingBanner.replaceWith(uploadBanner.el);
+  } else {
+    container.append(uploadBanner.el);
+  }
+
+  if (existingFooter) {
+    existingFooter.replaceWith(formFooter);
+  } else {
+    container.append(formFooter);
   }
 
   ChatState.setChatId(String(chatid));
   setMessageContainer(messages);
 
-  await syncUnreadBadgeAfterRead(chatid);
-  await loadHistory(chatid, messages);
+  await loadHistory(chatid, messages, loadToken);
+  if (loadToken !== activeLoadToken) return;
+
   connectWebSocket();
+  void syncUnreadBadgeAfterRead(chatid, loadToken);
 }
 
 /* ───────────────────────────────────────── */
@@ -382,13 +705,21 @@ export async function displayOneChat(
 /* ───────────────────────────────────────── */
 
 export function closeSocket(): void {
+  UploadStore.abortAll();
   closeExistingSocket("manual");
 }
 
-async function syncUnreadBadgeAfterRead(chatid: string | number): Promise<void> {
+async function syncUnreadBadgeAfterRead(
+  chatid: string | number,
+  loadToken: number
+): Promise<void> {
   try {
     await markChatAsRead(chatid);
+    if (loadToken !== activeLoadToken) return;
+
     const counts = await fetchUnreadChatCounts();
+    if (loadToken !== activeLoadToken) return;
+
     const total = counts.reduce(
       (sum, item) => sum + (Number(item.count) > 0 ? Number(item.count) : 0),
       0

@@ -1,5 +1,5 @@
 import "../../../css/inistyles/mecaht.css";
-import "../../../css/inistyles/onechat.css";
+// import "../../../css/inistyles/onechat.css";
 import {
   displayOneChat,
   safemereFetch,

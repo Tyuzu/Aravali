@@ -60,6 +60,7 @@ export interface WSPacket {
 export interface MountMessageOptions {
   pending?: boolean;
   container?: HTMLElement | null;
+  forceScroll?: boolean;
 }
 
 /* ───────────────────────────────────────── */
@@ -71,6 +72,7 @@ export const renderedIdsMap = new Map<string, Set<string>>();
 
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let messageContainer: HTMLElement | null = null;
+let manualCloseRequested = false;
 
 /* ───────────────────────────────────────── */
 /* ChatState Singleton                      */
@@ -91,6 +93,13 @@ export const ChatState = (() => {
 
     for (const [clientId, pending] of pendingMap.entries()) {
       if (String(pending.chatid) === target) {
+        if (pending.previewUrl) {
+          try {
+            URL.revokeObjectURL(pending.previewUrl);
+          } catch {
+            // Already revoked
+          }
+        }
         pendingMap.delete(clientId);
       }
     }
@@ -112,17 +121,17 @@ export const ChatState = (() => {
       reconnectAttempts = 0;
     },
     setChatId: (id: string | number): void => {
-      const strId = String(id);
-      currentChatId = strId;
-      if (!strId) {
+      const strId = String(id).trim();
+      currentChatId = strId || null;
+      if (!currentChatId) {
         return;
       }
-      if (!renderedIdsMap.has(strId)) {
-        renderedIdsMap.set(strId, new Set<string>());
+      if (!renderedIdsMap.has(currentChatId)) {
+        renderedIdsMap.set(currentChatId, new Set<string>());
       }
     },
     clearChatId: (id?: string | number): void => {
-      const target = id ? String(id) : currentChatId;
+      const target = id !== undefined && id !== null ? String(id).trim() : currentChatId;
       clearChatEntries(target);
 
       if (!id || currentChatId === target) {
@@ -159,50 +168,64 @@ function ensureRenderedSet(chatid: string | number): Set<string> {
   return set;
 }
 
-function normalizeId(msg: ChatMessage): string {
-  return String(msg?.messageid || msg?.id || crypto.randomUUID());
+function getRealMessageId(msg: ChatMessage | WSPacket | null | undefined): string | null {
+  const raw = msg?.messageid ?? msg?.id;
+  if (raw === undefined || raw === null) return null;
+  const str = String(raw).trim();
+  if (!str || str === "undefined" || str === "null") return null;
+  return str;
 }
 
-/**
- * Normalizes incoming network structures onto the internal client schema
- */
 function normalizeMessagePayload(data: ChatMessage | WSPacket): ChatMessage {
   if (!data) {
     return {};
   }
+  const realId = getRealMessageId(data);
   return {
     ...data,
-    messageid: data.messageid || data.id,
+    messageid: realId ?? data.messageid ?? data.id,
     content: data.content || (data as ChatMessage).text || (data as ChatMessage).message || "",
   };
 }
 
-/**
- * Smoothly scrolls message viewport down, taking un-rendered media heights into account
- */
-function scrollToBottom(container: HTMLElement | null): void {
-  if (!container) {
-    return;
-  }
+function isNearBottom(container: HTMLElement | null, threshold = 80): boolean {
+  if (!container) return false;
+  return container.scrollHeight - container.scrollTop - container.clientHeight <= threshold;
+}
 
-  // Safe calculation for immediate render heights
-  container.scrollTop = container.scrollHeight;
-
-  // Detect heavy media assets inside the newly appended element and trigger a re-scroll after loading
-  const mediaElements = container.querySelectorAll<HTMLImageElement | HTMLVideoElement>(
-    "img, video"
-  );
-  mediaElements.forEach((media) => {
-    if (media instanceof HTMLImageElement && !media.complete) {
-      media.addEventListener(
+function bindNewMediaScroll(container: HTMLElement, node: HTMLElement): void {
+  const images = node.querySelectorAll<HTMLImageElement>("img");
+  images.forEach((img) => {
+    if (!img.complete) {
+      img.addEventListener(
         "load",
         () => {
-          container.scrollTop = container.scrollHeight;
+          if (isNearBottom(container)) {
+            container.scrollTop = container.scrollHeight;
+          }
         },
         { once: true }
       );
     }
   });
+}
+
+function scrollIfAppropriate(container: HTMLElement | null, force = false): void {
+  if (!container) return;
+  if (force || isNearBottom(container)) {
+    container.scrollTop = container.scrollHeight;
+  }
+}
+
+function schedulePreviewRevoke(previewUrl?: string): void {
+  if (!previewUrl) return;
+  setTimeout(() => {
+    try {
+      URL.revokeObjectURL(previewUrl);
+    } catch {
+      // Already revoked elsewhere
+    }
+  }, 60000);
 }
 
 /* ───────────────────────────────────────── */
@@ -211,7 +234,11 @@ function scrollToBottom(container: HTMLElement | null): void {
 
 export function mountMessage(
   msg: ChatMessage,
-  { pending = false, container = getMessageContainer() }: MountMessageOptions = {}
+  {
+    pending = false,
+    container = getMessageContainer(),
+    forceScroll = false,
+  }: MountMessageOptions = {}
 ): HTMLElement | null {
   const targetContainer =
     container || getMessageContainer() || document.querySelector<HTMLElement>(".chat-messages");
@@ -221,13 +248,17 @@ export function mountMessage(
   }
 
   const normalized = normalizeMessagePayload(msg);
-  const id = normalizeId(normalized);
-  const domId = `msg-${id}`;
-  const existingNode = document.getElementById(domId);
+  const realId = getRealMessageId(normalized);
+  const domId = `msg-${realId ?? crypto.randomUUID()}`;
 
-  if (existingNode) {
-    return existingNode as HTMLElement;
+  if (realId) {
+    const existingNode = targetContainer.querySelector<HTMLElement>(`#${CSS.escape(domId)}`);
+    if (existingNode) {
+      return existingNode;
+    }
   }
+
+  const shouldScroll = forceScroll || isNearBottom(targetContainer);
 
   const node = renderMessage({
     ...normalized,
@@ -235,6 +266,7 @@ export function mountMessage(
   }) as HTMLElement;
 
   node.id = domId;
+  node.dataset.status = pending ? "sending" : "sent";
 
   if (pending) {
     node.style.opacity = "0.5";
@@ -242,53 +274,69 @@ export function mountMessage(
   }
 
   targetContainer.appendChild(node);
-  scrollToBottom(targetContainer);
+  bindNewMediaScroll(targetContainer, node);
+  scrollIfAppropriate(targetContainer, shouldScroll);
   return node;
 }
 
 /* ───────────────────────────────────────── */
-/* Reconcile Optimistic Message             */
+/* Reconcile Optimistic Message (Canonical) */
 /* ───────────────────────────────────────── */
 
 export function reconcilePending(
   chatid: string | number,
   clientId: string,
-  serverMessage: ChatMessage
+  serverMessage: ChatMessage,
+  targetContainer: HTMLElement | null = getMessageContainer()
 ): void {
-  const pending = pendingMap.get(clientId);
-  const rendered = ensureRenderedSet(chatid);
-  const normalized = normalizeMessagePayload(serverMessage);
-  const serverId = String(normalized.messageid);
-
-  if (!pending) {
-    if (!rendered.has(serverId)) {
-      mountMessage(normalized);
-      rendered.add(serverId);
-    }
+  const serverId = getRealMessageId(serverMessage);
+  if (!serverId) {
     return;
   }
 
-  const oldEl = pending.el;
-  const newEl = renderMessage(normalized) as HTMLElement;
-  newEl.id = `msg-${serverId}`;
+  const pending = pendingMap.get(clientId);
+  const rendered = ensureRenderedSet(chatid);
+  const normalized = normalizeMessagePayload(serverMessage);
+  normalized.messageid = serverId;
 
-  const targetContainer =
-    pending.container ||
+  const container =
+    targetContainer ||
+    pending?.container ||
     getMessageContainer() ||
     document.querySelector<HTMLElement>(".chat-messages");
 
-  if (oldEl?.parentNode) {
-    oldEl.parentNode.replaceChild(newEl, oldEl);
-  } else if (targetContainer) {
-    targetContainer.appendChild(newEl);
+  const shouldScroll = isNearBottom(container);
+
+  if (pending?.previewUrl && normalized.media) {
+    normalized.media = {
+      ...normalized.media,
+      url: pending.previewUrl,
+      __local_preview: true,
+    };
+  }
+
+  if (pending?.el instanceof HTMLElement) {
+    const freshEl = renderMessage({
+      ...normalized,
+      pending: false,
+    }) as HTMLElement;
+    freshEl.id = `msg-${serverId}`;
+    freshEl.dataset.status = "sent";
+
+    if (pending.el.parentNode) {
+      pending.el.replaceWith(freshEl);
+    } else if (container) {
+      container.appendChild(freshEl);
+      bindNewMediaScroll(container, freshEl);
+    }
+  } else if (!rendered.has(serverId)) {
+    mountMessage(normalized, { container, forceScroll: shouldScroll });
   }
 
   rendered.add(serverId);
+  schedulePreviewRevoke(pending?.previewUrl);
   pendingMap.delete(clientId);
-
-  if (targetContainer) {
-    scrollToBottom(targetContainer);
-  }
+  scrollIfAppropriate(container, shouldScroll);
 }
 
 /* ───────────────────────────────────────── */
@@ -322,6 +370,11 @@ function joinChatRoom(socket: WebSocket | null, chatid: string | number | null):
 }
 
 export function closeExistingSocket(reason = ""): void {
+  const isExplicitLeave = ["switch", "back", "manual"].includes(reason);
+  if (isExplicitLeave) {
+    manualCloseRequested = true;
+  }
+
   const ws = ChatState.getSocket();
   if (ws) {
     ws.onclose = null;
@@ -332,9 +385,6 @@ export function closeExistingSocket(reason = ""): void {
       if (ws.readyState === WebSocket.OPEN) {
         ws.close();
       } else if (ws.readyState === WebSocket.CONNECTING) {
-        // Closing an opening WebSocket is intentionally deferred until the
-        // handshake completes; otherwise browsers log the connection-closed
-        // warning and may not perform a clean close.
         ws.addEventListener(
           "open",
           () => {
@@ -346,7 +396,7 @@ export function closeExistingSocket(reason = ""): void {
         );
       }
     } catch {
-      // A browser may already have released the WebSocket transport.
+      // Transport may already be closed.
     }
     ChatState.setSocket(null);
   }
@@ -356,7 +406,7 @@ export function closeExistingSocket(reason = ""): void {
     reconnectTimer = null;
   }
 
-  if (["switch", "back", "manual"].includes(reason)) {
+  if (isExplicitLeave) {
     const activeChatId = ChatState.getChatId();
     ChatState.clearChatId(activeChatId || undefined);
     setMessageContainer(null);
@@ -370,6 +420,8 @@ export function closeExistingSocket(reason = ""): void {
 /* ───────────────────────────────────────── */
 
 export function connectWebSocket(): void {
+  manualCloseRequested = false;
+
   const existing = ChatState.getSocket();
   if (
     existing &&
@@ -384,6 +436,7 @@ export function connectWebSocket(): void {
 
   if (reconnectTimer !== null) {
     clearTimeout(reconnectTimer);
+    reconnectTimer = null;
   }
 
   let socket: WebSocket;
@@ -422,17 +475,20 @@ export function connectWebSocket(): void {
   };
 
   socket.onerror = () => {
-    // Let the browser emit the close event. Closing here can force a
-    // CONNECTING socket to close before the handshake is established.
+    // Allow close event to drive reconnect backoff.
   };
 
   socket.onclose = () => {
     ChatState.setSocket(null);
-    scheduleReconnect();
+    if (!manualCloseRequested) {
+      scheduleReconnect();
+    }
   };
 }
 
 function scheduleReconnect(): void {
+  if (manualCloseRequested) return;
+
   const attempts = ChatState.getReconnectAttempts();
   const delay = Math.min(30000, 1000 * Math.pow(2, attempts));
   ChatState.incrementReconnectAttempts();
@@ -440,7 +496,11 @@ function scheduleReconnect(): void {
   if (reconnectTimer !== null) {
     clearTimeout(reconnectTimer);
   }
-  reconnectTimer = setTimeout(connectWebSocket, delay);
+  reconnectTimer = setTimeout(() => {
+    if (!manualCloseRequested) {
+      connectWebSocket();
+    }
+  }, delay);
 }
 
 /* ───────────────────────────────────────── */
@@ -457,7 +517,7 @@ function handleWSMessage(rawData: WSPacket): void {
   switch (data.type) {
     case "message": {
       const chatid = data.chatid;
-      if (!chatid) {
+      if (chatid === undefined || chatid === null || String(chatid).trim() === "") {
         return;
       }
 
@@ -466,7 +526,6 @@ function handleWSMessage(rawData: WSPacket): void {
         chatId: String(chatid),
       });
 
-      // Handle message targeting other non-active feeds
       if (String(chatid) !== ChatState.getChatId()) {
         const unread = (getState("unreadMessages") as number) || 0;
         setState("unreadMessages", unread + 1);
@@ -488,10 +547,10 @@ function handleWSMessage(rawData: WSPacket): void {
         return;
       }
 
-      const serverId = String(data.messageid);
+      const serverId = getRealMessageId(data);
       const rendered = ensureRenderedSet(chatid);
 
-      if (serverId && serverId !== "undefined") {
+      if (serverId) {
         try {
           const socket = ChatState.getSocket();
           socket?.send(
@@ -502,24 +561,31 @@ function handleWSMessage(rawData: WSPacket): void {
             })
           );
         } catch {
-          // Read acknowledgments are retryable and can be omitted transiently.
+          // Read acknowledgments are retryable.
         }
       }
 
-      // Reconcile optimistic/pending elements matching this id
       if (data.clientId && pendingMap.has(data.clientId)) {
-        reconcilePending(chatid, data.clientId, data);
+        reconcilePending(chatid, data.clientId, data, getMessageContainer());
+        if (serverId) {
+          rendered.add(serverId);
+        }
+        return;
+      }
+
+      if (serverId && rendered.has(serverId)) {
+        return;
+      }
+
+      const container = getMessageContainer();
+      mountMessage(data, {
+        container,
+        forceScroll: isNearBottom(container),
+      });
+
+      if (serverId) {
         rendered.add(serverId);
-        return;
       }
-
-      // Prevent duplicating UI nodes
-      if (rendered.has(serverId)) {
-        return;
-      }
-
-      mountMessage(data);
-      rendered.add(serverId);
       break;
     }
     case "typing":
