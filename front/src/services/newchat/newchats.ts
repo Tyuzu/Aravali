@@ -2,7 +2,7 @@ import { getState } from "../../state/state.js";
 import { navigate } from "../../routes/navigate.js";
 import { displayNewChat } from "./displayNewchat.js";
 import { renderSharedChatList } from "../chat/sharedChatList.js";
-import { fetchNewChats, initNewChat } from "./api.js";
+import { fetchNewChats, initNewChat } from "./newchatAPI.js";
 
 export interface ChatMessage {
   text?: string;

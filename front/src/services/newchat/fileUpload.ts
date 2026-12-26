@@ -1,5 +1,5 @@
 import { uploadFiles } from "../media/api/mediaApi.js";
-import { uploadNewChatFiles } from "./api.js";
+import { uploadNewChatFiles } from "./newchatAPI.js";
 
 export type UploadKeyType = "photo" | "video" | "audio" | "file";
 
