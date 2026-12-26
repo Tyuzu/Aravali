@@ -197,7 +197,7 @@
   width: 100%;
   margin-top: 2px;
 }
-
+/* 
 .event-actions .buttonx {
   min-height: 42px;
   width: auto;
@@ -206,7 +206,7 @@
   justify-content: center;
   border-radius: 9px;
   font-size: 0.875rem;
-}
+} */
 
 .event-actions .edit-btn {
   border: 1px solid var(--color-border, #dfe3e8);
@@ -270,9 +270,9 @@
   .event-info {
     padding: 16px;
   }
-
+/* 
   .event-actions .buttonx {
     width: auto;
     max-width: 100%;
-  }
+  } */
 }

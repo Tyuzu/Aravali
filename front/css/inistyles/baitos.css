@@ -246,7 +246,7 @@
   margin-top: var(--space-sm);
 }
 
-.baito-actions .buttonx,
+/* .baito-actions .buttonx, */
 .baito-actions button {
   flex: 1 1 130px;
   min-height: 2.6rem;
@@ -282,7 +282,7 @@
   width: 100%;
 }
 
-.baitos-list.grid .baito-actions .buttonx,
+/* .baitos-list.grid .baito-actions .buttonx, */
 .baitos-list.grid .baito-actions button {
   width: 100%;
   min-width: 0;

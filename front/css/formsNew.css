@@ -115,7 +115,7 @@
   margin: 6px 0 0;
 }
 
-.buttonx.secondary {
+/* .buttonx.secondary {
   background: transparent;
   color: var(--color-fg, #e1e6ed);
   border-color: var(--color-border, #4a5360);
@@ -125,7 +125,7 @@
   background: color-mix(in srgb, var(--color-danger, #dc3545) 12%, transparent);
   border-color: var(--color-danger, #dc3545);
   color: var(--color-danger, #ff7b86);
-}
+} */
 
 @media (width <= 640px) {
   h2 {

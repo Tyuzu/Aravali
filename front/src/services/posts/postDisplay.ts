@@ -1,6 +1,6 @@
 import { createElement } from "../../components/createElement.js";
 import Button from "../../components/base/Button.js";
-import { fetchPostById } from "./api.js";
+import { fetchPostById } from "./postsAPI.js";
 import { apiFetch } from "../../api/api.js";
 import { navigate } from "../../routes/navigate.js";
 import { formatRelativeTime } from "../../utils/dateUtils.js";

@@ -144,9 +144,9 @@
   margin-bottom: var(--space-md);
 }
 
+/* .profilepage .buttonx, */
 .profilepage .btn,
-.profilepage .logout-btn,
-.profilepage .buttonx {
+.profilepage .logout-btn{
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -272,7 +272,7 @@
 .profilepage .followcon:empty {
   display: none;
 }
-
+/* 
 .profilepage .buttonx.primary {
   align-self: flex-start;
   margin: var(--space-xs) var(--space-lg) 0;
@@ -292,7 +292,7 @@
   color: var(--color-btn-disabled-fg);
   border-color: var(--color-btn-disabled-bg);
   cursor: not-allowed;
-}
+} */
 
 /* UserData output area */
 .profilepage .udata-info {

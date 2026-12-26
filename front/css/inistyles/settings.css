@@ -123,12 +123,13 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
+/* 
 .setting-control .buttonx {
   min-height: 42px;
   border-radius: 9px;
   white-space: nowrap;
   flex: 0 0 auto;
-}
+} */
 
 .toggle-switch {
   flex-shrink: 0;
@@ -187,7 +188,7 @@
   }
 }
 
-@media (width <= 640px) {
+@media (width <=640px) {
   #settings-container {
     width: calc(100% - 20px);
     margin: 12px auto 32px;
@@ -228,9 +229,9 @@
     justify-content: stretch;
   }
 
+  /* .setting-control .buttonx, */
   .setting-control .setting-select,
-  .setting-control .setting-input,
-  .setting-control .buttonx {
+  .setting-control .setting-input {
     width: 100%;
   }
 

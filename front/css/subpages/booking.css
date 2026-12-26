@@ -67,12 +67,12 @@
   opacity: 0.72;
 }
 
-#place-booking > .buttonx {
+/* #place-booking > .buttonx {
   align-self: flex-start;
   min-height: 40px;
   padding-inline: 18px;
   font-weight: var(--font-weight-semibold);
-}
+} */
 
 /* Booking modal surfaces */
 .booking-overlay {
@@ -207,10 +207,10 @@
   #place-booking .booking-item {
     flex-direction: column;
   }
-
+/* 
   #place-booking > .buttonx {
     width: 100%;
-  }
+  } */
 
   .tier-row,
   .tier-booking-form {

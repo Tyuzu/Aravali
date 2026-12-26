@@ -241,7 +241,6 @@ textarea {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
-.buttonx,
 .primary-button {
   display: inline-flex;
   align-items: center;

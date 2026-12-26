@@ -465,10 +465,10 @@
   .artist-details p:last-child {
     border-bottom: 0;
   }
-
+/* 
   .creator-actions .buttonx {
     flex: 1;
-  }
+  } */
 }
 
 /* === Artist Actions === */

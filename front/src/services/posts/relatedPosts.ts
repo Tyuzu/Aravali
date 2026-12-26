@@ -1,6 +1,6 @@
 import { createElement, ElementAttributes } from "../../components/createElement.js";
 import { navigate } from "../../routes/navigate.js";
-import { fetchRelatedPosts } from "./api.js";
+import { fetchRelatedPosts } from "./postsAPI.js";
 
 /* ---------------------- TYPES ---------------------- */
 export interface PostSummary {

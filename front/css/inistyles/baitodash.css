@@ -130,9 +130,9 @@
   border-top: 1px solid var(--color-border-light, var(--color-border, #e1e5ec));
 }
 
-.action-row .buttonx {
+/* .action-row .buttonx {
   min-height: 38px;
-}
+} */
 
 .empty-state,
 .error,
@@ -267,9 +267,9 @@
     padding: 15px;
   }
 
-  .action-row .buttonx {
+  /* .action-row .buttonx {
     flex: 1 1 140px;
-  }
+  } */
 
   .baito-dashboard-title {
     padding: 16px 12px 12px;

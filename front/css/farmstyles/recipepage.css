@@ -277,15 +277,14 @@ img.recipe-banner {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
-
+/* 
 .recipe-actions .buttonx {
   width: 100%;
   min-height: 40px;
   border-radius: 9px;
-}
+} */
 
 /* Fluent General Buttons */
-.buttonx,
 .media-section button.primary {
   display: inline-flex;
   align-items: center;
@@ -312,7 +311,6 @@ img.recipe-banner {
   background-color: var(--fluent-accent-hover);
 }
 
-.buttonx:active,
 .media-section button.primary:active {
   transform: scale(0.98);
 }

@@ -201,7 +201,6 @@
 }
 
 /* Button UI Components */
-.buttonx,
 .primary-button {
   display: inline-flex;
   align-items: center;
@@ -218,10 +217,6 @@
   cursor: pointer;
   user-select: none;
   transition: all var(--transition-fast);
-}
-
-.buttonx:hover {
-  background-color: var(--color-bg-tertiary);
 }
 
 .primary-button {
@@ -260,7 +255,6 @@
   font-size: var(--font-size-xs);
 }
 
-.buttonx:disabled,
 .primary-button:disabled {
   background-color: var(--color-btn-disabled-bg);
   color: var(--color-btn-disabled-fg);
@@ -268,7 +262,6 @@
   border-color: transparent;
 }
 
-.buttonx:active,
 .primary-button:active {
   transform: scale(0.98);
 }

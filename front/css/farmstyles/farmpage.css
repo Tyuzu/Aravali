@@ -216,12 +216,12 @@
   align-items: center;
   margin: 6px 0 10px;
 }
-
+/* 
 .quantity-control .buttonx {
   min-height: 38px;
   min-width: 38px;
   padding: 0;
-}
+} */
 
 .quantity-display {
   display: grid;
@@ -275,12 +275,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-
+/* 
 .aside-actions .buttonx {
   min-height: 38px;
   padding: 7px 8px;
   font-size: 0.78rem;
-}
+} */
 
 /* Weather Widget */
 .info-widget {

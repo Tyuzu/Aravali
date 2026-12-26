@@ -2,6 +2,38 @@
    Common Utility Classes & Variant Modifiers
    ========================================================================== */
 
+.buttonx {
+  background-color: var(--color-btn-bg);
+  color: var(--color-btn-fg);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-elev-1);
+  margin-right: 4px;
+}
+
+.primary-button {
+  background-color: var(--color-btn-bg);
+  color: var(--color-btn-fg);
+  border: 1px solid transparent;
+}
+
+.buttonx:hover,
+.primary-button:hover {
+  background-color: var(--color-btn-hover-bg);
+}
+
+.buttonx:active,
+.primary-button:active {
+  transform: scale(0.98);
+}
+
+.buttonx:disabled,
+.primary-button:disabled {
+  background-color: var(--color-btn-disabled-bg);
+  color: var(--color-btn-disabled-fg);
+  border-color: transparent;
+  cursor: not-allowed;
+} 
+
 /* Full Width Helper Class */
 .buttonx.w-full {
   width: 100%;

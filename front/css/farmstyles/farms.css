@@ -609,13 +609,13 @@
 .farmspage .farm__cta {
   gap: 0.55rem;
 }
-
+/* 
 .farmspage .farm__cta .buttonx {
   min-height: 42px;
   padding-inline: 0.5rem;
   font-size: 0.82rem;
   font-weight: var(--font-weight-medium);
-}
+} */
 
 .farmspage .farm__weather,
 .farmspage .farm__stats,

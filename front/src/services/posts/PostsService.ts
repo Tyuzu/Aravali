@@ -2,7 +2,7 @@ import { createElement, ElementAttributes } from "../../components/createElement
 import { Button } from "../../components/base/Button.js";
 import { navigate } from "../../routes/navigate.js";
 import { adspace } from "../ads/newsda.js";
-import { fetchPosts, type Post, type PostsApiResponse } from "./api.js";
+import { fetchPosts, type Post, type PostsApiResponse } from "./postsAPI.js";
 import Imagex from "../../components/base/Imagex.js";
 import Datex from "../../components/base/Datex.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
