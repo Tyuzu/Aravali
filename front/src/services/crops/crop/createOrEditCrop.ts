@@ -2,15 +2,23 @@ import { createElement } from "../../../components/createElement.js";
 import { createFormGroup } from "../../../components/form/createFormGroupEnhanced";
 import { cropCategoryMap } from "./cropCategories";
 
+export type CropId = string | number;
+export type CropUnit = "kg" | "liters" | "dozen" | "units" | (string & {});
+export type CropDateValue = string | number | Date;
+
 export interface CropData {
+  cropid?: CropId;
+  category?: string;
   name?: string;
   price?: number | string;
   discount?: number | string;
   quantity?: number | string;
-  unit?: string;
+  unit?: CropUnit;
   notes?: string;
-  harvestDate?: string;
-  expiryDate?: string;
+  harvestDate?: CropDateValue;
+  HarvestDate?: CropDateValue;
+  expiryDate?: CropDateValue;
+  banner?: string;
   featured?: boolean;
   outOfStock?: boolean;
 }
@@ -28,6 +36,27 @@ export type CommonCropFormOptions = CreateCommonCropFormOptions;
 // Helper type for category indexing
 type CropCategoryKey = keyof typeof cropCategoryMap;
 
+function toDateInputValue(value?: CropDateValue): string {
+  if (value === undefined || value === null || value === "") {
+    return "";
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      return trimmed;
+    }
+    if (trimmed.includes("T")) {
+      return trimmed.split("T")[0] || "";
+    }
+    const parsed = new Date(trimmed);
+    return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().split("T")[0] || "";
+  }
+
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().split("T")[0] || "";
+}
+
 export function createCommonCropForm({
   crop = {},
   currentFarmName = "",
@@ -41,8 +70,8 @@ export function createCommonCropForm({
   const h20 = createElement("h2", {}, [isEdit ? "Edit Crop" : "Create Crop"]);
   form.appendChild(h20);
 
-  let preCategory = "";
-  if (crop.name) {
+  let preCategory = crop.category || "";
+  if (!preCategory && crop.name) {
     for (const [cat, crops] of Object.entries(cropCategoryMap)) {
       const cropList = crops as readonly string[];
       if (cropList.includes(crop.name)) {
@@ -124,12 +153,15 @@ export function createCommonCropForm({
     value: crop.notes || "",
   });
 
+  const harvestValue = toDateInputValue(crop.harvestDate ?? crop.HarvestDate);
+  const expiryValue = toDateInputValue(crop.expiryDate);
+
   const harvestGroup = createFormGroup({
     label: "Harvest Date",
     type: "date",
     id: "crop-harvest",
     name: "harvestDate",
-    value: crop.harvestDate?.split("T")[0] || "",
+    value: harvestValue,
   });
 
   const expiryGroup = createFormGroup({
@@ -137,7 +169,7 @@ export function createCommonCropForm({
     type: "date",
     id: "crop-expiry",
     name: "expiryDate",
-    value: crop.expiryDate?.split("T")[0] || "",
+    value: expiryValue,
   });
 
   const featuredGroup = createFormGroup({
@@ -180,6 +212,13 @@ export function createCommonCropForm({
   }
 
   fields.forEach((f) => form.appendChild(f));
+
+  const errorMessage = createElement("p", {
+    class: "form-error-message",
+    role: "alert",
+  }) as HTMLElement;
+  errorMessage.style.display = "none";
+  form.appendChild(errorMessage);
 
   // Submit button
   const submitBtn = createElement("button", { type: "submit" }, [
@@ -228,12 +267,14 @@ export function createCommonCropForm({
       const h = new Date(harvestInput.value);
       const x = new Date(expiryInput.value);
       if (h > x) {
-        if (form.parentElement) {
-          form.parentElement.textContent = "❌ Expiry date must be after harvest date.";
-        }
+        errorMessage.textContent = "❌ Expiry date must be after harvest date.";
+        errorMessage.style.display = "block";
         return;
       }
     }
+
+    errorMessage.textContent = "";
+    errorMessage.style.display = "none";
 
     const formData = new FormData(form);
     onSubmit(formData, submitBtn);

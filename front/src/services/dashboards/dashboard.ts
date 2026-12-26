@@ -9,6 +9,7 @@ interface DashboardLink {
   path: string;
   icon: string;
   roles?: string[];
+  actionLabel?: string;
 }
 
 const DASHBOARD_LINKS: DashboardLink[] = [
@@ -19,6 +20,14 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     path: "/dash/farms",
     icon: "🌾",
     roles: ["farmer", "admin"],
+  },
+  {
+    id: "products",
+    title: "Products Dashboard",
+    description: "Create listings, manage pricing, stock levels, and product orders.",
+    path: "/dash/products",
+    icon: "📦",
+    roles: ["seller", "vendor", "admin"],
   },
   {
     id: "driver",
@@ -50,6 +59,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "View balances, transactions, transfers, and top-ups.",
     path: "/wallet",
     icon: "👛",
+    actionLabel: "Open wallet →",
   },
   {
     id: "admin",
@@ -58,6 +68,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     path: "/admin",
     icon: "🛡️",
     roles: ["admin"],
+    actionLabel: "Open admin →",
   },
 ];
 
@@ -75,33 +86,89 @@ function normalizeRoles(value: unknown): string[] {
   return [];
 }
 
-function getCurrentUserRoles(): string[] {
+function getCurrentUserRoleSet(): Set<string> {
   const state = getState();
   const user = state?.user as { roles?: unknown; role?: unknown } | null;
   const profile = state?.userProfile as { roles?: unknown; role?: unknown } | undefined;
 
-  const roles = [
+  return new Set([
     ...normalizeRoles(state?.auth?.roles),
     ...normalizeRoles(state?.roles),
     ...normalizeRoles(profile?.roles ?? profile?.role),
     ...normalizeRoles(user?.roles ?? user?.role),
-  ];
-
-  return [...new Set(roles)];
+  ]);
 }
 
-export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Promise<void> {
+function canAccessDashboard(dashboard: DashboardLink, userRoles: Set<string>): boolean {
+  if (!dashboard.roles || dashboard.roles.length === 0) {
+    return true;
+  }
+
+  return dashboard.roles.some((role) => userRoles.has(role));
+}
+
+function shouldInterceptClick(event: MouseEvent): boolean {
+  return (
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+function createDashboardCard(dashboard: DashboardLink): HTMLAnchorElement {
+  return createElement(
+    "a",
+    {
+      href: dashboard.path,
+      class: "central-dash-card",
+      "data-dashboard-id": dashboard.id,
+      "aria-label": `Open ${dashboard.title}`,
+    },
+    [
+      createElement("span", { class: "central-dash-icon", "aria-hidden": "true" }, [
+        dashboard.icon,
+      ]),
+      createElement("span", { class: "central-dash-card-content" }, [
+        createElement("h2", {}, [dashboard.title]),
+        createElement("p", {}, [dashboard.description]),
+        createElement("span", { class: "central-dash-action" }, [
+          dashboard.actionLabel ?? "Open dashboard →",
+        ]),
+      ]),
+    ]
+  ) as HTMLAnchorElement;
+}
+
+export function displayDash(content: HTMLElement, isLoggedIn: boolean): void {
   content.replaceChildren();
 
   if (!isLoggedIn) {
+    const loginBtn = createElement("a", { href: "/login", class: "dash-login-btn" }, [
+      "Log in",
+    ]) as HTMLAnchorElement;
+
+    loginBtn.addEventListener("click", (event) => {
+      if (!shouldInterceptClick(event)) return;
+      event.preventDefault();
+      void navigate("/login");
+    });
+
     content.appendChild(
-      createElement("div", { class: "dash-guest" }, [
+      createElement("section", { class: "dash-guest" }, [
         createElement("h2", {}, ["Welcome to your Dashboards"]),
         createElement("p", {}, ["Log in to view and navigate all your dashboards."]),
+        loginBtn,
       ])
     );
     return;
   }
+
+  const userRoles = getCurrentUserRoleSet();
+  const visibleDashboards = DASHBOARD_LINKS.filter((dashboard) =>
+    canAccessDashboard(dashboard, userRoles)
+  );
 
   const page = createElement("section", { class: "central-dash" }, [
     createElement("header", { class: "central-dash-header" }, [
@@ -114,20 +181,6 @@ export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Pr
       ]),
     ]),
   ]) as HTMLElement;
-
-  const grid = createElement("div", {
-    class: "central-dash-grid",
-    "aria-label": "Available dashboards",
-  }) as HTMLElement;
-
-  const userRoles = getCurrentUserRoles();
-  const visibleDashboards = DASHBOARD_LINKS.filter((dashboard) => {
-    if (!dashboard.roles || dashboard.roles.length === 0) {
-      return true;
-    }
-
-    return dashboard.roles.some((role) => userRoles.includes(role.toLowerCase()));
-  });
 
   if (visibleDashboards.length === 0) {
     page.appendChild(
@@ -142,33 +195,28 @@ export async function displayDash(content: HTMLElement, isLoggedIn: boolean): Pr
     return;
   }
 
-  for (const dashboard of visibleDashboards) {
-    const card = createElement(
-      "a",
-      {
-        href: dashboard.path,
-        class: "central-dash-card",
-        "aria-label": `Open ${dashboard.title}`,
-      },
-      [
-        createElement("span", { class: "central-dash-icon", "aria-hidden": "true" }, [
-          dashboard.icon,
-        ]),
-        createElement("span", { class: "central-dash-card-content" }, [
-          createElement("h2", {}, [dashboard.title]),
-          createElement("p", {}, [dashboard.description]),
-          createElement("span", { class: "central-dash-action" }, ["Open dashboard →"]),
-        ]),
-      ]
-    ) as HTMLAnchorElement;
+  const grid = createElement(
+    "nav",
+    {
+      class: "central-dash-grid",
+      "aria-label": "Available dashboards",
+    },
+    visibleDashboards.map(createDashboardCard)
+  ) as HTMLElement;
 
-    card.addEventListener("click", (event) => {
-      event.preventDefault();
-      void navigate(dashboard.path);
-    });
+  grid.addEventListener("click", (event) => {
+    if (!shouldInterceptClick(event)) return;
 
-    grid.appendChild(card);
-  }
+    const target = event.target as HTMLElement | null;
+    const card = target?.closest<HTMLAnchorElement>("a.central-dash-card");
+    if (!card) return;
+
+    const path = card.getAttribute("href");
+    if (!path) return;
+
+    event.preventDefault();
+    void navigate(path);
+  });
 
   page.appendChild(grid);
   content.appendChild(page);

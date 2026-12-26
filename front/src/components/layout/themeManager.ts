@@ -8,13 +8,11 @@ export const themes = [
   "nord",
   "midnight",
   "emerald",
-  "dracula",
   "catppuccin",
   "gruvbox",
   "tokyo-night",
   "cyberpunk",
   "latte",
-  "rose-pine",
   "high-contrast",
 ] as const;
 

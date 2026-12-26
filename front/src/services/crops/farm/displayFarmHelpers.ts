@@ -4,35 +4,56 @@ import Button from "../../../components/base/Button.js";
 import { navigate } from "../../../routes/navigate.js";
 import { addToCart, isValidCartQuantity } from "../../cart/addToCart.js";
 import { getState } from "../../../state/state.js";
-import { EntityType } from "../../../utils/imagePaths.js";
-import Bannerx from "../../../components/base/Bannerx.js";
 import { renderFarmCropCard } from "../crop/farmCropCard.js";
 import type { AvailabilitySchedule, Crop, Farm, PriceHistory } from "../types.js";
 import Modal from "../../../components/ui/Modal.js";
 import Notify from "../../../components/ui/Notify.js";
+import { createCommonCropForm, type CropData } from "../crop/createOrEditCrop.js"; // adjust path to match your folder layout
 
 const MAX_CART_QUANTITY = 99;
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 export type { AvailabilitySchedule, Crop, Farm, PriceHistory };
 export type SortCriterion = "name" | "price" | "quantity" | "age" | string;
 
-// ─────────── Date utility ───────────
-function getAgeInDays(dateValue?: string | number | Date): number {
-  if (dateValue === undefined || dateValue === null || dateValue === "") {
-    return 0;
-  }
-
-  const d = dateValue instanceof Date ? dateValue : new Date(dateValue);
-  if (isNaN(d.getTime())) {
-    return 0;
-  }
-
-  return Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
+export interface FarmRenderOptions {
+  onEditFarm?: ((farm: Farm) => void) | null;
+  onEditCrop?: ((farmId: string | number, crop: Crop, editcon: HTMLElement) => void) | null;
+  onCropsChanged?: (() => void | Promise<void>) | null;
 }
 
-// ─────────── Numeric utility ───────────
+// ─────────── Date & numeric utilities ───────────
+function parseValidDate(dateValue?: string | number | Date): Date | null {
+  if (dateValue === undefined || dateValue === null || dateValue === "") {
+    return null;
+  }
+
+  const parsed = dateValue instanceof Date ? dateValue : new Date(dateValue);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function getAgeInDays(dateValue?: string | number | Date): number {
+  const parsed = parseValidDate(dateValue);
+  if (!parsed) {
+    return 0;
+  }
+
+  return Math.floor((Date.now() - parsed.getTime()) / MS_PER_DAY);
+}
+
 function getNumericValue(value: unknown): number {
-  return typeof value === "number" && !isNaN(value) ? value : 0;
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function getFinalPrice(crop: Crop): number {
+  const original = Math.max(0, getNumericValue(crop?.price));
+  const rawDiscount = getNumericValue(crop?.discount);
+  const clampedDiscount = Math.min(100, Math.max(0, rawDiscount));
+  return original - (original * clampedDiscount) / 100;
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 // ─────────── Availability Widget Helper ───────────
@@ -109,12 +130,25 @@ export function renderFarmDetails(
               return;
             }
 
-            const res = await apiFetch<{ success: boolean }>(
-              `/farms/farm/${farm.farmid}`,
-              "DELETE"
-            );
-            if (res?.success) {
-              navigate("/farms");
+            try {
+              const res = await apiFetch<{ success: boolean }>(
+                `/farms/farm/${encodeURIComponent(String(farm.farmid))}`,
+                "DELETE"
+              );
+              if (res?.success) {
+                Notify(`Deleted farm "${farm.name || "Farm"}".`, {
+                  type: "success",
+                  dismissible: true,
+                });
+                navigate("/farms");
+              } else {
+                Notify("Could not delete farm.", { type: "error", dismissible: true });
+              }
+            } catch (error: unknown) {
+              Notify(getErrorMessage(error, "Failed to delete farm."), {
+                type: "error",
+                dismissible: true,
+              });
             }
           },
         },
@@ -154,13 +188,7 @@ export function renderFarmDetails(
 // ─────────── Crop summary ───────────
 export function renderCropSummary(crops: Crop[] = []): HTMLElement {
   const total = crops.length;
-  const inStock = crops.filter((crop) => (crop?.quantity ?? 0) > 0).length;
-
-  const getFinalPrice = (crop: Crop): number => {
-    const original = getNumericValue(crop?.price);
-    const discount = getNumericValue(crop?.discount);
-    return original - (original * discount) / 100;
-  };
+  const inStock = crops.filter((crop) => getNumericValue(crop?.quantity) > 0).length;
 
   const avgPrice =
     total > 0
@@ -219,11 +247,12 @@ export async function renderCrops(
   farm: Farm = {} as Farm,
   cropsContainer: HTMLElement | null,
   farmId: string | number,
-  mainCon: HTMLElement,
+  _mainCon: HTMLElement,
   editcon: HTMLElement,
   isLoggedIn: boolean,
   sortBy: SortCriterion = "name",
-  isCreator: boolean = false
+  isCreator: boolean = false,
+  options: FarmRenderOptions = {}
 ): Promise<void> {
   if (!cropsContainer) {
     return;
@@ -240,24 +269,35 @@ export async function renderCrops(
   const fragment = document.createDocumentFragment();
 
   for (const crop of sorted) {
-    fragment.append(
-      createCropCard(crop, farm.name || "", farmId, mainCon, editcon, isLoggedIn, isCreator)
+    const cardWrapper = createElement("div", {
+      class: "crop-card-wrapper",
+      "data-crop-id": String(crop?.cropid ?? ""),
+    }) as HTMLElement;
+
+    const card = createCropCard(
+      crop,
+      farm.name || "",
+      farmId,
+      editcon,
+      isLoggedIn,
+      isCreator,
+      {
+        ...options,
+        onCropDeleted: async () => {
+          cardWrapper.remove();
+          if (!cropsContainer.querySelector(".crop-card-wrapper")) {
+            cropsContainer.append(createElement("p", {}, ["No crops listed yet."]));
+          }
+          await options.onCropsChanged?.();
+        },
+      }
     );
+
+    cardWrapper.append(card);
+    fragment.append(cardWrapper);
   }
 
   cropsContainer.append(fragment);
-}
-
-// ─────────── Banner ───────────
-function createCropBannerSection(crop: Crop, isCreator: boolean): HTMLElement {
-  return Bannerx({
-    isCreator,
-    bannerkey: crop?.banner,
-    banneraltkey: `Banner for ${crop?.name || "Crop"}`,
-    bannerentitytype: EntityType.CROP,
-    stateentitykey: "crop",
-    bannerentityid: String(crop?.cropid || ""),
-  }) as HTMLElement;
 }
 
 // ─────────── Crop card ───────────
@@ -265,40 +305,11 @@ function createCropCard(
   crop: Crop,
   farmName: string,
   farmId: string | number,
-  mainCon: HTMLElement,
   editcon: HTMLElement,
   isLoggedIn: boolean,
-  isCreator: boolean
+  isCreator: boolean,
+  options: FarmRenderOptions & { onCropDeleted?: () => void | Promise<void> }
 ): HTMLElement {
-  const harvestDate = crop?.HarvestDate || crop?.harvestDate;
-  const harvestAge = harvestDate ? `${getAgeInDays(harvestDate)} days old` : "Unknown age";
-
-  let expiryNotice: HTMLElement | null = null;
-
-  if (crop?.expiryDate) {
-    const daysUntilExpiry = -getAgeInDays(crop.expiryDate);
-
-    if (daysUntilExpiry <= 0) {
-      expiryNotice = createElement("span", { class: "badge badge-expired" }, [
-        "⚠️ Expired",
-      ]) as HTMLElement;
-    } else if (daysUntilExpiry <= 2) {
-      expiryNotice = createElement("span", { class: "badge badge-warning" }, [
-        `⚠️ Expires in ${daysUntilExpiry} days`,
-      ]) as HTMLElement;
-    }
-  }
-
-  const originalVal = getNumericValue(crop?.price);
-  const discountVal = getNumericValue(crop?.discount);
-  const finalVal = discountVal > 0 ? originalVal - (originalVal * discountVal) / 100 : originalVal;
-
-  const formatter = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  });
-
   return renderFarmCropCard(
     crop,
     farmName,
@@ -307,52 +318,105 @@ function createCropCard(
     isLoggedIn,
     isCreator,
     createUserControls,
-    createCreatorControls
+    (currentCrop, currentFarmId, currentEditcon) =>
+      createCreatorControls(currentCrop, currentFarmId, currentEditcon, options)
   );
 }
 
-// ─────────── Price history ───────────
-function createPriceHistoryToggle(history: PriceHistory[]): HTMLElement {
-  const block = createElement("pre", { class: "price-history hidden" }, [
-    history.map((price) => `${price.date}: ₹${price.price}`).join("\n"),
-  ]) as HTMLElement;
-
-  const toggle = Button({
-    title: "📈 Show Price History",
-    classes: "buttonx",
-    events: {
-      click: () => block.classList.toggle("hidden"),
-    },
-  });
-
-  return createElement("div", { class: "price-history-wrapper" }, [toggle, block]) as HTMLElement;
-}
-
+// ─────────── Creator controls ───────────
 // ─────────── Creator controls ───────────
 function createCreatorControls(
   crop: Crop,
   farmId: string | number,
-  editcon: HTMLElement
+  editcon: HTMLElement,
+  options: FarmRenderOptions & { onCropDeleted?: () => void | Promise<void> } = {}
 ): HTMLElement[] {
+  const resolveEditCrop =
+    options.onEditCrop ??
+    (
+      window as unknown as {
+        editCrop?: (farmId: string | number, crop: Crop, editcon: HTMLElement) => void;
+      }
+    ).editCrop;
+
+  const openEditForm = (): void => {
+    editcon.replaceChildren();
+
+    const cropFormData: CropData = {
+      name: crop.name,
+      price: crop.price,
+      discount: crop.discount,
+      quantity: crop.quantity,
+      unit: crop.unit,
+      notes: crop.notes,
+      harvestDate: crop.HarvestDate || crop.harvestDate,
+      expiryDate: crop.expiryDate,
+      featured: crop.featured,
+      outOfStock: crop.outOfStock,
+    };
+
+    const form = createCommonCropForm({
+      crop: cropFormData,
+      isEdit: true,
+      onSubmit: async (formData, submitBtn) => {
+        submitBtn.disabled = true;
+
+        const payload = {
+          name: String(formData.get("name") ?? "").trim(),
+          price: Number(formData.get("price")),
+          discount: formData.get("discount") ? Number(formData.get("discount")) : 0,
+          quantity: Number(formData.get("quantity")),
+          unit: String(formData.get("unit") ?? "").trim(),
+          notes: String(formData.get("notes") ?? "").trim(),
+          harvestDate: String(formData.get("harvestDate") ?? "") || null,
+          expiryDate: String(formData.get("expiryDate") ?? "") || null,
+          featured: formData.get("featured") === "on" || formData.get("featured") === "true",
+          outOfStock:
+            formData.get("outOfStock") === "on" || formData.get("outOfStock") === "true",
+        };
+
+        try {
+          await apiFetch(
+            `/farms/farm/${encodeURIComponent(String(farmId))}/crops/${encodeURIComponent(String(crop.cropid))}`,
+            "PUT",
+            payload
+          );
+          Notify(`Updated crop "${payload.name || crop.name || "crop"}".`, {
+            type: "success",
+            dismissible: true,
+          });
+          editcon.replaceChildren();
+          await options.onCropsChanged?.();
+        } catch (error: unknown) {
+          Notify(getErrorMessage(error, "Failed to update crop."), {
+            type: "error",
+            dismissible: true,
+          });
+          submitBtn.disabled = false;
+        }
+      },
+    });
+
+    editcon.append(form);
+  };
+
   return [
     Button({
       title: "✏️ Edit",
       classes: "buttonx",
       events: {
         click: () => {
-          editcon.replaceChildren();
-          if (
-            typeof (
-              window as unknown as {
-                editCrop?: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void;
-              }
-            ).editCrop === "function"
-          ) {
-            (
-              window as unknown as {
-                editCrop: (farmId: string | number, crop: unknown, editcon: HTMLElement) => void;
-              }
-            ).editCrop(farmId, crop, editcon);
+          if (typeof options.onEditCrop === "function") {
+            editcon.replaceChildren();
+            options.onEditCrop(farmId, crop, editcon);
+            return;
+          }
+
+          // Prefer createCommonCropForm; fall back to legacy window.editCrop only if needed
+          if (editcon) {
+            openEditForm();
+          } else if (typeof resolveEditCrop === "function") {
+            resolveEditCrop(farmId, crop, editcon);
           }
         },
       },
@@ -367,22 +431,31 @@ function createCreatorControls(
           form.style.display = "grid";
           form.style.gap = "12px";
 
+          const codeLabel = document.createElement("label");
+          codeLabel.textContent = "Coupon code";
           const codeInput = document.createElement("input");
           codeInput.name = "code";
-          codeInput.placeholder = "Coupon code";
+          codeInput.placeholder = "e.g. HARVEST10";
           codeInput.required = true;
+          codeLabel.append(codeInput);
 
+          const discountLabel = document.createElement("label");
+          discountLabel.textContent = "Discount percentage";
           const discountInput = document.createElement("input");
           discountInput.name = "discount";
           discountInput.type = "number";
           discountInput.min = "1";
           discountInput.max = "100";
-          discountInput.placeholder = "Discount percentage";
+          discountInput.placeholder = "1 - 100";
           discountInput.required = true;
+          discountLabel.append(discountInput);
 
+          const expiryLabel = document.createElement("label");
+          expiryLabel.textContent = "Expires at (optional)";
           const expiryInput = document.createElement("input");
           expiryInput.name = "expiresAt";
           expiryInput.type = "datetime-local";
+          expiryLabel.append(expiryInput);
 
           const activeLabel = document.createElement("label");
           const activeInput = document.createElement("input");
@@ -396,16 +469,25 @@ function createCreatorControls(
           submitButton.className = "buttonx primary";
           submitButton.textContent = "Create Coupon";
 
-          form.append(codeInput, discountInput, expiryInput, activeLabel, submitButton);
+          form.append(codeLabel, discountLabel, expiryLabel, activeLabel, submitButton);
 
           let modalRef: ReturnType<typeof Modal> | null = null;
           form.addEventListener("submit", async (event: SubmitEvent) => {
             event.preventDefault();
             submitButton.disabled = true;
 
-            let expiresAt = "";
+            let expiresAt: string | null = null;
             if (expiryInput.value) {
-              expiresAt = new Date(expiryInput.value).toISOString();
+              const parsedExpiry = parseValidDate(expiryInput.value);
+              if (!parsedExpiry) {
+                Notify("Please enter a valid expiration date.", {
+                  type: "error",
+                  dismissible: true,
+                });
+                submitButton.disabled = false;
+                return;
+              }
+              expiresAt = parsedExpiry.toISOString();
             }
 
             try {
@@ -425,7 +507,7 @@ function createCreatorControls(
               });
               modalRef?.close();
             } catch (error: unknown) {
-              Notify(error instanceof Error ? error.message : "Failed to create coupon", {
+              Notify(getErrorMessage(error, "Failed to create coupon"), {
                 type: "error",
                 dismissible: true,
               });
@@ -452,13 +534,27 @@ function createCreatorControls(
             return;
           }
 
-          const res = await apiFetch<{ success: boolean }>(
-            `/farms/farm/${farmId}/crops/${crop.cropid}`,
-            "DELETE"
-          );
+          try {
+            const res = await apiFetch<{ success: boolean }>(
+              `/farms/farm/${encodeURIComponent(String(farmId))}/crops/${encodeURIComponent(String(crop.cropid))}`,
+              "DELETE"
+            );
 
-          if (res?.success) {
-            editcon.replaceChildren(createElement("p", {}, ["❌ Crop deleted"]));
+            if (res?.success) {
+              editcon.replaceChildren(createElement("p", {}, ["❌ Crop deleted"]));
+              Notify(`Deleted crop "${crop.name || "crop"}".`, {
+                type: "success",
+                dismissible: true,
+              });
+              await options.onCropDeleted?.();
+            } else {
+              Notify("Could not delete crop.", { type: "error", dismissible: true });
+            }
+          } catch (error: unknown) {
+            Notify(getErrorMessage(error, "Failed to delete crop."), {
+              type: "error",
+              dismissible: true,
+            });
           }
         },
       },
@@ -536,15 +632,12 @@ export function createUserControls(
 
   const addBtn = Button({
     title: "Add-To-Cart",
-    id: "a2c-crop-crd",
-    classes: "buttonx",
+    id: `a2c-crop-${String(crop?.cropid ?? "unknown")}`,
+    classes: "buttonx a2c-crop-btn",
     events: {
       click: async (event: Event) => {
         event.stopPropagation();
-        if (isAddingToCart) {
-          return;
-        }
-        if (maxQty < 1) {
+        if (isAddingToCart || maxQty < 1) {
           return;
         }
 
@@ -578,6 +671,10 @@ export function createUserControls(
           }
         } catch (error) {
           console.error("Failed to add crop to cart:", error);
+          Notify(getErrorMessage(error, "Failed to add crop to cart."), {
+            type: "error",
+            dismissible: true,
+          });
         } finally {
           isAddingToCart = false;
           updateUI();
@@ -602,7 +699,7 @@ function sortCrops(crops: Crop[] = [], sortBy: SortCriterion = "name"): Crop[] {
   return [...crops].sort((a, b) => {
     switch (sortBy) {
       case "price":
-        return getNumericValue(a?.price) - getNumericValue(b?.price);
+        return getFinalPrice(a) - getFinalPrice(b);
       case "quantity":
         return getNumericValue(b?.quantity) - getNumericValue(a?.quantity);
       case "age":

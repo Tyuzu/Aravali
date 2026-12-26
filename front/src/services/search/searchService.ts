@@ -68,7 +68,7 @@ export async function displaySearchForm(container: HTMLElement): Promise<void> {
 
   // --- SEARCH BAR UI ---
   const searchBarWrapper = createElement("div", {
-    class: "search-bar-wrapper flex hflex",
+    class: "search-bar-wrapper hflex",
     style: { position: "relative" },
   });
 
