@@ -4,6 +4,11 @@ import Button from "../../components/base/Button.js";
 import Modal, { ModalResult } from "../../components/ui/Modal.js";
 import Datex from "../../components/base/Datex.js";
 import {
+  createFormGroup,
+  validateFormControls,
+  type CustomInputElement,
+} from "../../components/form/createFormGroupEnhanced.js";
+import {
   fetchNotices,
   createNotice,
   updateNotice,
@@ -52,52 +57,108 @@ function openNoticeForm({
   isEdit = false,
 }: OpenNoticeFormOptions): void {
   let modalInstance: ModalResult<boolean> | null = null;
+  let isSubmitting = false;
 
-  const modalContent = createElement("div", { class: "notice-form" }, [
-    createElement("label", {}, ["Title:"]),
-    createElement("input", { type: "text", value: notice.title || "", id: "notice-title-input" }),
-    createElement("label", {}, ["Content:"]),
-    createElement("textarea", { id: "notice-content-input" }, [notice.content || ""]),
-  ]);
+  const form = createElement("form", {
+    class: "notice-form",
+    novalidate: "true",
+  }) as HTMLFormElement;
+
+  const titleGroup = createFormGroup({
+    type: "text",
+    id: "notice-title-input",
+    name: "title",
+    label: "Title",
+    value: notice.title || "",
+    placeholder: "Enter notice title",
+    required: true,
+    validationTrigger: "both",
+    validator: (val) => (String(val ?? "").trim() ? null : "Title is required."),
+  });
+
+  const contentGroup = createFormGroup({
+    type: "textarea",
+    id: "notice-content-input",
+    name: "content",
+    label: "Content",
+    value: notice.content || "",
+    placeholder: "Write notice details...",
+    required: true,
+    validationTrigger: "both",
+    additionalProps: { rows: 5 },
+    validator: (val) => (String(val ?? "").trim() ? null : "Content is required."),
+  });
+
+  const errorBanner = createElement("div", {
+    class: "form-error",
+    role: "alert",
+    style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.5rem;",
+  }) as HTMLDivElement;
 
   const saveBtn = Button({
     title: isEdit ? "Save Changes" : "Create Notice",
     classes: "buttonx",
     events: {
-      click: async () => {
-        const titleInput = modalContent.querySelector<HTMLInputElement>("#notice-title-input");
-        const contentInput =
-          modalContent.querySelector<HTMLTextAreaElement>("#notice-content-input");
-        const title = titleInput ? titleInput.value.trim() : "";
-        const content = contentInput ? contentInput.value.trim() : "";
-
-        if (!title || !content) {
-          alert("Both fields are required.");
-          return;
-        }
-
-        let res: Notice | null = null;
-        if (isEdit && notice.noticeid != null) {
-          res = await updateNotice(entityType, entityId, notice.noticeid, { title, content });
-        } else {
-          res = await createNotice(entityType, entityId, { title, content });
-        }
-
-        if (res && (res.noticeid || res === null)) {
-          modalInstance?.close(true);
-          await displayNotices(entityType, entityId, container, true);
-        } else {
-          alert("Failed to save notice.");
-        }
+      click: async (e?: Event) => {
+        e?.preventDefault();
+        form.requestSubmit();
       },
     },
-  });
+  }) as HTMLButtonElement;
+  saveBtn.type = "submit";
 
-  modalContent.appendChild(saveBtn);
+  form.append(titleGroup, contentGroup, errorBanner, saveBtn);
+
+  form.addEventListener("submit", async (e: Event) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    errorBanner.style.display = "none";
+    errorBanner.textContent = "";
+
+    if (!validateFormControls(form)) {
+      const firstInvalid = form.querySelector<CustomInputElement>(".form-input-error");
+      firstInvalid?.focus();
+      return;
+    }
+
+    const titleInput = titleGroup.querySelector<HTMLInputElement>("input");
+    const contentInput = contentGroup.querySelector<HTMLTextAreaElement>("textarea");
+    const title = titleInput?.value.trim() ?? "";
+    const content = contentInput?.value.trim() ?? "";
+
+    isSubmitting = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = isEdit ? "Saving..." : "Creating...";
+
+    try {
+      const res: Notice | null =
+        isEdit && notice.noticeid != null
+          ? await updateNotice(entityType, entityId, notice.noticeid, { title, content })
+          : await createNotice(entityType, entityId, { title, content });
+
+      if (res && (res.noticeid != null || Object.keys(res).length > 0)) {
+        modalInstance?.close(true);
+        await displayNotices(entityType, entityId, container, true);
+      } else {
+        errorBanner.textContent = "Failed to save notice.";
+        errorBanner.style.display = "block";
+      }
+    } catch (err) {
+      console.error("Failed to save notice", err);
+      errorBanner.textContent =
+        err instanceof Error ? err.message : "Failed to save notice. Please try again.";
+      errorBanner.style.display = "block";
+    } finally {
+      isSubmitting = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = isEdit ? "Save Changes" : "Create Notice";
+    }
+  });
 
   modalInstance = Modal<boolean>({
     title: isEdit ? "Edit Notice" : "Add Notice",
-    content: modalContent,
+    content: form,
     size: "medium",
     autofocusSelector: "#notice-title-input",
   });
@@ -141,7 +202,11 @@ function openNoticeModal(
           if (!confirm("Delete this notice?")) {
             return;
           }
-          const res = await deleteNotice(entityType, entityId, notice.noticeid!);
+          const res: ApiDeleteNoticeResponse | DeleteNoticeResponse | null = await deleteNotice(
+            entityType,
+            entityId,
+            notice.noticeid!
+          );
           if (res === null || (res && res.success)) {
             modalInstance?.close(true);
             await displayNotices(entityType, entityId, container, isCreator);

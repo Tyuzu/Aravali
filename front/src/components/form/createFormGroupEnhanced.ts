@@ -1,5 +1,5 @@
 import "../../../css/form.css";
-// import "../../../css/formsNew.css";
+import "../../../css/formsNew.css";
 import { createElement } from "../createElement.js";
 import { FormGroupConfig, AvailabilityValue, DayState, CustomInputElement } from "./formTypes.js";
 

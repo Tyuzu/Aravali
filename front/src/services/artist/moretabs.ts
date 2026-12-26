@@ -18,18 +18,19 @@ export async function renderPostsTab(
   artistID: string | number,
   isLoggedIn: boolean
 ): Promise<void> {
-  const tabs: TabItem[] = [
-    {
-      title: "Fanmade",
-      id: "artist-fanmade",
-      render: (c: HTMLElement) => displayFanMedia(c, "artist", artistID, isLoggedIn),
-    },
-    {
-      title: "Artist",
-      id: "artist-posts",
-      render: (c: HTMLElement) => displayMedia(c, "artist", artistID, isLoggedIn),
-    },
-  ];
+  // const tabs: TabItem[] = [
+  //   {
+  //     title: "Fanmade",
+  //     id: "artist-fanmade",
+  //     render: (c: HTMLElement) => displayFanMedia(c, "artist", artistID, isLoggedIn),
+  //   },
+  //   {
+  //     title: "Artist",
+  //     id: "artist-posts",
+  //     render: (c: HTMLElement) => displayMedia(c, "artist", artistID, isLoggedIn),
+  //   },
+  // ];
 
-  persistTabs(container, tabs, `media-tabs:${artistID}`);
+  // persistTabs(container, tabs, `media-tabs:${artistID}`);
+  displayMedia(container, "artist", artistID, isLoggedIn)
 }

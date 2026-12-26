@@ -3,8 +3,11 @@
 import { renderMerchTab, renderEventsTab, renderAlbumsTab } from "./artistTabs.js";
 import { renderSongsTab } from "./artistSongsTab.js";
 import { getArtist } from "./api.js";
-import { deleteArtistForm } from "./createOrEditArtist.js";
-import { createOrEditArtist, ExistingArtist } from "./createOrEditArtist.js";
+import {
+  createOrEditArtist,
+  deleteArtistForm,
+  type ExistingArtist,
+} from "./createOrEditArtist.js";
 import { createElement } from "../../components/createElement.js";
 import { reportEntity } from "../reporting/reporting.js";
 import Button from "../../components/base/Button.js";
@@ -32,17 +35,17 @@ import { createIconButton } from "../../utils/svgIconButton.js";
 import { payViaStripe } from "../pay/pay.js";
 import { adspace } from "../ads/newsda.js";
 
-// ---------------------------------
-// INTERFACES & TYPES
-// ---------------------------------
+/* ---------------------- TYPES & CONSTANTS ---------------------- */
 
 export interface ArtistProfile extends ExistingArtist {
   artistid: string | number;
   creatorid?: string | number;
   subscribed?: boolean;
+  issubscribed?: boolean;
   banner?: string;
   photo?: string;
   members?: BandMember[];
+  socials?: Record<string, string>;
   [key: string]: unknown;
 }
 
@@ -52,134 +55,194 @@ interface TabConfig {
   render: (container: HTMLElement) => Promise<HTMLElement | void> | HTMLElement | void;
 }
 
-// --- CREATOR-ONLY BANNER SECTION ---
-function createArtistBannerSection(artist: ArtistProfile, isCreator: boolean): HTMLElement {
-  const bannerSection = createElement("div", { class: "artist-banner" }) as HTMLElement;
-  const bannerSrc =
-    resolveImagePath(EntityType.ARTIST, PictureType.BANNER, artist.banner || "") || "";
+const SOCIAL_ICONS: Array<[string, string]> = [
+  ["instagram", instagramSVG],
+  ["twitter", twitterSVG],
+  ["youtube", youtubeSVG],
+  ["facebook", facebookSVG],
+  ["tiktok", tiktokSVG],
+  ["spotify", spotifySVG],
+  ["soundcloud", soundcloudSVG],
+  ["bluesky", blueskySVG],
+  ["x", xitterSVG],
+];
 
-  const bannerImage = Imagex({
-    id: "artist-banner-img",
-    src: bannerSrc,
-    alt: `Banner for ${artist.name || "Artist"}`,
-    classes: "artist-banner",
-  }) as HTMLElement;
+const CATEGORY_TABS: Record<string, (artistID: string | number, isCreator: boolean, isLoggedIn: boolean) => TabConfig[]> = {
+  singer: (id, isCreator, isLoggedIn) => [
+    { title: "Songs", id: "songs", render: (c) => renderSongsTab(c, id, isCreator) },
+    { title: "Merch", id: "artist-merch", render: (c) => renderMerchTab(c, id, isCreator, isLoggedIn) },
+  ],
+  band: (id, isCreator, isLoggedIn) => [
+    { title: "Merch", id: "artist-merch", render: (c) => renderMerchTab(c, id, isCreator, isLoggedIn) },
+    { title: "Songs", id: "songs", render: (c) => renderSongsTab(c, id, isCreator) },
+  ],
+  rapper: (id, isCreator, isLoggedIn) => [
+    { title: "Tracks", id: "songs", render: (c) => renderSongsTab(c, id, isCreator) },
+    { title: "Merch", id: "artist-merch", render: (c) => renderMerchTab(c, id, isCreator, isLoggedIn) },
+  ],
+  composer: (id, isCreator) => [
+    { title: "Compositions", id: "songs", render: (c) => renderSongsTab(c, id, isCreator) },
+  ],
+  musician: (id, isCreator, isLoggedIn) => [
+    { title: "Songs", id: "songs", render: (c) => renderSongsTab(c, id, isCreator) },
+    { title: "Merch", id: "artist-merch", render: (c) => renderMerchTab(c, id, isCreator, isLoggedIn) },
+  ],
+  painter: (id, isCreator, isLoggedIn) => [
+    { title: "Art Gallery", id: "artist-gallery", render: (c) => renderMerchTab(c, id, isCreator, isLoggedIn) },
+  ],
+  default: (id, isCreator, isLoggedIn) => [
+    { title: "Merch", id: "artist-merch", render: (c) => renderMerchTab(c, id, isCreator, isLoggedIn) },
+  ],
+};
 
-  bannerSection.appendChild(bannerImage);
+/* ---------------------- HELPERS ---------------------- */
 
-  if (isCreator) {
-    const bannerEditButton = createElement("button", { class: "edit-banner-pic" }, [
-      "Edit Banner",
-    ]) as HTMLButtonElement;
-    bannerEditButton.addEventListener("click", () => {
-      updateImageWithCrop({
-        entityType: EntityType.ARTIST,
-        imageType: "banner",
-        stateKey: "banner",
-        stateEntityKey: "artist",
-        previewElementId: "artist-banner-img",
-        pictureType: PictureType.BANNER,
-        entityId: artist.artistid,
-      });
-    });
-    bannerSection.appendChild(bannerEditButton);
-  }
+function resolveCurrentUserId(): string {
+  const userState = getState("user") as
+    | { userid?: string | number; id?: string | number; userId?: string | number }
+    | string
+    | null;
 
-  return bannerSection;
+  if (typeof userState === "string") return userState;
+  return String(
+    userState?.userid ?? userState?.userId ?? userState?.id ?? getState("userid") ?? ""
+  );
 }
 
-// --- CREATOR-ONLY PHOTO SECTION ---
-function createArtistPhotoSection(artist: ArtistProfile, isCreator: boolean): HTMLElement {
-  const photoSection = createElement("div", { class: "artist-photo" }) as HTMLElement;
-  const photoSrc = resolveImagePath(EntityType.ARTIST, PictureType.THUMB, artist.photo || "") || "";
-
-  const photoImg = Imagex({
-    id: "artist-avatar-img",
-    src: photoSrc,
-    alt: `${artist.name || "Artist"}'s photo`,
-    classes: "artist-photo",
-  }) as HTMLElement;
-
-  photoSection.appendChild(photoImg);
-
-  if (isCreator) {
-    const photoEditButton = createElement("button", { class: "edit-banner-pic" }, [
-      "Edit Photo",
-    ]) as HTMLButtonElement;
-    photoEditButton.addEventListener("click", () => {
-      updateImageWithCrop({
-        entityType: EntityType.ARTIST,
-        imageType: "photo",
-        stateKey: "photo",
-        stateEntityKey: "artist",
-        previewElementId: "artist-avatar-img",
-        pictureType: PictureType.PHOTO,
-        entityId: artist.artistid,
-      });
-    });
-    photoSection.appendChild(photoEditButton);
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
   }
-
-  return photoSection;
 }
 
-// --- MAIN DISPLAY ---
+function getSocialIcon(platform: string): string {
+  const lc = platform.toLowerCase();
+  for (const [key, svg] of SOCIAL_ICONS) {
+    if (lc.includes(key)) return svg;
+  }
+  if (lc.includes("website")) return "🌐";
+  return "🔗";
+}
+
+function createEditableMediaSection(opts: {
+  wrapperClass: string;
+  imgId: string;
+  src: string;
+  alt: string;
+  isCreator: boolean;
+  editLabel: string;
+  imageType: "banner" | "photo";
+  stateKey: "banner" | "photo";
+  pictureType: PictureType;
+  entityId: string | number;
+}): HTMLElement {
+  const section = createElement("div", { class: opts.wrapperClass }) as HTMLElement;
+  const img = Imagex({
+    id: opts.imgId,
+    src: opts.src,
+    alt: opts.alt,
+    classes: opts.wrapperClass,
+  }) as HTMLElement;
+  section.appendChild(img);
+
+  if (opts.isCreator) {
+    const editBtn = createElement("button", { type: "button", class: "edit-banner-pic" }, [
+      opts.editLabel,
+    ]) as HTMLButtonElement;
+    editBtn.addEventListener("click", () => {
+      updateImageWithCrop({
+        entityType: EntityType.ARTIST,
+        imageType: opts.imageType,
+        stateKey: opts.stateKey,
+        stateEntityKey: "artist",
+        previewElementId: opts.imgId,
+        pictureType: opts.pictureType,
+        entityId: opts.entityId,
+      });
+    });
+    section.appendChild(editBtn);
+  }
+
+  return section;
+}
+
+function subscribeToArtist(followBtn: HTMLButtonElement, artistId: string | number): void {
+  toggleAction({
+    entityId: artistId,
+    entityType: "artist",
+    button: followBtn,
+    apiPath: "/subscribes/",
+    labels: { on: "Unsubscribe", off: "Subscribe" },
+    actionName: "subscribed",
+  });
+}
+
+/* ---------------------- MAIN DISPLAY ---------------------- */
+
 export async function displayArtist(
   content: HTMLElement,
   artistID: string | number,
   isLoggedIn: boolean
 ): Promise<void> {
-  content.replaceChildren();
   const contentContainer = createElement("div", { class: "artistpage" }) as HTMLElement;
-  content.appendChild(contentContainer);
+  content.replaceChildren(contentContainer);
 
   try {
-    const artist = (await getArtist(artistID)) as ArtistProfile;
+    const artist = (await getArtist(artistID)) as ArtistProfile | null;
     if (!artist) {
-      contentContainer.appendChild(createElement("p", {}, ["Artist not found."]));
+      contentContainer.replaceChildren(createElement("p", {}, ["Artist not found."]));
       return;
     }
 
-    const userState = getState("user") as
-      | { userid?: string | number; id?: string | number; userId?: string | number }
-      | string
-      | null;
-    const user =
-      typeof userState === "string"
-        ? userState
-        : String(
-            userState?.userid ?? userState?.userId ?? userState?.id ?? getState("userid") ?? ""
-          );
-    const isCreator = isLoggedIn && String(artist.creatorid ?? "") === user;
-    const isSubscribed = artist.subscribed === true || artist.issubscribed === true;
+    const currentUserId = resolveCurrentUserId();
+    const isCreator = isLoggedIn && String(artist.creatorid ?? "") === currentUserId;
+    const isSubscribed = Boolean(artist.subscribed ?? artist.issubscribed);
+    const artistName = artist.name || "Unknown Artist";
 
-    // --- PHOTO & BANNER ROW ---
     const photoBannerRow = createElement("div", { class: "flex hflex-sb photocon" }) as HTMLElement;
-    const photoSection = createArtistPhotoSection(artist, isCreator);
-    if (photoSection) {
-      photoBannerRow.appendChild(photoSection);
-    }
-    photoBannerRow.appendChild(createArtistBannerSection(artist, isCreator));
+    photoBannerRow.append(
+      createEditableMediaSection({
+        wrapperClass: "artist-photo",
+        imgId: "artist-avatar-img",
+        src: resolveImagePath(EntityType.ARTIST, PictureType.THUMB, artist.photo || "") || "",
+        alt: `${artistName}'s photo`,
+        isCreator,
+        editLabel: "Edit Photo",
+        imageType: "photo",
+        stateKey: "photo",
+        pictureType: PictureType.PHOTO,
+        entityId: artist.artistid,
+      }),
+      createEditableMediaSection({
+        wrapperClass: "artist-banner",
+        imgId: "artist-banner-img",
+        src: resolveImagePath(EntityType.ARTIST, PictureType.BANNER, artist.banner || "") || "",
+        alt: `Banner for ${artistName}`,
+        isCreator,
+        editLabel: "Edit Banner",
+        imageType: "banner",
+        stateKey: "banner",
+        pictureType: PictureType.BANNER,
+        entityId: artist.artistid,
+      })
+    );
     contentContainer.appendChild(photoBannerRow);
 
-    // --- BUTTONS ---
     const buttonRow = createElement("div", { class: "flex hflex hcen" }) as HTMLElement;
-
     const subscribeButton = Button(
       isSubscribed ? "Unsubscribe" : "Subscribe",
       "",
-      {
-        click: () => SubscribeToArtist(subscribeButton as HTMLButtonElement, artist.artistid),
-      },
+      { click: () => subscribeToArtist(subscribeButton as HTMLButtonElement, artist.artistid) },
       "buttonx"
     ) as HTMLButtonElement;
 
     const reportButton = Button(
       "Report",
       "report-btn",
-      {
-        click: () => reportEntity(String(artistID), "artist"),
-      },
+      { click: () => reportEntity(String(artistID), "artist") },
       "buttonx"
     ) as HTMLElement;
 
@@ -193,11 +256,10 @@ export async function displayArtist(
               paymentType: "funding",
               entityType: "artist",
               entityId: artist.artistid,
-            })) as { success?: boolean };
+            })) as { success?: boolean } | null;
 
-            if (!result || result.success !== true) {
+            if (!result?.success) {
               console.error("Artist funding failed or was cancelled");
-              return;
             }
           } catch (err) {
             console.error("Artist funding failed:", err);
@@ -208,13 +270,8 @@ export async function displayArtist(
     ) as HTMLElement;
 
     buttonRow.append(subscribeButton, reportButton, fundBtn);
-
-    if (isCreator) {
-      const editDiv = createElement("div", { class: "editdiv", id: "editevent" });
-      buttonRow.appendChild(editDiv);
-    }
-
     contentContainer.appendChild(buttonRow);
+
     contentContainer.appendChild(
       adspace("inbody", "artist", {
         layout: "horizontal",
@@ -224,7 +281,6 @@ export async function displayArtist(
       })
     );
 
-    // --- BASE TABS ---
     const baseTabs: TabConfig[] = [
       {
         title: "Overview",
@@ -244,117 +300,21 @@ export async function displayArtist(
       {
         title: "Notices",
         id: "notices-tab",
-        render: (tabContainer) => {
-          displayNotices("artist", artistID, tabContainer, isCreator);
-        },
+        render: (tabContainer) => displayNotices("artist", artistID, tabContainer, isCreator),
       },
     ];
 
-    // --- CATEGORY-BASED TABS ---
-    const categoryTabs: Record<string, TabConfig[]> = {
-      singer: [
-        { title: "Songs", id: "songs", render: (c) => renderSongsTab(c, artistID, isCreator) },
-        {
-          title: "Merch",
-          id: "artist-merch",
-          render: (c) => renderMerchTab(c, artistID, isCreator, isLoggedIn),
-        },
-      ],
-      band: [
-        {
-          title: "Merch",
-          id: "artist-merch",
-          render: (c) => renderMerchTab(c, artistID, isCreator, isLoggedIn),
-        },
-        { title: "Songs", id: "songs", render: (c) => renderSongsTab(c, artistID, isCreator) },
-      ],
-      rapper: [
-        { title: "Tracks", id: "songs", render: (c) => renderSongsTab(c, artistID, isCreator) },
-        {
-          title: "Merch",
-          id: "artist-merch",
-          render: (c) => renderMerchTab(c, artistID, isCreator, isLoggedIn),
-        },
-      ],
-      composer: [
-        {
-          title: "Compositions",
-          id: "songs",
-          render: (c) => renderSongsTab(c, artistID, isCreator),
-        },
-      ],
-      musician: [
-        { title: "Songs", id: "songs", render: (c) => renderSongsTab(c, artistID, isCreator) },
-        {
-          title: "Merch",
-          id: "artist-merch",
-          render: (c) => renderMerchTab(c, artistID, isCreator, isLoggedIn),
-        },
-      ],
-      painter: [
-        {
-          title: "Gallery",
-          id: "artist-gallery",
-          render: (c) => renderMerchTab(c, artistID, isCreator, isLoggedIn),
-        },
-      ],
-      default: [
-        {
-          title: "Merch",
-          id: "artist-merch",
-          render: (c) => renderMerchTab(c, artistID, isCreator, isLoggedIn),
-        },
-      ],
-    };
-
-    const cat = artist.category?.toLowerCase() || "default";
-    const tabs = [...baseTabs, ...(categoryTabs[cat] || categoryTabs.default)];
+    const categoryKey = artist.category?.toLowerCase() || "default";
+    const extraTabsFactory = CATEGORY_TABS[categoryKey] ?? CATEGORY_TABS.default;
+    const tabs = [...baseTabs, ...extraTabsFactory(artistID, isCreator, isLoggedIn)];
 
     persistTabs(contentContainer, tabs, `artist-tabs:${artistID}`);
   } catch (error: unknown) {
-    contentContainer.replaceChildren();
-    contentContainer.appendChild(
-      createElement("p", {}, [
-        `Error loading artist profile: ${error instanceof Error ? error.message : "Unknown error"}`,
-      ])
+    const msg = error instanceof Error ? error.message : "Unknown error";
+    contentContainer.replaceChildren(
+      createElement("p", { role: "alert" }, [`Error loading artist profile: ${msg}`])
     );
   }
-}
-
-// --- SOCIAL ICON ---
-function getSocialIcon(platform: string): string {
-  const lc = platform.toLowerCase();
-  const icons: Record<string, string> = {
-    instagram: instagramSVG,
-    twitter: twitterSVG,
-    youtube: youtubeSVG,
-    facebook: facebookSVG,
-    tiktok: tiktokSVG,
-    spotify: spotifySVG,
-    soundcloud: soundcloudSVG,
-    bluesky: blueskySVG,
-    x: xitterSVG,
-    website: "🌐",
-    link: "🔗",
-  };
-  for (const key in icons) {
-    if (lc.includes(key)) {
-      return icons[key];
-    }
-  }
-  return icons.link;
-}
-
-// --- SUBSCRIBE ---
-function SubscribeToArtist(followBtn: HTMLButtonElement, artistId: string | number): void {
-  toggleAction({
-    entityId: artistId,
-    entityType: "artist",
-    button: followBtn,
-    apiPath: "/subscribes/",
-    labels: { on: "Unsubscribe", off: "Subscribe" },
-    actionName: "subscribed",
-  });
 }
 
 function renderOverviewTab(
@@ -368,30 +328,35 @@ function renderOverviewTab(
   if (isCreator) {
     artistDiv.appendChild(renderCreatorActions(artist, container, isLoggedIn));
   }
+
   artistDiv.appendChild(
     createElement("h2", { class: "artist-name" }, [artist.name || "Unknown Artist"])
   );
   artistDiv.appendChild(renderArtistDetails(artist));
 
-  if (artist.socials) {
+  if (artist.socials && Object.keys(artist.socials).length > 0) {
     artistDiv.appendChild(renderSocialLinks(artist.socials));
   }
   if (isCreator && artist.category?.toLowerCase() === "band") {
     artistDiv.appendChild(renderManageMembersButton(artist.artistid, container));
   }
   if (artist.members && artist.members.length > 0) {
-    artistDiv.appendChild(
-      renderBandMembers({ ...artist, members: artist.members ?? [] }, isCreator)
-    );
+    artistDiv.appendChild(renderBandMembers({ ...artist, members: artist.members ?? [] },isCreator));
   }
 
-  renderAlbumsTab(artist.artistid, isCreator).then((c) => {
-    if (c) {
-      artistDiv.appendChild(c);
-    }
-  });
-
+  const albumsSlot = createElement("div", { class: "artist-albums-slot" }) as HTMLElement;
+  artistDiv.appendChild(albumsSlot);
   container.appendChild(artistDiv);
+
+  void renderAlbumsTab(artist.artistid, isCreator)
+    .then((albumsEl) => {
+      if (albumsEl && albumsSlot.isConnected) {
+        albumsSlot.replaceChildren(albumsEl);
+      }
+    })
+    .catch((err) => {
+      console.error("Failed to load artist albums:", err);
+    });
 }
 
 function renderArtistDetails(artist: ArtistProfile): HTMLElement {
@@ -411,28 +376,30 @@ function renderArtistDetails(artist: ArtistProfile): HTMLElement {
     },
   ];
 
-  fields.forEach(({ label, value }) =>
+  for (const { label, value } of fields) {
     detailsDiv.appendChild(
       createElement("p", {}, [createElement("strong", {}, [`${label}:`]), ` ${value}`])
-    )
-  );
+    );
+  }
 
   return detailsDiv;
 }
 
 function renderSocialLinks(socials: Record<string, string>): HTMLElement {
-  const links = Object.entries(socials).map(([platform, url]) =>
-    createElement(
-      "a",
-      {
-        href: url,
-        target: "_blank",
-        class: "social-link",
-        rel: "noopener noreferrer",
-      },
-      [createIconButton({ svgMarkup: getSocialIcon(platform), classSuffix: "", label: platform })]
-    )
-  );
+  const links = Object.entries(socials)
+    .filter(([, url]) => typeof url === "string" && isSafeHttpUrl(url))
+    .map(([platform, url]) =>
+      createElement(
+        "a",
+        {
+          href: url.trim(),
+          target: "_blank",
+          class: "social-link",
+          rel: "noopener noreferrer",
+        },
+        [createIconButton({ svgMarkup: getSocialIcon(platform), classSuffix: "", label: platform })]
+      )
+    );
 
   return createElement("div", { class: "socials" }, [
     createElement("p", {}, [createElement("strong", {}, ["🔗 Socials:"])]),
@@ -445,43 +412,39 @@ function renderCreatorActions(
   container: HTMLElement,
   isLoggedIn: boolean
 ): HTMLElement {
-  const actions: HTMLElement[] = [];
+  const editContainer =
+    (document.getElementById("editartist") as HTMLElement | null) ||
+    (createElement("div", { class: "editform", id: "editartist" }) as HTMLElement);
 
-  actions.push(
-    Button(
-      "✏️ Edit Artist",
-      "",
-      {
-        click: async () => {
-          const existingArtist = (await getArtist(artist.artistid)) as ExistingArtist;
-          const editContainer = document.getElementById("editartist") || container;
-          createOrEditArtist({
-            isLoggedIn,
-            content: editContainer,
-            mode: "edit",
-            artistID: artist.artistid,
-            existingArtist,
-            isCreator: true,
-          });
-        },
+  const editBtn = Button(
+    "✏️ Edit Artist",
+    "",
+    {
+      click: async () => {
+        const existingArtist = (await getArtist(artist.artistid)) as ExistingArtist;
+        createOrEditArtist({
+          isLoggedIn,
+          content: editContainer,
+          mode: "edit",
+          artistID: artist.artistid,
+          existingArtist,
+          isCreator: true,
+        });
       },
-      "edit-artist-btn buttonx"
-    ) as HTMLElement
-  );
+    },
+    "edit-artist-btn buttonx"
+  ) as HTMLElement;
 
-  actions.push(
-    Button(
-      "🗑️ Request Deletion",
-      "",
-      {
-        click: () => deleteArtistForm(isLoggedIn, artist.artistid, true),
-      },
-      "del-artist-btn buttonx"
-    ) as HTMLElement
-  );
+  const deleteBtn = Button(
+    "🗑️ Request Deletion",
+    "",
+    { click: () => deleteArtistForm(isLoggedIn, artist.artistid, true) },
+    "del-artist-btn buttonx"
+  ) as HTMLElement;
 
-  if (!document.getElementById("editartist")) {
-    actions.push(createElement("div", { class: "editform", id: "editartist" }) as HTMLElement);
+  const actions: HTMLElement[] = [editBtn, deleteBtn];
+  if (!editContainer.isConnected) {
+    actions.push(editContainer);
   }
 
   return createElement("div", { class: "creator-actions" }, actions) as HTMLElement;

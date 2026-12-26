@@ -18,6 +18,12 @@ import Button from "../../components/base/Button.js";
 import { navigate } from "../../routes/navigate.js";
 import Notify from "../../components/ui/Notify.js";
 import { MusicAPI } from "../musicon/fetchers.js";
+import {
+  FormGroupConfig,
+  createFormGroup,
+  validateFormControls,
+  type CustomInputElement,
+} from "../../components/form/createFormGroupEnhanced.js";
 
 // ---------------------------------
 // INTERFACES & TYPES
@@ -47,8 +53,11 @@ export interface ArtistEvent {
 interface EventFieldConfig {
   type: "text" | "date" | "url";
   name: string;
+  label?: string;
   placeholder?: string;
   required?: boolean;
+  validator?: FormGroupConfig["validator"];
+  validationTrigger?: FormGroupConfig["validationTrigger"];
 }
 
 interface AlbumSong {
@@ -246,30 +255,66 @@ export async function renderEventsTab(
 }
 
 // EVENT CREATION MODAL
+// EVENT CREATION MODAL
 function openEventModal(artistID: string | number, eventsContainer: HTMLElement): void {
-  const form = createElement("form", { class: "event-form" }, []) as HTMLFormElement;
+  const form = createElement("form", {
+    class: "event-form create-section",
+    novalidate: "true",
+  }) as HTMLFormElement;
 
   const fields: EventFieldConfig[] = [
-    { type: "text", name: "title", placeholder: "Event Title", required: true },
-    { type: "date", name: "date", required: true },
-    { type: "text", name: "venue", placeholder: "Venue", required: true },
-    { type: "text", name: "city", placeholder: "City", required: true },
-    { type: "text", name: "country", placeholder: "Country", required: true },
-    { type: "url", name: "ticketUrl", placeholder: "Ticket URL (optional)" },
+    { type: "text", name: "title", label: "Event Title", placeholder: "Event Title", required: true },
+    { type: "date", name: "date", label: "Date", required: true },
+    { type: "text", name: "venue", label: "Venue", placeholder: "Venue", required: true },
+    { type: "text", name: "city", label: "City", placeholder: "City", required: true },
+    { type: "text", name: "country", label: "Country", placeholder: "Country", required: true },
+    {
+      type: "url",
+      name: "ticketUrl",
+      label: "Ticket URL",
+      placeholder: "https://example.com/tickets",
+      required: false,
+    },
   ];
 
-  fields.forEach((f) => {
-    const input = createElement("input", {
+  const fieldGroups = fields.map((f) =>
+    createFormGroup({
       type: f.type,
+      id: `event-${f.name}`,
       name: f.name,
+      label: f.label ?? f.placeholder ?? f.name,
       placeholder: f.placeholder || "",
-      required: f.required ? "true" : "",
-    });
-    form.append(input);
-  });
+      required: Boolean(f.required),
+      validationTrigger: "both",
+      validator:
+        f.name === "ticketUrl"
+          ? (val) => {
+              const raw = String(val ?? "").trim();
+              if (!raw) return null;
+              try {
+                const parsed = new URL(raw);
+                return parsed.protocol === "https:" || parsed.protocol === "http:"
+                  ? null
+                  : "Ticket URL must use http:// or https://.";
+              } catch {
+                return "Enter a valid URL (including https://).";
+              }
+            }
+          : null,
+    })
+  );
 
-  const submitBtn = createElement("button", { type: "submit" }, ["Create Event"]);
-  form.append(submitBtn);
+  const errorBanner = createElement("div", {
+    class: "form-error",
+    role: "alert",
+    style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.5rem;",
+  }) as HTMLDivElement;
+
+  const submitBtn = createElement("button", { type: "submit", class: "buttonx" }, [
+    "Create Event",
+  ]) as HTMLButtonElement;
+
+  form.append(...fieldGroups, errorBanner, submitBtn);
 
   const modalInstance = Modal({
     title: "Create New Event",
@@ -278,9 +323,32 @@ function openEventModal(artistID: string | number, eventsContainer: HTMLElement)
     autofocusSelector: "input[name='title']",
   });
 
+  let isSubmitting = false;
+
   form.addEventListener("submit", async (e: Event) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
+    if (isSubmitting) return;
+
+    errorBanner.style.display = "none";
+    errorBanner.textContent = "";
+
+    const isValid = validateFormControls(form);
+    if (!isValid) {
+      const firstInvalid = form.querySelector<CustomInputElement>(".form-input-error");
+      firstInvalid?.focus();
+      return;
+    }
+
+    const formData = new FormData(form);
+    const data: Record<string, string> = {};
+    formData.forEach((value, key) => {
+      const trimmed = String(value).trim();
+      if (trimmed) data[key] = trimmed;
+    });
+
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating...";
 
     try {
       await createEvent(artistID, data);
@@ -291,23 +359,52 @@ function openEventModal(artistID: string | number, eventsContainer: HTMLElement)
       }
     } catch (err) {
       console.error("Failed to create event", err);
+      errorBanner.textContent =
+        err instanceof Error ? err.message : "Failed to create event. Please try again.";
+      errorBanner.style.display = "block";
+    } finally {
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Create Event";
     }
   });
 }
-
 // ADD ARTIST TO EVENT MODAL
 function openAddToEventModal(artistID: string | number): void {
-  const form = createElement("form", { class: "event-form" }, []) as HTMLFormElement;
+  const form = createElement("form", {
+    class: "event-form",
+    novalidate: "true",
+  }) as HTMLFormElement;
 
-  const input = createElement("input", {
+  const eventIdGroup = createFormGroup({
     type: "text",
+    id: "add-artist-eventid",
     name: "eventid",
+    label: "Event ID",
     placeholder: "Event ID",
-    required: "true",
+    required: true,
+    validationTrigger: "both",
+    validator: (val) => {
+      const trimmed = String(val ?? "").trim();
+      if (!trimmed) return "Event ID is required.";
+      if (!/^[a-zA-Z0-9_-]+$/.test(trimmed)) {
+        return "Enter a valid Event ID.";
+      }
+      return null;
+    },
   });
 
-  const submitBtn = createElement("button", { type: "submit" }, ["Add"]);
-  form.append(input, submitBtn);
+  const errorBanner = createElement("div", {
+    class: "form-error",
+    role: "alert",
+    style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.5rem;",
+  }) as HTMLDivElement;
+
+  const submitBtn = createElement("button", { type: "submit", class: "buttonx" }, [
+    "Add",
+  ]) as HTMLButtonElement;
+
+  form.append(eventIdGroup, errorBanner, submitBtn);
 
   const modalInstance = Modal({
     title: "Add Artist To Event",
@@ -316,15 +413,40 @@ function openAddToEventModal(artistID: string | number): void {
     autofocusSelector: "input[name='eventid']",
   });
 
+  let isSubmitting = false;
+
   form.addEventListener("submit", async (e: Event) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    const data = Object.fromEntries(new FormData(form));
+    errorBanner.style.display = "none";
+    errorBanner.textContent = "";
+
+    if (!validateFormControls(form)) {
+      const firstInvalid = form.querySelector<CustomInputElement>(".form-input-error");
+      firstInvalid?.focus();
+      return;
+    }
+
+    const rawEventId = String(new FormData(form).get("eventid") ?? "").trim();
+    const data = { eventid: rawEventId };
+
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Adding...";
+
     try {
       await addArtistToEvent(artistID, data);
       modalInstance?.close();
     } catch (err) {
       console.error("Error adding artist to event", err);
+      errorBanner.textContent =
+        err instanceof Error ? err.message : "Failed to add artist to event. Please try again.";
+      errorBanner.style.display = "block";
+    } finally {
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Add";
     }
   });
 }

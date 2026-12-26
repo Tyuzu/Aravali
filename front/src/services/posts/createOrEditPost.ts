@@ -9,6 +9,7 @@ import {
   Block,
   BlockType,
   Post,
+  PostTypeId,
   PostTypes,
   RenderPostEditorOptions,
   UploadContext,
@@ -16,6 +17,47 @@ import {
   createSelectGroup,
   createTextGroup,
 } from "./postEditorTypesAndBlocks.js";
+
+/* ---------------------- CONSTANTS & HELPERS ---------------------- */
+const CATEGORY_MAP: Record<string, string[]> = {
+  Blog: ["Tips", "Opinion", "News", "Updates"],
+  Coding: ["JavaScript", "Go", "Python", "Rust"],
+  Design: ["UI", "UX", "Branding"],
+  Food: ["Recipes", "Reviews", "Guides"],
+  Travel: ["Destinations", "Tips", "Stories"],
+  Review: ["Product", "Place", "Event"],
+  General: ["Misc"],
+};
+
+const CATEGORY_OPTIONS = Object.keys(CATEGORY_MAP);
+
+function resolvePostTypeId(raw?: string): PostTypeId {
+  const key = (raw || "standard").toLowerCase() as PostTypeId;
+  return key in PostTypes ? key : "standard";
+}
+
+function parseHashtags(raw: string): string[] {
+  const seen = new Set<string>();
+  for (const part of raw.split(",")) {
+    const cleaned = part.trim().replace(/^#+/, "").toLowerCase();
+    if (cleaned) seen.add(cleaned);
+  }
+  return Array.from(seen);
+}
+
+function setStatusMessage(
+  box: HTMLElement,
+  text: string,
+  kind: "info" | "success" | "error"
+): void {
+  box.className = `message-box message-${kind}`;
+  box.setAttribute("role", kind === "error" ? "alert" : "status");
+  box.replaceChildren(createElement("span", {}, [text]));
+}
+
+function getControl<T extends HTMLElement>(root: HTMLElement, selector: string): T | null {
+  return root.querySelector<T>(selector);
+}
 
 /* ---------------------- MAIN EDITOR ---------------------- */
 async function renderPostEditor({
@@ -26,37 +68,68 @@ async function renderPostEditor({
 }: RenderPostEditorOptions): Promise<void> {
   if (!isLoggedIn) {
     contentContainer.replaceChildren(
-      createElement("div", {}, [`You must be logged in to ${mode} a post.`])
+      createElement("div", { class: "editor-notice" }, [
+        `You must be logged in to ${mode} a post.`,
+      ])
+    );
+    return;
+  }
+
+  if (mode === "edit" && (postId === undefined || postId === null || String(postId).trim() === "")) {
+    contentContainer.replaceChildren(
+      createElement("div", { class: "editor-error", role: "alert" }, [
+        "Missing post ID for editing.",
+      ])
     );
     return;
   }
 
   let existingPost: Post | null = null;
 
-  if (mode === "edit" && postId) {
+  if (mode === "edit" && postId !== undefined) {
+    contentContainer.replaceChildren(
+      createElement("div", { class: "editor-loading" }, ["Loading post..."])
+    );
     try {
       const data = await fetchPostById(postId);
-      existingPost = data?.post || null;
+      existingPost = data?.post ?? null;
+      if (!existingPost) {
+        contentContainer.replaceChildren(
+          createElement("div", { class: "editor-error", role: "alert" }, ["Post not found."])
+        );
+        return;
+      }
     } catch {
-      contentContainer.replaceChildren(createElement("div", {}, ["Failed to load post."]));
+      contentContainer.replaceChildren(
+        createElement("div", { class: "editor-error", role: "alert" }, ["Failed to load post."])
+      );
       return;
     }
   }
 
-  const normalizedType = (existingPost?.type || "standard").toLowerCase();
+  const initialType = resolvePostTypeId(existingPost?.type);
+  const initialCategory =
+    existingPost?.category && existingPost.category in CATEGORY_MAP
+      ? existingPost.category
+      : "General";
+  const initialSubcategories = CATEGORY_MAP[initialCategory] ?? ["Misc"];
+  const initialSubcategory =
+    existingPost?.subcategory && initialSubcategories.includes(existingPost.subcategory)
+      ? existingPost.subcategory
+      : initialSubcategories[0];
 
   const postTypeGroup = createSelectGroup({
     id: "postType",
     label: "Post Type",
-    value: capitalize(normalizedType),
-    options: Object.keys(PostTypes).map((t) => capitalize(t)),
+    value: capitalize(initialType),
+    options: (Object.keys(PostTypes) as PostTypeId[]).map(capitalize),
     required: true,
   });
 
   const titleGroup = createTextGroup({
     id: "title",
     label: "Title",
-    value: existingPost?.title || "",
+    value: existingPost?.title ?? "",
     placeholder: "Enter post title",
     required: true,
   });
@@ -66,55 +139,38 @@ async function renderPostEditor({
     id: "hashtags",
     name: "hashtags",
     label: "Hashtags",
-    value: existingPost?.hashtags ? existingPost.hashtags.join(", ") : "",
+    value: Array.isArray(existingPost?.hashtags) ? existingPost.hashtags.join(", ") : "",
     placeholder: "e.g. javascript, webdev, tips",
   });
-
-  const categoryMap: Record<string, string[]> = {
-    Blog: ["Tips", "Opinion", "News", "Updates"],
-    Coding: ["JavaScript", "Go", "Python", "Rust"],
-    Design: ["UI", "UX", "Branding"],
-    Food: ["Recipes", "Reviews", "Guides"],
-    Travel: ["Destinations", "Tips", "Stories"],
-    Review: ["Product", "Place", "Event"],
-    General: ["Misc"],
-  };
-
-  const categoryOptions = Object.keys(categoryMap);
-  const defaultCategory = existingPost?.category || "General";
 
   const categoryGroup = createSelectGroup({
     id: "category",
     label: "Category",
-    value: defaultCategory,
-    options: categoryOptions,
+    value: initialCategory,
+    options: CATEGORY_OPTIONS,
     required: true,
   });
 
   const subcategoryGroup = createSelectGroup({
     id: "subcategory",
     label: "Subcategory",
-    value: existingPost?.subcategory || categoryMap[defaultCategory]?.[0] || "Misc",
-    options: categoryMap[defaultCategory] || [],
+    value: initialSubcategory,
+    options: initialSubcategories,
     required: true,
   });
 
-  const categorySelect = categoryGroup.querySelector("select") as HTMLSelectElement | null;
-  if (categorySelect) {
-    categorySelect.addEventListener("change", (e: Event) => {
-      const target = e.target as HTMLSelectElement;
-      const selectedCat = target.value;
-      const newSubs = categoryMap[selectedCat] || [];
-      const subSelect = subcategoryGroup.querySelector("select") as HTMLSelectElement | null;
+  const categorySelect = getControl<HTMLSelectElement>(categoryGroup, "select");
+  const subcategorySelect = getControl<HTMLSelectElement>(subcategoryGroup, "select");
 
-      if (subSelect) {
-        subSelect.replaceChildren(
-          ...newSubs.map((s) => createElement("option", { value: s }, [s]))
-        );
-        subSelect.value = newSubs[0] || "";
-      }
-    });
-  }
+  categorySelect?.addEventListener("change", () => {
+    const nextSubs = CATEGORY_MAP[categorySelect.value] ?? ["Misc"];
+    if (!subcategorySelect) return;
+
+    subcategorySelect.replaceChildren(
+      ...nextSubs.map((sub) => createElement("option", { value: sub }, [sub]))
+    );
+    subcategorySelect.value = nextSubs[0] ?? "";
+  });
 
   const messageBox = createElement("div", { id: "message-box" });
   const blocksContainer = createElement("div", { class: "blocks-container" });
@@ -127,9 +183,11 @@ async function renderPostEditor({
   blocksTextarea.style.display = "none";
 
   const assetEntityId =
-    existingPost?.postid ||
-    postId ||
-    (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    existingPost?.postid ??
+    postId ??
+    (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : String(Date.now()));
 
   const uploadCtx: UploadContext = {
     entityType: EntityType.BLOGPOST,
@@ -142,44 +200,22 @@ async function renderPostEditor({
   );
 
   const addBlockButtons = createElement("div", { class: "block-buttons" });
-
-  function renderAddBlockButtons(typeKey: string): void {
-    addBlockButtons.replaceChildren();
-
-    const typeCfg = PostTypes[typeKey] || PostTypes["standard"];
-    if (!typeCfg?.availableBlocks) {
-      return;
-    }
-
-    typeCfg.availableBlocks.forEach((bt: BlockType) => {
-      const btn = Button({
-        title: `Add ${capitalize(bt)} Block`,
-        id: `add-${bt}`,
-        classes: "buttonx",
-        events: {
-          click: () => blockManager.addBlock(bt),
-        },
-      });
-
-      addBlockButtons.appendChild(btn);
-    });
-  }
-
-  renderAddBlockButtons(normalizedType);
-
-  const postTypeSelect = postTypeGroup.querySelector("select") as HTMLSelectElement | null;
-  if (postTypeSelect) {
-    postTypeSelect.addEventListener("change", (e: Event) => {
-      const target = e.target as HTMLSelectElement;
-      const selected = target.value.toLowerCase();
-      renderAddBlockButtons(selected);
-      renderExtraFields(selected);
-    });
-  }
-
   const extraFieldsContainer = createElement("div", { class: "extra-fields" });
 
-  function collectCurrentExtraFieldValues(): Record<string, string> {
+  function renderAddBlockButtons(typeId: PostTypeId): void {
+    const typeCfg = PostTypes[typeId];
+    const buttons = typeCfg.availableBlocks.map((blockType: BlockType) =>
+      Button({
+        title: `Add ${capitalize(blockType)} Block`,
+        id: `add-${blockType}`,
+        classes: "buttonx",
+        events: { click: () => blockManager.addBlock(blockType) },
+      })
+    );
+    addBlockButtons.replaceChildren(...buttons);
+  }
+
+  function collectExtraFieldValues(): Record<string, string> {
     const values: Record<string, string> = {};
     extraFieldsContainer
       .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("[name]")
@@ -189,36 +225,43 @@ async function renderPostEditor({
     return values;
   }
 
-  function renderExtraFields(typeKey: string): void {
-    const currentValues = collectCurrentExtraFieldValues();
-    extraFieldsContainer.replaceChildren();
+  function renderExtraFields(typeId: PostTypeId): void {
+    const draftValues = collectExtraFieldValues();
+    const cfg = PostTypes[typeId];
 
-    const cfg = PostTypes[typeKey] || PostTypes["standard"];
-    if (!cfg?.fields) {
-      return;
-    }
+    const groups = cfg.fields.map((field) => {
+      const existingVal =
+        typeof existingPost?.[field.id] === "string"
+          ? (existingPost[field.id] as string)
+          : undefined;
+      const value = draftValues[field.id] ?? existingVal ?? "";
+      const options = field.type === "select" ? field.options : [];
 
-    cfg.fields.forEach((f) => {
-      const fieldValue =
-        typeof existingPost?.[f.id] === "string"
-          ? (existingPost[f.id] as string)
-          : currentValues[f.id] || "";
-
-      const grp = createFormGroup({
-        type: f.type,
-        id: f.id,
-        name: f.id,
-        label: f.label,
-        value: fieldValue,
-        options: f.options || [],
-        placeholder: f.placeholder || "",
+      return createFormGroup({
+        type: field.type,
+        id: field.id,
+        name: field.id,
+        label: field.label,
+        value,
+        options,
+        placeholder: field.placeholder ?? "",
       });
-
-      extraFieldsContainer.appendChild(grp);
     });
+
+    extraFieldsContainer.replaceChildren(...groups);
   }
 
-  renderExtraFields(normalizedType);
+  renderAddBlockButtons(initialType);
+  renderExtraFields(initialType);
+
+  const postTypeSelect = getControl<HTMLSelectElement>(postTypeGroup, "select");
+  postTypeSelect?.addEventListener("change", () => {
+    const nextType = resolvePostTypeId(postTypeSelect.value);
+    renderAddBlockButtons(nextType);
+    renderExtraFields(nextType);
+  });
+
+  let isSubmitting = false;
 
   const submitBtn = Button({
     title: mode === "create" ? "Create" : "Update",
@@ -226,63 +269,66 @@ async function renderPostEditor({
     classes: "buttonx",
     events: {
       click: async () => {
-        const selectedType =
-          (postTypeGroup.querySelector("select") as HTMLSelectElement)?.value || "";
-        const typeKey = selectedType.toLowerCase();
-        const cfg = PostTypes[typeKey] || PostTypes["standard"];
-        if (!cfg?.fields) {
+        if (isSubmitting) return;
+
+        const typeId = resolvePostTypeId(postTypeSelect?.value);
+        const cfg = PostTypes[typeId];
+        const title = getControl<HTMLInputElement>(titleGroup, "input")?.value.trim() ?? "";
+        const category = categorySelect?.value.trim() ?? "";
+        const subcategory = subcategorySelect?.value.trim() ?? "";
+
+        if (!title) {
+          setStatusMessage(messageBox, "Title is required.", "error");
+          getControl<HTMLInputElement>(titleGroup, "input")?.focus();
           return;
         }
 
-        const title = (titleGroup.querySelector("input") as HTMLInputElement)?.value.trim() || "";
-        const category =
-          (categoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";
-        const subcategory =
-          (subcategoryGroup.querySelector("select") as HTMLSelectElement)?.value.trim() || "";
-
         const formData = new FormData();
-        formData.append("type", typeKey);
+        formData.append("type", typeId);
         formData.append("title", title);
         formData.append("category", category);
         formData.append("subcategory", subcategory);
 
-        const rawTags =
-          (hashtagsGroup.querySelector("input") as HTMLInputElement)?.value.trim() || "";
-        if (rawTags) {
-          rawTags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-            .forEach((tag) => formData.append("hashtags", tag));
+        const rawTags = getControl<HTMLInputElement>(hashtagsGroup, "input")?.value ?? "";
+        for (const tag of parseHashtags(rawTags)) {
+          formData.append("hashtags", tag);
         }
 
-        cfg.fields.forEach((f) => {
-          const el = extraFieldsContainer.querySelector<HTMLInputElement | HTMLSelectElement>(
-            `[name="${f.id}"]`
-          );
-          if (el && el.value.trim()) {
-            formData.append(f.id, el.value.trim());
-          }
-        });
+        for (const field of cfg.fields) {
+          const control = extraFieldsContainer.querySelector<
+            HTMLInputElement | HTMLSelectElement
+          >(`[name="${field.id}"]`);
+          const val = control?.value.trim();
+          if (val) formData.append(field.id, val);
+        }
 
-        formData.append("blocks", JSON.stringify(blockManager.getSanitizedBlocks(), null, 2));
+        const sanitizedBlocks = blockManager.getSanitizedBlocks();
+        formData.append("blocks", JSON.stringify(sanitizedBlocks));
+
+        isSubmitting = true;
+        setStatusMessage(
+          messageBox,
+          mode === "create" ? "Creating post..." : "Updating post...",
+          "info"
+        );
 
         try {
           const res = await savePostRequest(formData, mode === "edit", postId);
-
-          messageBox.replaceChildren(createElement("span", {}, ["Saved successfully"]));
+          setStatusMessage(messageBox, "Saved successfully.", "success");
           if (res?.postid) {
             navigate(`/post/${res.postid}`);
           }
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : "Unknown error";
-          messageBox.replaceChildren(createElement("span", {}, ["Error: " + message]));
+          setStatusMessage(messageBox, `Error: ${message}`, "error");
+        } finally {
+          isSubmitting = false;
         }
       },
     },
   });
 
-  const form = createElement("div", { class: "post-editor" }, [
+  const form = createElement("form", { class: "post-editor", novalidate: "true" }, [
     postTypeGroup,
     titleGroup,
     hashtagsGroup,
@@ -295,6 +341,8 @@ async function renderPostEditor({
     submitBtn,
     messageBox,
   ]);
+
+  form.addEventListener("submit", (e) => e.preventDefault());
 
   contentContainer.replaceChildren(
     createElement("div", { class: "create-section" }, [
