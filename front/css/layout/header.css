@@ -44,7 +44,7 @@
   gap: var(--space-sm);
 }
 
-.header-content-dropdown {
+.header-dropdown {
   position: relative;
   display: flex;
 }
@@ -182,7 +182,7 @@
 }
 
 .user-area,
-.header-content-dropdown:has(.profile-toggle) {
+.header-dropdown:has(.profile-toggle) {
   flex: 0 0 auto;
   display: flex;
   align-items: center;

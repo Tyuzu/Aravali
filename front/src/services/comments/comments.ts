@@ -1,7 +1,7 @@
 import "../../../css/subpages/comments.css";
 import Button from "../../components/base/Button.js";
 import { createElement } from "../../components/createElement.js";
-import { getComments, createComment } from "./api.js";
+import { getComments, createComment } from "./commentsAPI";
 import { fetchUserMeta } from "../../utils/usersMeta.js";
 import { resolveImagePath, EntityType, PictureType } from "../../utils/imagePaths.js";
 import Imagex from "../../components/base/Imagex.js";

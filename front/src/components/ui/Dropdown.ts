@@ -159,7 +159,7 @@ export function createDropdownMenu(
   document.addEventListener("click", closeMenuOnOutsideClick);
 
   const container = document.createElement("div") as HTMLDivElement & { destroy: () => void };
-  container.className = "header-content-dropdown";
+  container.className = "header-dropdown";
   container.destroy = () => {
     toggle.removeEventListener("click", onToggleClick);
     document.removeEventListener("click", closeMenuOnOutsideClick);
