@@ -49,7 +49,7 @@
   display: flex;
   gap: var(--space-sm);
   align-items: center;
-  margin-bottom: var(--space-md);
+  margin: var(--space-md) 0;
 }
 
 .search-box,
@@ -201,6 +201,7 @@
    ========================================================= */
 
 #catalogue-container {
+  padding: 1rem 0;
   width: 100%;
 }
 

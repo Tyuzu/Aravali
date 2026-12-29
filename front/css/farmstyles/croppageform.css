@@ -66,7 +66,7 @@
   width: fit-content;
   min-width: 220px;
   max-width: calc(100% - 2rem);
-  margin: 0.25rem 0 1.25rem;
+  margin: 1.25rem 0;
   gap: 0;
   padding: 0.75rem 1rem;
   max-height: 64px;
@@ -74,7 +74,7 @@
 
 .filter-controls.open {
   width: 100%;
-  margin: 0 0 1.25rem;
+  margin: 1.25rem 0;
 }
 
 .filter-controls.minimized fieldset {

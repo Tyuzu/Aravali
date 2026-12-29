@@ -27,9 +27,15 @@ function createPriceHistoryToggle(history: PriceHistory[]): HTMLElement {
 
   const toggle = Button({
     title: "📈 Show Price History",
-    classes: "buttonx",
+    classes: "buttonx price-history-toggle",
     events: {
-      click: () => block.classList.toggle("hidden"),
+      click: (e: Event) => {
+        const isHidden = block.classList.toggle("hidden");
+        const target = e.currentTarget as HTMLElement | null;
+        if (target) {
+          target.textContent = isHidden ? "📈 Show Price History" : "📉 Hide Price History";
+        }
+      },
     },
   });
 
@@ -55,22 +61,32 @@ export function renderFarmCropCard(
     editcon: HTMLElement
   ) => HTMLElement[]
 ): HTMLElement {
+  const quantity = Number(crop?.quantity ?? 0);
+  const unit = crop?.unit || "unit";
   const harvestDate = crop?.HarvestDate || crop?.harvestDate;
-  const harvestAge = harvestDate ? `${getAgeInDays(harvestDate)} days old` : "Unknown age";
+  const harvestAge = harvestDate ? `${getAgeInDays(harvestDate)}d ago` : "Unknown";
 
-  let expiryNotice: HTMLElement | null = null;
+  const badges: HTMLElement[] = [
+    createElement(
+      "span",
+      { class: `badge ${quantity > 0 ? "badge-available" : "badge-out-of-stock"}` },
+      [quantity > 0 ? "✅ Available" : "❌ Out of Stock"]
+    ) as HTMLElement,
+  ];
 
   if (crop?.expiryDate) {
     const daysUntilExpiry = -getAgeInDays(crop.expiryDate);
 
     if (daysUntilExpiry <= 0) {
-      expiryNotice = createElement("span", { class: "badge badge-expired" }, [
-        "⚠️ Expired",
-      ]) as HTMLElement;
+      badges.push(
+        createElement("span", { class: "badge badge-expired" }, ["⚠️ Expired"]) as HTMLElement
+      );
     } else if (daysUntilExpiry <= 2) {
-      expiryNotice = createElement("span", { class: "badge badge-warning" }, [
-        `⚠️ Expires in ${daysUntilExpiry} days`,
-      ]) as HTMLElement;
+      badges.push(
+        createElement("span", { class: "badge badge-warning" }, [
+          `⚠️ Expires in ${daysUntilExpiry}d`,
+        ]) as HTMLElement
+      );
     }
   }
 
@@ -83,8 +99,8 @@ export function renderFarmCropCard(
   const card = displayCropCard({
     name: crop?.name || "Crop",
     price: originalVal,
-    unit: crop?.unit || "unit",
-    quantity: Number(crop?.quantity ?? 0),
+    unit,
+    quantity,
     banner: crop?.banner,
     discount: discountVal,
     farmName,
@@ -92,38 +108,48 @@ export function renderFarmCropCard(
     farmid: farmId,
   });
 
-  const cardChildren = [
+  const body = createElement("div", { class: "crop-card-body" }, [
+    // Header: Title + Category badge
     createElement(
       "div",
       { class: "crop-header" },
       [
-        createElement("h4", { style: "display: inline-block; margin-right: 8px;" }, [
-          crop?.name || "Crop",
-        ]),
+        createElement("h4", { class: "crop-title" }, [crop?.name || "Crop"]),
         crop?.category
-          ? createElement(
-              "span",
-              {
-                class: "badge-category",
-                style:
-                  "background: var(--color-fg); color: var(--color-bg); font-size: 11px; padding: 2px 8px; border-radius: 12px; text-transform: uppercase;",
-              },
-              [crop.category]
-            )
+          ? createElement("span", { class: "badge badge-category" }, [crop.category])
           : null,
       ].filter((child): child is HTMLElement => child !== null)
     ),
-    createElement("p", {}, [`📦 Stock: ${crop?.quantity ?? 0} ${crop?.unit || ""}`]),
-    createElement("p", {}, [`🕓 Harvested: ${harvestAge}`]),
-    createElement("p", {}, [(crop?.quantity ?? 0) > 0 ? "✅ Available" : "❌ Out of Stock"]),
-    expiryNotice,
-    crop?.history && crop.history.length > 1 ? createPriceHistoryToggle(crop.history) : null,
-    ...controls,
-  ]
-    .flat()
-    .filter((child): child is HTMLElement => child !== null);
 
-  card.append(...cardChildren);
+    // Badges row: Availability + Expiry
+    createElement("div", { class: "crop-badges" }, badges),
+
+    // Metadata grid: Stock + Harvest age
+    createElement("div", { class: "crop-meta-grid" }, [
+      createElement("div", { class: "crop-meta-item" }, [
+        createElement("span", { class: "crop-meta-label" }, ["📦 Stock"]),
+        createElement("span", { class: "crop-meta-value" }, [`${quantity} ${unit}`]),
+      ]),
+      createElement("div", { class: "crop-meta-item" }, [
+        createElement("span", { class: "crop-meta-label" }, ["🕓 Harvested"]),
+        createElement("span", { class: "crop-meta-value" }, [harvestAge]),
+      ]),
+    ]),
+
+    // Optional price history
+    crop?.history && crop.history.length > 1 ? createPriceHistoryToggle(crop.history) : null,
+
+    // Controls / Actions footer
+    controls.length > 0
+      ? createElement(
+          "div",
+          { class: "crop-card-actions" },
+          controls.flat().filter((child): child is HTMLElement => child !== null)
+        )
+      : null,
+  ].filter((child): child is HTMLElement => child !== null));
+
+  card.append(body);
   return card;
 }
 

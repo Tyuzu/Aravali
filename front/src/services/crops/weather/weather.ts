@@ -58,7 +58,7 @@ export function renderWeatherDetails(): HTMLElement {
       .catch(() => {
         const retryBtn = Button({
           title: "Retry",
-          classes: "secondary-button",
+          classes: "buttonx secondary-button",
           events: { click: load },
         });
 

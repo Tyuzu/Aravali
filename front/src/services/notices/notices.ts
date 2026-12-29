@@ -1,7 +1,7 @@
 import "../../../css/subpages/notices.css";
 import { createElement } from "../../components/createElement.js";
 import Button from "../../components/base/Button.js";
-import Modal, { ModalResult } from "../../components/ui/Modal.js";
+import Modal, { type ModalResult } from "../../components/ui/Modal.js";
 import Datex from "../../components/base/Datex.js";
 import {
   createFormGroup,
@@ -13,27 +13,18 @@ import {
   createNotice,
   updateNotice,
   deleteNotice,
-  type Notice as ApiNotice,
-  type DeleteNoticeResponse as ApiDeleteNoticeResponse,
+  type Notice,
 } from "./api.js";
 
 /* ------------------------------------------------------
    Types & Interfaces
 ------------------------------------------------------ */
-export interface Notice {
-  noticeid?: string | number;
-  title?: string;
-  content?: string;
-  summary?: string;
-  createdAt?: string;
-  [key: string]: unknown;
-}
-
 export interface OpenNoticeFormOptions {
-  notice?: Partial<ApiNotice>;
+  notice?: Partial<Notice>;
   entityType: string;
   entityId: string | number;
   container: HTMLElement;
+  isCreator: boolean;
   isEdit?: boolean;
 }
 
@@ -44,29 +35,80 @@ export interface OpenNoticeModalOptions {
   isCreator: boolean;
 }
 
-export interface DeleteNoticeResponse {
-  success?: boolean;
+interface NoticeFilters {
+  search: string;
+  date: string;
 }
 
-/** --- Modal Form for Add/Edit --- */
+const SUMMARY_MAX_LENGTH = 80;
+let instanceCounter = 0;
+
+/* ------------------------------------------------------
+   Helpers
+------------------------------------------------------ */
+function setBannerMessage(banner: HTMLElement, message?: string): void {
+  if (message) {
+    banner.textContent = message;
+    banner.classList.remove("hidden");
+  } else {
+    banner.textContent = "";
+    banner.classList.add("hidden");
+  }
+}
+
+function formatExcerpt(notice: Notice): string {
+  const source = (notice.summary || notice.content || "").trim();
+  return source.length > SUMMARY_MAX_LENGTH
+    ? `${source.slice(0, SUMMARY_MAX_LENGTH).trimEnd()}...`
+    : source;
+}
+
+function toIsoDateKey(createdAt?: string): string {
+  if (!createdAt) return "";
+  if (createdAt.includes("T")) return createdAt.split("T")[0];
+  const parsed = new Date(createdAt);
+  return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().split("T")[0];
+}
+
+function filterNotices(notices: Notice[], { search, date }: NoticeFilters): Notice[] {
+  const normalizedSearch = search.trim().toLowerCase();
+
+  return notices.filter((notice) => {
+    const haystack = `${notice.title || ""} ${notice.summary || ""} ${notice.content || ""}`
+      .toLowerCase();
+    const matchesText = !normalizedSearch || haystack.includes(normalizedSearch);
+    const matchesDate = !date || toIsoDateKey(notice.createdAt) === date;
+    return matchesText && matchesDate;
+  });
+}
+
+/* ------------------------------------------------------
+   Modal Form for Add / Edit
+------------------------------------------------------ */
 function openNoticeForm({
   notice = {},
   entityType,
   entityId,
   container,
+  isCreator,
   isEdit = false,
 }: OpenNoticeFormOptions): void {
   let modalInstance: ModalResult<boolean> | null = null;
   let isSubmitting = false;
 
+  const formId = `notice-form-${++instanceCounter}`;
+  const titleInputId = `notice-title-input-${instanceCounter}`;
+  const contentInputId = `notice-content-input-${instanceCounter}`;
+
   const form = createElement("form", {
+    id: formId,
     class: "notice-form",
     novalidate: "true",
   }) as HTMLFormElement;
 
   const titleGroup = createFormGroup({
     type: "text",
-    id: "notice-title-input",
+    id: titleInputId,
     name: "title",
     label: "Title",
     value: notice.title || "",
@@ -78,7 +120,7 @@ function openNoticeForm({
 
   const contentGroup = createFormGroup({
     type: "textarea",
-    id: "notice-content-input",
+    id: contentInputId,
     name: "content",
     label: "Content",
     value: notice.content || "",
@@ -89,21 +131,27 @@ function openNoticeForm({
     validator: (val) => (String(val ?? "").trim() ? null : "Content is required."),
   });
 
+  const titleInput = titleGroup.querySelector<HTMLInputElement>("input");
+  const contentInput = contentGroup.querySelector<HTMLTextAreaElement>("textarea");
+
+  if (titleInput) {
+    titleInput.id ||= titleInputId;
+    titleInput.name ||= "title";
+  }
+  if (contentInput) {
+    contentInput.id ||= contentInputId;
+    contentInput.name ||= "content";
+  }
+
   const errorBanner = createElement("div", {
-    class: "form-error",
+    class: "form-error hidden",
     role: "alert",
-    style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.5rem;",
   }) as HTMLDivElement;
 
+  const defaultBtnLabel = isEdit ? "Save Changes" : "Create Notice";
   const saveBtn = Button({
-    title: isEdit ? "Save Changes" : "Create Notice",
+    title: defaultBtnLabel,
     classes: "buttonx",
-    events: {
-      click: async (e?: Event) => {
-        e?.preventDefault();
-        form.requestSubmit();
-      },
-    },
   }) as HTMLButtonElement;
   saveBtn.type = "submit";
 
@@ -113,17 +161,13 @@ function openNoticeForm({
     e.preventDefault();
     if (isSubmitting) return;
 
-    errorBanner.style.display = "none";
-    errorBanner.textContent = "";
+    setBannerMessage(errorBanner);
 
     if (!validateFormControls(form)) {
-      const firstInvalid = form.querySelector<CustomInputElement>(".form-input-error");
-      firstInvalid?.focus();
+      form.querySelector<CustomInputElement>(".form-input-error")?.focus();
       return;
     }
 
-    const titleInput = titleGroup.querySelector<HTMLInputElement>("input");
-    const contentInput = contentGroup.querySelector<HTMLTextAreaElement>("textarea");
     const title = titleInput?.value.trim() ?? "";
     const content = contentInput?.value.trim() ?? "";
 
@@ -132,27 +176,29 @@ function openNoticeForm({
     saveBtn.textContent = isEdit ? "Saving..." : "Creating...";
 
     try {
-      const res: Notice | null =
+      const saved =
         isEdit && notice.noticeid != null
           ? await updateNotice(entityType, entityId, notice.noticeid, { title, content })
           : await createNotice(entityType, entityId, { title, content });
 
-      if (res && (res.noticeid != null || Object.keys(res).length > 0)) {
-        modalInstance?.close(true);
-        await displayNotices(entityType, entityId, container, true);
-      } else {
-        errorBanner.textContent = "Failed to save notice.";
-        errorBanner.style.display = "block";
+      const isSaved = Boolean(saved && (saved.noticeid != null || Object.keys(saved).length > 0));
+      if (!isSaved) {
+        setBannerMessage(errorBanner, "Failed to save notice.");
+        return;
       }
+
+      modalInstance?.close(true);
+      await displayNotices(entityType, entityId, container, isCreator);
     } catch (err) {
       console.error("Failed to save notice", err);
-      errorBanner.textContent =
-        err instanceof Error ? err.message : "Failed to save notice. Please try again.";
-      errorBanner.style.display = "block";
+      setBannerMessage(
+        errorBanner,
+        err instanceof Error ? err.message : "Failed to save notice. Please try again."
+      );
     } finally {
       isSubmitting = false;
       saveBtn.disabled = false;
-      saveBtn.textContent = isEdit ? "Save Changes" : "Create Notice";
+      saveBtn.textContent = defaultBtnLabel;
     }
   });
 
@@ -160,28 +206,31 @@ function openNoticeForm({
     title: isEdit ? "Edit Notice" : "Add Notice",
     content: form,
     size: "medium",
-    autofocusSelector: "#notice-title-input",
+    autofocusSelector: `#${titleInputId}`,
   });
 }
 
-/** --- Single Notice Modal --- */
+/* ------------------------------------------------------
+   Single Notice Modal
+------------------------------------------------------ */
 function openNoticeModal(
   notice: Notice,
   { entityType, entityId, container, isCreator }: OpenNoticeModalOptions
 ): void {
   let modalInstance: ModalResult<boolean> | null = null;
-  const modalContent = createElement("div", { class: "notice-modal-content" });
 
-  const titleEl = createElement("h3", {}, [notice.title || "Untitled Notice"]);
-  const contentEl = createElement("p", { class: "notice-modal-text" }, [
-    notice.content || notice.summary || "",
+  const modalContent = createElement("div", { class: "notice-modal-content" }, [
+    createElement("h3", {}, [notice.title || "Untitled Notice"]),
+    createElement("p", { class: "notice-modal-text" }, [notice.content || notice.summary || ""]),
+    createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`]),
   ]);
-  const dateEl = createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`]);
-
-  modalContent.append(titleEl, contentEl, dateEl);
 
   if (isCreator && notice.noticeid != null) {
-    const actions = createElement("div", { class: "notice-modal-actions" });
+    const noticeId = notice.noticeid;
+    const statusBanner = createElement("div", {
+      class: "form-error hidden",
+      role: "alert",
+    });
 
     const editBtn = Button({
       title: "✏️ Edit",
@@ -189,7 +238,14 @@ function openNoticeModal(
       events: {
         click: () => {
           modalInstance?.close(false);
-          openNoticeForm({ notice, entityType, entityId, container, isEdit: true });
+          openNoticeForm({
+            notice,
+            entityType,
+            entityId,
+            container,
+            isCreator,
+            isEdit: true,
+          });
         },
       },
     });
@@ -199,26 +255,29 @@ function openNoticeModal(
       classes: "buttonx",
       events: {
         click: async () => {
-          if (!confirm("Delete this notice?")) {
-            return;
-          }
-          const res: ApiDeleteNoticeResponse | DeleteNoticeResponse | null = await deleteNotice(
-            entityType,
-            entityId,
-            notice.noticeid!
-          );
-          if (res === null || (res && res.success)) {
+          if (!window.confirm("Delete this notice?")) return;
+
+          try {
+            const res = await deleteNotice(entityType, entityId, noticeId);
+            if (!res?.success) {
+              setBannerMessage(statusBanner, "Failed to delete notice.");
+              return;
+            }
             modalInstance?.close(true);
             await displayNotices(entityType, entityId, container, isCreator);
-          } else {
-            alert("Failed to delete notice.");
+          } catch (err) {
+            console.error("Failed to delete notice", err);
+            setBannerMessage(
+              statusBanner,
+              err instanceof Error ? err.message : "Failed to delete notice."
+            );
           }
         },
       },
     });
 
-    actions.append(editBtn, delBtn);
-    modalContent.appendChild(actions);
+    const actions = createElement("div", { class: "notice-modal-actions" }, [editBtn, delBtn]);
+    modalContent.append(statusBanner, actions);
   }
 
   modalInstance = Modal<boolean>({
@@ -228,7 +287,31 @@ function openNoticeModal(
   });
 }
 
-/** --- Display Notices with Search/Filter --- */
+/* ------------------------------------------------------
+   List Rendering & Filtering
+------------------------------------------------------ */
+function createNoticeItem(notice: Notice, onOpen: () => void): HTMLElement {
+  const item = createElement(
+    "div",
+    { class: "notice-item", tabindex: "0", role: "button" },
+    [
+      createElement("h4", {}, [notice.title || "Untitled"]),
+      createElement("p", {}, [formatExcerpt(notice)]),
+      createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`]),
+    ]
+  ) as HTMLElement;
+
+  item.addEventListener("click", onOpen);
+  item.addEventListener("keydown", (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onOpen();
+    }
+  });
+
+  return item;
+}
+
 export async function displayNotices(
   entityType: string,
   entityId: string | number,
@@ -237,93 +320,85 @@ export async function displayNotices(
 ): Promise<void> {
   container.replaceChildren();
 
-  // Header + Add button
-  const header = createElement("div", { id: "notice-header" }, [
-    createElement("h3", {}, ["Notices"]),
-  ]);
+  const scopeKey = `${entityType}-${entityId}-${++instanceCounter}`;
+  const searchId = `notice-search-${scopeKey}`;
+  const dateId = `notice-date-filter-${scopeKey}`;
 
+  const headerChildren: HTMLElement[] = [createElement("h3", {}, ["Notices"]) as HTMLElement];
   if (isCreator) {
-    const addBtn = Button({
-      title: "➕ Add Notice",
-      id: "addNoticeBtn",
-      classes: "buttonx secondary notice-add-btn",
-      events: {
-        click: () => openNoticeForm({ entityType, entityId, container }),
-      },
-    });
-    header.appendChild(addBtn);
+    headerChildren.push(
+      Button({
+        title: "➕ Add Notice",
+        id: `addNoticeBtn-${scopeKey}`,
+        classes: "buttonx secondary notice-add-btn",
+        events: {
+          click: () => openNoticeForm({ entityType, entityId, container, isCreator }),
+        },
+      })
+    );
   }
-  container.appendChild(header);
 
-  // Search + filter controls
-  const controls = createElement("div", { class: "notice-controls" });
   const searchInput = createElement("input", {
+    id: searchId,
+    name: "noticeSearch",
     type: "text",
     placeholder: "Search title or summary...",
     class: "notice-search",
+    "aria-label": "Search notices",
+    autocomplete: "off",
   }) as HTMLInputElement;
 
   const dateInput = createElement("input", {
+    id: dateId,
+    name: "noticeDateFilter",
     type: "date",
     class: "notice-date-filter",
+    "aria-label": "Filter notices by date",
+    autocomplete: "off",
   }) as HTMLInputElement;
 
-  controls.append(searchInput, dateInput);
-  container.appendChild(controls);
+  const list = createElement("div", { id: `notice-list-${scopeKey}` });
+  const status = createElement("p", {}, ["Loading notices..."]);
 
-  // Loading indicator
-  const loading = createElement("p", {}, ["Loading notices..."]);
-  container.appendChild(loading);
+  container.append(
+    createElement("div", { id: "notice-header" }, headerChildren),
+    createElement("div", { class: "notice-controls" }, [searchInput, dateInput]),
+    status,
+    list
+  );
 
-  const notices = await fetchNotices(entityType, entityId);
-  loading.remove();
+  let notices: Notice[] = [];
+  try {
+    notices = await fetchNotices(entityType, entityId);
+    status.remove();
+  } catch (err) {
+    console.error("Failed to load notices", err);
+    status.textContent = "Could not load notices. Please try again.";
+    return;
+  }
 
-  const list = createElement("div", { id: "notice-list" });
-  container.appendChild(list);
+  const renderFiltered = (): void => {
+    const filtered = filterNotices(notices, {
+      search: searchInput.value,
+      date: dateInput.value,
+    });
 
-  function renderList(filtered: Notice[]): void {
     list.replaceChildren();
     if (filtered.length === 0) {
       list.appendChild(createElement("p", {}, ["No notices match the criteria."]));
       return;
     }
 
-    filtered.forEach((notice) => {
-      const textSource = notice.summary || notice.content || "";
-      const summaryText = textSource.length > 80 ? textSource.slice(0, 80) + "..." : textSource;
-
-      const noticeBox = createElement(
-        "div",
-        { class: "notice-item", tabindex: "0", role: "button" },
-        [
-          createElement("h4", {}, [notice.title || "Untitled"]),
-          createElement("p", {}, [summaryText]),
-          createElement("small", {}, [`Posted on ${Datex(notice.createdAt, true)}`]),
-        ]
-      );
-
-      noticeBox.addEventListener("click", () =>
+    const items = filtered.map((notice) =>
+      createNoticeItem(notice, () =>
         openNoticeModal(notice, { entityType, entityId, container, isCreator })
-      );
-      list.appendChild(noticeBox);
-    });
-  }
+      )
+    );
+    list.append(...items);
+  };
 
-  renderList(notices);
+  renderFiltered();
 
-  // Filter handler
-  function applyFilters(): void {
-    const search = searchInput.value.trim().toLowerCase();
-    const date = dateInput.value;
-    const filtered = notices.filter((n) => {
-      const textToSearch = `${n.title || ""} ${n.summary || ""} ${n.content || ""}`.toLowerCase();
-      const matchesText = !search || textToSearch.includes(search);
-      const matchesDate = !date || (n.createdAt && n.createdAt.split("T")[0] === date);
-      return matchesText && matchesDate;
-    });
-    renderList(filtered);
-  }
-
-  searchInput.addEventListener("input", applyFilters);
-  dateInput.addEventListener("change", applyFilters);
+  searchInput.addEventListener("input", renderFiltered);
+  dateInput.addEventListener("change", renderFiltered);
 }
