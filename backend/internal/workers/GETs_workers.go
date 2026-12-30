@@ -38,6 +38,21 @@ func GetWorkerById(app *infra.Deps) http.HandlerFunc {
 	}
 }
 
+func GetWorkerByUserID(app *infra.Deps) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+
+		userID := utils.GetParam(r, "userId")
+		var worker BaitoWorker
+		if err := app.DB.FindOne(ctx, BaitoWorkersCollection, map[string]any{"userid": userID}, &worker); err != nil {
+			utils.RespondWithError(w, http.StatusNotFound, "Worker profile not found")
+			return
+		}
+		utils.RespondWithJSON(w, http.StatusOK, worker)
+	}
+}
+
 func GetWorkerSkills(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)

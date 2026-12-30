@@ -181,6 +181,15 @@ func GetMyBaitos(app *infra.Deps) http.HandlerFunc {
 			utils.RespondWithError(w, http.StatusInternalServerError, "Database error")
 			return
 		}
+		for i := range baitos {
+			count, countErr := countApplicationsForBaito(ctx, app, baitos[i].BaitoId)
+			if countErr != nil {
+				log.Printf("Failed to count applications for baito %s: %v", baitos[i].BaitoId, countErr)
+				utils.RespondWithError(w, http.StatusInternalServerError, "Failed to load application counts")
+				return
+			}
+			baitos[i].ApplicationCount = int(count)
+		}
 
 		respondBaitos(w, baitos)
 	}
@@ -211,6 +220,22 @@ func GetBaitoApplicants(app *infra.Deps) http.HandlerFunc {
 			log.Printf("DB error: %v", err)
 			utils.RespondWithError(w, http.StatusInternalServerError, "Database error")
 			return
+		}
+		for i := range results {
+			username, _ := results[i]["username"].(string)
+			if username != "" {
+				continue
+			}
+			userID, _ := results[i]["userid"].(string)
+			if userID == "" {
+				continue
+			}
+			var user struct {
+				Username string `bson:"username"`
+			}
+			if err := app.DB.FindOne(ctx, UsersCollection, map[string]any{"userid": userID}, &user); err == nil {
+				results[i]["username"] = user.Username
+			}
 		}
 
 		utils.RespondWithJSON(w, http.StatusOK, results)

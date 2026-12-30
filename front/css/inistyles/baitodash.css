@@ -149,6 +149,22 @@
   width: 100%;
 }
 
+.applicant-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.applicant-detail-section h3 {
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  opacity: 0.72;
+}
+
+.applicant-detail-pitch {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .app-card {
   margin: 8px 0;
   padding: 12px;

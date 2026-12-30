@@ -54,6 +54,10 @@ export async function getWorker(workerId: string | number) {
   return await apiFetch(`/baitos/worker/${workerId}`);
 }
 
+export async function getWorkerByUserId(userId: string | number) {
+  return await apiFetch(`/baitos/workers/user/${encodeURIComponent(String(userId))}`);
+}
+
 export async function deleteWorker(workerId: string | number) {
   return await apiFetch(`/baitos/worker/${workerId}`, "DELETE");
 }
@@ -92,6 +96,7 @@ export default {
   fetchRelated,
   listWorkers,
   getWorker,
+  getWorkerByUserId,
   deleteWorker,
   getBaito,
   createProfile,

@@ -65,6 +65,7 @@ func Authenticate(app *infra.Deps) func(http.HandlerFunc) http.HandlerFunc {
 			}
 
 			ctx := context.WithValue(r.Context(), config.UserIDKey, claims.UserID)
+			ctx = context.WithValue(ctx, config.UserNameKey, claims.Username)
 			// Assign claims.Role ([]string) directly to config.RoleKey
 			ctx = context.WithValue(ctx, config.RoleKey, claims.Role)
 
@@ -86,6 +87,7 @@ func OptionalAuth(next http.HandlerFunc) http.HandlerFunc {
 			if claims, err := ParseToken(tokenString); err == nil {
 				if claims.ExpiresAt == nil || time.Now().Before(claims.ExpiresAt.Time) {
 					ctx := context.WithValue(r.Context(), config.UserIDKey, claims.UserID)
+					ctx = context.WithValue(ctx, config.UserNameKey, claims.Username)
 					// Assign claims.Role ([]string) directly to config.RoleKey
 					ctx = context.WithValue(ctx, config.RoleKey, claims.Role)
 

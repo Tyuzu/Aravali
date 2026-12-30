@@ -52,19 +52,20 @@ type BaitoApplication struct {
 /* ---------- MODELS ---------- */
 
 type BaitosResponse struct {
-	BaitoId         string         `json:"baitoid"`
-	Title           string         `json:"title"`
-	Description     string         `json:"description"`
-	Category        string         `json:"category"`
-	SubCategory     string         `json:"subcategory"`
-	Location        string         `json:"location"`
-	Wage            string         `json:"wage"`
-	Requirements    string         `json:"requirements"`
-	BannerURL       string         `json:"banner,omitempty"`
-	WorkHours       string         `json:"workHours"`
-	Duration        string         `json:"duration,omitempty"`
-	LastDateToApply *time.Time     `json:"lastdate,omitempty"`
-	CreatedAt       time.Time      `json:"createdAt"`
-	OwnerID         string         `json:"ownerId" bson:"ownerid"`
-	Employer        *BaitoEmployer `json:"employer,omitempty"`
+	BaitoId          string         `json:"baitoid"`
+	Title            string         `json:"title"`
+	Description      string         `json:"description"`
+	Category         string         `json:"category"`
+	SubCategory      string         `json:"subcategory"`
+	Location         string         `json:"location"`
+	Wage             string         `json:"wage"`
+	Requirements     string         `json:"requirements"`
+	BannerURL        string         `json:"banner,omitempty"`
+	WorkHours        string         `json:"workHours"`
+	Duration         string         `json:"duration,omitempty"`
+	LastDateToApply  *time.Time     `json:"lastdate,omitempty"`
+	CreatedAt        time.Time      `json:"createdAt"`
+	OwnerID          string         `json:"ownerId" bson:"ownerid"`
+	Employer         *BaitoEmployer `json:"employer,omitempty"`
+	ApplicationCount int            `json:"applicationsCount"`
 }

@@ -1,6 +1,12 @@
 // BaitoDash.ts
 
-import { getApplications, deleteApplication, getMine, getApplicants } from "../api.js";
+import {
+  getApplications,
+  deleteApplication,
+  getMine,
+  getApplicants,
+  getWorkerByUserId,
+} from "../api.js";
 import { createElement } from "../../../components/createElement.js";
 import { formatRelativeTime } from "../../../utils/dateUtils";
 import { navigate } from "../../../routes/navigate";
@@ -9,6 +15,7 @@ import Notify from "../../../components/ui/Notify";
 import Modal from "../../../components/ui/Modal";
 import Button from "../../../components/base/Button";
 import Datex from "../../../components/base/Datex";
+import { meChat } from "../../mechat/plugnplay";
 
 // ---------------------------------
 // INTERFACES & TYPES
@@ -38,6 +45,7 @@ export interface BaitoJob {
 
 export interface Applicant {
   _id?: string | number;
+  userid?: string | number;
   username?: string;
   pitch?: string;
   submittedAt?: string | number | Date;
@@ -64,7 +72,6 @@ export async function baitoApplicantDash(container: HTMLElement): Promise<void> 
     );
     return;
   }
-
   container.replaceChildren(wrapper);
   wrapper.appendChild(createElement("h2", {}, ["📥 Your Baito Applications"]));
 
@@ -295,14 +302,91 @@ export async function showApplicantsModal(job: BaitoJob): Promise<void> {
       ]) as HTMLElement;
 
       row.addEventListener("click", () => {
+        const applicantUsername = app.username?.trim();
+        const applicantUserId = app.userid;
         const applicantModal = Modal({
           title: `Applicant: ${app.username || "Unknown"}`,
-          content: createElement("div", {}, [
-            createElement("p", {}, [`📩 ${app.pitch || "—"}`]),
-            createElement("p", {}, [`📅 Applied: ${Datex(app.submittedAt)}`]),
+          content: createElement("div", { class: "applicant-detail" }, [
+            createElement("section", { class: "applicant-detail-section" }, [
+              createElement("h3", {}, ["Applicant"]),
+              createElement("p", {}, [
+                applicantUsername ? `@${applicantUsername}` : "Username unavailable",
+              ]),
+            ]),
+            createElement("section", { class: "applicant-detail-section" }, [
+              createElement("h3", {}, ["Application pitch"]),
+              createElement("p", { class: "applicant-detail-pitch" }, [
+                app.pitch || "No pitch provided.",
+              ]),
+            ]),
+            createElement("section", { class: "applicant-detail-section" }, [
+              createElement("h3", {}, ["Applied"]),
+              createElement("p", {}, [
+                app.submittedAt ? Datex(app.submittedAt) : "Date unavailable",
+              ]),
+            ]),
           ]),
           actions: () => {
             const footerContainer = createElement("div", {}) as HTMLElement;
+            if (applicantUserId !== undefined && String(applicantUserId).trim() !== "") {
+              footerContainer.appendChild(
+                Button({
+                  title: "View worker profile",
+                  events: {
+                    click: async () => {
+                      try {
+                        const worker = (await getWorkerByUserId(applicantUserId)) as {
+                          baitoWorkerId?: string | number;
+                        };
+                        if (!worker?.baitoWorkerId) {
+                          Notify("This applicant hasn’t created a worker profile yet.", {
+                            type: "info",
+                            duration: 3000,
+                          });
+                          return;
+                        }
+                        applicantModal.close();
+                        navigate(`/hire/worker/${encodeURIComponent(String(worker.baitoWorkerId))}`);
+                      } catch {
+                        Notify("Could not load this worker profile.", {
+                          type: "error",
+                          duration: 3000,
+                        });
+                      }
+                    },
+                  },
+                  classes: "buttonx btn-primary",
+                })
+              );
+              footerContainer.appendChild(
+                Button({
+                  title: "💬 Chat",
+                  events: {
+                    click: async () => {
+                      try {
+                        const worker = (await getWorkerByUserId(applicantUserId)) as {
+                          baitoWorkerId?: string | number;
+                        };
+                        if (!worker?.baitoWorkerId) {
+                          Notify("This applicant needs a worker profile before you can chat.", {
+                            type: "info",
+                            duration: 3000,
+                          });
+                          return;
+                        }
+                        await meChat(String(applicantUserId), "worker", worker.baitoWorkerId);
+                      } catch {
+                        Notify("Could not start a chat with this applicant.", {
+                          type: "error",
+                          duration: 3000,
+                        });
+                      }
+                    },
+                  },
+                  classes: "buttonx btn-secondary",
+                })
+              );
+            }
             footerContainer.appendChild(
               Button({
                 title: "Close",
