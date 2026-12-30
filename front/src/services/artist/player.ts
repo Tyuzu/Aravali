@@ -2,6 +2,7 @@
 import Button from "../../components/base/Button.js";
 import { createElement } from "../../components/createElement.js";
 import { playSVG, pauseSVG } from "../../components/svgs/featherSVGs";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 // ------------------------ Interfaces & Types ------------------------
 
@@ -22,10 +23,12 @@ interface PlayerState {
   songQueue: Song[];
   isShuffle: boolean;
   isAutoplay: boolean;
+  objectUrl: string | null;
+  sourceUrl: string;
 }
 
 export interface PlayerController {
-  play: (song: Song, idx: number) => void;
+  play: (song: Song, idx: number, btn?: HTMLElement) => void;
   playNext: () => void;
   setQueue: (songs: Song[]) => void;
   reset: () => void;
@@ -40,6 +43,8 @@ const state: PlayerState = {
   songQueue: [],
   isShuffle: false,
   isAutoplay: true,
+  objectUrl: null,
+  sourceUrl: "",
 };
 
 // ------------------------ DOM Helpers ------------------------
@@ -47,14 +52,20 @@ function updatePlayButtonIcon(btn: HTMLElement | null, isPlaying: boolean): void
   if (!btn) {
     return;
   }
-  btn.replaceChildren(isPlaying ? pauseSVG : playSVG);
+  const svg = sanitizeSvgMarkup(isPlaying ? pauseSVG : playSVG);
+  if (svg) {
+    btn.replaceChildren(svg);
+  } else {
+    btn.replaceChildren();
+  }
 }
 
 // ------------------------ Footer Creation ------------------------
 export function createPlayerFooter(container: HTMLElement): void {
-  if (state.audio) {
+  if (state.audio && state.audio.isConnected) {
     return;
-  } // Already initialized
+  }
+  state.audio = null;
 
   const footer = createElement("footer", { class: "songs-footer" }) as HTMLElement;
   const audio = createElement("audio", { id: "songs-audio", controls: true }) as HTMLAudioElement;
@@ -88,34 +99,96 @@ export function createPlayerFooter(container: HTMLElement): void {
   container.append(footer);
 
   audio.addEventListener("ended", () => {
+    updatePlayButtonIcon(state.currentPlayBtn, false);
     if (state.isAutoplay) {
       playNextSong();
     }
   });
+
+  audio.addEventListener("pause", () => {
+    updatePlayButtonIcon(state.currentPlayBtn, false);
+  });
+
+  audio.addEventListener("play", () => {
+    updatePlayButtonIcon(state.currentPlayBtn, true);
+  });
+
+  audio.addEventListener("error", () => {
+    updatePlayButtonIcon(state.currentPlayBtn, false);
+  });
 }
 
 // ------------------------ Playback Logic ------------------------
+function buildAudioUrl(song: Song): string {
+  if (!song.audioUrl) {
+    return "";
+  }
+
+  let url = song.audioUrl;
+  const rawExtension = typeof song.audioextn === "string" ? song.audioextn.trim() : "";
+  if (rawExtension) {
+    const extension = rawExtension.startsWith(".") ? rawExtension : `.${rawExtension}`;
+    if (!url.toLowerCase().endsWith(extension.toLowerCase())) {
+      url += extension;
+    }
+  }
+
+  return url;
+}
+
 function playSong(song: Song): void {
   if (!state.audio || !song.audioUrl) {
     return;
   }
 
-  // Pause if same song already playing
-  if (state.audio.src.endsWith(`${song.audioextn ?? ""}`) && !state.audio.paused) {
-    state.audio.pause();
-    updatePlayButtonIcon(state.currentPlayBtn, false);
+  const audioUrl = buildAudioUrl(song);
+  const absoluteAudioUrl = new URL(audioUrl, window.location.href).href;
+
+  if (state.sourceUrl === absoluteAudioUrl) {
+    if (!state.audio.paused) {
+      state.audio.pause();
+      updatePlayButtonIcon(state.currentPlayBtn, false);
+    } else {
+      void state.audio.play().then(() => {
+        updatePlayButtonIcon(song._playBtn ?? state.currentPlayBtn, true);
+      }).catch((err: unknown) => {
+        console.error("Unable to resume song:", err);
+        updatePlayButtonIcon(song._playBtn ?? null, false);
+      });
+      state.currentPlayBtn = song._playBtn ?? state.currentPlayBtn;
+    }
     return;
   }
 
-  // Reset previous button
   updatePlayButtonIcon(state.currentPlayBtn, false);
-
-  // Load new song
-  state.audio.src = `${song.audioUrl}${song.audioextn ?? ""}`;
-  state.audio.play();
-
   state.currentPlayBtn = song._playBtn ?? null;
-  updatePlayButtonIcon(state.currentPlayBtn, true);
+  state.sourceUrl = absoluteAudioUrl;
+
+  void (async () => {
+    try {
+      if (state.objectUrl) {
+        URL.revokeObjectURL(state.objectUrl);
+        state.objectUrl = null;
+      }
+
+      const response = await fetch(absoluteAudioUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      state.objectUrl = objectUrl;
+      if (!state.audio) return;
+
+      state.audio.src = objectUrl;
+      await state.audio.play();
+      updatePlayButtonIcon(state.currentPlayBtn, true);
+    } catch (err: unknown) {
+      console.error("Unable to play song:", err);
+      updatePlayButtonIcon(state.currentPlayBtn, false);
+    }
+  })();
 }
 
 function playNextSong(): void {
@@ -148,6 +221,9 @@ function resetPlayer(): void {
   if (state.audio) {
     state.audio.pause();
   }
+  if (state.objectUrl) {
+    URL.revokeObjectURL(state.objectUrl);
+  }
   state.container = null;
   state.audio = null;
   state.currentPlayBtn = null;
@@ -155,6 +231,8 @@ function resetPlayer(): void {
   state.songQueue = [];
   state.isShuffle = false;
   state.isAutoplay = true;
+  state.objectUrl = null;
+  state.sourceUrl = "";
 }
 
 // ------------------------ Public Interface ------------------------
@@ -163,11 +241,11 @@ function initPlayer(container: HTMLElement): PlayerController {
     throw new Error("Container is required for player");
   }
   state.container = container;
-  createPlayerFooter(container);
 
   return {
-    play: (song: Song, idx: number) => {
+    play: (song: Song, idx: number, btn?: HTMLElement) => {
       setCurrentIndex(idx);
+      song._playBtn = btn ?? null;
       playSong(song);
     },
     playNext: playNextSong,

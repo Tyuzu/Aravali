@@ -116,7 +116,18 @@ func findBaitoByIDFromDB(ctx context.Context, app *infra.Deps, baitoID string) (
 
 func findMyBaitosFromDB(ctx context.Context, app *infra.Deps, userID string) ([]BaitosResponse, error) {
 	var baitos []BaitosResponse
-	err := app.DB.FindManyWithOptions(ctx, BaitoCollection, map[string]any{"ownerid": userID}, db.FindManyOptions{}, &baitos)
+	if userID == "" {
+		return []BaitosResponse{}, nil
+	}
+	filter := map[string]any{
+		"$or": []map[string]any{
+			{"ownerid": userID},
+			{"ownerId": userID},
+			{"userid": userID},
+			{"userId": userID},
+		},
+	}
+	err := app.DB.FindManyWithOptions(ctx, BaitoCollection, filter, db.FindManyOptions{}, &baitos)
 	return baitos, err
 }
 

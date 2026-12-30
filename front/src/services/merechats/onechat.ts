@@ -606,7 +606,15 @@ function buildFooter(
           );
         },
         onComplete: (_batchId, batchReport) => {
+          if (loadToken !== activeLoadToken) return;
           uploadBanner.setReport(batchReport);
+          for (const message of batchReport.messages) {
+            mountMessage(message, { container: messages, forceScroll: true });
+            const messageId = message.messageid ?? message.id;
+            if (messageId !== undefined && messageId !== null) {
+              ensureRenderedSet(chatid).add(String(messageId));
+            }
+          }
           if (batchReport.uploadedCount > 0 && batchReport.failed.length === 0) {
             scrollToBottom(messages, true);
           }

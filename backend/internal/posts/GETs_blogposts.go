@@ -91,7 +91,7 @@ func GetAllPosts(app *infra.Deps) http.HandlerFunc {
 			}
 
 			if err := FindUsersByFilter(ctx, app, map[string]any{
-				"userid_in": ids,
+				"userid": map[string]any{"$in": ids},
 			}, &users); err == nil {
 				for _, u := range users {
 					usernames[u.UserID] = u.Username
@@ -102,6 +102,11 @@ func GetAllPosts(app *infra.Deps) http.HandlerFunc {
 		// --- Build response ---
 		resp := make([]BlogPostResponse, 0, len(posts))
 		for _, p := range posts {
+			username := usernames[p.CreatedBy]
+			if username == "" {
+				username = p.Username
+			}
+
 			resp = append(resp, BlogPostResponse{
 				PostID:      p.PostID,
 				Title:       p.Title,
@@ -110,7 +115,7 @@ func GetAllPosts(app *infra.Deps) http.HandlerFunc {
 				ReferenceID: p.ReferenceID,
 				Thumb:       pickThumb(p.Blocks),
 				CreatedBy:   p.CreatedBy,
-				Username:    usernames[p.CreatedBy],
+				Username:    username,
 				CreatedAt:   p.CreatedAt,
 				UpdatedAt:   p.UpdatedAt,
 			})

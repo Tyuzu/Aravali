@@ -1,6 +1,7 @@
 import { CHATDROP_URL, getState } from "../../state/state.js";
 import { merechatFetch } from "./api.js";
 import { uploadFiles } from "../media/api/mediaApi.js";
+import type { ChatMessage } from "./chatSocket.js";
 
 /* ───────────────────────────────────────── */
 /* Types & Interfaces                       */
@@ -50,6 +51,7 @@ export interface UploadBatchReport {
   batchId: string;
   skippedCount: number;
   uploadedCount: number;
+  messages: ChatMessage[];
   failed: FailedUploadItem[];
   canceled: boolean;
 }
@@ -127,7 +129,7 @@ async function attachSingleUploadedMedia(
   chatid: string,
   file: File,
   result: MediaUploadResult
-): Promise<void> {
+): Promise<ChatMessage> {
   const filename = String(result.filename || result.url || "").trim();
   if (!filename) {
     throw new Error("Missing uploaded filename");
@@ -146,7 +148,11 @@ async function attachSingleUploadedMedia(
   );
   form.append("fileSize", String(file.size || result.size || 0));
 
-  await merechatFetch(`/merechats/chat/${encodeURIComponent(chatid)}/upload`, "POST", form);
+  return await merechatFetch<ChatMessage>(
+    `/merechats/chat/${encodeURIComponent(chatid)}/upload`,
+    "POST",
+    form
+  );
 }
 
 /* ───────────────────────────────────────── */
@@ -267,6 +273,7 @@ export async function uploadAttachment(
     batchId,
     skippedCount: 0,
     uploadedCount: 0,
+    messages: [],
     failed: [],
     canceled: false,
   };
@@ -334,14 +341,17 @@ export async function uploadAttachment(
       if (!fileForMeta) continue;
 
       try {
-        await attachSingleUploadedMedia(chatid, fileForMeta, result);
+        const message = await attachSingleUploadedMedia(chatid, fileForMeta, result);
+        report.messages.push(message);
         report.uploadedCount += 1;
       } catch (err) {
         const message = err instanceof Error ? err.message : "Failed to attach media";
         report.failed.push({
           file: fileForMeta,
           reason: message,
-          retry: () => attachSingleUploadedMedia(chatid, fileForMeta, result),
+          retry: async () => {
+            await attachSingleUploadedMedia(chatid, fileForMeta, result);
+          },
         });
       }
     }

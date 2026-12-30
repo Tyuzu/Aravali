@@ -65,6 +65,6 @@ type BaitosResponse struct {
 	Duration        string         `json:"duration,omitempty"`
 	LastDateToApply *time.Time     `json:"lastdate,omitempty"`
 	CreatedAt       time.Time      `json:"createdAt"`
-	OwnerID         string         `json:"ownerId"`
+	OwnerID         string         `json:"ownerId" bson:"ownerid"`
 	Employer        *BaitoEmployer `json:"employer,omitempty"`
 }

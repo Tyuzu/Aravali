@@ -7,6 +7,8 @@ import Imagex from "../../components/base/Imagex.js";
 import { initPlayer, setSongQueue, resetPlayer, createPlayerFooter } from "./player.js";
 import Notify from "../../components/ui/Notify.js";
 import { openSongModal } from "./songModal.js";
+import { playSVG } from "../../components/svgs/featherSVGs.js";
+import { sanitizeSvgMarkup } from "../../utils/domSafety.js";
 
 // ---------------------------------
 // INTERFACES & TYPES
@@ -99,7 +101,11 @@ function createSongActions(
 }
 
 function createPlayButton(song: Song, idx: number, player: PlayerInstance): HTMLButtonElement {
-  const btn = createElement("button", { class: "song-play-btn" }, ["▶"]) as HTMLButtonElement;
+  const btn = createElement("button", { class: "song-play-btn" }) as HTMLButtonElement;
+  const svg = sanitizeSvgMarkup(playSVG);
+  if (svg) {
+    btn.replaceChildren(svg);
+  }
 
   if (!song.audioUrl) {
     btn.disabled = true;
@@ -160,7 +166,6 @@ function createSongsList(
   });
 
   setSongQueue(queue);
-  createPlayerFooter(player.container);
   return list;
 }
 
@@ -186,6 +191,7 @@ async function renderSongsTab(
   }
 
   container.append(createSongsList(songs, artistID, player, isCreator));
+  createPlayerFooter(container);
 }
 
 export { renderSongsTab };

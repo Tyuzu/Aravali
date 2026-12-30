@@ -200,6 +200,18 @@
 /* ==========================================================================
    Active Chat View (.chat-view, .chat-body, .onechatcon)
    ========================================================================== */
+#app > #content:has(> .onechatcon) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#app > #content:has(> .onechatcon) > .onechatcon {
+  height: auto;
+}
+
 .chat-view {
   position: relative;
   display: flex;

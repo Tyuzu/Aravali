@@ -17,6 +17,9 @@ const dict = {
   "chat.start": "Start",
   "chat.no_chats": "No chats found",
   "chat.load_error": "Failed to load chats",
+   "chat.load_failed": "Couldn’t load messages.",
+   "chat.retry": "Retry",
+   "chat.no_messages": "No messages yet. Say hello!",
   "chat.search": "Search…",
 
   /* -------------------------
@@ -43,6 +46,7 @@ const dict = {
   "chat.upload": "📎",
   "chat.uploading": "Uploading…",
   "chat.upload_failed": "Upload failed",
+   "chat.upload_canceled": "Upload canceled.",
   "chat.unsupported_file": "Unsupported file type",
 
   /* -------------------------
@@ -57,6 +61,8 @@ const dict = {
   --------------------------*/
   "chat.back": "Back",
   "chat.loading": "Loading…",
+   "chat.cancel": "Cancel",
+   "chat.dismiss": "Dismiss",
 } as const;
 
 /* ───────────────────────────────────────── */
