@@ -4,6 +4,8 @@ import { createElement } from "../../components/createElement.js";
 import { applyButtonColors } from "../../utils/lumicolor.js";
 import Button from "../base/Button.js";
 
+export const DEFAULT_TICKET_COLOR = "#f3f3f3";
+
 export interface TicketCardProps {
   isl?: boolean;
   creator?: boolean;
@@ -252,7 +254,7 @@ const TicketCard = ({
       ...attributes,
       style: {
         ...existingStyle,
-        "--ticket-accent": color,
+        "--ticket-accent": color || DEFAULT_TICKET_COLOR,
       },
     },
     cardChildren

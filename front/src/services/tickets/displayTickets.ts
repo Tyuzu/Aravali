@@ -1,4 +1,4 @@
-import TicketCard from "../../components/ui/TicketCard.js";
+import TicketCard, { DEFAULT_TICKET_COLOR } from "../../components/ui/TicketCard.js";
 import { Button } from "../../components/base/Button.js";
 import Modal from "../../components/ui/Modal.js";
 import Notify from "../../components/ui/Notify.js";
@@ -47,7 +47,7 @@ function normalizeTicket(ticket: Partial<Ticket> | null | undefined): Ticket | n
     price: Number(ticket.price ?? 0),
     quantity: Number(ticket.quantity ?? ticket.available ?? 0),
     currency: ticket.currency ?? "INR",
-    color: ticket.color ?? "#f3f3f3",
+    color: ticket.color ?? DEFAULT_TICKET_COLOR,
     seatstart: Number(ticket.seatstart ?? 0),
     seatend: Number(ticket.seatend ?? 0),
     ...ticket,
@@ -118,7 +118,7 @@ function createTicketCard(
     price: formatCurrency(unitPrice, currencyCode),
 
     quantity: availableQuantity,
-    color: ticket.color || "#a3a3a349",
+    color: ticket.color || DEFAULT_TICKET_COLOR,
 
     attributes: {
       "data-ticket-id": String(ticket.ticketid),
@@ -401,7 +401,12 @@ export async function displayTickets(
   };
 
   try {
-    const resp = await apiFetch<ApiFetchTicketResponse | Ticket[]>(`/ticket/event/${eventId}`);
+    const resp = await apiFetch<ApiFetchTicketResponse | Ticket[]>(
+      `/ticket/event/${eventId}`,
+      "GET",
+      null,
+      { cache: "no-store" }
+    );
     const rawTickets = Array.isArray(resp) ? resp : Array.isArray(resp?.data) ? resp.data : [];
     tickets = rawTickets
       .map((ticket) => normalizeTicket(ticket as Partial<Ticket> | undefined))
@@ -511,7 +516,9 @@ async function handleAddTicketSubmit(
     price: Number(formData.get("price")),
     quantity: Number(formData.get("quantity")),
     currency: typeof currencyValue === "string" ? currencyValue : "INR",
-    color: typeof colorValue === "string" ? colorValue : "#f3f3f3",
+    color: typeof colorValue === "string" && colorValue
+      ? colorValue
+      : DEFAULT_TICKET_COLOR,
     seatstart: Number(formData.get("seatstart") || 0),
     seatend: Number(formData.get("seatend") || 0),
   };
@@ -597,7 +604,7 @@ export function addTicketForm(eventId: string | number, ticketList: HTMLElement)
         id: "ticket-color",
         name: "color",
         type: "color",
-        value: "#f3f3f3",
+        value: DEFAULT_TICKET_COLOR,
       }),
     ])
   );

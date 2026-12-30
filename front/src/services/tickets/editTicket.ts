@@ -1,5 +1,6 @@
 import { createElement, ChildInput } from "../../components/createElement.js";
 import { Button } from "../../components/base/Button.js";
+import { DEFAULT_TICKET_COLOR } from "../../components/ui/TicketCard.js";
 import {
   fetchTicketData,
   updateTicketRequest,
@@ -57,7 +58,7 @@ async function editTicket(
         type: "number",
         value: String(ticketData.seatend ?? ticketData.quantity ?? 0),
       },
-      { label: "Color", id: "ticket-color", type: "color", value: ticketData.color || "#ffffff" },
+      { label: "Color", id: "ticket-color", type: "color", value: ticketData.color || DEFAULT_TICKET_COLOR },
     ];
 
     fields.forEach((f) => {
@@ -152,7 +153,7 @@ async function updateTicket(
     price: Number(priceInput?.value ?? 0),
     quantity: Number(quantityInput?.value ?? 0),
     currency: currencySelect?.value ?? "USD",
-    color: colorInput?.value ?? "#ffffff",
+    color: colorInput?.value || DEFAULT_TICKET_COLOR,
     seatstart: Number(seatStartInput?.value ?? 0),
     seatend: Number(seatEndInput?.value ?? 0),
   };
