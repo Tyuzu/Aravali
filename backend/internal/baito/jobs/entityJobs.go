@@ -69,6 +69,6 @@ func CreateBaitoForEntity(app *infra.Deps) http.HandlerFunc {
 
 		_ = mq.PublishWithMeta(ctx, app.MQ, mqevent.JobCreatedEvent, mqpayload)
 
-		utils.RespondWithJSON(w, http.StatusOK, map[string]string{"baitoid": baito.BaitoId})
+		utils.RespondWithJSON(w, http.StatusOK, baito)
 	}
 }

@@ -17,8 +17,8 @@ func InsertBaitoForEntity(ctx context.Context, app *infra.Deps, baito baito.Bait
 func FindJobsForEntity(ctx context.Context, app *infra.Deps, entityType, entityID string) ([]baito.BaitosResponse, error) {
 	var jobs []baito.BaitosResponse
 	err := app.DB.FindMany(ctx, baitosCollection, map[string]any{
-		"entityType": entityType,
-		"entityId":   entityID,
+		"entitytype": entityType,
+		"entityid":   entityID,
 	}, &jobs)
 	return jobs, err
 }

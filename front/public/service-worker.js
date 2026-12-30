@@ -48,10 +48,32 @@ function isCacheableStatic(requestUrl) {
 }
 
 function notifyClients(type, extra = {}) {
-  self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+  return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
     for (const client of clients) {
       client.postMessage({ type, variant: VARIANT || "main", buildId: BUILD_ID, ...extra });
     }
+  });
+}
+
+async function getNavigationFallback(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cachedRequest = await cache.match(request);
+  if (cachedRequest) return cachedRequest;
+
+  const fallbackUrls = [
+    `${DEPLOYMENT_BASE}/offline.html`,
+    `${DEPLOYMENT_BASE}/`,
+    `${DEPLOYMENT_BASE}/index.html`,
+  ];
+
+  for (const url of fallbackUrls) {
+    const response = await cache.match(url);
+    if (response) return response;
+  }
+
+  return new Response("You are offline and no cached page is available.", {
+    status: 503,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }
 
@@ -110,27 +132,26 @@ self.addEventListener("fetch", (event) => {
 
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
+      (async () => {
+        try {
+          const response = await fetch(event.request);
           if (response.ok) {
-            const responseClone = response.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put(`${DEPLOYMENT_BASE}/index.html`, responseClone));
+            const requestPath = new URL(event.request.url).pathname;
+            if (
+              requestPath === `${DEPLOYMENT_BASE}/` ||
+              requestPath === `${DEPLOYMENT_BASE}/index.html`
+            ) {
+              const cache = await caches.open(CACHE_NAME);
+              await cache.put(`${DEPLOYMENT_BASE}/index.html`, response.clone());
+            }
             return response;
           }
-          return (
-            caches.match(`${DEPLOYMENT_BASE}/offline.html`) ||
-            caches.match(`${DEPLOYMENT_BASE}/`) ||
-            caches.match("/")
-          );
-        })
-        .catch(
-          () =>
-            caches.match(`${DEPLOYMENT_BASE}/offline.html`) ||
-            caches.match(`${DEPLOYMENT_BASE}/`) ||
-            caches.match("/")
-        )
+        } catch {
+          // Use the cached offline page when the network is unavailable.
+        }
+
+        return getNavigationFallback(event.request);
+      })()
     );
     return;
   }
@@ -140,14 +161,19 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(event.request);
         if (response.ok) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+          await cache.put(event.request, response.clone());
+        } else {
+          return (await cache.match(event.request)) || response;
         }
         return response;
-      })
-      .catch(() => caches.match(event.request))
+      } catch {
+        return (await cache.match(event.request)) || Response.error();
+      }
+    })()
   );
 });

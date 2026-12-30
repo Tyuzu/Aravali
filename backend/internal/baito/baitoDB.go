@@ -2,10 +2,13 @@ package baito
 
 import (
 	"context"
+	"fmt"
 
 	"scav/config"
 	"scav/infra"
 	"scav/infra/db"
+
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 var UsersCollection = config.Collections.UserCollection
@@ -74,11 +77,19 @@ func createBaitoRecord(ctx context.Context, app *infra.Deps, baito Baito) error 
 }
 
 func updateBaitoRecord(ctx context.Context, app *infra.Deps, baitoID, userID string, update map[string]any) (int64, error) {
-	_, err := app.DB.UpdateOne(ctx, BaitoCollection, map[string]any{
+	result, err := app.DB.UpdateOne(ctx, BaitoCollection, map[string]any{
 		"baitoid": baitoID,
 		"ownerid": userID,
 	}, update)
-	return 0, err
+	if err != nil {
+		return 0, err
+	}
+
+	updateResult, ok := result.(*mongo.UpdateResult)
+	if !ok || updateResult == nil {
+		return 0, fmt.Errorf("unexpected baito update result type %T", result)
+	}
+	return updateResult.MatchedCount, nil
 }
 
 func findLatestBaitosFromDB(ctx context.Context, app *infra.Deps, filter any, limit int) ([]BaitosResponse, error) {

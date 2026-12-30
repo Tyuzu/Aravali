@@ -107,6 +107,102 @@ function formatDateInputValue(value: unknown): string {
   return Number.isNaN(date.getTime()) ? "" : date.toISOString().split("T")[0];
 }
 
+function createFieldHint(text: string): HTMLElement {
+  return createElement("small", { class: "baito-field-hint" }, [text]);
+}
+
+function createWorkingHoursGroup(value: string = ""): HTMLDivElement {
+  const group = createElement("div", { class: "form-group baito-working-hours" });
+  const label = createElement("label", { for: "baito-workinghours-start" }, ["Working Hours"]);
+  label.appendChild(createElement("span", { class: "form-required" }, ["*"]));
+
+  const range = createElement("div", { class: "baito-time-range" });
+  const match = value.match(/^\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$/);
+  const normalizeTime = (time: string | undefined) =>
+    time ? `${time.split(":")[0].padStart(2, "0")}:${time.split(":")[1]}` : "";
+  const start = createElement("input", {
+    type: "time",
+    id: "baito-workinghours-start",
+    required: true,
+    "aria-label": "Shift start time",
+    value: normalizeTime(match?.[1]),
+  }) as HTMLInputElement;
+  const separator = createElement("span", { "aria-hidden": "true" }, ["to"]);
+  const end = createElement("input", {
+    type: "time",
+    id: "baito-workinghours-end",
+    required: true,
+    "aria-label": "Shift end time",
+    value: normalizeTime(match?.[2]),
+  }) as HTMLInputElement;
+  const combined = createElement("input", {
+    type: "hidden",
+    id: "baito-workinghours",
+    name: "baito-workinghours",
+  }) as HTMLInputElement;
+
+  const syncHours = () => {
+    combined.value = start.value && end.value ? `${start.value}-${end.value}` : "";
+  };
+  start.addEventListener("input", syncHours);
+  start.addEventListener("change", syncHours);
+  end.addEventListener("input", syncHours);
+  end.addEventListener("change", syncHours);
+  syncHours();
+  range.append(start, separator, end);
+  group.append(label, range, combined, createFieldHint("Choose the daily shift start and end times."));
+  return group;
+}
+
+function parseDuration(value: string = ""): { amount: string; unit: string } {
+  const match = value.match(/^\s*(\d+(?:\.\d+)?)\s*(days?|weeks?|months?)\s*$/i);
+  if (!match) {
+    return { amount: "", unit: "days" };
+  }
+  const unit = match[2].toLowerCase().replace(/s$/, "");
+  return { amount: match[1], unit: `${unit}s` };
+}
+
+function createDurationGroup(value: string = ""): HTMLDivElement {
+  const { amount, unit } = parseDuration(value);
+  const group = createFormGroup({
+    label: "Job Duration",
+    type: "number",
+    id: "baito-duration-amount",
+    name: "baito-duration-amount",
+    value: amount,
+    placeholder: "e.g. 2",
+    additionalProps: { min: 0.1, step: 0.1 },
+    additionalNodes: [createFieldHint("Enter a positive number and select days, weeks, or months.")],
+  });
+  const amountInput = group.querySelector<HTMLInputElement>("#baito-duration-amount");
+  const units = createElement("select", {
+    id: "baito-duration-unit",
+    "aria-label": "Duration unit",
+  }) as HTMLSelectElement;
+  ["days", "weeks", "months"].forEach((optionValue) => {
+    units.appendChild(createElement("option", { value: optionValue }, [optionValue]));
+  });
+  units.value = unit;
+
+  const originalDuration = createElement("input", {
+    type: "hidden",
+    id: "baito-duration",
+    name: "baito-duration",
+    value,
+  }) as HTMLInputElement;
+  const syncDuration = () => {
+    const enteredAmount = amountInput?.value.trim() || "";
+    originalDuration.value = enteredAmount ? `${enteredAmount} ${units.value}` : "";
+  };
+  amountInput?.addEventListener("input", syncDuration);
+  amountInput?.addEventListener("change", syncDuration);
+  units.addEventListener("change", syncDuration);
+  amountInput?.insertAdjacentElement("afterend", units);
+  group.appendChild(originalDuration);
+  return group;
+}
+
 // --- Create all form groups ---
 function buildForm(baito: BaitoData) {
   const form = createElement("form", {
@@ -162,18 +258,6 @@ function buildForm(baito: BaitoData) {
       placeholder: "Enter job title",
     },
     {
-      label: "Working Hours",
-      type: "text",
-      id: "baito-workinghours",
-      name: "baito-workinghours",
-      required: true,
-      value: baito.workHours || "",
-      placeholder: "e.g. 9:00-17:00",
-      additionalProps: {
-        pattern: "(0?[0-9]|1[0-9]|2[0-3]):[0-5][0-9][ ]*-[ ]*(0?[0-9]|1[0-9]|2[0-3]):[0-5][0-9]",
-      },
-    },
-    {
       label: "Application Deadline",
       type: "date",
       id: "baito-lastdate",
@@ -182,22 +266,17 @@ function buildForm(baito: BaitoData) {
       placeholder: "Select deadline",
     },
     {
-      label: "Job Duration",
-      type: "text",
-      id: "baito-duration",
-      name: "baito-duration",
-      value: baito.duration || "",
-      placeholder: "e.g. 2 weeks or 1 month",
-    },
-    {
       label: "Description",
       type: "textarea",
       id: "baito-description",
       name: "baito-description",
       required: true,
       value: baito.description || "",
-      placeholder: "Job description",
-      additionalNodes: [descriptionCounter],
+      placeholder: "Describe the day-to-day tasks, responsibilities, and what a typical shift involves.",
+      additionalNodes: [
+        createFieldHint("Explain the work clearly so applicants understand what they will do."),
+        descriptionCounter,
+      ],
     },
     {
       label: "Requirements",
@@ -206,8 +285,11 @@ function buildForm(baito: BaitoData) {
       name: "baito-requirements",
       required: true,
       value: baito.requirements || "",
-      placeholder: "Requirements",
-      additionalNodes: [reqCounter],
+      placeholder: "List required skills, experience, qualifications, availability, or documents.",
+      additionalNodes: [
+        createFieldHint("Separate each requirement with a new line; mention which items are essential."),
+        reqCounter,
+      ],
     },
     {
       label: "Tags (comma separated)",
@@ -233,8 +315,9 @@ function buildForm(baito: BaitoData) {
       name: "baito-wage",
       required: true,
       value: baito.wage || "",
-      additionalProps: { min: 1, step: "0.01" },
-      placeholder: "Wage Per Hour",
+      additionalProps: { min: 0.01, step: "0.01", max: 1000000 },
+      placeholder: "e.g. 150.00",
+      additionalNodes: [createFieldHint("Enter the pay amount per hour in your local currency.")],
     },
     {
       label: "Benefits",
@@ -264,7 +347,15 @@ function buildForm(baito: BaitoData) {
     },
   ];
 
-  fields.forEach((f) => form.appendChild(createFormGroup(f)));
+  fields.forEach((f) => {
+    if (f.id === "baito-lastdate") {
+      form.appendChild(createWorkingHoursGroup(baito.workHours || ""));
+    }
+    form.appendChild(createFormGroup(f));
+    if (f.id === "baito-lastdate") {
+      form.appendChild(createDurationGroup(baito.duration || ""));
+    }
+  });
   return { form, descriptionCounter, reqCounter };
 }
 
@@ -331,8 +422,19 @@ function validateForm(form: HTMLFormElement): ValidationResult | null {
     });
     return null;
   }
-  if (requiredFields.wage !== null && Number(requiredFields.wage) <= 0) {
+  if (
+    requiredFields.wage !== null &&
+    (!Number.isFinite(Number(requiredFields.wage)) || Number(requiredFields.wage) <= 0)
+  ) {
     Notify("Wage must be greater than 0.", { type: "warning", duration: 3000, dismissible: true });
+    return null;
+  }
+  if (duration && !/^\d+(?:\.\d+)?\s+(?:days|weeks|months)$/.test(duration)) {
+    Notify("Enter a valid job duration using a number and unit.", {
+      type: "warning",
+      duration: 3000,
+      dismissible: true,
+    });
     return null;
   }
   return { fd, requiredFields };
@@ -388,7 +490,7 @@ export async function createOrEditBaito({
     return;
   }
 
-  const section = createElement("div", { class: "create-section" }) as HTMLElement;
+  const section = createElement("div", { class: "create-section baito-create-section" }) as HTMLElement;
   container.appendChild(section);
 
   const { form, descriptionCounter, reqCounter } = buildForm(baito);

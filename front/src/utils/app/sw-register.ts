@@ -41,7 +41,7 @@ export function setupServiceWorker(): void {
     window.dispatchEvent(new CustomEvent("pwa:installed"));
   });
 
-  window.addEventListener("load", async () => {
+  const register = async (): Promise<void> => {
     try {
       const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
       const variant = String(env.VITE_APP_VARIANT || "")
@@ -92,7 +92,13 @@ export function setupServiceWorker(): void {
     } catch (error: unknown) {
       console.error("[SW] Registration failed:", error);
     }
-  });
+  };
+
+  if (document.readyState === "complete") {
+    void register();
+  } else {
+    window.addEventListener("load", () => void register(), { once: true });
+  }
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) {

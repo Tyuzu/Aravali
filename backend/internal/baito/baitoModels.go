@@ -6,8 +6,8 @@ import (
 
 type Baito struct {
 	BaitoId          string         `json:"baitoid"`
-	EntityType       string         `json:"entityType"`
-	EntityID         string         `json:"entityId"`
+	EntityType       string         `json:"entityType" bson:"entitytype"`
+	EntityID         string         `json:"entityId" bson:"entityid"`
 	Title            string         `json:"title"`
 	Description      string         `json:"description"`
 	Category         string         `json:"category"`

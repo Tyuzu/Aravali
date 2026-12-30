@@ -50,6 +50,8 @@ export interface Baito {
   duration?: string;
   location?: string;
   phone?: string;
+  email?: string;
+  benefits?: string;
   createdAt?: string | number | Date;
   applicationcount?: number;
   applied?: boolean;
@@ -527,6 +529,7 @@ function createMetaSection(baito: Baito): HTMLElement {
     baito.duration ? `🗓️ Duration: ${baito.duration}` : null,
     baito.location ? `📍 Location: ${baito.location}` : null,
     baito.phone ? `📞 Contact: ${baito.phone}` : null,
+    baito.email ? `✉️ Email: ${baito.email}` : null,
     hasDeadline ? `⏳ Apply by: ${Datex(baito.lastdate, true)}` : null,
     typeof baito.applicationcount === "number"
       ? `👥 Applications: ${baito.applicationcount}`
@@ -560,7 +563,12 @@ function createRequirementsSection(
   if (!requirements || (Array.isArray(requirements) && !requirements.length)) {
     return null;
   }
-  const reqs = Array.isArray(requirements) ? requirements : [requirements];
+  const reqs = (Array.isArray(requirements) ? requirements : requirements.split(/\r?\n/))
+    .map((requirement) => requirement.trim())
+    .filter(Boolean);
+  if (!reqs.length) {
+    return null;
+  }
   return createElement("div", { class: "baito-reqs" }, [
     createElement("strong", { class: "reqs-title" }, ["📌 Requirements"]),
     createElement(
@@ -568,6 +576,21 @@ function createRequirementsSection(
       { class: "reqs-list" },
       reqs.map((r) => createElement("li", {}, [r]))
     ),
+  ]) as HTMLElement;
+}
+
+/** Benefits section */
+function createBenefitsSection(benefits: string | undefined): HTMLElement | null {
+  const items = benefits
+    ?.split(/\r?\n|,\s*/)
+    .map((benefit) => benefit.trim())
+    .filter(Boolean);
+  if (!items?.length) {
+    return null;
+  }
+  return createElement("div", { class: "baito-benefits" }, [
+    createElement("strong", { class: "benefits-title" }, ["🎁 Benefits"]),
+    createElement("ul", { class: "benefits-list" }, items.map((item) => createElement("li", {}, [item]))),
   ]) as HTMLElement;
 }
 
@@ -596,6 +619,47 @@ async function getSimilarJobsElement(
   const details = createElement("details", { class: "baito-related-details" }, [
     createElement("summary", {}, ["🔎 Similar Jobs"]),
   ]) as HTMLElement;
+  const gridButton = createElement(
+    "button",
+    {
+      type: "button",
+      class: "baito-view-toggle-btn is-active",
+      "aria-pressed": "true",
+      title: "Grid view",
+    },
+    ["⊞ Grid"]
+  ) as HTMLButtonElement;
+  const listButton = createElement(
+    "button",
+    {
+      type: "button",
+      class: "baito-view-toggle-btn",
+      "aria-pressed": "false",
+      title: "List view",
+    },
+    ["☰ List"]
+  ) as HTMLButtonElement;
+  const cards = createElement("div", { class: "baito-related-list grid", "data-view": "grid" });
+  const applyView = (view: "grid" | "list") => {
+    cards.classList.toggle("grid", view === "grid");
+    cards.classList.toggle("list", view === "list");
+    cards.dataset.view = view;
+    gridButton.classList.toggle("is-active", view === "grid");
+    listButton.classList.toggle("is-active", view === "list");
+    gridButton.setAttribute("aria-pressed", String(view === "grid"));
+    listButton.setAttribute("aria-pressed", String(view === "list"));
+  };
+  gridButton.addEventListener("click", () => applyView("grid"));
+  listButton.addEventListener("click", () => applyView("list"));
+  details.append(
+    createElement("div", { class: "baito-similar-toolbar" }, [
+      createElement("div", { class: "baito-view-toggle", role: "group", "aria-label": "Layout view" }, [
+        gridButton,
+        listButton,
+      ]),
+    ]),
+    cards
+  );
 
   similarJobs.slice(0, 4).forEach((job) => {
     const wageText = isNaN(Number(job.wage))
@@ -625,7 +689,7 @@ async function getSimilarJobsElement(
       ),
     ]);
 
-    details.appendChild(card);
+    cards.appendChild(card);
   });
 
   return details;
@@ -726,6 +790,11 @@ export async function displayBaito(
     const tagsSection = createTagsSection(baito.tags);
     if (tagsSection) {
       section.appendChild(createElement("div", { class: "baito-tags-section" }, [tagsSection]));
+    }
+
+    const benefitsSection = createBenefitsSection(baito.benefits);
+    if (benefitsSection) {
+      section.appendChild(createElement("div", { class: "baito-benefits-section" }, [benefitsSection]));
     }
 
     const requirementsSection = createRequirementsSection(baito.requirements);

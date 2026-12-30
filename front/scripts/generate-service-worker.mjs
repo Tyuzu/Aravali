@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const variant = String(process.argv[2] || "main")
@@ -31,6 +31,9 @@ const source = readFileSync(templatePath, "utf8")
   .replaceAll("__PWA_BUILD_ID__", id);
 
 mkdirSync(outputDir, { recursive: true });
+for (const page of ["offline.html", "offWork.html"]) {
+  copyFileSync(path.resolve(page), path.join(outputDir, page));
+}
 writeFileSync(path.join(outputDir, "service-worker.js"), source);
 
 console.log(`✅ ${variant} service worker generated (${id})`);
