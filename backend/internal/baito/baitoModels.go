@@ -26,7 +26,7 @@ type Baito struct {
 	LastDateToApply  *time.Time     `json:"lastdate,omitempty"`
 	CreatedAt        time.Time      `json:"createdAt"`
 	UpdatedAt        time.Time      `json:"updatedAt,omitempty"`
-	OwnerID          string         `json:"ownerId"`
+	OwnerID          string         `json:"ownerId" bson:"ownerid"`
 	Employer         *BaitoEmployer `json:"employer,omitempty"`
 	ApplicationCount int            `json:"applicationcount"`
 	Applied          bool           `json:"applied"`

@@ -3,7 +3,11 @@
 import { createElement } from "../../../components/createElement.js";
 import { navigate } from "../../../routes/navigate";
 import { getWorker, createProfile, updateProfile } from "../api.js";
-import { createFormGroup } from "../../../components/form/createFormGroupEnhanced";
+import {
+  createFormGroup,
+  validateFormControls,
+} from "../../../components/form/createFormGroupEnhanced";
+import type { ValidatorFn } from "../../../components/form/formTypes.js";
 import Button from "../../../components/base/Button";
 import Notify from "../../../components/ui/Notify";
 
@@ -26,6 +30,7 @@ interface FormFieldDefinition {
     [key: string]: unknown;
   };
   additionalNodes?: HTMLElement[];
+  validator?: ValidatorFn | null;
   [key: string]: unknown;
 }
 
@@ -36,7 +41,6 @@ interface WorkerProfileData {
   email?: string;
   location?: string;
   preferredRoles?: string | string[];
-  category?: string;
   experience?: string;
   skills?: string;
   availability?: string;
@@ -67,9 +71,11 @@ export async function displayCreateOrEditBaitoProfile(
     return;
   }
 
-  const section = createElement("div", { class: "create-section" }) as HTMLElement;
+  const section = createElement("div", { class: "create-section baito-create-section" }) as HTMLElement;
   const form = createElement("form", {
+    class: "baito-form",
     "aria-label": `${mode === "create" ? "Create" : "Edit"} Worker Profile`,
+    novalidate: true,
   }) as HTMLFormElement;
   const bioCounter = createElement("small", {
     class: "char-count",
@@ -83,6 +89,11 @@ export async function displayCreateOrEditBaitoProfile(
       id: "profile-name",
       required: true,
       placeholder: "e.g. Yuki Tanaka",
+      additionalProps: { autocomplete: "name", minlength: 2, maxlength: 100 },
+      validator: (value) =>
+        typeof value === "string" && value.trim().length < 2
+          ? "Enter your name (at least 2 characters)."
+          : null,
     },
     {
       label: "Age",
@@ -90,7 +101,7 @@ export async function displayCreateOrEditBaitoProfile(
       id: "profile-age",
       required: true,
       placeholder: "e.g. 22",
-      additionalProps: { min: 16, max: 100, step: 1 },
+      additionalProps: { min: 16, max: 100, step: 1, inputmode: "numeric" },
     },
     {
       label: "Phone Number",
@@ -98,15 +109,37 @@ export async function displayCreateOrEditBaitoProfile(
       id: "profile-phone",
       required: true,
       placeholder: "e.g. 080-1234-5678",
-      additionalProps: { inputmode: "tel", pattern: "[+0-9 ()-]{7,20}" },
+      additionalProps: {
+        autocomplete: "tel",
+        inputmode: "tel",
+        pattern: "[+0-9 ()-]{7,20}",
+        maxlength: 20,
+      },
+      validator: (value) => {
+        const digitCount = typeof value === "string" ? value.replace(/\D/g, "").length : 0;
+        return digitCount < 7 || digitCount > 15
+          ? "Enter a phone number with 7 to 15 digits."
+          : null;
+      },
     },
-    { label: "Email", type: "email", id: "profile-email", placeholder: "e.g. yuki@example.com" },
+    {
+      label: "Email",
+      type: "email",
+      id: "profile-email",
+      placeholder: "e.g. yuki@example.com",
+      additionalProps: { autocomplete: "email", maxlength: 254 },
+    },
     {
       label: "Location",
       type: "text",
       id: "profile-location",
       required: true,
       placeholder: "e.g. Shibuya, Tokyo",
+      additionalProps: { autocomplete: "address-level2", minlength: 2, maxlength: 120 },
+      validator: (value) =>
+        typeof value === "string" && value.trim().length < 2
+          ? "Enter a location (at least 2 characters)."
+          : null,
     },
     {
       label: "Preferred Roles",
@@ -114,68 +147,80 @@ export async function displayCreateOrEditBaitoProfile(
       id: "profile-roles",
       required: true,
       placeholder: "e.g. Waiter, Cashier",
-    },
-    {
-      label: "Preferred Industry",
-      type: "select",
-      id: "profile-category",
-      required: true,
-      options: [
-        "Food & Beverage",
-        "Retail",
-        "Delivery",
-        "Cleaning",
-        "Hospitality",
-        "Education",
-        "Office",
-        "IT",
-      ],
+      additionalProps: { minlength: 2, maxlength: 120 },
+      validator: (value) => {
+        const roles = typeof value === "string" ? value.split(",").map((role) => role.trim()) : [];
+        return roles.some((role) => role.length < 2)
+          ? "Enter one or more roles separated by commas."
+          : null;
+      },
     },
     {
       label: "Experience",
       type: "textarea",
       id: "profile-experience",
       placeholder: "Previous work experience",
+      additionalProps: { maxlength: 2000 },
     },
     {
       label: "Skills / Certifications",
       type: "text",
       id: "profile-skills",
       placeholder: "e.g. Japanese N2, Cashier Certified",
+      additionalProps: { maxlength: 500 },
     },
     {
       label: "Availability",
       type: "text",
       id: "profile-availability",
       placeholder: "e.g. Weekends, Evenings",
+      additionalProps: { maxlength: 250 },
     },
     {
       label: "Expected Wage (Yen/hour)",
       type: "number",
       id: "profile-wage",
       placeholder: "e.g. 1200",
-      additionalProps: { min: 1, step: 1 },
+      additionalProps: { min: 1, max: 1000000, step: 1, inputmode: "numeric" },
     },
     {
       label: "Languages Spoken",
       type: "text",
       id: "profile-languages",
       placeholder: "e.g. Japanese, English",
+      additionalProps: { maxlength: 250 },
     },
     {
       label: "Bio",
       type: "textarea",
       id: "profile-bio",
+      required: true,
       placeholder: "Brief intro...",
-      additionalProps: { maxlength: 500 },
+      additionalProps: { minlength: 10, maxlength: 500 },
       additionalNodes: [bioCounter],
+      validator: (value) =>
+        typeof value === "string" && value.trim().length < 10
+          ? "Add a short bio of at least 10 characters."
+          : null,
     },
     {
       label: "Additional Documents / Certificates",
       type: "file",
       id: "profile-documents",
-      accept: ".pdf,.jpg,.png",
+      accept: ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png",
       multiple: true,
+      validator: (field) => {
+        if (!(field instanceof HTMLInputElement) || !field.files?.length) return null;
+        if (field.files.length > 5) return "Choose no more than 5 documents.";
+        if (Array.from(field.files).some((file) => !/\.(pdf|jpe?g|png)$/i.test(file.name))) {
+          return "Use PDF, JPG, or PNG documents only.";
+        }
+        const maxFileSize = 10 * 1024 * 1024;
+        if (Array.from(field.files).some((file) => file.size > maxFileSize)) {
+          return "Each document must be 10 MB or smaller.";
+        }
+        return null;
+      },
     },
   ];
 
@@ -217,7 +262,6 @@ export async function displayCreateOrEditBaitoProfile(
         : worker.preferredRoles || "";
       setVal("profile-roles", rolesFormatted);
 
-      setVal("profile-category", worker.category);
       setVal("profile-experience", worker.experience);
       setVal("profile-skills", worker.skills);
       setVal("profile-availability", worker.availability);
@@ -251,12 +295,15 @@ export async function displayCreateOrEditBaitoProfile(
     });
   }
 
+  bioCounter.textContent = `${bioInput?.value.length ?? 0} / 500 characters`;
+
   const submitBtn = Button(
     mode === "create" ? "Create Profile" : "Update Profile",
     "profile-submit-btn",
     {},
     "btn btn-primary"
   ) as HTMLButtonElement;
+  submitBtn.type = "submit";
 
   // Save draft for CREATE mode
   if (mode === "create") {
@@ -280,8 +327,11 @@ export async function displayCreateOrEditBaitoProfile(
   form.addEventListener("submit", async (e: Event) => {
     e.preventDefault();
 
-    if (!form.checkValidity()) {
-      form.reportValidity();
+    if (!validateFormControls(form)) {
+      const firstInvalid = form.querySelector<HTMLElement>(
+        ".form-input-error, :invalid"
+      );
+      firstInvalid?.focus();
       submitBtn.disabled = false;
       return;
     }
@@ -302,8 +352,7 @@ export async function displayCreateOrEditBaitoProfile(
       age: formData.get("profile-age")?.toString().trim() || "",
       phone: formData.get("profile-phone")?.toString().trim() || "",
       location: formData.get("profile-location")?.toString().trim() || "",
-      roles: parsedRoles,
-      category: formData.get("profile-category")?.toString().trim() || "",
+      roles: parsedRoles.join(", "),
       bio: formData.get("profile-bio")?.toString().trim() || "",
     };
 
@@ -325,7 +374,7 @@ export async function displayCreateOrEditBaitoProfile(
 
     Object.entries(requiredFields).forEach(([k, v]) => {
       if (Array.isArray(v)) {
-        v.forEach((val) => payload.append(k, val));
+        payload.append(k, v);
       } else {
         payload.append(k, String(v));
       }
@@ -337,7 +386,6 @@ export async function displayCreateOrEditBaitoProfile(
       "profile-experience",
       "profile-skills",
       "profile-availability",
-      "profile-wage",
       "profile-languages",
     ].forEach((id) => {
       const val = formData.get(id)?.toString();
@@ -345,6 +393,11 @@ export async function displayCreateOrEditBaitoProfile(
         payload.append(id.replace("profile-", ""), val.trim());
       }
     });
+
+    const expectedWage = formData.get("profile-wage")?.toString().trim();
+    if (expectedWage) {
+      payload.append("expected_wage", expectedWage);
+    }
 
     // Handle additional documents
     const fileInput = form.querySelector("#profile-documents") as HTMLInputElement | null;

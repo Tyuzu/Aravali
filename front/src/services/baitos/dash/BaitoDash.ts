@@ -4,6 +4,7 @@ import { getApplications, deleteApplication, getMine, getApplicants } from "../a
 import { createElement } from "../../../components/createElement.js";
 import { formatRelativeTime } from "../../../utils/dateUtils";
 import { navigate } from "../../../routes/navigate";
+import { getState } from "../../../state/state.js";
 import Notify from "../../../components/ui/Notify";
 import Modal from "../../../components/ui/Modal";
 import Button from "../../../components/base/Button";
@@ -339,7 +340,7 @@ export async function showApplicantsModal(job: BaitoJob): Promise<void> {
 export function displayBaitoDash(
   isLoggedIn: boolean,
   container: HTMLElement,
-  initialView: "employer" | "applicant" = "employer"
+  initialView?: "employer" | "applicant"
 ): void {
   container.replaceChildren();
 
@@ -356,98 +357,59 @@ export function displayBaitoDash(
     createElement("h2", { class: "baito-dashboard-title" }, ["🏢 Baito Dashboard"])
   );
 
-  const tabs = createElement("div", {
-    class: "baito-dashboard-tabs",
-    role: "tablist",
-    "aria-label": "Baito dashboard views",
-  }) as HTMLElement;
-
-  const employerTab = createElement(
-    "button",
-    {
-      id: "baito-dash-emp",
-      class: "baito-dashboard-tab",
-      type: "button",
-      role: "tab",
-      "aria-controls": "baito-dashboard-panel",
-      "aria-selected": "true",
-      tabindex: "0",
-    },
-    ["Employer Dashboard"]
-  ) as HTMLButtonElement;
-
-  const applicantTab = createElement(
-    "button",
-    {
-      id: "baito-dash-apc",
-      class: "baito-dashboard-tab",
-      type: "button",
-      role: "tab",
-      "aria-controls": "baito-dashboard-panel",
-      "aria-selected": "false",
-      tabindex: "-1",
-    },
-    ["Applicant Dashboard"]
-  ) as HTMLButtonElement;
-
   const panel = createElement("section", {
-    id: "baito-dashboard-panel",
     class: "baito-dashboard-panel",
-    role: "tabpanel",
-    tabindex: "0",
-    "aria-labelledby": "baito-dash-emp",
   }) as HTMLElement;
 
-  const activateTab = (tab: "employer" | "applicant", updateUrl = true): void => {
-    const employerActive = tab === "employer";
-    employerTab.setAttribute("aria-selected", String(employerActive));
-    applicantTab.setAttribute("aria-selected", String(!employerActive));
-    employerTab.tabIndex = employerActive ? 0 : -1;
-    applicantTab.tabIndex = employerActive ? -1 : 0;
-    employerTab.classList.toggle("active", employerActive);
-    applicantTab.classList.toggle("active", !employerActive);
-    panel.setAttribute("aria-labelledby", employerActive ? "baito-dash-emp" : "baito-dash-apc");
-
-    if (updateUrl) {
-      void navigate(employerActive ? "/baitos/dash/employer" : "/baitos/dash/applicant");
-    }
-
-    if (employerActive) {
-      void baitoEmployerDash(panel);
-    } else {
-      void baitoApplicantDash(panel);
-    }
-  };
-
-  employerTab.classList.add("active");
-  employerTab.addEventListener("click", () => activateTab("employer"));
-  applicantTab.addEventListener("click", () => activateTab("applicant"));
-
-  const handleTabKeys = (event: KeyboardEvent): void => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-      return;
-    }
-    event.preventDefault();
-
-    if (event.key === "Home") {
-      activateTab("employer");
-    } else if (event.key === "End") {
-      activateTab("applicant");
-    } else if (employerTab.getAttribute("aria-selected") === "true") {
-      activateTab("applicant");
-    } else {
-      activateTab("employer");
-    }
-
-    (employerTab.getAttribute("aria-selected") === "true" ? employerTab : applicantTab).focus();
-  };
-
-  employerTab.addEventListener("keydown", handleTabKeys);
-  applicantTab.addEventListener("keydown", handleTabKeys);
-
-  tabs.append(employerTab, applicantTab);
-  shell.append(tabs, panel);
+  shell.appendChild(panel);
   container.appendChild(shell);
 
-  activateTab(initialView, false);
+  const state = getState();
+  const roles = new Set(
+    [...(state.auth?.roles ?? []), ...(state.roles ?? [])].map((role) => role.toLowerCase())
+  );
+  const dashboardView =
+    initialView ??
+    (roles.has("employer") || roles.has("admin")
+      ? "employer"
+      : roles.has("worker") || roles.has("applicant")
+        ? "applicant"
+        : undefined);
+
+  if (!dashboardView) {
+    panel.appendChild(
+      createElement("p", { class: "route-loading", role: "status" }, [
+        "Checking your Baito dashboards…",
+      ])
+    );
+    void getMine()
+      .then((jobs) => {
+        if (Array.isArray(jobs) && jobs.length > 0) {
+          void navigate("/baitos/dash/employer");
+          return;
+        }
+        panel.replaceChildren(
+          createElement("p", { class: "empty-state" }, [
+            "No employer or applicant dashboard is available for this account yet.",
+          ])
+        );
+      })
+      .catch(() => {
+        panel.replaceChildren(
+          createElement("p", { class: "error" }, ["Could not load your Baito dashboards."])
+        );
+      });
+    return;
+  }
+
+  if (!initialView) {
+    void navigate(`/baitos/dash/${dashboardView}`);
+    return;
+  }
+
+  if (dashboardView === "employer") {
+    void baitoEmployerDash(panel);
+  } else {
+    void baitoApplicantDash(panel);
+  }
 }

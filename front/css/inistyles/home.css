@@ -414,18 +414,6 @@
   background: var(--color-bg-secondary);
 }
 
-/* .hyperlocal-home .advert {
-  overflow: hidden;
-  border: 1px solid var(--color-border-light);
-  border-radius: 16px;
-  background: var(--color-card-bg);
- } 
-
-.hyperlocal-home .ad-card-link {
-  border: 0;
-  box-shadow: none;
-} */
-
 .hyperlocal-home .listing-tabs-wrapper {
   border-radius: 18px;
   box-shadow: 0 10px 28px rgb(15 23 42 / 0.08);
@@ -472,10 +460,6 @@
   box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
 }
 
-.hyperlocal-home .layout-aside .advert-aside {
-  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
-}
-
 @media (width <=960px) {
   .hyperlocal-home.two-column {
     grid-template-columns: minmax(0, 1fr);
@@ -516,8 +500,7 @@
     border-radius: 14px;
   }
 
-  .hyperlocal-home .listing-tabs-wrapper,
-  .hyperlocal-home .advert {
+  .hyperlocal-home .listing-tabs-wrapper {
     border-radius: 14px;
   }
 

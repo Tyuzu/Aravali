@@ -263,21 +263,31 @@ export function createFormGroupWithValidation({
   });
 
   // Add useful mobile/semantic constraints without relying on page-specific code.
-  if (type === "number") {
-    inputElement.setAttribute("inputmode", "decimal");
-  } else if (type === "tel") {
-    inputElement.setAttribute("inputmode", "tel");
-  } else if (type === "email") {
-    inputElement.setAttribute("inputmode", "email");
-  } else if (type === "url") {
-    inputElement.setAttribute("inputmode", "url");
+  if (!inputElement.hasAttribute("inputmode")) {
+    if (type === "number") {
+      inputElement.setAttribute("inputmode", "decimal");
+    } else if (type === "tel") {
+      inputElement.setAttribute("inputmode", "tel");
+    } else if (type === "email") {
+      inputElement.setAttribute("inputmode", "email");
+    } else if (type === "url") {
+      inputElement.setAttribute("inputmode", "url");
+    }
   }
 
   // --- 3. Error Elements & States ---
   const errorElement = createElement("div", {
     class: "form-error",
+    id: id ? `${id}-error` : undefined,
+    role: "alert",
+    "aria-live": "polite",
     style: "display: none; color: #d32f2f; font-size: 0.875rem; margin-top: 0.25rem;",
   });
+
+  if (id) {
+    inputElement.setAttribute("aria-describedby", `${id}-error`);
+    inputElement.setAttribute("aria-invalid", "false");
+  }
 
   const validationStateInput = document.createElement("input");
   validationStateInput.type = "hidden";
@@ -347,11 +357,13 @@ export function createFormGroupWithValidation({
       errorElement.textContent = error;
       errorElement.style.display = "block";
       inputElement.classList.add("form-input-error");
+      inputElement.setAttribute("aria-invalid", "true");
       validationStateInput.value = "invalid";
     } else {
       errorElement.textContent = "";
       errorElement.style.display = "none";
       inputElement.classList.remove("form-input-error");
+      inputElement.setAttribute("aria-invalid", "false");
       validationStateInput.value = "valid";
     }
 

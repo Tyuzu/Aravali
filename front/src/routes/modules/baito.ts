@@ -20,8 +20,6 @@ export const baitoRoutes: AppRoute[] = [
     functionName: "BaitoDash",
     meta: {
       requiresAuth: true,
-      roles: ["worker", "admin"],
-      roleMatchMode: "ANY",
       title: "Baito Dashboard",
     },
   },
@@ -32,8 +30,6 @@ export const baitoRoutes: AppRoute[] = [
     functionName: "BaitoEmployerDash",
     meta: {
       requiresAuth: true,
-      roles: ["worker", "admin"],
-      roleMatchMode: "ANY",
       title: "Employer Baito Dashboard",
     },
   },
@@ -44,8 +40,7 @@ export const baitoRoutes: AppRoute[] = [
     functionName: "BaitoApplicantDash",
     meta: {
       requiresAuth: true,
-      roles: ["worker", "admin"],
-      roleMatchMode: "ANY",
+      roles: ["worker", "applicant", "admin"],
       title: "Applicant Baito Dashboard",
     },
   },

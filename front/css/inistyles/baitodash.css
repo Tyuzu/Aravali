@@ -13,13 +13,6 @@
   color: var(--color-fg);
 }
 
-/* Dashboard controls */
-#baito-dash-emp,
-#baito-dash-apc {
-  min-width: 180px;
-  margin: 0 8px 8px 0;
-}
-
 .filter-row {
   display: grid;
   grid-template-columns: minmax(180px, 220px) minmax(220px, 1fr);
@@ -177,7 +170,7 @@
   cursor: pointer;
 }
 
-/* Tabbed dashboard shell */
+/* Baito dashboard shell */
 .baito-dashboard {
   width: 100%;
 }
@@ -187,61 +180,8 @@
   padding: 20px 20px 14px;
 }
 
-.baito-dashboard-tabs {
-  display: flex;
-  gap: 4px;
-  margin: 0 20px;
-  border-bottom: 1px solid var(--color-border-light, var(--color-border, #d8dde7));
-}
-
-.baito-dashboard-tab {
-  position: relative;
-  min-height: 46px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 8px 8px 0 0;
-  background: transparent;
-  color: var(--color-fg-muted, #777b8d);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    color 160ms ease,
-    background 160ms ease;
-}
-
-.baito-dashboard-tab::after {
-  content: "";
-  position: absolute;
-  right: 10px;
-  bottom: -1px;
-  left: 10px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: transparent;
-}
-
-.baito-dashboard-tab:hover {
-  background: var(--color-bg-secondary, #f5f6f8);
-  color: var(--color-fg);
-}
-
-.baito-dashboard-tab.active {
-  color: var(--color-btn-bg, #3478f6);
-}
-
-.baito-dashboard-tab.active::after {
-  background: var(--color-btn-bg, #3478f6);
-}
-
-.baito-dashboard-tab:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-btn-bg, #3478f6) 30%, transparent);
-  outline-offset: 2px;
-}
-
 .baito-dashboard-panel {
   min-height: 420px;
-  outline: none;
 }
 
 @media (width <= 720px) {
@@ -253,13 +193,6 @@
   .application-list,
   .baito-admin-list {
     grid-template-columns: 1fr;
-  }
-
-  #baito-dash-emp,
-  #baito-dash-apc {
-    width: 100%;
-    min-width: 0;
-    margin: 0 0 10px;
   }
 
   .application-card,
@@ -275,13 +208,4 @@
     padding: 16px 12px 12px;
   }
 
-  .baito-dashboard-tabs {
-    margin: 0 12px;
-  }
-
-  .baito-dashboard-tab {
-    flex: 1;
-    min-width: 0;
-    padding-inline: 8px;
-  }
 }

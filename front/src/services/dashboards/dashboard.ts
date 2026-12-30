@@ -51,7 +51,7 @@ const DASHBOARD_LINKS: DashboardLink[] = [
     description: "Manage posted jobs or review your worker applications.",
     path: "/baitos/dash",
     icon: "💼",
-    roles: ["worker", "admin"],
+    roles: ["worker", "applicant", "employer", "admin"],
   },
   {
     id: "wallet",

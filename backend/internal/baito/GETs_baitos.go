@@ -2,7 +2,10 @@ package baito
 
 import (
 	"context"
+	"errors"
 	"net/http"
+
+	"go.mongodb.org/mongo-driver/mongo"
 
 	"scav/infra"
 	"scav/utils"
@@ -187,6 +190,21 @@ func GetBaitoApplicants(app *infra.Deps) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		baitoID := utils.GetParam(r, "baitoid")
+		baito, err := findBaitoByIDFromDB(ctx, app, baitoID)
+		if err != nil {
+			if errors.Is(err, mongo.ErrNoDocuments) {
+				utils.RespondWithError(w, http.StatusNotFound, "Baito not found")
+				return
+			}
+			log.Printf("DB error loading baito %s: %v", baitoID, err)
+			utils.RespondWithError(w, http.StatusInternalServerError, "Database error")
+			return
+		}
+		userID := utils.GetUserIDFromRequest(r)
+		if userID == "" || baito.OwnerID != userID {
+			utils.RespondWithError(w, http.StatusForbidden, "You can only view applicants for your own baitos")
+			return
+		}
 
 		results, err := findBaitoApplicantsFromDB(ctx, app, baitoID)
 		if err != nil {

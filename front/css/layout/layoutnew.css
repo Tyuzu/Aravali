@@ -157,12 +157,6 @@
   margin-bottom: var(--space-xs);
 }
 
-/* Pushes trailing ad sections toward the bottom of a flex column */
-.layout-aside > .advert:last-child,
-.layout-main > .advert-main-bottom {
-  margin-top: auto;
-}
-
 /* Mobile Adjustments */
 @media (width <= 640px) {
   .two-column,

@@ -19,10 +19,6 @@
   overflow: hidden;
 }
 
-.baito-detail-wrapper .advert {
-  margin: -0.5rem -0.5rem 0;
-}
-
 /* Header Title */
 .baito-title {
   font-size: clamp(1.65rem, 4vw, 2.25rem);

@@ -3,7 +3,8 @@
 import { createElement } from "../../components/createElement.js";
 import { Button } from "../../components/base/Button";
 import { navigate } from "../../routes/navigate";
-import { fetchLatestBaitos } from "./api.js";
+import { getState } from "../../state/state.js";
+import { fetchLatestBaitos, getMine } from "./api.js";
 import { adspace } from "../ads/newsda.js";
 import { buildCard } from "./baitoslisting/JobCard";
 import { createMainLayout } from "../../components/layout/mainLayout";
@@ -61,6 +62,15 @@ function buildListViewToggle(onChange: (mode: ViewMode) => void): HTMLElement {
   return toggleWrapper;
 }
 
+function buildEmployerDashboardButton(): HTMLButtonElement {
+  return Button({
+    title: "Employer Dashboard",
+    id: "employer-dash-btn",
+    events: { click: () => navigate("/baitos/dash/employer") },
+    classes: "buttonx",
+  });
+}
+
 export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean): Promise<void> {
   container.replaceChildren();
 
@@ -79,6 +89,27 @@ export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean)
     navigate(window.location.pathname);
   });
 
+  const state = getState();
+  const roles = new Set(
+    [...(state.auth?.roles ?? []), ...(state.roles ?? [])].map((role) => role.toLowerCase())
+  );
+  const dashboardActions = [];
+
+  if (roles.has("employer") || roles.has("admin")) {
+    dashboardActions.push(buildEmployerDashboardButton());
+  }
+
+  if (roles.has("worker") || roles.has("applicant") || roles.has("admin")) {
+    dashboardActions.push(
+      Button({
+        title: "Applicant Dashboard",
+        id: "applicant-dash-btn",
+        events: { click: () => navigate("/baitos/dash/applicant") },
+        classes: "buttonx",
+      })
+    );
+  }
+
   const asideContent = createAsideContent({
     title: "Actions",
     actions: isLoggedIn
@@ -89,12 +120,7 @@ export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean)
             events: { click: () => navigate("/create-baito") },
             classes: "buttonx",
           }),
-          Button({
-            title: "See Dashboard",
-            id: "see-dash-btn",
-            events: { click: () => navigate("/baitos/dash/employer") },
-            classes: "buttonx",
-          }),
+          ...dashboardActions,
           Button({
             title: "Create Baito Profile",
             events: { click: () => navigate("/baitos/create-profile") },
@@ -159,6 +185,22 @@ export async function displayBaitos(container: HTMLElement, isLoggedIn: boolean)
     pageClass: "baitos-page",
   });
   container.append(layout);
+
+  if (isLoggedIn && !roles.has("employer") && !roles.has("admin")) {
+    void getMine()
+      .then((mine) => {
+        if (!Array.isArray(mine) || mine.length === 0 || !container.contains(layout)) {
+          return;
+        }
+        const actions = layout.querySelector<HTMLElement>(".aside-actions");
+        if (actions && !actions.querySelector("#employer-dash-btn")) {
+          actions.prepend(buildEmployerDashboardButton());
+        }
+      })
+      .catch(() => {
+        // The dashboard action is optional; the Baitos page remains usable if this lookup fails.
+      });
+  }
 
   // ---------- FETCH JOBS ----------
   let allJobs: Job[] = [];

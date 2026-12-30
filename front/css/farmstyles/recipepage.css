@@ -133,91 +133,6 @@ img.recipe-banner {
 }
 
 /* ==========================================================================
-   IN-BODY ADVERTISEMENT
-   ========================================================================== */
-.advert-inbody {
-  margin: 18px 0;
-}
-
-.ad-slot[data-ad-state="loaded"] :is(.ad-skeleton, .ad-fallback-text) {
-  display: none;
-}
-
-.ad-card-link {
-  display: flex;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--color-border-light, var(--fluent-border-subtle));
-  border-radius: var(--fluent-radius-lg);
-  background: var(--color-surface, var(--fluent-bg-secondary));
-  color: inherit;
-  text-decoration: none;
-  box-shadow: var(--fluent-shadow-card);
-  transition: box-shadow var(--fluent-transition), border-color var(--fluent-transition);
-}
-
-.ad-card-link:hover {
-  box-shadow: var(--fluent-shadow-hover);
-  border-color: var(--fluent-border-strong);
-}
-
-.ad-card-media {
-  position: relative;
-  flex: 0 0 144px;
-  background: var(--fluent-bg-tertiary);
-}
-
-.ad-card-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ad-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 2px 6px;
-  border-radius: var(--fluent-radius-sm);
-  background: rgb(15 23 42 / 75%);
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.ad-card-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 10px 14px;
-}
-
-.ad-card-title {
-  font-size: 0.9rem;
-  color: var(--fluent-fg-primary);
-}
-
-.ad-card-desc {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--fluent-fg-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ad-card-cta {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--fluent-accent);
-}
-
-/* ==========================================================================
    RECIPE INFO BOX (KEY METRICS GRID)
    ========================================================================== */
 .recipe-info-box {
@@ -801,10 +716,6 @@ img.recipe-banner {
 }
 
 @media (width <= 640px) {
-  .ad-card-media {
-    flex-basis: 110px;
-  }
-
   .recipe-section.steps-section > .steps-section {
     padding: 12px;
   }

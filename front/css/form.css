@@ -161,6 +161,14 @@
   outline: none;
 }
 
+.form-group .form-input-error {
+  border-color: var(--color-error, #d32f2f);
+}
+
+.form-group .form-input-error:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error, #d32f2f) 22%, transparent);
+}
+
 .form-group textarea {
   resize: vertical;
   min-height: 88px;
