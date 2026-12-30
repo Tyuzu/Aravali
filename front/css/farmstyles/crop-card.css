@@ -4,13 +4,13 @@
 
 .crop-card {
   display: flex;
-  flex-direction: column;
   min-width: 0;
-  background: var(--color-card-bg, #fff);
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: var(--radius-card, 12px);
+  background: var(--color-card-bg, #fff);
   box-shadow: var(--shadow-elev-1, 0 2px 8px rgb(15 23 42 / 6%));
-  overflow: hidden;
   transition:
     transform var(--transition-fast, 150ms ease),
     box-shadow var(--transition-fast, 150ms ease),
@@ -57,14 +57,34 @@
 
 .farmpage .crop-card {
   height: 100%;
-  padding: 14px;
+  min-width: 0;
+  padding: 0;
   border-color: var(--fp-border-light, #e2e8f0);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--fp-card-bg, #fff) 96%, var(--fp-primary, #2563eb)) 0, var(--fp-card-bg, #fff) 112px);
+  background: var(--fp-card-bg, #fff);
+}
+
+.farmpage .farm-crop-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 16px;
+  gap: 8px 14px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--fp-card-bg, #fff) 90%, var(--fp-primary, #2563eb)),
+    var(--fp-card-bg, #fff) 72%);
+}
+
+.farmpage .farm-crop-heading {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .farmpage .crop-card-title {
-  margin: 0 0 8px;
+  min-width: 0;
+  margin: 0;
   overflow-wrap: anywhere;
   color: var(--fp-fg, #1e293b);
   font-size: 1.08rem;
@@ -73,8 +93,19 @@
   text-transform: capitalize;
 }
 
+.farmpage .farm-crop-pricing {
+  grid-column: 1;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
 .farmpage .crop-card-price {
-  margin: 0 0 2px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
   color: var(--fp-primary, #2563eb);
   font-size: 1.05rem;
   font-weight: 800;
@@ -82,8 +113,7 @@
 }
 
 .farmpage .crop-card-discount {
-  min-height: 20px;
-  margin: 2px 0 5px;
+  margin: 0;
   font-size: 0.8rem;
 }
 
@@ -96,9 +126,12 @@
 }
 
 .farmpage .crop-card-btn {
-  width: 100%;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: auto;
+  min-width: 116px;
   min-height: 42px;
-  margin: 10px 0 0;
+  margin: 0;
   border-radius: 9px;
   font-weight: 700;
 }
@@ -108,39 +141,22 @@
   flex: 1;
   flex-direction: column;
   width: 100%;
-  margin-top: 12px;
-  padding-top: 12px;
+  padding: 14px 16px 16px;
   border-top: 1px solid var(--fp-border-light, #e2e8f0);
 }
 
-.farmpage .crop-header {
+.farmpage .crop-badges {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 9px;
-  padding: 0;
-  border: 0;
-  gap: 8px;
-}
-
-.farmpage .crop-title {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--fp-fg, #1e293b);
-  font-size: 1rem;
-  font-weight: 750;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  text-transform: capitalize;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  gap: 6px;
 }
 
 .farmpage .badge {
   display: inline-flex;
+  min-height: 26px;
   align-items: center;
   justify-content: center;
-  min-height: 26px;
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 4px 9px;
@@ -158,13 +174,6 @@
   color: #1d4ed8;
   text-overflow: ellipsis;
   text-transform: uppercase;
-}
-
-.farmpage .crop-badges {
-  display: flex;
-  flex-wrap: wrap;
-  margin-bottom: 9px;
-  gap: 6px;
 }
 
 .farmpage .badge-available {
@@ -201,8 +210,8 @@
 .farmpage .crop-meta-item {
   display: flex;
   min-width: 0;
-  flex-direction: column;
   min-height: 54px;
+  flex-direction: column;
   justify-content: center;
   border: 1px solid var(--fp-border-light, #e2e8f0);
   border-radius: 9px;
@@ -226,10 +235,17 @@
 }
 
 .farmpage .crop-card-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   margin-top: auto;
   gap: 8px;
+}
+
+.farmpage .crop-card-actions > .buttonx {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
 }
 
 .farmpage .crop-card-actions > label {
@@ -282,10 +298,25 @@
 
 @media (width <= 520px) {
   .farmpage .crop-card {
-    padding: 12px;
+    height: auto;
   }
 
-  .farmpage .crop-meta-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .farmpage .farm-crop-summary {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .farmpage .farm-crop-pricing,
+  .farmpage .crop-card-btn {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .farmpage .crop-card-btn {
+    width: 100%;
+  }
+
+  .farmpage .crop-card-body {
+    padding: 12px 14px 14px;
   }
 }

@@ -374,6 +374,40 @@ function buildHeader(
     createElement("span", { class: "chat-title" }, [`${t("chat.with")} ${title}`])
   );
 
+  headerChildren.push(
+    Button({
+      title: "⛶",
+      classes: "chat-fullscreen-button",
+      type: "button",
+      "aria-label": "Enter fullscreen",
+      "aria-pressed": "false",
+      events: {
+        click: (event: Event) => {
+          const button = event.currentTarget as HTMLButtonElement;
+          const wrapper = button.closest<HTMLElement>(".chat-wrapper");
+          if (!wrapper) return;
+
+          const isFullscreen = wrapper.classList.toggle("chat-fullscreen");
+          button.textContent = isFullscreen ? "⤡" : "⛶";
+          button.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+          button.setAttribute("aria-pressed", String(isFullscreen));
+
+          if (!wrapper.dataset.fullscreenEscapeBound) {
+            wrapper.dataset.fullscreenEscapeBound = "true";
+            wrapper.addEventListener("keydown", (keyEvent: KeyboardEvent) => {
+              if (keyEvent.key !== "Escape" || !wrapper.classList.contains("chat-fullscreen")) return;
+              wrapper.classList.remove("chat-fullscreen");
+              const fullscreenButton = wrapper.querySelector<HTMLButtonElement>(".chat-fullscreen-button");
+              fullscreenButton?.setAttribute("aria-label", "Enter fullscreen");
+              fullscreenButton?.setAttribute("aria-pressed", "false");
+              if (fullscreenButton) fullscreenButton.textContent = "⛶";
+            });
+          }
+        },
+      },
+    })
+  );
+
   return createElement("div", { class: "chat-header" }, headerChildren) as HTMLElement;
 }
 

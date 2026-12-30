@@ -189,18 +189,39 @@
 /* Button Group Controls */
 .baito-user-controls.button-group {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
   gap: 0.65rem;
+  width: 100%;
   margin-top: 0.25rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-border, #e0e0e0);
 }
 
-/* 
 .baito-user-controls .buttonx {
+  width: 100%;
+  min-width: 0;
   min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  font-weight: var(--font-weight-medium, 600);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   border-radius: 10px;
-} */
+}
+
+.baito-user-controls .btn-bookmark {
+  color: var(--color-primary, #0078d4);
+  background-color: var(--color-bg-secondary, #fafafa);
+  border-color: var(--color-border, #e0e0e0);
+}
+
+.baito-user-controls .btn-bookmark:hover:not(:disabled) {
+  color: var(--color-primary-hover, #106ebe);
+  background-color: var(--color-bg-tertiary, #f0f0f0);
+  border-color: var(--color-primary, #0078d4);
+}
 
 /* Reviews Section */
 .baito-review-section {

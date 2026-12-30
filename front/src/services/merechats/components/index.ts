@@ -10,6 +10,7 @@ import { renderMenu } from "./renderMenu.js";
 export interface User {
   id?: string | number;
   userid?: string | number;
+  _id?: string | number;
   [key: string]: unknown;
 }
 
@@ -46,15 +47,22 @@ export interface NormalizedMessage {
 function normalizeMessage(msg: RawMessage, currentUser?: string | User | null): NormalizedMessage {
   const currentUserId =
     typeof currentUser === "object" && currentUser !== null
-      ? currentUser.id || currentUser.userid
+      ? currentUser.userid || currentUser.id || currentUser._id
       : currentUser;
 
   const senderId =
     typeof msg.sender === "object" && msg.sender !== null
-      ? msg.sender.id || msg.sender.userid
+      ? msg.sender.userid || msg.sender.id
       : msg.sender;
 
-  const isMine = !!currentUserId && (msg.sender === currentUser || senderId === currentUserId);
+  const normalizedCurrentId = currentUserId == null ? "" : String(currentUserId);
+  const candidateSenderIds = [senderId, msg.userid].filter(
+    (value): value is string | number => value !== null && value !== undefined
+  );
+
+  const isMine =
+    normalizedCurrentId !== "" &&
+    candidateSenderIds.some((value) => String(value) === normalizedCurrentId);
 
   const createdAt = msg.createdAt ? new Date(msg.createdAt) : null;
 

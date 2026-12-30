@@ -31,6 +31,15 @@ export interface SummaryProps {
   items: CheckoutItem[];
   address: string;
   couponCode: string;
+  pricing?: CheckoutPricing;
+}
+
+interface CheckoutPricing {
+  subtotal?: number;
+  discount?: number;
+  tax?: number;
+  delivery?: number;
+  total?: number;
 }
 
 export interface CheckoutHandlerProps {
@@ -308,7 +317,10 @@ function renderAddressForm(
 
 /* ────────────────────── Summary View ────────────────────── */
 
-function renderSummary(container: HTMLElement, { items, address, couponCode }: SummaryProps): void {
+function renderSummary(
+  container: HTMLElement,
+  { items, address, couponCode, pricing }: SummaryProps
+): void {
   const subtotal = calculateSubtotal(items);
   const itemDiscountTotal = items.reduce((sum, item) => {
     const price = toRupees(item.price);
@@ -333,12 +345,15 @@ function renderSummary(container: HTMLElement, { items, address, couponCode }: S
     })
   );
 
+  const displaySubtotal = pricing ? toRupees(pricing.subtotal) : subtotal;
+  const displayDiscount = pricing ? toRupees(pricing.discount) : itemDiscountTotal;
+
   const totals = createElement("div", {}, [
-    createElement("div", {}, [`Subtotal: ${formatPrice(subtotal)}`]),
-    ...(itemDiscountTotal > 0
+    createElement("div", {}, [`Subtotal: ${formatPrice(displaySubtotal)}`]),
+    ...(displayDiscount > 0
       ? [
           createElement("div", { style: "color:#e53935;font-weight:bold" }, [
-            `Item discount: −${formatPrice(itemDiscountTotal)}`,
+            `Discount: −${formatPrice(displayDiscount)}`,
           ]),
         ]
       : []),
@@ -349,9 +364,19 @@ function renderSummary(container: HTMLElement, { items, address, couponCode }: S
           ]),
         ]
       : []),
-    createElement("div", { style: "font-weight:bold; margin-top: 8px;" }, [
-      "Final total will be calculated securely at payment",
-    ]),
+    ...(pricing
+      ? [
+          createElement("div", {}, [`Tax: ${formatPrice(toRupees(pricing.tax))}`]),
+          createElement("div", {}, [`Delivery: ${formatPrice(toRupees(pricing.delivery))}`]),
+          createElement("div", { style: "font-weight:bold; margin-top: 8px;" }, [
+            `Estimated total: ${formatPrice(toRupees(pricing.total))}`,
+          ]),
+        ]
+      : [
+          createElement("div", { style: "font-weight:bold; margin-top: 8px;" }, [
+            "Final total will be calculated securely at payment",
+          ]),
+        ]),
   ]);
 
   const button = createElement("button", { class: "primary-button" }, [
@@ -465,10 +490,29 @@ export async function displayCheckout(
       return;
     }
 
-    renderAddressForm(container, {
-      items,
-      onSubmit: (data) => renderSummary(container, { items, ...data }),
-    });
+    const showSummary = async (data: AddressFormPayload): Promise<void> => {
+      container.replaceChildren(
+        createElement("p", { class: "loading", role: "status" }, ["Calculating checkout totals…"])
+      );
+
+      try {
+        const pricing = await createCheckoutSession({
+          address: data.address,
+          items: groupByCategory(items),
+          coupon: data.couponCode || null,
+        });
+        renderSummary(container, { items, ...data, pricing });
+      } catch (error) {
+        console.error("Failed to calculate checkout totals:", error);
+        Notify(error instanceof Error ? error.message : "Could not calculate checkout totals.", {
+          type: "error",
+          duration: 4000,
+        });
+        renderAddressForm(container, { items, onSubmit: (retryData) => void showSummary(retryData) });
+      }
+    };
+
+    renderAddressForm(container, { items, onSubmit: (data) => void showSummary(data) });
   } catch (error) {
     console.error("Failed to load checkout:", error);
     container.replaceChildren(

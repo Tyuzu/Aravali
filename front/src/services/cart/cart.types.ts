@@ -38,6 +38,11 @@ export interface CheckoutSession {
   category?: CartCategory;
   address?: string;
   couponCode?: string;
+  subtotal?: number;
+  discount?: number;
+  tax?: number;
+  delivery?: number;
+  total?: number;
   [key: string]: unknown;
 }
 

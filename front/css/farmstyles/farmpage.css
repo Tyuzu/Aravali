@@ -306,8 +306,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
+  margin: 10px 0 18px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--fp-border-light);
   flex-wrap: wrap;
   gap: var(--fp-space-sm);
@@ -321,6 +321,7 @@
 }
 
 .crop-sort-select {
+  min-width: 180px;
   min-height: 38px;
   border: 1px solid var(--color-input-border, var(--fp-border));
   border-radius: 8px;
@@ -337,9 +338,19 @@
 
 .crop-list.grid-view {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   align-items: stretch;
-  gap: 12px;
+  gap: 16px;
+}
+
+.crop-card-wrapper {
+  display: flex;
+  min-width: 0;
+}
+
+.crop-card-wrapper > .crop-card {
+  width: 100%;
 }
 
 .crop-card {
@@ -682,12 +693,17 @@
     align-items: stretch;
   }
 
+  .crop-header h3 {
+    width: 100%;
+  }
+
   .crop-sort-select {
     width: 100%;
   }
 
   .crop-list.grid-view {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
 

@@ -29,6 +29,56 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Consistent button baseline; component classes below provide semantic variants. */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 36px;
+  padding: 0.5rem 0.875rem;
+  font: 500 var(--font-size-sm) / 1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-fg);
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-elev-1);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-elev-2);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  color: var(--color-btn-disabled-fg);
+  background-color: var(--color-btn-disabled-bg);
+  border-color: var(--color-border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
 p {
   overflow-wrap: break-word;
 }
@@ -271,22 +321,60 @@ textarea {
 }
 
 .buttonx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 36px;
+  padding: 0.5rem 0.875rem;
+  font: 500 var(--font-size-sm) / 1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
   background-color: var(--color-btn-bg);
   color: var(--color-btn-fg);
   border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   width: fit-content;
   box-shadow: var(--shadow-elev-1);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 36px;
+  padding: 0.5rem 0.875rem;
+  font: 500 var(--font-size-sm) / 1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
   background-color: var(--color-btn-bg);
   color: var(--color-btn-fg);
   border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: var(--shadow-elev-1);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-.buttonx:hover,
-.primary-button:hover {
+.buttonx:hover:not(:disabled),
+.primary-button:hover:not(:disabled) {
   background-color: var(--color-btn-hover-bg);
+  box-shadow: var(--shadow-elev-2);
 }
 
 .buttonx:active,
@@ -300,6 +388,52 @@ textarea {
   color: var(--color-btn-disabled-fg);
   border-color: transparent;
   cursor: not-allowed;
+}
+
+.btn-primary,
+button.btn-primary,
+.buttonx.primary,
+.buttonx.btn-primary {
+  background-color: var(--color-btn-bg);
+  color: var(--color-btn-fg);
+  border-color: transparent;
+}
+
+.btn-primary:hover:not(:disabled),
+.buttonx.primary:hover:not(:disabled),
+.buttonx.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-btn-hover-bg);
+}
+
+.btn-secondary,
+button.btn-secondary,
+.buttonx.secondary,
+.buttonx.btn-secondary {
+  background-color: var(--color-bg-secondary);
+  color: var(--color-fg);
+  border-color: var(--color-border);
+}
+
+.btn-secondary:hover:not(:disabled),
+.buttonx.secondary:hover:not(:disabled),
+.buttonx.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-bg-tertiary);
+}
+
+.btn-danger,
+button.btn-danger,
+.buttonx.danger,
+.buttonx.btn-danger {
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.btn-danger:hover:not(:disabled),
+.buttonx.danger:hover:not(:disabled),
+.buttonx.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-danger);
+  color: var(--color-fg-inverse);
 }
 
 /* Base hidden state: hides the link visually while keeping it available for screen readers */

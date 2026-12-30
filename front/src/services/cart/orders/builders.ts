@@ -219,6 +219,7 @@ function buildExpandableOrderRows(
       createElement("td", {}, [
         Button({
           title: "Invoice",
+          classes: "buttonx btn-secondary",
           events: {
             click: () =>
               printInvoice(

@@ -47,7 +47,7 @@ function createUploadButton(artistID: string | number, container: HTMLElement): 
     {
       click: () => openSongModal({ mode: "upload", artistID, container }),
     },
-    "open-upload-modal"
+    "buttonx btn-primary open-upload-modal"
   ) as HTMLElement;
 }
 
@@ -79,7 +79,7 @@ function createSongActions(
 
   const editBtn = Button("Edit", "button", {
     click: () => openSongModal({ mode: "edit", song, artistID, container, isCreator }),
-  }) as HTMLElement;
+  }, "buttonx btn-secondary") as HTMLElement;
 
   const delBtn = Button("Delete", "button", {
     click: async () => {
@@ -92,7 +92,7 @@ function createSongActions(
       delBtn.closest(".song-row")?.remove();
       Notify("Song deleted");
     },
-  }) as HTMLElement;
+  }, "buttonx btn-danger") as HTMLElement;
 
   actions.append(editBtn, delBtn);
   return actions;

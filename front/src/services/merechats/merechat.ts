@@ -53,7 +53,7 @@ function isValidChatId(chatId: unknown): chatId is string | number {
 }
 
 function resetOpenChatClasses(contentContainer: HTMLElement, chatView: HTMLElement): void {
-  chatView.closest(".chat-wrapper")?.classList.remove("show-chat");
+  chatView.closest(".chat-wrapper")?.classList.remove("show-chat", "chat-fullscreen");
   contentContainer.classList.remove("has-open-chat");
 }
 

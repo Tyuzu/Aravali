@@ -148,7 +148,9 @@ function getUserErrorMessage(error: unknown): string {
     case ERROR_CODES.RATE_LIMITED:
       return "Too many cart requests. Please try again shortly.";
     default:
-      return "Failed to add item to cart.";
+      return error instanceof Error && error.message.trim()
+        ? error.message
+        : "Failed to add item to cart.";
   }
 }
 

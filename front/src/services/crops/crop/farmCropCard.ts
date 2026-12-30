@@ -108,19 +108,31 @@ export function renderFarmCropCard(
     farmid: farmId,
   });
 
-  const body = createElement("div", { class: "crop-card-body" }, [
-    // Header: Title + Category badge
-    createElement(
-      "div",
-      { class: "crop-header" },
-      [
-        createElement("h4", { class: "crop-title" }, [crop?.name || "Crop"]),
-        crop?.category
-          ? createElement("span", { class: "badge badge-category" }, [crop.category])
-          : null,
-      ].filter((child): child is HTMLElement => child !== null)
-    ),
+  const image = card.querySelector<HTMLElement>(".crop-card-image");
+  const title = card.querySelector<HTMLElement>(".crop-card-title");
+  const price = card.querySelector<HTMLElement>(".crop-card-price");
+  const discount = card.querySelector<HTMLElement>(".crop-card-discount");
+  const detailsButton = card.querySelector<HTMLElement>(".crop-card-btn");
 
+  const summaryHeading = createElement("div", { class: "farm-crop-heading" }, [
+    title ?? createElement("h4", { class: "crop-card-title" }, [crop?.name || "Crop"]),
+    crop?.category
+      ? createElement("span", { class: "badge badge-category" }, [crop.category])
+      : null,
+  ].filter((child): child is HTMLElement => child !== null));
+
+  const summary = createElement("div", { class: "farm-crop-summary" }, [
+    summaryHeading,
+    createElement("div", { class: "farm-crop-pricing" }, [
+      price ?? createElement("p", { class: "crop-card-price" }, ["Price unavailable"]),
+      discount,
+    ].filter((child): child is HTMLElement => child !== null)),
+    detailsButton,
+  ].filter((child): child is HTMLElement => child !== null));
+
+  card.replaceChildren(...[image, summary].filter((child): child is HTMLElement => child !== null));
+
+  const body = createElement("div", { class: "crop-card-body" }, [
     // Badges row: Availability + Expiry
     createElement("div", { class: "crop-badges" }, badges),
 
