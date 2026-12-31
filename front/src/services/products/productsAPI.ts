@@ -68,7 +68,13 @@ export interface ProductDetail {
   sku?: string;
   tags?: string[];
   rating?: number | string;
-  [key: string]: unknown;
+  availableFrom?: string;
+  availableTo?: string;
+  size?: string;
+  color?: string;
+  weight?: string;
+  specs?: Record<string, string>;
+  userid?: string | number;
 }
 
 export async function fetchProductById(
